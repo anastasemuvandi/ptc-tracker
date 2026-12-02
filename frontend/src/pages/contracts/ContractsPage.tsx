@@ -39,7 +39,8 @@ export function ContractsPage() {
     <div>
       <PageHeader title={t('contracts.title')} subtitle={t('contracts.subtitle')}
         actions={hasRole('CBM') && <Button onClick={() => setOpen(true)}><Plus className="h-4 w-4" aria-hidden />{t('contracts.new')}</Button>} />
-      <div className="grid gap-4 lg:grid-cols-[minmax(0,22rem)_minmax(0,1fr)]">
+      {/* Side by side once a contract is chosen; the list alone fills the page until then. */}
+      <div className={cn('grid gap-4', selected && 'lg:grid-cols-[minmax(0,22rem)_minmax(0,1fr)]')}>
         {/* The list; on small screens it gives way to the selected contract. */}
         <Card className={cn('self-start', selected && 'hidden lg:block')}>
           <CardContent className="grid gap-3 pt-5">
@@ -75,20 +76,14 @@ export function ContractsPage() {
             </QueryState>
           </CardContent>
         </Card>
-        <div className="min-w-0">
-          {selected ? (
-            <div className="grid gap-3">
-              <Link to="/contracts" className="flex items-center gap-1 text-sm text-primary lg:hidden">
-                <ArrowLeft className="h-4 w-4" aria-hidden />{t('contracts.backToList')}
-              </Link>
-              <ContractDetail id={selected} />
-            </div>
-          ) : (
-            <Card className="hidden lg:block">
-              <CardContent className="py-10 text-center text-sm text-muted-foreground">{t('contracts.selectOne')}</CardContent>
-            </Card>
-          )}
-        </div>
+        {selected && (
+          <div className="grid min-w-0 gap-3 self-start">
+            <Link to="/contracts" className="flex items-center gap-1 text-sm text-primary lg:hidden">
+              <ArrowLeft className="h-4 w-4" aria-hidden />{t('contracts.backToList')}
+            </Link>
+            <ContractDetail id={selected} />
+          </div>
+        )}
       </div>
       <ContractDialog open={open} onClose={() => setOpen(false)} />
     </div>

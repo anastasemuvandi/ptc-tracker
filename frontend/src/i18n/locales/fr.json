@@ -1033,8 +1033,7 @@
     "remaining": "Restant jusqu'à la date de fin",
     "search": "Rechercher par référence, intitulé ou fournisseur",
     "endsOn": "Fin le {{date}}",
-    "backToList": "Retour à la liste",
-    "selectOne": "Choisissez un marché dans la liste pour en voir le détail."
+    "backToList": "Retour à la liste"
   },
   "minutes": {
     "ackExplain": "Confirmez avoir lu ce procès-verbal et qu'il reflète la séance.",

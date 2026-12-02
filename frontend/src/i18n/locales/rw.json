@@ -1033,8 +1033,7 @@
     "remaining": "Igihe gisigaye kugeza ku itariki y'iherezo",
     "search": "Shakisha ukoresheje nimero, umutwe cyangwa utanga serivisi",
     "endsOn": "Birangira ku wa {{date}}",
-    "backToList": "Subira ku rutonde",
-    "selectOne": "Hitamo amasezerano ku rutonde urebe ibisobanuro byayo."
+    "backToList": "Subira ku rutonde"
   },
   "minutes": {
     "ackExplain": "Emeza ko wasomye iyi nyandikomvugo kandi ko igaragaza uko inama yagenze.",
