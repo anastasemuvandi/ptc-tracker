@@ -33,6 +33,7 @@ export function NewFilePage() {
     itemType: TYPES.includes(presetType as ItemType) ? (presetType as ItemType) : 'A',
     title: '', dateReceived: todayKigali() });
   const set = <K extends keyof NewFile>(k: K, v: NewFile[K]) => setF((s) => ({ ...s, [k]: v }));
+  // Only amendments, extensions and framework evaluations refer to a contract.
   const needsContract = ['C', 'D', 'G'].includes(f.itemType);
   const create = useMutate(() => files.create(clean(f)), { onSuccess: (d) => navigate(`/files/${d.id}`), success: t('files.created') });
 
@@ -48,7 +49,8 @@ export function NewFilePage() {
                 options={(cs.data ?? []).filter((c) => c.status === 'ACTIVE' && (committeeRole(c.id) ?? 'MEMBER') !== 'MEMBER').map((c) => ({ value: c.id, label: `${c.code} — ${c.name}` }))} />
             </Field>
             <Field id="type" label={t('files.type')} hint={t(`itemTypeHelp.${f.itemType}`)} required>
-              <SimpleSelect id="type" value={f.itemType} onChange={(v) => set('itemType', v as ItemType)}
+              <SimpleSelect id="type" value={f.itemType}
+                onChange={(v) => setF((s) => ({ ...s, itemType: v as ItemType, contractId: ['C', 'D', 'G'].includes(v) ? s.contractId : undefined }))}
                 options={TYPES.map((x) => ({ value: x, label: `${x} — ${t(`itemType.${x}`)}` }))} />
             </Field>
             <Field id="title" label={t('files.titleCol')} className="sm:col-span-2" required>
@@ -57,10 +59,12 @@ export function NewFilePage() {
             <Field id="tenderRef" label={t('files.tenderRef')} hint={t('files.refHint')}>
               <Input id="tenderRef" value={f.tenderRef ?? ''} onChange={(e) => set('tenderRef', e.target.value)} />
             </Field>
-            <Field id="contract" label={t('files.contract')} required={needsContract}>
-              <SimpleSelect id="contract" value={f.contractId ?? ''} onChange={(v) => set('contractId', v || undefined)} allowEmpty
-                options={(cts.data ?? []).map((c) => ({ value: c.id, label: `${c.contractRef} — ${c.title}` }))} />
-            </Field>
+            {needsContract && (
+              <Field id="contract" label={t('files.contract')} hint={(cts.data ?? []).length === 0 ? t('requests.registerContract') : undefined} required>
+                <SimpleSelect id="contract" value={f.contractId ?? ''} onChange={(v) => set('contractId', v || undefined)} placeholder={t('common.choose')}
+                  options={(cts.data ?? []).filter((c) => f.itemType !== 'G' || c.isFramework).map((c) => ({ value: c.id, label: `${c.contractRef} — ${c.title}` }))} />
+              </Field>
+            )}
             <Field id="ptype" label={t('files.procurementType')}>
               <SimpleSelect id="ptype" value={f.procurementType ?? ''} onChange={(v) => set('procurementType', (v || undefined) as ProcurementType | undefined)} allowEmpty
                 options={PROC.map((p) => ({ value: p, label: t(`procurementType.${p}`) }))} />

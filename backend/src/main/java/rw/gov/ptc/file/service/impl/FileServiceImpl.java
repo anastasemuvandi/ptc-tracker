@@ -54,6 +54,9 @@ public class FileServiceImpl implements FileService {
     private final OfficerAssignmentRepository officerAssignments;
     private final TableRequestRepository tableRequests;
     private final CommitteeRepository committees;
+    /** Item types that concern a signed contract: amendment, extension, framework evaluation. */
+    private static final Set<String> CONTRACT_TYPES = Set.of("C", "D", "G");
+
     private final ContractRepository contracts;
     private final Numbering numbering;
     private final ConfigService config;
@@ -155,6 +158,10 @@ public class FileServiceImpl implements FileService {
         if (req.title() == null || req.title().isBlank()) {
             throw ApiException.badRequest("file.title_required", "Title is required");
         }
+        if (req.contractId() != null && !CONTRACT_TYPES.contains(req.itemType())) {
+            throw ApiException.rule("file.contract_not_allowed",
+                    "Only amendments, extensions and framework evaluations refer to a contract");
+        }
         ProcFile f = new ProcFile();
         f.committeeId = c.id;
         f.itemType = req.itemType();
@@ -200,7 +207,7 @@ public class FileServiceImpl implements FileService {
             throw ApiException.rule("file.referral_required",
                     "A referred matter needs the reference of the CBM's referral and the stated reason");
         }
-        if (Set.of("C", "D", "G").contains(f.itemType)) {
+        if (CONTRACT_TYPES.contains(f.itemType)) {
             if (f.contractId == null) {
                 throw ApiException.rule("file.contract_required", "This item type concerns a signed contract: choose it");
             }

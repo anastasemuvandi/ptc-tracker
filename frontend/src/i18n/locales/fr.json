@@ -1691,7 +1691,8 @@
       "referral_required": "Une affaire renvoyée exige la référence et le motif du renvoi.",
       "same_committee": "Le dossier est déjà au sein de ce comité.",
       "title_required": "Indiquez un intitulé.",
-      "wrong_item_type": "Cette action ne s'applique pas à ce type de point."
+      "wrong_item_type": "Cette action ne s'applique pas à ce type de point.",
+      "contract_not_allowed": "Seuls les avenants, les prolongations et les évaluations d'accords-cadres font référence à un marché."
     },
     "contract": {
       "duplicate_ref": "Un contrat avec cette référence existe déjà.",

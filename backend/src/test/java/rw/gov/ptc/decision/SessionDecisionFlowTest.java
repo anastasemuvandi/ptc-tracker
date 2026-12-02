@@ -111,6 +111,9 @@ class SessionDecisionFlowTest extends IntegrationTest {
                 .andExpect(status().isForbidden());
         mvc.perform(actors.post_(sec, Map.of("committeeId", committee, "itemType", "C", "title", "Addendum 1"), "/api/files"))
                 .andExpect(status().isUnprocessableEntity()).andExpect(jsonPath("$.code").value("file.contract_required"));
+        mvc.perform(actors.post_(sec, Map.of("committeeId", committee, "itemType", "B", "title", "Tender document",
+                        "contractId", contract), "/api/files"))
+                .andExpect(status().isUnprocessableEntity()).andExpect(jsonPath("$.code").value("file.contract_not_allowed"));
         JsonNode fileC = call(actors.post_(sec, Map.of("committeeId", committee, "itemType", "C", "title", "Addendum 1",
                 "contractId", contract), "/api/files"));
         assertThat(fileC.get("fileNumber").asText()).matches("F-\\d{4}/\\d{4}");

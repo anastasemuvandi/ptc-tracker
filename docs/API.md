@@ -119,7 +119,7 @@ warnings `composition.below_size`, `composition.secretary_not_procurement_office
 | Method | Path | Notes |
 |---|---|---|
 | GET | `/api/files?committeeId&type&officerId&stage&overdue&procurementType&contractId` | `[{id,fileNumber,itemType,tenderRef,contractId,contractRef,title,procurementType,procurementMethod,procurementOfficerId,officerName,stage,dateReceived,targetDate,overdue,committeeId,committeeCode,bidValidityExpiry}]` |
-| POST | `/api/files` | committee officer (Chair, Vice-Chair, Secretary) `{committeeId,itemType,tenderRef?,contractId?,title,procurementType?,procurementMethod?,procurementOfficerId?,dateReceived,targetDate?,referralRef?,referralReason?,bidValidityExpiry?}` |
+| POST | `/api/files` | committee officer (Chair, Vice-Chair, Secretary) `{committeeId,itemType,tenderRef?,contractId?,title,procurementType?,procurementMethod?,procurementOfficerId?,dateReceived,targetDate?,referralRef?,referralReason?,bidValidityExpiry?}`; `contractId` required for C, D and G (G: a framework agreement) and refused for other types, 422 `file.contract_required`, `file.contract_not_allowed`, `file.framework_required` |
 | GET | `/api/files/{id}` | detail + `stageHistory[]`, `reassignments[]`, `decisions[]`, `cbmResponses[]`, `allowedStages[]` |
 | PUT | `/api/files/{id}` | edit with `version` |
 | POST | `/api/files/{id}/stage` | `{toStage,note}` |

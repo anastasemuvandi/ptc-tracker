@@ -1691,7 +1691,8 @@
       "referral_required": "Ikibazo cyoherejwe gisaba nimero n'impamvu byo kucyohereza.",
       "same_committee": "Dosiye isanzwe iri muri iyi komite.",
       "title_required": "Tanga umutwe.",
-      "wrong_item_type": "Iki gikorwa ntikireba ubu bwoko bw'ingingo."
+      "wrong_item_type": "Iki gikorwa ntikireba ubu bwoko bw'ingingo.",
+      "contract_not_allowed": "Inyongera ku masezerano, iyongerwa ry'igihe n'isuzuma ry'amasezerano y'ikadiri ni byo byonyine bivuga amasezerano."
     },
     "contract": {
       "duplicate_ref": "Hari amasezerano asanzwe afite iyi nimero.",

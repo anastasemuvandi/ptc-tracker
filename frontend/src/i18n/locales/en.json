@@ -1691,7 +1691,8 @@
       "referral_required": "A referred matter needs the referral reference and reason.",
       "same_committee": "The file is already with this committee.",
       "title_required": "Give a title.",
-      "wrong_item_type": "This action does not apply to this item type."
+      "wrong_item_type": "This action does not apply to this item type.",
+      "contract_not_allowed": "Only amendments, extensions and framework evaluations refer to a contract."
     },
     "contract": {
       "duplicate_ref": "A contract with this reference already exists.",
