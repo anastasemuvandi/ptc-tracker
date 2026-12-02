@@ -68,7 +68,6 @@
     "sessions": "Séances",
     "settings": "Paramètres",
     "skipToContent": "Aller au contenu",
-    "tasks": "Tâches",
     "users": "Utilisateurs",
     "guide": "Guide de l'utilisateur",
     "requestInbox": "Demandes",
@@ -522,8 +521,6 @@
     "regulatorAuthDate": "Date de l'autorisation",
     "regulatorAuthRef": "Référence de l'autorisation du régulateur",
     "regulatorNotice": "En cas de remplacement de tous les membres, le régulateur doit être informé dans le délai configuré. Une tâche de suivi sera créée.",
-    "regulatorTask": "Tâche de notification du régulateur",
-    "regulatorTaskCreated": "Une tâche de notification du régulateur a été créée (échéance {{due}}).",
     "replace": "Remplacer des membres",
     "replaceHelp": "Le remplacement exige des motifs sérieux, qui sont consignés.",
     "replaceReason": "Motifs du remplacement",
@@ -589,27 +586,6 @@
     "title": "Composition",
     "warning": "Avertissement",
     "carryOver": "Article 5 : {{carried}} membres sur {{max}} au plus continuent du mandat précédent ; au moins {{minNew}} sièges reviennent à de nouveaux membres. Le secrétaire, membre permanent, n'est pas compté."
-  },
-  "tasks": {
-    "completed": "Tâche terminée",
-    "doneAt": "Faite le {{at}} — référence {{ref}}",
-    "due": "Échéance {{date}}",
-    "markDone": "Marquer comme faite",
-    "reference": "Référence",
-    "referenceHint": "Par exemple la référence de la lettre envoyée au régulateur.",
-    "subtitle": "Obligations suivies pour l'institution, comme la notification du régulateur.",
-    "title": "Tâches",
-    "status": {
-      "OPEN": "Ouverte",
-      "DONE": "Faite",
-      "CANCELLED": "Annulée"
-    },
-    "kind": {
-      "REGULATOR_NOTIFICATION": "Informer le régulateur",
-      "REGULATOR_NOTIFICATION_REPLACEMENT": "Informer le régulateur du remplacement de tous les membres",
-      "BID_VALIDITY_EXTENSION_REQUEST": "Envoyer la demande de prorogation de validité",
-      "TERM_RENEWAL": "Renouveler ou remplacer un membre"
-    }
   },
   "cbm": {
     "issuedAt": "émise le {{at}}",
@@ -1112,10 +1088,8 @@
     "myAttendance": "Mes présences",
     "myFiles": "Mes dossiers",
     "mySessions": "Mes prochaines séances",
-    "myTasks": "Mes tâches",
     "nearCeiling": "Contrats proches du plafond des avenants",
     "noUpcoming": "Aucune séance à venir.",
-    "openTasks": "Tâches ouvertes",
     "overdueByStageType": "Dossiers en retard par étape et par type",
     "overdueFiles": "Dossiers en retard",
     "pendingRecommendations": "Recommandations en attente de décision",
@@ -1473,9 +1447,6 @@
       "question": "Assisterez-vous à la séance {{number}} ?",
       "action": "Ouvrir la séance"
     },
-    "task": {
-      "question": "Cette obligation a-t-elle été remplie ?"
-    },
     "term": {
       "question": "Quand ce mandat au comité prend-il fin ?",
       "yours": "Votre siège au {{committee}} en tant que {{role}}.",
@@ -1559,10 +1530,6 @@
     },
     "push": {
       "invalid_subscription": "Abonnement push invalide."
-    },
-    "task": {
-      "not_open": "Cette tâche n'est plus ouverte.",
-      "reference_required": "Indiquez la référence de ce qui a été fait."
     },
     "table_request": {
       "decided": "Cette demande a déjà été tranchée."

@@ -41,7 +41,7 @@ class RemindersAndDashboardsTest extends IntegrationTest {
             notificationApi.subscribe(new rw.gov.ptc.notification.dto.SubscriptionRequest(
                     "https://push.example.invalid/sub/" + f.abbr, Map.of("p256dh", "BEl62iUYgUivxIkv69yViEuiBIa-Ib9-SkvMeAtA3LFgDzkrxZJjSgSnfckjBJuBkr3qBUYIHBQFLXYp5Nksh8U", "auth", "tBHItJI5svbpez7KI4CCXg")),
                     "test-agent");
-            notifications.notify(f.member, "TASK_DUE", List.of("Send report", "2026-11-01"), "/n/task/x", null, null, "t1");
+            notifications.notify(f.member, "SESSION_UPCOMING", List.of("PTC 2026/001", "2026-11-01"), "/n/session/x", null, null, "t1");
             List<Map<String, Object>> mine = notificationApi.list(true, 10);
             assertThat(mine).hasSize(1);
             notificationApi.read((UUID) mine.get(0).get("id"));
@@ -52,7 +52,7 @@ class RemindersAndDashboardsTest extends IntegrationTest {
     }
 
     @Test
-    void reminderScanIsIdempotentAndCreatesValidityTaskOnce() {
+    void reminderScanIsIdempotentAndCreatesNoTasks() {
         MeetingFixture f = new MeetingFixture();
         // Fixture: bids expire in 18 days; regulator lead 15 → request due in 3 days (inside the 10-day alert window).
         Runnable scan = () -> TenantContext.runAs(new TenantContext.Scope(f.institution, null, false),
@@ -65,8 +65,9 @@ class RemindersAndDashboardsTest extends IntegrationTest {
                 f.fileA);
         // Chair, secretary (also the procurement officer) — one each.
         assertThat(due).hasSize(2).allSatisfy(r -> assertThat(((Number) r.get("n")).intValue()).isEqualTo(1));
-        assertThat(db.queryForObject("SELECT count(*) FROM tracked_task WHERE kind = 'BID_VALIDITY_EXTENSION_REQUEST' AND entity_id = ?",
-                Integer.class, f.fileA)).isEqualTo(1);
+        // Tasks are gone: the bid validity alerts are notifications only.
+        assertThat(db.queryForObject("SELECT count(*) FROM tracked_task WHERE institution_id = ?",
+                Integer.class, f.institution)).isZero();
         // Cumulative amendment at 22% > 20% ceiling, completion in 40 days < 45 lead: escalation alert incl. CBM.
         assertThat(db.queryForObject("SELECT count(*) FROM notification WHERE kind = 'AMENDMENT_ESCALATION_LEAD' AND user_id = ?",
                 Integer.class, f.cbm)).isEqualTo(1);

@@ -100,10 +100,6 @@ public class DashboardServiceImpl implements DashboardService {
                  WHERE m.user_id = ? AND m.status = 'ACTIVE'
                  GROUP BY c.code, c.name ORDER BY c.code
                 """, me));
-        out.put("myTasks", q("""
-                SELECT id, kind, title, due_date, status FROM tracked_task
-                 WHERE assignee_id = ? AND status = 'OPEN' ORDER BY due_date NULLS LAST
-                """, me));
         return out;
     }
 
@@ -284,11 +280,6 @@ public class DashboardServiceImpl implements DashboardService {
                  WHERE f.closed_at IS NULL
                  GROUP BY c.code, f.item_type ORDER BY c.code, f.item_type
                 """));
-        out.put("openTasks", q("""
-                SELECT t.id, t.kind, t.title, t.due_date, c.code AS committee_code, t.due_date < ? AS overdue
-                  FROM tracked_task t LEFT JOIN committee c ON c.id = t.committee_id
-                 WHERE t.status = 'OPEN' ORDER BY t.due_date NULLS LAST
-                """, Date.valueOf(today)));
         out.put("contractsNearCeiling", contractsNearCeiling(null, cfg));
         return out;
     }

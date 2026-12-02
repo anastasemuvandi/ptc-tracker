@@ -146,15 +146,10 @@ export const committees = {
   endMembership: (id: T.Uuid, membershipId: T.Uuid, reason: string) =>
     api.post<void>(`/api/committees/${id}/members/${membershipId}/end`, { reason }),
   replace: (id: T.Uuid, body: { scope: 'SINGLE' | 'ALL'; reason: string; outgoingMembershipIds: T.Uuid[]; appointments: T.Appointment[] }) =>
-    api.post<{ replacement: T.Replacement; regulatorTask: T.TrackedTask | null }>(`/api/committees/${id}/replacements`, body),
+    api.post<{ replacement: T.Replacement }>(`/api/committees/${id}/replacements`, body),
   replacements: (id: T.Uuid) => api.get<T.Replacement[]>(`/api/committees/${id}/replacements`),
   tableRequests: (id: T.Uuid, status?: string) =>
     api.get<T.TableRequest[]>(`/api/committees/${id}/table-requests${qs({ status })}`),
-};
-
-export const tasks = {
-  list: (status?: string) => api.get<T.TrackedTask[]>(`/api/tasks${qs({ status })}`),
-  complete: (id: T.Uuid, body: { reference: string; note?: string }) => api.post<void>(`/api/tasks/${id}/complete`, body),
 };
 
 // ----------------------------------------------------------------- files

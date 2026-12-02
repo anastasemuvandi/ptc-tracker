@@ -17,15 +17,12 @@ import rw.gov.ptc.committee.entity.Committee;
 import rw.gov.ptc.committee.entity.CommitteePeriod;
 import rw.gov.ptc.committee.entity.Membership;
 import rw.gov.ptc.committee.entity.MembershipReplacement;
-import rw.gov.ptc.committee.entity.TrackedTask;
 import rw.gov.ptc.committee.enums.CommitteeStatus;
 import rw.gov.ptc.committee.enums.MembershipStatus;
-import rw.gov.ptc.committee.enums.TaskStatus;
 import rw.gov.ptc.committee.repository.CommitteePeriodRepository;
 import rw.gov.ptc.committee.repository.CommitteeRepository;
 import rw.gov.ptc.committee.repository.MembershipReplacementRepository;
 import rw.gov.ptc.committee.repository.MembershipRepository;
-import rw.gov.ptc.committee.repository.TrackedTaskRepository;
 import rw.gov.ptc.committee.service.CommitteeService;
 import rw.gov.ptc.common.ApiException;
 import rw.gov.ptc.common.Time;
@@ -56,7 +53,6 @@ public class CommitteeServiceImpl implements CommitteeService {
     private final MembershipRepository memberships;
     private final MembershipReplacementRepository replacements;
     private final CommitteePeriodRepository periods;
-    private final TrackedTaskRepository tasks;
     private final CompositionRules rules;
     private final ConfigService config;
     private final AuditService audit;
@@ -66,14 +62,12 @@ public class CommitteeServiceImpl implements CommitteeService {
 
     public CommitteeServiceImpl(CommitteeRepository committees, MembershipRepository memberships,
                             MembershipReplacementRepository replacements, CommitteePeriodRepository periods,
-                            TrackedTaskRepository tasks,
                             CompositionRules rules, ConfigService config, AuditService audit, IdentityAdmin identity,
                             Access access, JdbcTemplate jdbc) {
         this.committees = committees;
         this.memberships = memberships;
         this.replacements = replacements;
         this.periods = periods;
-        this.tasks = tasks;
         this.rules = rules;
         this.config = config;
         this.audit = audit;
@@ -443,28 +437,11 @@ public class CommitteeServiceImpl implements CommitteeService {
         CompositionRules.Result result = simulate(committeeId, outgoing, appointments);
         result.throwIfBlocked();
 
-        ConfigSnapshot cfg = config.snapshot();
-        TrackedTask task = null;
-        if ("ALL".equals(req.scope())) {
-            task = new TrackedTask();
-            task.committeeId = committeeId;
-            task.kind = "REGULATOR_NOTIFICATION";
-            task.title = "Notify the regulator of the replacement of all members of " + c.name;
-            task.details = req.reason();
-            task.dueDate = Time.today().plusDays(cfg.getInt(ConfigKeys.REGULATOR_NOTIFICATION_DAYS));
-            task.entityType = "committee";
-            task.entityId = committeeId;
-            task.assigneeId = access.userId();
-            task.createdBy = access.userId();
-            tasks.saveAndFlush(task);
-            audit.created("tracked_task", task.id, task);
-        }
         MembershipReplacement r = new MembershipReplacement();
         r.committeeId = committeeId;
         r.scope = req.scope();
         r.reason = req.reason().trim();
         r.performedBy = access.userId();
-        r.regulatorTaskId = task == null ? null : task.id;
         replacements.saveAndFlush(r);
         for (Membership m : active) {
             if (outgoing.contains(m.id)) {
@@ -487,7 +464,6 @@ public class CommitteeServiceImpl implements CommitteeService {
         Map<String, Object> out = new LinkedHashMap<>();
         out.put("replacement", r);
         out.put("appointed", appointed);
-        out.put("regulatorTask", task);
         out.put("period", period);
         out.put("warnings", result.warnings());
         return out;
@@ -547,36 +523,6 @@ public class CommitteeServiceImpl implements CommitteeService {
             out.add(row);
         });
         return out;
-    }
-
-    // ------------------------------------------------------------------ tasks
-
-    @Override
-    @Transactional
-    public TrackedTask completeTask(UUID taskId, String reference, String note) {
-        TrackedTask t = tasks.findById(taskId).orElseThrow(() -> ApiException.notFound("Task"));
-        boolean allowed = access.has(rw.gov.ptc.auth.api.InstitutionRole.CBM)
-                || access.has(rw.gov.ptc.auth.api.InstitutionRole.INSTITUTION_ADMIN)
-                || (t.committeeId != null && access.committeeRole(t.committeeId).map(r -> r.isOfficer()).orElse(false));
-        if (!allowed) {
-            throw ApiException.forbidden("forbidden", "You cannot complete this task");
-        }
-        if (t.status != TaskStatus.OPEN) {
-            throw ApiException.conflict("task.not_open", "This task is already closed");
-        }
-        if ("REGULATOR_NOTIFICATION".equals(t.kind) && blank(reference)) {
-            throw ApiException.badRequest("task.reference_required",
-                    "Record the reference of the letter or message sent to the regulator");
-        }
-        var before = audit.snapshot(t);
-        t.status = TaskStatus.DONE;
-        t.doneAt = Instant.now();
-        t.doneBy = access.userId();
-        t.doneReference = reference;
-        t.doneNote = note;
-        tasks.saveAndFlush(t);
-        audit.updated("tracked_task", t.id, before, t);
-        return t;
     }
 
     static boolean blank(String s) {

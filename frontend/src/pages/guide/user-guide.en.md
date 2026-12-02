@@ -121,7 +121,7 @@ It **warns** without blocking when the committee is below its size, has no procu
 
 ### Replacing members
 
-Use *Replace members* to replace one member or the whole committee (all members except the Secretary). A written reason is mandatory, because replacement requires sound reasons. When **all** members are replaced, the system creates a tracked task to notify the regulator within the configured period (7 days by default). Mark it done under **Tasks** with the reference of your letter.
+Use *Replace members* to replace one member or the whole committee (all members except the Secretary). A written reason is mandatory, because replacement requires sound reasons. When **all** members are replaced, remember to notify the regulator within the required period (7 days by default); the system does not track this letter.
 
 ### Assigning files
 
@@ -307,11 +307,10 @@ The system checks deadlines throughout the working day and sends each reminder *
 | Reminder | Sent to |
 | --- | --- |
 | Cure deadline approaching or passed | Committee officers and the file's procurement officer |
-| Bid validity: extension request due, overdue, validity expiring | Committee officers and procurement officer; a task is created for the extension request |
+| Bid validity: extension request due, overdue, validity expiring | Committee officers and procurement officer |
 | Escalated amendment running short of time | Committee officers, procurement officer and CBM |
 | Contract completion approaching; framework expiry or annual evaluation due | Committee officers, procurement officer and CBM |
 | Committee term expiring | The member and the CBM |
-| Regulator notification after replacing all members | CBM |
 | Upcoming session; conflict-of-interest declaration pending | Committee members |
 | Minutes awaiting your acknowledgement | Members who were present |
 

@@ -6,13 +6,10 @@ import org.springframework.web.bind.annotation.PostMapping;
 import org.springframework.web.bind.annotation.PutMapping;
 import org.springframework.web.bind.annotation.RequestBody;
 import org.springframework.web.bind.annotation.RequestMapping;
-import org.springframework.web.bind.annotation.RequestParam;
 import org.springframework.web.bind.annotation.RestController;
-import rw.gov.ptc.auth.api.CommitteeRole;
 import rw.gov.ptc.committee.component.CompositionRules;
 import rw.gov.ptc.committee.dto.Appointment;
 import rw.gov.ptc.committee.dto.CheckRequest;
-import rw.gov.ptc.committee.dto.CompleteTask;
 import rw.gov.ptc.committee.dto.CreateCommittee;
 import rw.gov.ptc.committee.dto.EndRequest;
 import rw.gov.ptc.committee.dto.NewPeriod;
@@ -22,12 +19,8 @@ import rw.gov.ptc.committee.entity.Committee;
 import rw.gov.ptc.committee.entity.CommitteePeriod;
 import rw.gov.ptc.committee.entity.Membership;
 import rw.gov.ptc.committee.entity.MembershipReplacement;
-import rw.gov.ptc.committee.entity.TrackedTask;
-import rw.gov.ptc.committee.enums.TaskStatus;
 import rw.gov.ptc.committee.repository.CommitteeRepository;
-import rw.gov.ptc.committee.repository.TrackedTaskRepository;
 import rw.gov.ptc.committee.service.CommitteeService;
-import rw.gov.ptc.common.Enums;
 import rw.gov.ptc.config.component.ConfigKeys;
 import rw.gov.ptc.config.service.ConfigService;
 import rw.gov.ptc.security.Access;
@@ -45,15 +38,12 @@ public class CommitteeController {
 
     private final CommitteeService service;
     private final CommitteeRepository committees;
-    private final TrackedTaskRepository tasks;
     private final ConfigService config;
     private final Access access;
 
-    public CommitteeController(CommitteeService service, CommitteeRepository committees, TrackedTaskRepository tasks,
-                               ConfigService config, Access access) {
+    public CommitteeController(CommitteeService service, CommitteeRepository committees, ConfigService config, Access access) {
         this.service = service;
         this.committees = committees;
-        this.tasks = tasks;
         this.config = config;
         this.access = access;
     }
@@ -172,22 +162,5 @@ public class CommitteeController {
     public List<MembershipReplacement> replacements(@PathVariable UUID id) {
         access.requireCanRead(id);
         return service.replacements(id);
-    }
-
-    @GetMapping("/tasks")
-    public List<TrackedTask> tasks(@RequestParam(required = false) String status) {
-        TaskStatus wanted = Enums.parse(TaskStatus.class, status);
-        List<TrackedTask> all = status == null ? tasks.findAllByOrderByCreatedAtDesc()
-                : wanted == null ? List.of() : tasks.findByStatusOrderByDueDateAsc(wanted);
-        if (access.canReadAllCommittees()) {
-            return all;
-        }
-        return all.stream().filter(t -> t.committeeId != null
-                && access.committeeRole(t.committeeId).map(CommitteeRole::isOfficer).orElse(false)).toList();
-    }
-
-    @PostMapping("/tasks/{id}/complete")
-    public TrackedTask complete(@PathVariable UUID id, @RequestBody CompleteTask req) {
-        return service.completeTask(id, req.reference(), req.note());
     }
 }

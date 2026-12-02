@@ -216,21 +216,6 @@ export interface Replacement {
   scope: 'SINGLE' | 'ALL';
   reason: string;
   performedAt: IsoInstant;
-  regulatorTaskId: Uuid | null;
-}
-export interface TrackedTask {
-  id: Uuid;
-  committeeId: Uuid | null;
-  kind: string;
-  title: string;
-  details: string | null;
-  dueDate: IsoDate | null;
-  status: 'OPEN' | 'DONE' | 'CANCELLED';
-  entityType: string | null;
-  entityId: Uuid | null;
-  doneAt: IsoInstant | null;
-  doneReference: string | null;
-  doneNote: string | null;
 }
 
 // ----------------------------------------------------------------- files

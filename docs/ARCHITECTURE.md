@@ -29,7 +29,7 @@ docs/       this file, API.md, OPERATIONS.md
 | `config`         | Effective-dated configuration (`ConfigService`, `ConfigSnapshot`, `ConfigKeys`). |
 | `calendar`       | Holidays and working-day arithmetic (`WorkingDayCalendar`). |
 | `institution`    | Institutions, users (profile read model), platform metrics. |
-| `committee`      | Committees, memberships, composition rules, replacements, tracked tasks. |
+| `committee`      | Committees, memberships, composition rules, replacements. |
 | `file`           | Files register, stage workflow, reassignments, officer assignment, table requests. |
 | `contract`       | Contract references and the contract timeline. |
 | `session`        | Sessions, agenda (scope enforced), attendance, apologies, quorum. |

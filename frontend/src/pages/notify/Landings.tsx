@@ -3,7 +3,7 @@ import { Link, useParams, useSearchParams } from 'react-router-dom';
 import { useQuery, useQueryClient } from '@tanstack/react-query';
 import { useTranslation } from 'react-i18next';
 import { CalendarClock, Clock, FileSignature, ScrollText, UserCheck } from 'lucide-react';
-import { contracts, dashboards, decisions, evaluation, files, minutes, sessions, tasks } from '@/api/endpoints';
+import { contracts, dashboards, decisions, evaluation, files, minutes, sessions } from '@/api/endpoints';
 import { useSession } from '@/hooks/useSession';
 import { Countdown, QueryState } from '@/components/app/common';
 import { Card, CardContent, CardHeader, CardTitle, CardDescription } from '@/components/ui/card';
@@ -12,7 +12,6 @@ import { Alert, AlertDescription } from '@/components/ui/alert';
 import { DeclarationPanel } from '@/components/domain/DeclarationPanel';
 import { ThresholdBox, VotingPanel } from '@/components/domain/VotingPanel';
 import { ApologyCard } from '@/pages/sessions/SessionPage';
-import { TaskCard } from '@/pages/committee/TasksPage';
 import { PendingCard } from '@/pages/cbm/CbmPendingPage';
 import { daysUntil, formatDate, formatInstant } from '@/lib/time';
 
@@ -186,19 +185,6 @@ export function MinutesLanding() {
         <Button asChild size="lg"><Link to="/sessions">{t('landing.minutes.read')}</Link></Button>
       )}
     </Landing>
-  );
-}
-
-export function TaskLanding() {
-  const { t } = useTranslation();
-  const { taskId = '' } = useParams();
-  const q = useQuery({ queryKey: ['tasks', 'all'], queryFn: () => tasks.list() });
-  const task = q.data?.find((x) => x.id === taskId);
-  return (
-    <div className="mx-auto grid max-w-lg gap-4">
-      <h1 className="text-xl font-bold">{t('landing.task.question')}</h1>
-      <QueryState query={q}>{() => (task ? <TaskCard task={task} /> : <Alert variant="info"><AlertDescription>{t('errors.not_found')}</AlertDescription></Alert>)}</QueryState>
-    </div>
   );
 }
 

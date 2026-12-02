@@ -68,7 +68,6 @@
     "sessions": "Inama",
     "settings": "Igenamiterere",
     "skipToContent": "Jya ku bikubiyemo",
-    "tasks": "Imirimo",
     "users": "Abakoresha",
     "guide": "Igitabo cy’imikoreshereze",
     "requestInbox": "Ubusabe",
@@ -522,8 +521,6 @@
     "regulatorAuthDate": "Itariki y'uruhushya",
     "regulatorAuthRef": "Nimero y'uruhushya rw'urwego rugenzura",
     "regulatorNotice": "Iyo abanyamuryango bose basimbuwe, urwego rugenzura rugomba kubimenyeshwa mu gihe cyagenwe. Hazakorwa umurimo ukurikiranwa.",
-    "regulatorTask": "Umurimo wo kumenyesha urwego rugenzura",
-    "regulatorTaskCreated": "Hakozwe umurimo wo kumenyesha urwego rugenzura (bigomba kuba byakozwe bitarenze {{due}}).",
     "replace": "Simbuza abanyamuryango",
     "replaceHelp": "Gusimbuza bisaba impamvu zifatika, kandi zirandikwa.",
     "replaceReason": "Impamvu zo gusimbuza",
@@ -589,27 +586,6 @@
     "title": "Imiterere ya komite",
     "warning": "Icyitonderwa",
     "carryOver": "Ingingo ya 5: abanyamuryango {{carried}} kuri {{max}} ntarengwa bakomeza bavuye muri manda ishize; nibura imyanya {{minNew}} ihabwa abanyamuryango bashya. Umunyamabanga, umunyamuryango uhoraho, ntabarirwamo."
-  },
-  "tasks": {
-    "completed": "Umurimo warangiye",
-    "doneAt": "Wakozwe ku wa {{at}} — nimero {{ref}}",
-    "due": "Bitarenze {{date}}",
-    "markDone": "Emeza ko byakozwe",
-    "reference": "Nimero",
-    "referenceHint": "Urugero nimero y'ibaruwa yoherejwe ku rwego rugenzura.",
-    "subtitle": "Inshingano z'ikigo zikurikiranwa, nko kumenyesha urwego rugenzura.",
-    "title": "Imirimo",
-    "status": {
-      "OPEN": "Irafunguye",
-      "DONE": "Yakozwe",
-      "CANCELLED": "Yahagaritswe"
-    },
-    "kind": {
-      "REGULATOR_NOTIFICATION": "Kumenyesha urwego rugenzura",
-      "REGULATOR_NOTIFICATION_REPLACEMENT": "Kumenyesha urwego rugenzura isimburwa ry'abanyamuryango bose",
-      "BID_VALIDITY_EXTENSION_REQUEST": "Kohereza ubusabe bwo kongera agaciro k'amapiganwa",
-      "TERM_RENEWAL": "Kongera manda cyangwa gusimbuza umunyamuryango"
-    }
   },
   "cbm": {
     "issuedAt": "cyatanzwe ku wa {{at}}",
@@ -1112,10 +1088,8 @@
     "myAttendance": "Ubwitabire bwanjye",
     "myFiles": "Dosiye zanjye",
     "mySessions": "Inama zanjye ziri imbere",
-    "myTasks": "Imirimo yanjye",
     "nearCeiling": "Amasezerano yegereje igisenge cy'amavugururwa",
     "noUpcoming": "Nta nama iri imbere.",
-    "openTasks": "Imirimo ifunguye",
     "overdueByStageType": "Dosiye zarengeje igihe ukurikije icyiciro n'ubwoko",
     "overdueFiles": "Dosiye zarengeje igihe",
     "pendingRecommendations": "Ibyifuzo bitegereje icyemezo",
@@ -1473,9 +1447,6 @@
       "question": "Uzitabira inama {{number}}?",
       "action": "Fungura inama"
     },
-    "task": {
-      "question": "Iyi nshingano yarangijwe?"
-    },
     "term": {
       "question": "Iyi manda muri komite irangira ryari?",
       "yours": "Umwanya wawe muri {{committee}} nk'{{role}}.",
@@ -1559,10 +1530,6 @@
     },
     "push": {
       "invalid_subscription": "Iyandikwa ry'ubutumwa bwihuse ntirikwiye."
-    },
-    "task": {
-      "not_open": "Uyu murimo ntukiri ufunguye.",
-      "reference_required": "Tanga nimero y'icyakozwe."
     },
     "table_request": {
       "decided": "Ubu busabe bwamaze gufatirwa icyemezo."

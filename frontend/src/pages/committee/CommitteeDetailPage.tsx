@@ -194,8 +194,8 @@ function ReplaceDialog({ c, active, open, onClose }: { c: CommitteeDetail; activ
   // The Secretary is permanent and stays when all other members are replaced.
   const outIds = scope === 'ALL' ? active.filter((m) => m.role !== 'SECRETARY').map((m) => m.membershipId) : outgoing;
   const replace = useMutate(() => committees.replace(c.id, { scope, reason, outgoingMembershipIds: outIds, appointments: appointments.filter((x) => x.userId) }), {
-    invalidate: [['committee', c.id], ['composition', c.id], ['tasks']],
-    onSuccess: (r) => { onClose(); if (r.regulatorTask) alert(t('committee.regulatorTaskCreated', { due: r.regulatorTask.dueDate ?? '' })); },
+    invalidate: [['committee', c.id], ['composition', c.id]],
+    onSuccess: () => onClose(),
     success: t('committee.replaced'),
   });
   return (
@@ -376,7 +376,6 @@ function Replacements({ committeeId }: { committeeId: string }) {
                 <li key={r.id} className="rounded-md border p-3">
                   <p className="font-medium">{t(`committee.scope.${r.scope}`)} · {formatInstant(r.performedAt, i18n.language)}</p>
                   <p>{r.reason}</p>
-                  {r.regulatorTaskId && <Link to={`/n/task/${r.regulatorTaskId}`} className="text-primary underline">{t('committee.regulatorTask')}</Link>}
                 </li>
               ))}
             </ul>

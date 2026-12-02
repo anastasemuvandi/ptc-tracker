@@ -6,7 +6,6 @@ import org.springframework.jdbc.core.JdbcTemplate;
 import org.springframework.stereotype.Service;
 import rw.gov.ptc.audit.service.AuditService;
 import rw.gov.ptc.calendar.service.WorkingDayCalendar;
-import rw.gov.ptc.common.Ids;
 import rw.gov.ptc.common.Time;
 import rw.gov.ptc.config.component.ConfigKeys;
 import rw.gov.ptc.config.dto.ConfigSnapshot;
@@ -71,7 +70,6 @@ public class ReminderScannerImpl implements ReminderScanner {
         escalatedAmendments(today, cfg);
         contracts(today, cfg);
         termExpiry(today, cfg);
-        tasks(today);
         upcomingSessions();
         pendingDeclarations();
         minutesAwaitingAcknowledgement(today);
@@ -125,12 +123,6 @@ public class ReminderScannerImpl implements ReminderScanner {
                 send(to, "BID_VALIDITY_REQUEST_OVERDUE", args, link, "proc_file", fileId, key + ":request-overdue");
             } else if (!today.isBefore(requestBy.minusDays(beforeRequest))) {
                 send(to, "BID_VALIDITY_REQUEST_DUE", args, link, "proc_file", fileId, key + ":request-due");
-            }
-            if (!today.isBefore(requestBy.minusDays(beforeRequest))) {
-                ensureTask((UUID) f.get("committee_id"), "BID_VALIDITY_EXTENSION_REQUEST",
-                        "Send bid validity extension request to the regulator — file " + f.get("file_number"),
-                        "Bids expire on " + iso(expiry) + "; the request must reach the regulator by " + iso(requestBy) + ".",
-                        requestBy, "proc_file", fileId, (UUID) f.get("procurement_officer_id"));
             }
         }
     }
@@ -239,26 +231,6 @@ public class ReminderScannerImpl implements ReminderScanner {
         }
     }
 
-    void tasks(LocalDate today) {
-        for (Map<String, Object> t : jdbc.queryForList("""
-                SELECT id, kind, title, due_date, assignee_id FROM tracked_task
-                 WHERE status = 'OPEN' AND due_date IS NOT NULL AND due_date <= ?
-                """, Date.valueOf(today.plusDays(3)))) {
-            UUID id = (UUID) t.get("id");
-            LocalDate due = ((Date) t.get("due_date")).toLocalDate();
-            Set<UUID> to = new LinkedHashSet<>();
-            if (t.get("assignee_id") != null) {
-                to.add((UUID) t.get("assignee_id"));
-            }
-            if (to.isEmpty() || ((String) t.get("kind")).startsWith("REGULATOR_NOTIFICATION")) {
-                to.addAll(cbms());
-            }
-            boolean overdue = today.isAfter(due);
-            send(to, overdue ? "TASK_OVERDUE" : "TASK_DUE", List.of((String) t.get("title"), iso(due)), "/n/task/" + id,
-                    "tracked_task", id, "task:" + id + ":" + due + (overdue ? ":overdue" : ":due"));
-        }
-    }
-
     // -------------------------------------------------------------- sessions
 
     void upcomingSessions() {
@@ -315,24 +287,6 @@ public class ReminderScannerImpl implements ReminderScanner {
     }
 
     // --------------------------------------------------------------- helpers
-
-    private void ensureTask(UUID committeeId, String kind, String title, String details, LocalDate due,
-                            String entityType, UUID entityId, UUID assignee) {
-        Integer existing = jdbc.queryForObject("""
-                SELECT count(*) FROM tracked_task WHERE kind = ? AND entity_id = ? AND due_date = ?
-                """, Integer.class, kind, entityId, Date.valueOf(due));
-        if (existing != null && existing > 0) {
-            return;
-        }
-        UUID id = Ids.newId();
-        jdbc.update("""
-                INSERT INTO tracked_task (id, institution_id, committee_id, kind, title, details, due_date,
-                                          entity_type, entity_id, assignee_id)
-                VALUES (?, app_current_institution(), ?, ?, ?, ?, ?, ?, ?, ?)
-                """, id, committeeId, kind, title, details, Date.valueOf(due), entityType, entityId, assignee);
-        audit.record("TASK_CREATED", "tracked_task", id, null,
-                Map.of("kind", kind, "title", title, "dueDate", due.toString(), "source", "reminder-engine"));
-    }
 
     private void send(Collection<UUID> users, String kind, List<String> args, String link, String entityType,
                       UUID entityId, String dedupeKey) {

@@ -25,7 +25,6 @@ const CbmDashboardPage = lazy(() => import('@/pages/dashboards/CbmDashboardPage'
 const ReportsPage = lazy(() => import('@/pages/dashboards/ReportsPage'), 'ReportsPage');
 const CommitteesPage = lazy(() => import('@/pages/committee/CommitteesPage'), 'CommitteesPage');
 const CommitteeDetailPage = lazy(() => import('@/pages/committee/CommitteeDetailPage'), 'CommitteeDetailPage');
-const TasksPage = lazy(() => import('@/pages/committee/TasksPage'), 'TasksPage');
 const FilesPage = lazy(() => import('@/pages/files/FilesPage'), 'FilesPage');
 const NewFilePage = lazy(() => import('@/pages/files/NewFilePage'), 'NewFilePage');
 const FileDetailPage = lazy(() => import('@/pages/files/FileDetailPage'), 'FileDetailPage');
@@ -57,7 +56,6 @@ const SessionLanding = lazy(() => import('@/pages/notify/Landings'), 'SessionLan
 const DeclarationLanding = lazy(() => import('@/pages/notify/Landings'), 'DeclarationLanding');
 const VoteLanding = lazy(() => import('@/pages/notify/Landings'), 'VoteLanding');
 const MinutesLanding = lazy(() => import('@/pages/notify/Landings'), 'MinutesLanding');
-const TaskLanding = lazy(() => import('@/pages/notify/Landings'), 'TaskLanding');
 const ContractLanding = lazy(() => import('@/pages/notify/Landings'), 'ContractLanding');
 const RecommendationLanding = lazy(() => import('@/pages/notify/Landings'), 'RecommendationLanding');
 
@@ -105,7 +103,6 @@ function AppRoutes() {
           <Route path="reports" element={<ReportsPage />} />
           <Route path="committees" element={<CommitteesPage />} />
           <Route path="committees/:id" element={<CommitteeDetailPage />} />
-          <Route path="tasks" element={<TasksPage />} />
           <Route path="files" element={<FilesPage />} />
           <Route path="files/new" element={<NewFilePage />} />
           <Route path="files/:id" element={<FileDetailPage />} />
@@ -137,7 +134,6 @@ function AppRoutes() {
           <Route path="n/declaration/:agendaItemId" element={<DeclarationLanding />} />
           <Route path="n/vote/:decisionId" element={<VoteLanding />} />
           <Route path="n/minutes/:minutesId" element={<MinutesLanding />} />
-          <Route path="n/task/:taskId" element={<TaskLanding />} />
           <Route path="n/contract/:contractId" element={<ContractLanding />} />
           <Route path="n/recommendation/:decisionId" element={<RecommendationLanding />} />
           <Route path="*" element={<Navigate to="/" replace />} />

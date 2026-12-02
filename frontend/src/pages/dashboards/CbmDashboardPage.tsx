@@ -42,10 +42,6 @@ export function CbmDashboardPage() {
               <CardContent><DataTable rows={d.workloadByCommittee as Row[]} columns={cols('committeeCode', 'itemType', 'openFiles')} /></CardContent>
             </Card>
             <Card>
-              <CardHeader><CardTitle>{t('dashboard.openTasks')}</CardTitle></CardHeader>
-              <CardContent><DataTable rows={d.openTasks as Row[]} columns={cols({ key: 'title', link: (r: Row) => `/n/task/${String(r.id)}` }, 'committeeCode', 'dueDate', 'overdue')} /></CardContent>
-            </Card>
-            <Card>
               <CardHeader><CardTitle>{t('dashboard.nearCeiling')}</CardTitle></CardHeader>
               <CardContent><DataTable rows={d.contractsNearCeiling as Row[]} columns={cols({ key: 'contractRef', link: (r: Row) => `/contracts/${String(r.id)}` }, 'withPendingPct', 'ceilingPct', 'level')} /></CardContent>
             </Card>

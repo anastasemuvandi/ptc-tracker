@@ -4,7 +4,7 @@ import { useTranslation } from 'react-i18next';
 import { useQuery } from '@tanstack/react-query';
 import {
   Bell, Building2, CalendarDays, ClipboardList, FileStack, Gauge, LayoutDashboard, LogOut, Menu, ScrollText,
-  Settings, ShieldCheck, SlidersHorizontal, Users, Landmark, BarChart3, ListChecks, FileSignature, BookOpen, Inbox, Send } from 'lucide-react';
+  Settings, ShieldCheck, SlidersHorizontal, Users, Landmark, BarChart3, FileSignature, BookOpen, Inbox, Send } from 'lucide-react';
 import { useSession } from '@/hooks/useSession';
 import { notifications } from '@/api/endpoints';
 import { Sheet, SheetContent, SheetTitle } from '@/components/ui/sheet';
@@ -50,9 +50,6 @@ function useNav(): NavItem[] {
   }
   if (isOfficerAnywhere) {
     items.push({ to: '/dashboard/chair', label: t('nav.chairDashboard'), icon: Gauge });
-  }
-  if (hasRole('CBM') || isOfficerAnywhere) {
-    items.push({ to: '/tasks', label: t('nav.tasks'), icon: ListChecks });
   }
   if (readsAll || isOfficerAnywhere) items.push({ to: '/reports', label: t('nav.reports'), icon: BarChart3 });
   if (hasRole('INSTITUTION_ADMIN')) {

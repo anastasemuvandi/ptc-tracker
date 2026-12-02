@@ -100,10 +100,8 @@ Request types come from `request.types` (default C, D, H). Numbers are `REQ-<yea
 | POST | `/api/committees/{id}/members/check` | dry-run of an appointment → composition result |
 | POST | `/api/committees/{id}/members` | CBM `{userId,role,termStart,termEnd?,appointmentRef?,renewMembershipId?}`; `termEnd` defaults to the end of the current period (renewal ends the old seat and starts the next consecutive term) → `{membership, warnings[]}`; 422 on `composition.*`, including `composition.seat_limit` `{user,committees,max}` when the person already sits on `committee.maxSeatsPerPerson` (default 1) other active committees |
 | POST | `/api/committees/{id}/members/{membershipId}/end` | `{reason}` |
-| POST | `/api/committees/{id}/replacements` | CBM `{scope:"SINGLE"\|"ALL", reason, outgoingMembershipIds[], appointments[{userId,role,termStart,termEnd?}]}` → `{replacement, regulatorTask?, period?}`; ALL replaces every member except the Secretary and opens a new period from today |
+| POST | `/api/committees/{id}/replacements` | CBM `{scope:"SINGLE"\|"ALL", reason, outgoingMembershipIds[], appointments[{userId,role,termStart,termEnd?}]}` → `{replacement, appointed[], period?, warnings[]}`; ALL replaces every member except the Secretary and opens a new period from today |
 | GET | `/api/committees/{id}/replacements` | history |
-| GET | `/api/tasks?status=OPEN` | tracked tasks (regulator notifications, validity extension requests …) |
-| POST | `/api/tasks/{id}/complete` | `{reference,note}` |
 
 Composition codes: `composition.cbm_cannot_be_member`,
 `composition.excluded_office`, `composition.procurement_officer_majority`,
@@ -273,5 +271,5 @@ Stage data keys containing score/price/amount/cost/points are refused (422
 Each reminder links to one screen that answers one question with one action:
 `/n/bid-validity/:fileId`, `/n/cure/:cureRequestId`, `/n/term/:membershipId`,
 `/n/session/:sessionId`, `/n/declaration/:agendaItemId`,
-`/n/vote/:decisionId`, `/n/minutes/:minutesId`, `/n/task/:taskId`,
+`/n/vote/:decisionId`, `/n/minutes/:minutesId`,
 `/n/contract/:contractId`, `/n/recommendation/:decisionId`.

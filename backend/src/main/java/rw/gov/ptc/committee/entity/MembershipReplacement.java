@@ -20,6 +20,4 @@ public class MembershipReplacement extends TenantEntity {
     @Column(columnDefinition = "uuid")
     public UUID performedBy;
     public Instant performedAt = Instant.now();
-    @Column(columnDefinition = "uuid")
-    public UUID regulatorTaskId;
 }

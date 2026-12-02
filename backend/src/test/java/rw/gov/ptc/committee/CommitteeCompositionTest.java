@@ -216,7 +216,7 @@ class CommitteeCompositionTest extends IntegrationTest {
     }
 
     @Test
-    void wholesaleReplacementCreatesRegulatorTask() throws Exception {
+    void wholesaleReplacementNeedsSoundReasons() throws Exception {
         UUID c = committee("PTC-A", Map.of());
         appoint(c, actors.user(inst, Set.of(), false, null), "CHAIRPERSON");
         appoint(c, actors.user(inst, Set.of(), true, null), "SECRETARY");
@@ -231,18 +231,10 @@ class CommitteeCompositionTest extends IntegrationTest {
                 "reason", "Audit report found the committee failed to meet for six months",
                 "appointments", List.of(Map.of("userId", newChair.userId, "role", "CHAIRPERSON"))),
                 "/api/committees/{id}/replacements", c)).andExpect(status().isOk()).andReturn());
-        JsonNode task = res.get("regulatorTask");
-        assertThat(task.get("kind").asText()).isEqualTo("REGULATOR_NOTIFICATION");
-        assertThat(task.get("dueDate").asText()).isEqualTo(Time.today().plusDays(7).toString());
+        assertThat(res.has("regulatorTask")).isFalse();
 
         JsonNode detail = actors.body(mvc.perform(actors.get_(cbm, "/api/committees/{id}", c)).andReturn());
         assertThat(detail.get("members")).hasSize(2);
-
-        // Completing the task requires the reference of the notification.
-        mvc.perform(actors.post_(cbm, Map.of(), "/api/tasks/{id}/complete", task.get("id").asText()))
-                .andExpect(status().isBadRequest());
-        mvc.perform(actors.post_(cbm, Map.of("reference", "Letter 2026/77"), "/api/tasks/{id}/complete", task.get("id").asText()))
-                .andExpect(status().isOk()).andExpect(jsonPath("$.status").value("DONE"));
     }
 
     @Test

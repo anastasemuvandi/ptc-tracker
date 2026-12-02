@@ -100,10 +100,6 @@ export function HomePage() {
                   <CardHeader><CardTitle>{t('dashboard.myAttendance')}</CardTitle></CardHeader>
                   <CardContent><DataTable rows={d.myAttendance as Row[]} columns={cols('committeeCode', 'sessionsHeld', 'present', 'absentWithPermission', 'onLeave', 'absentUnjustified', 'ratePct')} /></CardContent>
                 </Card>
-                <Card>
-                  <CardHeader><CardTitle>{t('dashboard.myTasks')}</CardTitle></CardHeader>
-                  <CardContent><DataTable rows={d.myTasks as Row[]} columns={cols({ key: 'title', link: (r: Row) => `/n/task/${String(r.id)}` }, 'dueDate')} /></CardContent>
-                </Card>
               </div>
             </>
           );

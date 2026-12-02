@@ -68,7 +68,6 @@
     "sessions": "Sessions",
     "settings": "Settings",
     "skipToContent": "Skip to content",
-    "tasks": "Tasks",
     "users": "Users",
     "guide": "User guide",
     "requestInbox": "Requests",
@@ -522,8 +521,6 @@
     "regulatorAuthDate": "Authorisation date",
     "regulatorAuthRef": "Regulator authorisation reference",
     "regulatorNotice": "When all members are replaced the regulator must be notified within the configured period. A tracked task will be created.",
-    "regulatorTask": "Regulator notification task",
-    "regulatorTaskCreated": "A task to notify the regulator has been created (due {{due}}).",
     "replace": "Replace members",
     "replaceHelp": "Replacement requires sound reasons, which are recorded.",
     "replaceReason": "Reasons for replacement",
@@ -589,27 +586,6 @@
     "title": "Composition",
     "warning": "Warning",
     "carryOver": "Article 5: {{carried}} of at most {{max}} members continue from the previous term; at least {{minNew}} seats go to new members. The Secretary, a permanent member, is not counted."
-  },
-  "tasks": {
-    "completed": "Task completed",
-    "doneAt": "Done on {{at}} — reference {{ref}}",
-    "due": "Due {{date}}",
-    "markDone": "Mark as done",
-    "reference": "Reference",
-    "referenceHint": "For example the letter reference sent to the regulator.",
-    "subtitle": "Obligations tracked for the institution, such as notifying the regulator.",
-    "title": "Tasks",
-    "status": {
-      "OPEN": "Open",
-      "DONE": "Done",
-      "CANCELLED": "Cancelled"
-    },
-    "kind": {
-      "REGULATOR_NOTIFICATION": "Notify the regulator",
-      "REGULATOR_NOTIFICATION_REPLACEMENT": "Notify the regulator of the replacement of all members",
-      "BID_VALIDITY_EXTENSION_REQUEST": "Send the bid validity extension request",
-      "TERM_RENEWAL": "Renew or replace a member"
-    }
   },
   "cbm": {
     "issuedAt": "issued {{at}}",
@@ -1112,10 +1088,8 @@
     "myAttendance": "My attendance",
     "myFiles": "My files",
     "mySessions": "My upcoming sessions",
-    "myTasks": "My tasks",
     "nearCeiling": "Contracts approaching the amendment ceiling",
     "noUpcoming": "No upcoming sessions.",
-    "openTasks": "Open tasks",
     "overdueByStageType": "Overdue files by stage and type",
     "overdueFiles": "Overdue files",
     "pendingRecommendations": "Recommendations awaiting decision",
@@ -1473,9 +1447,6 @@
       "question": "Will you attend session {{number}}?",
       "action": "Open the session"
     },
-    "task": {
-      "question": "Has this obligation been fulfilled?"
-    },
     "term": {
       "question": "When does this committee term end?",
       "yours": "Your seat on {{committee}} as {{role}}.",
@@ -1559,10 +1530,6 @@
     },
     "push": {
       "invalid_subscription": "Push subscription is invalid."
-    },
-    "task": {
-      "not_open": "This task is no longer open.",
-      "reference_required": "Give the reference of what was done."
     },
     "table_request": {
       "decided": "This request has already been decided."
