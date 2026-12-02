@@ -127,7 +127,7 @@ warnings `composition.below_size`, `composition.secretary_not_procurement_office
 | POST | `/api/files/{id}/officer` | CBM `{officerId,financialYear}` |
 | POST | `/api/files/{id}/table-requests` | member `{reason}` |
 | GET | `/api/committees/{id}/table-requests?status=` | |
-| POST | `/api/table-requests/{id}/decide` | Chairperson `{accept,note,sessionId?}` |
+| POST | `/api/table-requests/{id}/decide` | Chairperson, Vice-Chairperson or Secretary `{accept,note,sessionId?}` |
 | GET | `/api/workflow?type=A` | `{stages[], recommendationCodes[], checklist[]}` from config |
 
 ## Contracts
@@ -144,7 +144,7 @@ warnings `composition.below_size`, `composition.secretary_not_procurement_office
 |---|---|---|
 | GET | `/api/sessions?committeeId&from&to` | list with `sessionNumber,kind,scheduledAt,status,agendaCount` |
 | POST | `/api/sessions` | officer `{committeeId,kind,scheduledAt,location,shortNoticeReason?, items?:[{fileId,activities}], requests?:[{requestId,contractId?,activities}]}`: schedules the session with its first agenda in one transaction; `requests` are accepted as files of the committee. 422 `session.short_notice_reason_required` `{earliestWithoutShortNotice}`, and agenda, activity and request errors (nothing is kept) |
-| POST | `/api/sessions/series/preview` | Chairperson only `{committeeId, weekdays:["MONDAY"…], from, to, time:"HH:mm", location?}` (Kigali dates and time) → `{sessions:[instant], skipped:[date]}`; chosen dates that are not working days (holidays) are skipped; nothing is saved. 403 `committee.chairperson_required`; 400 `series.weekdays_required`, `series.invalid`, `series.invalid_range`; 422 `series.past`, `series.too_long` `{maxMonths}` (config `session.seriesMaxMonths`), `series.empty` |
+| POST | `/api/sessions/series/preview` | Chairperson or Secretary (not the Vice-Chairperson) `{committeeId, weekdays:["MONDAY"…], from, to, time:"HH:mm", location?}` (Kigali dates and time) → `{sessions:[instant], skipped:[date]}`; chosen dates that are not working days (holidays) are skipped; nothing is saved. 403 `committee.chairperson_required`; 400 `series.weekdays_required`, `series.invalid`, `series.invalid_range`; 422 `series.past`, `series.too_long` `{maxMonths}` (config `session.seriesMaxMonths`), `series.empty` |
 | POST | `/api/sessions/series` | same body `+ shortNoticeReason?` → `{sessions[], skipped[]}`: creates every ORDINARY session of the series, without agenda, all or nothing (errors as preview, and 422 `session.short_notice_reason_required` when the first ones fall inside the notice period) |
 | GET | `/api/sessions/activity-options?fileId` | officer of the file's committee `{allowed, outstanding}` (before a session exists) |
 | GET | `/api/sessions/{id}` | `{session, committee, agenda[] (each with activities[{id,activityCode,status,note,recordedAt,recordedByName,carriedFromId,carriedFromSession}]), members[], quorum, myRole, myApology}` |
@@ -177,7 +177,7 @@ warnings `composition.below_size`, `composition.secretary_not_procurement_office
 | POST | `/api/decisions/{id}/open-voting` | officer; 422 `decision.declarations_pending`, `decision.no_quorum` |
 | POST | `/api/decisions/{id}/votes` | **step-up**; `{choice:"FOR"\|"AGAINST"\|"ABSTAIN", dissentReason?}` (reason required unless FOR) |
 | POST | `/api/decisions/{id}/close-voting` | officer → `ADOPTED`/`NOT_ADOPTED` |
-| POST | `/api/decisions/{id}/issue` | Chairperson/Vice, **step-up** → `ISSUED` |
+| POST | `/api/decisions/{id}/issue` | Chairperson, Vice-Chairperson or Secretary, **step-up** → `ISSUED` |
 | POST | `/api/decisions/{id}/submit-to-cbm` | officer → file stage `SUBMITTED_TO_CBM` |
 | GET | `/api/cbm/pending` | CBM: issued recommendations awaiting response |
 | POST | `/api/decisions/{id}/cbm-response` | CBM `{response:"APPROVED"\|"RETURNED_FOR_CORRECTION"\|"OTHER", reasons}` |

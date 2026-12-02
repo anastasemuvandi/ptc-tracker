@@ -39,7 +39,7 @@ function CommitteeView({ c }: { c: CommitteeDetail }) {
   const { hasRole, committeeRole } = useSession();
   const isCbm = hasRole('CBM');
   const myRole = committeeRole(c.id);
-  const isChair = myRole === 'CHAIRPERSON' || myRole === 'VICE_CHAIRPERSON';
+  const isChair = myRole === 'CHAIRPERSON' || myRole === 'VICE_CHAIRPERSON' || myRole === 'SECRETARY';
   const composition = useQuery({ queryKey: ['composition', c.id], queryFn: () => committees.composition(c.id) });
   const [appointOpen, setAppointOpen] = React.useState(false);
   const [replaceOpen, setReplaceOpen] = React.useState(false);

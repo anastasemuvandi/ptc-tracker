@@ -57,7 +57,7 @@ A banner tells you when a new version of the app is available; choose *Reload* t
 
 ## Roles at a glance
 
-What you see in the menu depends on your role. You may hold different roles on different committees, for example Chairperson of one and Member of another.
+What you see in the menu depends on your role. A person sits on one committee only. The Secretary may do everything the Chairperson does.
 
 | Role | Main tasks | Two-step verification |
 | --- | --- | --- |
@@ -65,7 +65,7 @@ What you see in the menu depends on your role. You may hold different roles on d
 | Institution administrator | Invites users and sets their roles; institution settings, minutes template, rules and thresholds, own holidays, audit log | Mandatory |
 | Chief Budget Manager (CBM) | Creates committees, appoints and replaces members, reassigns files and assigns their procurement officer, responds to recommendations. Never a committee member, never votes | Mandatory |
 | Chairperson / Vice-Chairperson | Register files, run sessions, decide tabling requests, open voting, issue recommendations | Mandatory |
-| Secretary (procurement officer) | Registers files, schedules sessions, keeps attendance, records evaluation progress, drafts minutes | Mandatory |
+| Secretary (procurement officer) | Registers files, schedules sessions, keeps attendance, records evaluation progress, drafts minutes; may also do everything the Chairperson does | Mandatory |
 | Member | Declares interests, votes, records dissent, acknowledges minutes, asks for files to be tabled | Set by institution |
 | Read-only (internal audit) | Reads everything in the institution, including the audit log; cannot change anything | Optional |
 | Requester | An employee outside the committee who submits requests (contract amendment, extension, request for a recommendation) with supporting documents and follows their progress; sees nothing else | Optional |
@@ -165,7 +165,7 @@ A file moves through stages: received → scheduled → under review → recomme
 
 ![A file's path: received, scheduled, under review, recommendation issued, submitted to CBM; the CBM approves (closed) or returns it to the committee](/guide/00-file-flow.png)
 
-When a member asks for a file to be tabled, the Chairperson accepts or declines the request from the committee page.
+When a member asks for a file to be tabled, the Chairperson, Vice-Chairperson or Secretary accepts or declines the request from the committee page.
 
 ### Scheduling a session
 
@@ -203,7 +203,7 @@ Quorum is 3/5 of the committee's own size by default (3 of 5, or 5 of 7). Attend
 2. Draft the recommendation: choose the outcome from the list for that item type and write the recommendation text. For an award, add the recommended bidder reference and contract value.
 3. *Open voting.* This is only possible when quorum is met and every present member has declared. The required number of votes is shown: 3/5 of the members **present** by default, after removing members who declared an interest. For example, with 5 present and 1 interest declared, 4 may vote and 3 votes are required.
 4. Members vote. *Close voting*: the recommendation is **adopted** when the votes in favour reach the required number, otherwise **not adopted**.
-5. The Chairperson (or Vice-Chairperson) **issues** the adopted recommendation, confirming with a code from the authenticator app. Then *submit to CBM*.
+5. The Chairperson, Vice-Chairperson or Secretary **issues** the adopted recommendation, confirming with a code from the authenticator app. Then *submit to CBM*.
 
 ### Minutes
 
@@ -219,7 +219,7 @@ If you cannot attend, open the session (from **Sessions**, your dashboard or the
 
 ### Asking for a file to be tabled
 
-On a file's page choose *Request tabling* and give your reason. The Chairperson accepts or declines it.
+On a file's page choose *Request tabling* and give your reason. The Chairperson or Secretary accepts or declines it.
 
 ### Declaring a conflict of interest
 

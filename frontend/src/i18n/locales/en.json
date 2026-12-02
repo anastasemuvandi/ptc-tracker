@@ -1567,7 +1567,7 @@
       "decided": "This request has already been decided."
     },
     "committee": {
-      "chair_required": "Only the Chairperson (or Vice-Chairperson) may do this.",
+      "chair_required": "Only the Chairperson, Vice-Chairperson or Secretary may do this.",
       "inactive": "This committee is not active.",
       "invalid": "Give the committee a name and a start date.",
       "invalid_appointment": "The appointment is incomplete.",
@@ -1588,7 +1588,7 @@
       "period_future": "A new period cannot start in the future.",
       "name_taken": "Another committee of the institution is already named “{{name}}”.",
       "period_start_required": "Choose the date the new period starts.",
-      "chairperson_required": "Only the Chairperson may do this."
+      "chairperson_required": "Only the Chairperson or the Secretary may do this."
     },
     "composition": {
       "already_member": "This person already sits on this committee.",

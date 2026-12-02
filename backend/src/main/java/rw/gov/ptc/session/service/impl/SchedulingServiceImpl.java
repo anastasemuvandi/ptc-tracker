@@ -108,7 +108,7 @@ public class SchedulingServiceImpl implements SchedulingService {
         if (req.committeeId() == null) {
             throw ApiException.badRequest("session.committee_required", "Choose the committee");
         }
-        access.requireChairperson(req.committeeId());
+        access.requireChairpersonOrSecretary(req.committeeId());
         Set<DayOfWeek> days = EnumSet.noneOf(DayOfWeek.class);
         for (String d : req.weekdays() == null ? List.<String>of() : req.weekdays()) {
             DayOfWeek day = Enums.parse(DayOfWeek.class, d);

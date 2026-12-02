@@ -15,7 +15,7 @@ public interface SchedulingService {
 
     CommitteeSession schedule(SessionRequest req);
 
-    /** The ordinary sessions a series would create (Chairperson only); nothing is saved. */
+    /** The ordinary sessions a series would create (Chairperson or Secretary); nothing is saved. */
     SeriesPlan previewSeries(SeriesRequest req);
 
     /** Creates every ordinary session of the series, without agenda. All or nothing. */

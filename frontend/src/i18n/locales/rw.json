@@ -1567,7 +1567,7 @@
       "decided": "Ubu busabe bwamaze gufatirwa icyemezo."
     },
     "committee": {
-      "chair_required": "Perezida (cyangwa Visi Perezida) ni we wenyine ushobora gukora ibi.",
+      "chair_required": "Perezida, Visi-Perezida cyangwa Umunyamabanga ni bo bonyine bashobora gukora ibi.",
       "inactive": "Iyi komite ntikora.",
       "invalid": "Ha komite izina n'itariki itangiriraho.",
       "invalid_appointment": "Ishyirwaho ntiryuzuye.",
@@ -1588,7 +1588,7 @@
       "period_future": "Manda nshya ntishobora gutangira mu gihe kizaza.",
       "name_taken": "Indi komite y'ikigo isanzwe yitwa “{{name}}”.",
       "period_start_required": "Hitamo itariki manda nshya itangiriraho.",
-      "chairperson_required": "Perezida wenyine ni we ushobora gukora ibi."
+      "chairperson_required": "Perezida cyangwa Umunyamabanga ni bo bonyine bashobora gukora ibi."
     },
     "composition": {
       "already_member": "Uyu muntu asanzwe ari muri iyi komite.",

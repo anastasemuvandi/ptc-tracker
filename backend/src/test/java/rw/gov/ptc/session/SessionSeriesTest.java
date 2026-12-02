@@ -31,7 +31,7 @@ import static org.assertj.core.api.Assertions.assertThat;
 import static org.springframework.test.web.servlet.result.MockMvcResultMatchers.jsonPath;
 import static org.springframework.test.web.servlet.result.MockMvcResultMatchers.status;
 
-/** The Chairperson plans ordinary sessions as a series of weekdays over a date range; holidays are skipped. */
+/** The Chairperson (or the Secretary) plans ordinary sessions as a series of weekdays over a date range; holidays are skipped. */
 @AutoConfigureMockMvc
 class SessionSeriesTest extends IntegrationTest {
 
@@ -89,11 +89,10 @@ class SessionSeriesTest extends IntegrationTest {
                 inst, holiday);
         Map<String, Object> body = series(committee, from, to, List.of("MONDAY", "WEDNESDAY"));
 
-        // Only the Chairperson.
-        for (Actor other : List.of(vice, sec)) {
-            mvc.perform(actors.post_(other, body, "/api/sessions/series"))
-                    .andExpect(status().isForbidden()).andExpect(jsonPath("$.code").value("committee.chairperson_required"));
-        }
+        // The Chairperson or the Secretary, not the Vice-Chairperson.
+        mvc.perform(actors.post_(vice, body, "/api/sessions/series"))
+                .andExpect(status().isForbidden()).andExpect(jsonPath("$.code").value("committee.chairperson_required"));
+        call(actors.post_(sec, body, "/api/sessions/series/preview"));
 
         JsonNode preview = call(actors.post_(chair, body, "/api/sessions/series/preview"));
         List<String> skipped = new ArrayList<>();

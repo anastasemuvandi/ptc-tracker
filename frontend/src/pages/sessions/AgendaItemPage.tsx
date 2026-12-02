@@ -38,7 +38,7 @@ function ItemView({ detail, itemId }: { detail: SessionDetail; itemId: string })
   });
   if (!item) return <Alert variant="destructive"><AlertDescription>{t('errors.not_found')}</AlertDescription></Alert>;
   const isOfficer = !!detail.myRole && detail.myRole !== 'MEMBER';
-  const isChair = detail.myRole === 'CHAIRPERSON' || detail.myRole === 'VICE_CHAIRPERSON';
+  const isChair = detail.myRole === 'CHAIRPERSON' || detail.myRole === 'VICE_CHAIRPERSON' || detail.myRole === 'SECRETARY';
   const refresh = () => {
     void qc.invalidateQueries({ queryKey: ['decision', itemId] });
     void qc.invalidateQueries({ queryKey: ['session', detail.session.id] });

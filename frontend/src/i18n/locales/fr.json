@@ -1567,7 +1567,7 @@
       "decided": "Cette demande a déjà été tranchée."
     },
     "committee": {
-      "chair_required": "Seul le Président (ou le Vice-Président) peut faire cela.",
+      "chair_required": "Seuls le Président, le Vice-Président ou le Secrétaire peuvent effectuer cette action.",
       "inactive": "Ce comité n'est pas actif.",
       "invalid": "Donnez un nom et une date de début au comité.",
       "invalid_appointment": "La nomination est incomplète.",
@@ -1588,7 +1588,7 @@
       "period_future": "Une nouvelle période ne peut pas commencer dans le futur.",
       "name_taken": "Un autre comité de l'institution porte déjà le nom « {{name}} ».",
       "period_start_required": "Choisissez la date de début de la nouvelle période.",
-      "chairperson_required": "Seul le Président peut effectuer cette action."
+      "chairperson_required": "Seuls le Président ou le Secrétaire peuvent effectuer cette action."
     },
     "composition": {
       "already_member": "Cette personne siège déjà dans ce comité.",

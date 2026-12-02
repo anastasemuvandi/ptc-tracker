@@ -234,8 +234,9 @@ class SessionDecisionFlowTest extends IntegrationTest {
         assertThat(closed.get("votesFor").asInt()).isEqualTo(2);
         assertThat(closed.get("votesAgainst").asInt()).isEqualTo(1);
 
-        mvc.perform(actors.post_(sec, Map.of(), "/api/decisions/{id}/issue", decisionId)).andExpect(status().isForbidden());
-        call(actors.post_(chair, Map.of(), "/api/decisions/{id}/issue", decisionId));
+        // A member may not issue; the Secretary may, as the Chairperson does.
+        mvc.perform(actors.post_(m1, Map.of(), "/api/decisions/{id}/issue", decisionId)).andExpect(status().isForbidden());
+        call(actors.post_(sec, Map.of(), "/api/decisions/{id}/issue", decisionId));
         assertThat(call(actors.get_(sec, "/api/files/{id}", fileBId)).get("file").get("stage").asText())
                 .isEqualTo("RECOMMENDATION_ISSUED");
 

@@ -47,7 +47,8 @@ export function NewSessionPage() {
   const [series, setSeries] = React.useState<Series>({ weekdays: [], time: '', from: '', to: '' });
   // A person sits on one committee: sessions are scheduled for the committee where the user is an officer.
   const committee = officerOf.find((c) => c.committeeId === committeeId);
-  const isChair = committee?.role === 'CHAIRPERSON';
+  // The Secretary may do whatever the Chairperson does.
+  const isChair = committee?.role === 'CHAIRPERSON' || committee?.role === 'SECRETARY';
   const recurring = repeat && kind === 'ORDINARY' && isChair;
   const seriesBody: SeriesBody | null = recurring && series.weekdays.length > 0 && series.time && series.from && series.to
     ? { committeeId, ...series, location: location || undefined }
