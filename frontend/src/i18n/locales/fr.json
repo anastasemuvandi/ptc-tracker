@@ -1375,7 +1375,8 @@
       "request.maxDocuments": "Documents autorisés par demande",
       "request.maxDocumentBytes": "Taille maximale d'un document (octets)",
       "request.documentTypes": "Formats de documents acceptés",
-      "term.consecutiveShareBlocks": "Bloquer la reconduction au-delà de cette part"
+      "term.consecutiveShareBlocks": "Bloquer la reconduction au-delà de cette part",
+      "request.documentsOptionalTypes": "Types sans document justificatif requis"
     }
   },
   "audit": {
@@ -1965,7 +1966,8 @@
     "types": {
       "C": "Avenant au marché",
       "D": "Prorogation du marché",
-      "H": "Demande de recommandation"
+      "H": "Demande de recommandation",
+      "B": "Revue des TdR / du dossier d'appel d'offres"
     },
     "description": "Description",
     "descriptionHint": "Ce qui est demandé et pourquoi. Ne collez pas de prix ni de contenu d'offres.",
@@ -2022,6 +2024,7 @@
       "returnedHint": "Renvoyée : ouvrez-la, corrigez-la et soumettez-la de nouveau.",
       "draftHint": "Brouillon : joignez les documents et soumettez-la.",
       "awaitingCommittee": "En attente d'acceptation par le comité"
-    }
+    },
+    "documentsOptional": "Aucun document justificatif n'est requis pour ce type de demande ; vous pouvez tout de même joindre des documents internes."
   }
 }

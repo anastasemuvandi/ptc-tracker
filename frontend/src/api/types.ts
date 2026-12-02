@@ -844,6 +844,8 @@ export interface RequestDocumentRow {
 }
 export interface RequestDetail {
   id: Uuid;
+  /** False for types (ToR review) that may be submitted without supporting documents. */
+  documentsRequired: boolean;
   requestNumber: string;
   itemType: ItemType;
   title: string;

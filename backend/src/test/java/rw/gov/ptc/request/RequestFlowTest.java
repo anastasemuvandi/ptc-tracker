@@ -233,5 +233,14 @@ class RequestFlowTest extends IntegrationTest {
         assertThat(Owner.jdbc().queryForObject("SELECT status FROM app_user WHERE id = ?", String.class, other.userId))
                 .isEqualTo("DISABLED");
         mvc.perform(actors.get_(other, "/api/requests/mine")).andExpect(status().isUnauthorized());
+
+        // A ToR review (type B) needs no supporting document, and so no declaration.
+        JsonNode tor = call(actors.post_(requester, Map.of("itemType", "B", "title", "ToR for the feasibility study",
+                "description", "Review the terms of reference before publication"), "/api/requests"));
+        assertThat(call(actors.get_(requester, "/api/requests/{id}", tor.get("id").asText())).get("documentsRequired").asBoolean()).isFalse();
+        assertThat(call(actors.post_(requester, Map.of("declarationConfirmed", false), "/api/requests/{id}/submit",
+                tor.get("id").asText())).get("status").asText()).isEqualTo("SUBMITTED");
+        JsonNode torFile = call(actors.post_(sec, Map.of("committeeId", committee), "/api/requests/{id}/accept", tor.get("id").asText()));
+        assertThat(torFile.toString()).contains("ACCEPTED");
     }
 }

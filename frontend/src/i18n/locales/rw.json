@@ -1375,7 +1375,8 @@
       "request.maxDocuments": "Inyandiko zemewe kuri buri busabe",
       "request.maxDocumentBytes": "Ingano ntarengwa y'inyandiko (bytes)",
       "request.documentTypes": "Ubwoko bw'inyandiko bwemewe",
-      "term.consecutiveShareBlocks": "Hagarika gukomeza kurenze icyo gice"
+      "term.consecutiveShareBlocks": "Hagarika gukomeza kurenze icyo gice",
+      "request.documentsOptionalTypes": "Ubwoko budasaba inyandiko zishyigikira"
     }
   },
   "audit": {
@@ -1965,7 +1966,8 @@
     "types": {
       "C": "Guhindura amasezerano",
       "D": "Kongera igihe cy'amasezerano",
-      "H": "Gusaba icyemezo"
+      "H": "Gusaba icyemezo",
+      "B": "Isuzuma rya ToR / inyandiko z'ipiganwa"
     },
     "description": "Ibisobanuro",
     "descriptionHint": "Ibisabwa n'impamvu. Ntushyiremo ibiciro by'abapiganwa cyangwa ibikubiye mu mapiganwa.",
@@ -2022,6 +2024,7 @@
       "returnedHint": "Bwagusubijwe: bufungure, ubukosore hanyuma wongere ubwohereze.",
       "draftHint": "Umushinga: omekaho inyandiko hanyuma ubwohereze.",
       "awaitingCommittee": "Bitegereje ko komite ibwemera"
-    }
+    },
+    "documentsOptional": "Ubu bwoko bw'ubusabe ntibusaba inyandiko zishyigikira; ushobora ariko kongeraho inyandiko z'imbere mu kigo."
   }
 }

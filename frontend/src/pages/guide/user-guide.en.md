@@ -68,7 +68,7 @@ What you see in the menu depends on your role. A person sits on one committee on
 | Secretary (procurement officer) | Registers files, schedules sessions, keeps attendance, records evaluation progress, drafts minutes; may also do everything the Chairperson does | Mandatory |
 | Member | Declares interests, votes, records dissent, acknowledges minutes, asks for files to be tabled | Set by institution |
 | Read-only (internal audit) | Reads everything in the institution, including the audit log; cannot change anything | Optional |
-| Requester | An employee outside the committee who submits requests (contract amendment, extension, request for a recommendation) with supporting documents and follows their progress; sees nothing else | Optional |
+| Requester | An employee outside the committee who submits requests (ToR / tender document review, contract amendment, extension, request for a recommendation), with supporting documents where needed, and follows their progress; sees nothing else | Optional |
 
 ## Administrators
 
@@ -139,7 +139,7 @@ Your response is a separate, logged act. It never changes the committee's own de
 
 ## Requesters
 
-Under **My requests**, choose *New request*: the type (contract amendment, contract extension, or request for a recommendation), a title, a description of what is requested and why, and the contract reference as in Umucyo for amendments and extensions. *Save draft*, then attach the **supporting documents** (PDF, Word, Excel or images, up to 10 MB each). Attach internal documents only, such as memos, justifications and site reports: never bid documents, bidders' submissions or prices, which stay in Umucyo. Tick the declaration and *Submit to the committee*.
+Under **My requests**, choose *New request*: the type (ToR / tender document review, contract amendment, contract extension, or request for a recommendation), a title, a description of what is requested and why, and the contract reference as in Umucyo for amendments and extensions. *Save draft*, then attach the **supporting documents** (PDF, Word, Excel or images, up to 10 MB each). Attach internal documents only, such as memos, justifications and site reports: never bid documents, bidders' submissions or prices, which stay in Umucyo. Tick the declaration and *Submit to the committee*. A ToR / tender document review needs no supporting document; without attachments there is nothing to declare.
 
 The Chairperson, Vice-Chairperson or Secretary either accepts the request, which registers it as a file, or returns it with a reason. If it is returned, correct it and submit it again. Once accepted, the request shows the file number, its progress (received, scheduled, under review, recommendation issued, submitted to CBM, closed) and the session it is on. You receive a notification at each decision. You can withdraw a request until it is accepted.
 

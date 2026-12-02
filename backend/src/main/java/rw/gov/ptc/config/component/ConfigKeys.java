@@ -42,6 +42,7 @@ public final class ConfigKeys {
     // Requests from outside the committee
     public static final String REQUEST_TYPES = "request.types";
     public static final String REQUEST_MIN_DOCUMENTS = "request.minDocuments";
+    public static final String REQUEST_DOCUMENTS_OPTIONAL_TYPES = "request.documentsOptionalTypes";
     public static final String REQUEST_MAX_DOCUMENTS = "request.maxDocuments";
     public static final String REQUEST_MAX_DOCUMENT_BYTES = "request.maxDocumentBytes";
     public static final String REQUEST_DOCUMENT_TYPES = "request.documentTypes";

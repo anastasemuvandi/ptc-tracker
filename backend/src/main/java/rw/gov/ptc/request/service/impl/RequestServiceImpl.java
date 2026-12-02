@@ -182,9 +182,19 @@ public class RequestServiceImpl implements RequestService {
                  WHERE r.id = ?
                 """, id)));
         out.put("mine", r.requesterId.equals(access.userId()));
+        out.put("documentsRequired", documentsRequired(r.itemType));
         out.put("documents", documentRows(id));
         out.put("file", fileProgress(r));
         return out;
+    }
+
+    /** False for types (e.g. ToR review) that may be submitted without supporting documents. */
+    private boolean documentsRequired(String itemType) {
+        var cfg = config.snapshot();
+        if (!cfg.has(ConfigKeys.REQUEST_DOCUMENTS_OPTIONAL_TYPES)) {
+            return true;
+        }
+        return !cfg.getStrings(ConfigKeys.REQUEST_DOCUMENTS_OPTIONAL_TYPES).contains(itemType);
     }
 
     private List<Map<String, Object>> documentRows(UUID requestId) {
@@ -266,12 +276,14 @@ public class RequestServiceImpl implements RequestService {
     @Transactional
     public PtcRequest submit(UUID id, boolean declarationConfirmed) {
         PtcRequest r = editable(id);
-        if (!declarationConfirmed) {
+        long attached = documents.countByRequestId(r.id);
+        // The declaration covers attached documents; a request without any has nothing to declare.
+        if (attached > 0 && !declarationConfirmed) {
             throw ApiException.badRequest("request.declaration_required",
                     "Confirm that the documents contain no bid documents, bidder submissions or prices");
         }
-        int min = config.snapshot().getInt(ConfigKeys.REQUEST_MIN_DOCUMENTS);
-        if (documents.countByRequestId(r.id) < min) {
+        int min = documentsRequired(r.itemType) ? config.snapshot().getInt(ConfigKeys.REQUEST_MIN_DOCUMENTS) : 0;
+        if (attached < min) {
             throw ApiException.rule("request.documents_required", "Attach the supporting documents before submitting",
                     Map.of("min", min));
         }

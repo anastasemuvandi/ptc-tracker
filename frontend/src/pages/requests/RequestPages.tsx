@@ -105,7 +105,7 @@ function RequestForm({ initial, onSave, saving, submitLabel }: {
     <form className="grid gap-4 sm:grid-cols-2" onSubmit={(e) => { e.preventDefault(); onSave(f); }}>
       <Field id="rq-type" label={t('requests.type')} hint={t(`requests.typeHelp.${f.itemType}`, { defaultValue: '' })} required className="sm:col-span-2">
         <SimpleSelect id="rq-type" value={f.itemType} onChange={(v) => set('itemType', v as ItemType)}
-          options={(types.length ? types : ['C', 'D', 'H'] as ItemType[]).map((x) => ({ value: x, label: t(`requests.types.${x}`, { defaultValue: t(`itemType.${x}`) }) }))} />
+          options={(types.length ? types : ['B', 'C', 'D', 'H'] as ItemType[]).map((x) => ({ value: x, label: t(`requests.types.${x}`, { defaultValue: t(`itemType.${x}`) }) }))} />
       </Field>
       <Field id="rq-title" label={t('requests.titleLabel')} required className="sm:col-span-2">
         <Input id="rq-title" value={f.title} onChange={(e) => set('title', e.target.value)} />
@@ -302,15 +302,20 @@ function SubmitCard({ r }: { r: RequestDetail }) {
     <Card className="border-primary">
       <CardHeader><CardTitle>{r.status === 'RETURNED' ? t('requests.resubmit') : t('requests.submit')}</CardTitle></CardHeader>
       <CardContent className="grid gap-3">
-        <div className="flex items-start gap-2">
-          <Checkbox id="rq-declare" checked={declared} onCheckedChange={(v) => setDeclared(v === true)} />
-          <Label htmlFor="rq-declare" className="font-normal leading-snug">{t('requests.declaration')}</Label>
-        </div>
+        {/* The declaration covers attached documents; a ToR review may be sent without any. */}
+        {r.documents.length > 0 && (
+          <div className="flex items-start gap-2">
+            <Checkbox id="rq-declare" checked={declared} onCheckedChange={(v) => setDeclared(v === true)} />
+            <Label htmlFor="rq-declare" className="font-normal leading-snug">{t('requests.declaration')}</Label>
+          </div>
+        )}
+        {r.documents.length === 0 && !r.documentsRequired && <p className="text-sm text-muted-foreground">{t('requests.documentsOptional')}</p>}
         <div>
-          <Button disabled={!declared || submit.isPending || r.documents.length === 0} onClick={() => submit.mutate(undefined)}>
+          <Button disabled={(r.documents.length > 0 && !declared) || submit.isPending || (r.documentsRequired && r.documents.length === 0)}
+            onClick={() => submit.mutate(undefined)}>
             {r.status === 'RETURNED' ? t('requests.resubmit') : t('requests.submit')}
           </Button>
-          {r.documents.length === 0 && <p className="mt-1 text-xs text-muted-foreground">{t('requests.attachFirst')}</p>}
+          {r.documentsRequired && r.documents.length === 0 && <p className="mt-1 text-xs text-muted-foreground">{t('requests.attachFirst')}</p>}
         </div>
       </CardContent>
     </Card>

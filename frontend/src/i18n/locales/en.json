@@ -1375,7 +1375,8 @@
       "request.maxDocuments": "Documents allowed per request",
       "request.maxDocumentBytes": "Largest document (bytes)",
       "request.documentTypes": "Accepted document formats",
-      "term.consecutiveShareBlocks": "Block carrying over more than that share"
+      "term.consecutiveShareBlocks": "Block carrying over more than that share",
+      "request.documentsOptionalTypes": "Types that need no supporting document"
     }
   },
   "audit": {
@@ -1965,7 +1966,8 @@
     "types": {
       "C": "Contract amendment",
       "D": "Contract extension",
-      "H": "Request for a recommendation"
+      "H": "Request for a recommendation",
+      "B": "ToR / tender document review"
     },
     "description": "Description",
     "descriptionHint": "What is requested and why. Do not paste bidders' prices or bid content.",
@@ -2022,6 +2024,7 @@
       "returnedHint": "Returned to you: open it, correct it and submit it again.",
       "draftHint": "Draft: attach the documents and submit it.",
       "awaitingCommittee": "Waiting for the committee to accept it"
-    }
+    },
+    "documentsOptional": "No supporting document is needed for this type of request; you may still attach internal documents."
   }
 }

@@ -75,12 +75,12 @@ Request types come from `request.types` (default C, D, H). Numbers are `REQ-<yea
 |---|---|---|
 | GET | `/api/requests/mine` | requester's own `[{id,requestNumber,itemType,title,status,contractRef,tenderRef,submittedAt,decidedAt,createdAt,requesterName,documentCount,fileNumber,fileStage,nextSessionNumber,nextSessionAt}]` |
 | GET | `/api/requests/inbox?status` | officers of any committee and readers of all committees; never drafts |
-| POST | `/api/requests` | REQUESTER `{itemType,title,description,contractRef?,tenderRef?}` → DRAFT; C/D need `contractRef`. 400 `request.invalid_type`, `request.invalid`, `request.contract_ref_required`; 403 `request.access_ended` |
+| POST | `/api/requests` | REQUESTER `{itemType,title,description,contractRef?,tenderRef?}` → DRAFT; types from `request.types` (default B, C, D, H); C/D need `contractRef`. 400 `request.invalid_type`, `request.invalid`, `request.contract_ref_required`; 403 `request.access_ended` |
 | GET | `/api/requests/{id}` | requester, or a reviewer once submitted: request + `documents[]` + `file{id,fileNumber,stage,committeeCode,nextSession}` |
 | PUT | `/api/requests/{id}` | requester, DRAFT/RETURNED; 422 `request.not_editable` |
 | POST | `/api/requests/{id}/documents` | multipart `file`; requester, DRAFT/RETURNED; formats `request.documentTypes` (content checked against the declared type), size `request.maxDocumentBytes`, count `request.maxDocuments`. 422 `request.document_type`, `request.document_too_large`, `request.too_many_documents` |
 | GET · DELETE | `/api/requests/{id}/documents/{docId}` | download (requester or reviewer) · remove (requester, DRAFT/RETURNED) |
-| POST | `/api/requests/{id}/submit` | `{declarationConfirmed:true}` (no bid documents, bidder submissions or prices); needs `request.minDocuments`. Notifies committee officers |
+| POST | `/api/requests/{id}/submit` | `{declarationConfirmed:true}` (no bid documents, bidder submissions or prices; required only when documents are attached); needs `request.minDocuments`, except for types in `request.documentsOptionalTypes` (default B, ToR / tender document review). The request detail carries `documentsRequired`. Notifies committee officers |
 | POST | `/api/requests/{id}/withdraw` | requester, before acceptance |
 | POST | `/api/requests/{id}/accept` | officer of `committeeId` `{committeeId, contractId?, procurementOfficerId?, targetDate?, title?}` → registers the file (H: referral = request number and description) and notifies the requester |
 | POST | `/api/requests/{id}/schedule` | officer of the session's committee `{sessionId, contractId?, procurementOfficerId?, activities?}`: accepts the request as a file of that committee and puts it on the session agenda in one transaction (agenda and activity errors as for `POST /api/sessions/{id}/agenda`; nothing is kept if either step fails) |
