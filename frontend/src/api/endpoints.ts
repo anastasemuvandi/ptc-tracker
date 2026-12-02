@@ -226,6 +226,8 @@ export const sessions = {
     requests?: { requestId: T.Uuid; contractId?: T.Uuid; activities: string[] }[];
   }, opts?: RequestOptions) =>
     api.post<T.SessionRow>('/api/sessions', body, opts),
+  previewSeries: (body: T.SeriesBody) => api.post<T.SeriesPlan>('/api/sessions/series/preview', body),
+  createSeries: (body: T.SeriesBody, opts?: RequestOptions) => api.post<T.SeriesResult>('/api/sessions/series', body, opts),
   get: (id: T.Uuid) => api.get<T.SessionDetail>(`/api/sessions/${id}`),
   update: (id: T.Uuid, body: Record<string, unknown>) => api.put<T.SessionRow>(`/api/sessions/${id}`, body),
   setStatus: (id: T.Uuid, status: string) => api.post<T.SessionRow>(`/api/sessions/${id}/status`, { status }),

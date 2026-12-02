@@ -304,7 +304,31 @@
     "agendaToScheduleHelp": "Choisissez ce que la séance examinera : des dossiers du comité (activité normale) ou des demandes soumises au comité. Les demandes sont acceptées comme dossiers de ce comité. Vous pourrez encore ajouter des points depuis la page de la séance.",
     "agendaSummary": "À l'ordre du jour : {{files}} dossier(s) et {{requests}} demande(s).",
     "agendaIncomplete": "Chaque point choisi exige au moins une activité, et les avenants et prorogations leur marché.",
-    "noOpenFiles": "Le comité n'a aucun dossier ouvert."
+    "noOpenFiles": "Le comité n'a aucun dossier ouvert.",
+    "series": {
+      "mode": "Programmation",
+      "once": "Une séance",
+      "recurring": "Récurrente (hebdomadaire)",
+      "weekdays": "Jours de la semaine",
+      "time": "Heure de chaque séance",
+      "from": "Répéter à partir du",
+      "to": "Répéter jusqu'au",
+      "submit": "Programmer la série",
+      "previewTitle": "Séances à créer",
+      "previewHelp": "Chaque jour choisi de la période devient une séance ordinaire planifiée. Les jours fériés nationaux et de l'institution sont ignorés. Les ordres du jour s'ajoutent ensuite sur la page de chaque séance.",
+      "fillIn": "Choisissez les jours, l'heure et la période pour voir les séances.",
+      "count_one": "{{count}} séance sera programmée :",
+      "count_other": "{{count}} séances seront programmées :",
+      "skippedTitle_one": "{{count}} date ignorée (jour férié)",
+      "skippedTitle_other": "{{count}} dates ignorées (jours fériés)",
+      "day": {
+        "MONDAY": "Lundi",
+        "TUESDAY": "Mardi",
+        "WEDNESDAY": "Mercredi",
+        "THURSDAY": "Jeudi",
+        "FRIDAY": "Vendredi"
+      }
+    }
   },
   "agenda": {
     "adminKindLabel": "Point administratif",
@@ -1561,7 +1585,8 @@
       "period_overlap": "Une nouvelle période doit commencer après la période en cours.",
       "period_future": "Une nouvelle période ne peut pas commencer dans le futur.",
       "name_taken": "Un autre comité de l'institution porte déjà le nom « {{name}} ».",
-      "period_start_required": "Choisissez la date de début de la nouvelle période."
+      "period_start_required": "Choisissez la date de début de la nouvelle période.",
+      "chairperson_required": "Seul le Président peut effectuer cette action."
     },
     "composition": {
       "already_member": "Cette personne siège déjà dans ce comité.",
@@ -1862,6 +1887,14 @@
     },
     "platform": {
       "not_institution_admin": "Seule la vérification en deux étapes d'un administrateur d'institution peut être réinitialisée ici."
+    },
+    "series": {
+      "weekdays_required": "Choisissez au moins un jour de la semaine.",
+      "invalid": "Choisissez l'heure ainsi que la première et la dernière date.",
+      "invalid_range": "La dernière date ne peut pas précéder la première.",
+      "past": "La série ne peut pas commencer dans le passé.",
+      "too_long": "Une série peut couvrir au plus {{maxMonths}} mois.",
+      "empty": "Aucun jour ouvrable ne correspond aux jours choisis sur cette période."
     }
   },
   "guide": {

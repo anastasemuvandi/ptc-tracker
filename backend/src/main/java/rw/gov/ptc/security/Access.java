@@ -60,6 +60,14 @@ public class Access {
                         "Only the Chairperson (or Vice-Chairperson) may do this"));
     }
 
+    /** The Chairperson alone, not the Vice-Chairperson. */
+    public void requireChairperson(UUID committeeId) {
+        committeeRole(committeeId)
+                .filter(r -> r == CommitteeRole.CHAIRPERSON)
+                .orElseThrow(() -> ApiException.forbidden("committee.chairperson_required",
+                        "Only the Chairperson may do this"));
+    }
+
     public CommitteeRole requireMember(UUID committeeId) {
         return committeeRole(committeeId).orElseThrow(() -> ApiException.forbidden("committee.member_required",
                 "Only members of this committee may do this"));

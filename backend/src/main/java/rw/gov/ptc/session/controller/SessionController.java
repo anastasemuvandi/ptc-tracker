@@ -20,6 +20,9 @@ import rw.gov.ptc.session.dto.AddItem;
 import rw.gov.ptc.session.dto.ApologyRequest;
 import rw.gov.ptc.session.dto.Mark;
 import rw.gov.ptc.session.dto.Quorum;
+import rw.gov.ptc.session.dto.SeriesPlan;
+import rw.gov.ptc.session.dto.SeriesRequest;
+import rw.gov.ptc.session.dto.SeriesResult;
 import rw.gov.ptc.session.dto.SessionRequest;
 import rw.gov.ptc.session.dto.StatusRequest;
 import rw.gov.ptc.session.entity.AbsenceApology;
@@ -65,6 +68,16 @@ public class SessionController {
     @PostMapping
     public CommitteeSession create(@RequestBody SessionRequest req) {
         return scheduling.schedule(req);
+    }
+
+    @PostMapping("/series/preview")
+    public SeriesPlan previewSeries(@RequestBody SeriesRequest req) {
+        return scheduling.previewSeries(req);
+    }
+
+    @PostMapping("/series")
+    public SeriesResult scheduleSeries(@RequestBody SeriesRequest req) {
+        return scheduling.scheduleSeries(req);
     }
 
     @GetMapping("/{id}")

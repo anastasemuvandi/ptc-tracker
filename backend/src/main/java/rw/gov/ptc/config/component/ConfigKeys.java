@@ -26,6 +26,7 @@ public final class ConfigKeys {
     // Sessions, quorum, voting
     public static final String NOTICE_ORDINARY_WORKING_DAYS = "session.noticeOrdinaryWorkingDays";
     public static final String NOTICE_EXTRAORDINARY_HOURS = "session.noticeExtraordinaryHours";
+    public static final String SESSION_SERIES_MAX_MONTHS = "session.seriesMaxMonths";
     public static final String QUORUM_RULE = "quorum.rule";
     public static final String VOTING_RULE = "voting.rule";
 

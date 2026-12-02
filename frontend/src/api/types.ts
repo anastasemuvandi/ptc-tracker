@@ -380,6 +380,25 @@ export interface SessionRow {
   shortNoticeReason?: string | null;
   version?: number;
 }
+/** A series of ordinary sessions: the chosen weekdays at one Kigali time, from one date to another. */
+export interface SeriesBody {
+  committeeId: Uuid;
+  weekdays: string[];
+  from: string;
+  to: string;
+  time: string;
+  location?: string;
+  shortNoticeReason?: string;
+}
+export interface SeriesPlan {
+  sessions: IsoInstant[];
+  /** Chosen dates that are not working days (holidays). */
+  skipped: string[];
+}
+export interface SeriesResult {
+  sessions: SessionRow[];
+  skipped: string[];
+}
 export interface AgendaItem {
   id: Uuid;
   position: number;

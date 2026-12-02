@@ -3,7 +3,7 @@ import { Link, useNavigate } from 'react-router-dom';
 import { useQuery } from '@tanstack/react-query';
 import { useTranslation } from 'react-i18next';
 import { contracts, files, requests, sessions } from '@/api/endpoints';
-import type { RequestRow } from '@/api/types';
+import type { RequestRow, SeriesBody } from '@/api/types';
 import { ApiError } from '@/api/errors';
 import { newIdempotencyKey } from '@/api/client';
 import { useSession } from '@/hooks/useSession';
@@ -22,9 +22,12 @@ import { Checkbox } from '@/components/ui/checkbox';
 import { Label } from '@/components/ui/label';
 import { Alert, AlertDescription, AlertTitle } from '@/components/ui/alert';
 import { Tabs, TabsContent, TabsList, TabsTrigger } from '@/components/ui/tabs';
-import { formatInstant, kigaliLocalToIso } from '@/lib/time';
+import { formatDate, formatInstant, kigaliLocalToIso, todayKigali } from '@/lib/time';
 
 type PlannedRequest = { contractId: string; activities: string[] };
+type Series = { weekdays: string[]; time: string; from: string; to: string };
+
+const WEEKDAYS = ['MONDAY', 'TUESDAY', 'WEDNESDAY', 'THURSDAY', 'FRIDAY'];
 
 export function NewSessionPage() {
   const { t, i18n } = useTranslation();
@@ -39,6 +42,14 @@ export function NewSessionPage() {
   const [shortNotice, setShortNotice] = React.useState<{ earliest?: string } | null>(null);
   const [reason, setReason] = React.useState('');
   const [error, setError] = React.useState<string | null>(null);
+  // Ordinary sessions only: the Chairperson may plan a weekly series instead of one session.
+  const [repeat, setRepeat] = React.useState(false);
+  const [series, setSeries] = React.useState<Series>({ weekdays: [], time: '', from: '', to: '' });
+  const isChair = officerOf.find((c) => c.committeeId === committeeId)?.role === 'CHAIRPERSON';
+  const recurring = repeat && kind === 'ORDINARY' && isChair;
+  const seriesBody: SeriesBody | null = recurring && series.weekdays.length > 0 && series.time && series.from && series.to
+    ? { committeeId, ...series, location: location || undefined }
+    : null;
   const [busy, setBusy] = React.useState(false);
   // The first agenda, chosen while scheduling: files of the committee, or submitted requests.
   const [source, setSource] = React.useState<'normal' | 'request'>('normal');
@@ -59,6 +70,12 @@ export function NewSessionPage() {
     setBusy(true);
     setError(null);
     try {
+      if (recurring) {
+        if (!seriesBody) return;
+        await sessions.createSeries({ ...seriesBody, shortNoticeReason: shortNotice ? reason : undefined }, { idempotencyKey: key.current });
+        navigate('/sessions');
+        return;
+      }
       const s = await sessions.create(
         {
           committeeId, kind, scheduledAt: kigaliLocalToIso(when), location, shortNoticeReason: shortNotice ? reason : undefined,
@@ -99,15 +116,30 @@ export function NewSessionPage() {
               <SimpleSelect id="kind" value={kind} onChange={(v) => { setKind(v); setShortNotice(null); }}
                 options={['ORDINARY', 'EXTRAORDINARY'].map((k) => ({ value: k, label: t(`sessions.kind.${k}`) }))} />
             </Field>
-            <Field id="when" label={t('sessions.when')} hint={t('time.kigaliNote')} required>
-              <Input id="when" type="datetime-local" value={when} onChange={(e) => { setWhen(e.target.value); setShortNotice(null); }} required />
-            </Field>
+            {kind === 'ORDINARY' && isChair && (
+              <Field id="repeat" label={t('sessions.series.mode')}>
+                <Tabs value={repeat ? 'series' : 'once'} onValueChange={(v) => { setRepeat(v === 'series'); setShortNotice(null); }}>
+                  <TabsList id="repeat" className="grid w-full grid-cols-2">
+                    <TabsTrigger value="once">{t('sessions.series.once')}</TabsTrigger>
+                    <TabsTrigger value="series">{t('sessions.series.recurring')}</TabsTrigger>
+                  </TabsList>
+                </Tabs>
+              </Field>
+            )}
+            {recurring ? (
+              <SeriesFields value={series} onChange={(v) => { setSeries(v); setShortNotice(null); }} />
+            ) : (
+              <Field id="when" label={t('sessions.when')} hint={t('time.kigaliNote')} required>
+                <Input id="when" type="datetime-local" value={when} onChange={(e) => { setWhen(e.target.value); setShortNotice(null); }} required />
+              </Field>
+            )}
             <Field id="location" label={t('sessions.location')}>
               <Input id="location" value={location} onChange={(e) => setLocation(e.target.value)} />
             </Field>
           </CardContent>
         </Card>
 
+        {recurring ? <SeriesPreview body={seriesBody} /> : (
         <Card>
           <CardHeader>
             <CardTitle>{t('sessions.agendaToSchedule')}</CardTitle>
@@ -136,6 +168,7 @@ export function NewSessionPage() {
             <p className="mt-3 text-sm font-medium">{t('sessions.agendaSummary', { files: itemIds.length, requests: requestIds.length })}</p>
           </CardContent>
         </Card>
+        )}
 
         {shortNotice && (
           <Alert variant="warning">
@@ -150,11 +183,89 @@ export function NewSessionPage() {
         )}
         {error && <p className="text-sm text-destructive" role="alert">{error}</p>}
         <div>
-          <Button type="submit" disabled={busy || !when || incomplete}>{shortNotice ? t('sessions.scheduleShortNotice') : t('sessions.schedule')}</Button>
-          {incomplete && <p className="mt-1 text-xs text-muted-foreground">{t('sessions.agendaIncomplete')}</p>}
+          {recurring ? (
+            <Button type="submit" disabled={busy || !seriesBody}>{shortNotice ? t('sessions.scheduleShortNotice') : t('sessions.series.submit')}</Button>
+          ) : (
+            <Button type="submit" disabled={busy || !when || incomplete}>{shortNotice ? t('sessions.scheduleShortNotice') : t('sessions.schedule')}</Button>
+          )}
+          {!recurring && incomplete && <p className="mt-1 text-xs text-muted-foreground">{t('sessions.agendaIncomplete')}</p>}
         </div>
       </form>
     </div>
+  );
+}
+
+/** Days of the week, time and date range of a series of ordinary sessions. */
+function SeriesFields({ value, onChange }: { value: Series; onChange: (v: Series) => void }) {
+  const { t } = useTranslation();
+  const toggle = (day: string, on: boolean) =>
+    onChange({ ...value, weekdays: on ? WEEKDAYS.filter((d) => d === day || value.weekdays.includes(d)) : value.weekdays.filter((d) => d !== day) });
+  return (
+    <>
+      <fieldset className="grid gap-2">
+        <legend className="mb-1 text-sm font-medium">{t('sessions.series.weekdays')} <span className="text-destructive">*</span></legend>
+        <div className="flex flex-wrap gap-4">
+          {WEEKDAYS.map((d) => (
+            <div key={d} className="flex items-center gap-2">
+              <Checkbox id={`wd-${d}`} checked={value.weekdays.includes(d)} onCheckedChange={(v) => toggle(d, v === true)} />
+              <Label htmlFor={`wd-${d}`} className="font-normal">{t(`sessions.series.day.${d}`)}</Label>
+            </div>
+          ))}
+        </div>
+      </fieldset>
+      <Field id="series-time" label={t('sessions.series.time')} hint={t('time.kigaliNote')} required>
+        <Input id="series-time" type="time" value={value.time} onChange={(e) => onChange({ ...value, time: e.target.value })} required />
+      </Field>
+      <div className="grid gap-4 sm:grid-cols-2">
+        <Field id="series-from" label={t('sessions.series.from')} required>
+          <Input id="series-from" type="date" min={todayKigali()} value={value.from}
+            onChange={(e) => onChange({ ...value, from: e.target.value })} required />
+        </Field>
+        <Field id="series-to" label={t('sessions.series.to')} required>
+          <Input id="series-to" type="date" min={value.from || todayKigali()} value={value.to}
+            onChange={(e) => onChange({ ...value, to: e.target.value })} required />
+        </Field>
+      </div>
+    </>
+  );
+}
+
+/** What the series would create, checked by the server (holidays skipped, range rules). */
+function SeriesPreview({ body }: { body: SeriesBody | null }) {
+  const { t, i18n } = useTranslation();
+  const errorText = useErrorText();
+  const q = useQuery({
+    queryKey: ['sessions', 'series-preview', body],
+    queryFn: () => sessions.previewSeries(body!),
+    enabled: !!body,
+    retry: false,
+  });
+  return (
+    <Card>
+      <CardHeader>
+        <CardTitle>{t('sessions.series.previewTitle')}</CardTitle>
+        <p className="text-sm text-muted-foreground">{t('sessions.series.previewHelp')}</p>
+      </CardHeader>
+      <CardContent className="grid gap-3 text-sm">
+        {!body && <p className="text-muted-foreground">{t('sessions.series.fillIn')}</p>}
+        {body && q.isLoading && <p className="text-muted-foreground">{t('common.loading')}</p>}
+        {body && q.error && <p className="text-destructive" role="alert">{errorText(q.error)}</p>}
+        {body && q.data && (
+          <>
+            <p className="font-medium">{t('sessions.series.count', { count: q.data.sessions.length })}</p>
+            <ul className="grid max-h-64 gap-1 overflow-y-auto rounded-md border p-2 sm:grid-cols-2">
+              {q.data.sessions.map((at) => <li key={at}>{formatInstant(at, i18n.language)}</li>)}
+            </ul>
+            {q.data.skipped.length > 0 && (
+              <Alert variant="warning">
+                <AlertTitle>{t('sessions.series.skippedTitle', { count: q.data.skipped.length })}</AlertTitle>
+                <AlertDescription>{q.data.skipped.map((d) => formatDate(d, i18n.language)).join(', ')}</AlertDescription>
+              </Alert>
+            )}
+          </>
+        )}
+      </CardContent>
+    </Card>
   );
 }
 

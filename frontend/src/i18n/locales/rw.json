@@ -304,7 +304,31 @@
     "agendaToScheduleHelp": "Hitamo ibizigwa muri iyi nama: dosiye za komite (igikorwa gisanzwe) cyangwa ubusabe bwoherejwe kuri komite. Ubusabe bwemerwa nka dosiye z'iyi komite. Ushobora kongeraho ingingo nyuma ku ipaji y'inama.",
     "agendaSummary": "Ku murongo w'ibyigwa: dosiye {{files}} n'ubusabe {{requests}}.",
     "agendaIncomplete": "Buri ngingo yahiswemo isaba nibura igikorwa kimwe, kandi guhindura no kongera igihe bisaba amasezerano yabyo.",
-    "noOpenFiles": "Komite nta dosiye ifunguye ifite."
+    "noOpenFiles": "Komite nta dosiye ifunguye ifite.",
+    "series": {
+      "mode": "Igenamigambi",
+      "once": "Inama imwe",
+      "recurring": "Isubirwamo (buri cyumweru)",
+      "weekdays": "Iminsi y'icyumweru",
+      "time": "Isaha ya buri nama",
+      "from": "Gusubiramo guhera",
+      "to": "Gusubiramo kugeza",
+      "submit": "Gutegura uruhererekane rw'inama",
+      "previewTitle": "Inama zizategurwa",
+      "previewHelp": "Buri munsi wahiswemo muri icyo gihe uba inama isanzwe iteganyijwe. Iminsi y'ikiruhuko rusange n'iy'ikigo irasimbukwa. Ingingo z'inama zongerwa nyuma ku rupapuro rwa buri nama.",
+      "fillIn": "Hitamo iminsi, isaha n'igihe kugira ngo urebe inama.",
+      "count_one": "Inama {{count}} izategurwa:",
+      "count_other": "Inama {{count}} zizategurwa:",
+      "skippedTitle_one": "Itariki {{count}} yasimbutswe (umunsi w'ikiruhuko)",
+      "skippedTitle_other": "Amatariki {{count}} yasimbutswe (iminsi y'ikiruhuko)",
+      "day": {
+        "MONDAY": "Kuwa mbere",
+        "TUESDAY": "Kuwa kabiri",
+        "WEDNESDAY": "Kuwa gatatu",
+        "THURSDAY": "Kuwa kane",
+        "FRIDAY": "Kuwa gatanu"
+      }
+    }
   },
   "agenda": {
     "adminKindLabel": "Ingingo y'imbere",
@@ -1561,7 +1585,8 @@
       "period_overlap": "Manda nshya igomba gutangira nyuma y'iriho.",
       "period_future": "Manda nshya ntishobora gutangira mu gihe kizaza.",
       "name_taken": "Indi komite y'ikigo isanzwe yitwa “{{name}}”.",
-      "period_start_required": "Hitamo itariki manda nshya itangiriraho."
+      "period_start_required": "Hitamo itariki manda nshya itangiriraho.",
+      "chairperson_required": "Perezida wenyine ni we ushobora gukora ibi."
     },
     "composition": {
       "already_member": "Uyu muntu asanzwe ari muri iyi komite.",
@@ -1862,6 +1887,14 @@
     },
     "platform": {
       "not_institution_admin": "Hano hashobora gusubirwamo gusa kwemeza mu byiciro bibiri k'umuyobozi w'ikigo."
+    },
+    "series": {
+      "weekdays_required": "Hitamo nibura umunsi umwe w'icyumweru.",
+      "invalid": "Hitamo isaha, itariki ya mbere n'iya nyuma.",
+      "invalid_range": "Itariki ya nyuma ntishobora kubanziriza iya mbere.",
+      "past": "Uruhererekane ntirushobora gutangirira mu bihe byashize.",
+      "too_long": "Uruhererekane rushobora kumara amezi {{maxMonths}} gusa.",
+      "empty": "Nta munsi w'akazi uhuye n'iminsi wahisemo muri icyo gihe."
     }
   },
   "guide": {

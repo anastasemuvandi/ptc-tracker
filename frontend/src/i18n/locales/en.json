@@ -304,7 +304,31 @@
     "agendaToScheduleHelp": "Choose what this session will take up: files of the committee (normal activity) or requests submitted to the committee. Requests are accepted as files of this committee. You can still add items later on the session page.",
     "agendaSummary": "On the agenda: {{files}} file(s) and {{requests}} request(s).",
     "agendaIncomplete": "Each chosen item needs at least one activity, and amendments and extensions need their contract.",
-    "noOpenFiles": "The committee has no open file."
+    "noOpenFiles": "The committee has no open file.",
+    "series": {
+      "mode": "Scheduling",
+      "once": "One session",
+      "recurring": "Recurring (weekly)",
+      "weekdays": "Days of the week",
+      "time": "Time of each session",
+      "from": "Repeat from",
+      "to": "Repeat until",
+      "submit": "Schedule the series",
+      "previewTitle": "Sessions to be created",
+      "previewHelp": "Every chosen weekday in the period becomes a planned ordinary session. Public and institution holidays are skipped. Agendas are added later on each session's page.",
+      "fillIn": "Choose the days, the time and the period to see the sessions.",
+      "count_one": "{{count}} session will be scheduled:",
+      "count_other": "{{count}} sessions will be scheduled:",
+      "skippedTitle_one": "{{count}} date skipped (holiday)",
+      "skippedTitle_other": "{{count}} dates skipped (holidays)",
+      "day": {
+        "MONDAY": "Monday",
+        "TUESDAY": "Tuesday",
+        "WEDNESDAY": "Wednesday",
+        "THURSDAY": "Thursday",
+        "FRIDAY": "Friday"
+      }
+    }
   },
   "agenda": {
     "adminKindLabel": "Administrative item",
@@ -1561,7 +1585,8 @@
       "period_overlap": "A new period must start after the current one.",
       "period_future": "A new period cannot start in the future.",
       "name_taken": "Another committee of the institution is already named “{{name}}”.",
-      "period_start_required": "Choose the date the new period starts."
+      "period_start_required": "Choose the date the new period starts.",
+      "chairperson_required": "Only the Chairperson may do this."
     },
     "composition": {
       "already_member": "This person already sits on this committee.",
@@ -1862,6 +1887,14 @@
     },
     "platform": {
       "not_institution_admin": "Only an institution administrator's two-step verification can be reset here."
+    },
+    "series": {
+      "weekdays_required": "Choose at least one day of the week.",
+      "invalid": "Choose the time and the first and last dates.",
+      "invalid_range": "The last date must not be before the first.",
+      "past": "The series cannot start in the past.",
+      "too_long": "A series may cover at most {{maxMonths}} months.",
+      "empty": "No working day matches the chosen days in this period."
     }
   },
   "guide": {
