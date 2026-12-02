@@ -45,7 +45,8 @@
       "REJECTED": "Rejeté",
       "RECOMMENDED": "Recommandé",
       "WITHDRAWN": "Retiré"
-    }
+    },
+    "forCommittee": "Comité : {{committee}}"
   },
   "nav": {
     "audit": "Journal d'audit",
@@ -486,7 +487,8 @@
     "title": "Registre des dossiers",
     "titleCol": "Intitulé",
     "toCommittee": "Nouveau comité",
-    "type": "Type de point"
+    "type": "Type de point",
+    "onlyOfficers": "Seuls le Président, le Vice-Président ou le Secrétaire d'un comité peuvent enregistrer des dossiers."
   },
   "committee": {
     "accept": "Accepter",
@@ -1605,7 +1607,8 @@
       "size_exceeded": "Le comité dépasserait sa taille.",
       "term_limit_reached": "{{user}} exercerait son {{term}}e mandat consécutif ; le mandat n'est renouvelable qu'une fois (article 5).",
       "unknown_user": "Personne inconnue.",
-      "user_inactive": "Ce compte n'est pas actif."
+      "user_inactive": "Ce compte n'est pas actif.",
+      "seat_limit": "{{user}} siège déjà au comité {{committees}}. Une personne ne peut siéger qu'à {{max}} comité(s)."
     },
     "session": {
       "closed": "Cette séance est close.",

@@ -45,7 +45,8 @@
       "REJECTED": "Byanzwe",
       "RECOMMENDED": "Byasabwe",
       "WITHDRAWN": "Byakuweho"
-    }
+    },
+    "forCommittee": "Komite: {{committee}}"
   },
   "nav": {
     "audit": "Igitabo cy'igenzura",
@@ -486,7 +487,8 @@
     "title": "Igitabo cya dosiye",
     "titleCol": "Umutwe",
     "toCommittee": "Komite nshya",
-    "type": "Ubwoko bw'ingingo"
+    "type": "Ubwoko bw'ingingo",
+    "onlyOfficers": "Perezida, Visi-Perezida cyangwa Umunyamabanga wa komite ni bo bonyine bandika amadosiye."
   },
   "committee": {
     "accept": "Emera",
@@ -1605,7 +1607,8 @@
       "size_exceeded": "Komite yarenga ingano yayo.",
       "term_limit_reached": "{{user}} yaba akora manda ya {{term}} ikurikiranye; manda yongerwa rimwe gusa (ingingo ya 5).",
       "unknown_user": "Umuntu utazwi.",
-      "user_inactive": "Iyi konti ntikora."
+      "user_inactive": "Iyi konti ntikora.",
+      "seat_limit": "{{user}} asanzwe ari muri komite {{committees}}. Umuntu ashobora kuba muri komite {{max}} gusa."
     },
     "session": {
       "closed": "Iyi nama yasojwe.",

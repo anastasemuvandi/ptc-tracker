@@ -45,7 +45,8 @@
       "REJECTED": "Rejected",
       "RECOMMENDED": "Recommended",
       "WITHDRAWN": "Withdrawn"
-    }
+    },
+    "forCommittee": "Committee: {{committee}}"
   },
   "nav": {
     "audit": "Audit log",
@@ -486,7 +487,8 @@
     "title": "Files register",
     "titleCol": "Title",
     "toCommittee": "New committee",
-    "type": "Item type"
+    "type": "Item type",
+    "onlyOfficers": "Only the Chairperson, Vice-Chairperson or Secretary of a committee can register files."
   },
   "committee": {
     "accept": "Accept",
@@ -1605,7 +1607,8 @@
       "size_exceeded": "The committee would exceed its size.",
       "term_limit_reached": "{{user}} would serve consecutive term {{term}}; a term is renewable only once (Article 5).",
       "unknown_user": "Unknown person.",
-      "user_inactive": "This account is not active."
+      "user_inactive": "This account is not active.",
+      "seat_limit": "{{user}} already sits on {{committees}}. A person may sit on only {{max}} committee(s)."
     },
     "session": {
       "closed": "This session is closed.",

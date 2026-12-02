@@ -159,7 +159,7 @@ Only the three officers can create or change sessions. Ordinary members can read
 
 ![The files register with its filters; overdue files are flagged in red](/guide/04-files.png)
 
-To register a file choose *New file*: committee, item type (A–H), title, tender reference, procurement type and method, procurement officer and date received. Contract amendments (C), extensions (D) and framework evaluations (G) must point to a contract, so the CBM must first register it under **Contracts** with its Umucyo reference, value and currency, completion date and performance security. Referred matters (H) need the referral reference and reason. The target date is filled in from the configured working days for the type; you can change it.
+To register a file choose *New file*. The file goes to your own committee (a person sits on one committee only), so you give the item type (A–H), title, tender reference, procurement type and method, procurement officer and date received. Contract amendments (C), extensions (D) and framework evaluations (G) must point to a contract, so the CBM must first register it under **Contracts** with its Umucyo reference, value and currency, completion date and performance security. Referred matters (H) need the referral reference and reason. The target date is filled in from the configured working days for the type; you can change it.
 
 A file moves through stages: received → scheduled → under review → recommendation issued → submitted to CBM → closed, or returned for correction. Adding it to a session agenda moves it to *scheduled*; issuing a recommendation and the CBM's response move it on automatically.
 

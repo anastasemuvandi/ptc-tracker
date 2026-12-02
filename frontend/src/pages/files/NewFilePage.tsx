@@ -2,7 +2,7 @@ import * as React from 'react';
 import { useNavigate, useSearchParams } from 'react-router-dom';
 import { useQuery } from '@tanstack/react-query';
 import { useTranslation } from 'react-i18next';
-import { files, committees, identity, contracts } from '@/api/endpoints';
+import { files, identity, contracts } from '@/api/endpoints';
 import type { ItemType, NewFile, ProcurementType } from '@/api/types';
 import { useMutate } from '@/hooks/useMutate';
 import { useSession } from '@/hooks/useSession';
@@ -24,12 +24,13 @@ export function NewFilePage() {
   const navigate = useNavigate();
   const [params] = useSearchParams();
   const presetType = params.get('type');
-  const { committeeRole } = useSession();
-  const cs = useQuery({ queryKey: ['committees'], queryFn: committees.list });
+  const { me } = useSession();
+  // A person sits on one committee: the file goes to the committee where the user is an officer.
+  const mine = (me?.committees ?? []).filter((c) => c.role !== 'MEMBER');
   const users = useQuery({ queryKey: ['users'], queryFn: identity.users });
   const cts = useQuery({ queryKey: ['contracts'], queryFn: contracts.list });
   const [f, setF] = React.useState<NewFile>({
-    committeeId: params.get('committeeId') ?? '',
+    committeeId: mine.find((c) => c.committeeId === params.get('committeeId'))?.committeeId ?? mine[0]?.committeeId ?? '',
     itemType: TYPES.includes(presetType as ItemType) ? (presetType as ItemType) : 'A',
     title: '', dateReceived: todayKigali() });
   const set = <K extends keyof NewFile>(k: K, v: NewFile[K]) => setF((s) => ({ ...s, [k]: v }));
@@ -37,17 +38,26 @@ export function NewFilePage() {
   const needsContract = ['C', 'D', 'G'].includes(f.itemType);
   const create = useMutate(() => files.create(clean(f)), { onSuccess: (d) => navigate(`/files/${d.id}`), success: t('files.created') });
 
+  if (mine.length === 0) {
+    return <Alert variant="warning"><AlertDescription>{t('files.onlyOfficers')}</AlertDescription></Alert>;
+  }
+  const committee = mine.find((c) => c.committeeId === f.committeeId);
+
   return (
     <div className="max-w-3xl">
       <PageHeader title={t('files.new')} subtitle={t('files.newHelp')} />
+      {committee && <p className="mb-3 text-sm">{t('common.forCommittee', { committee: `${committee.code} — ${committee.name}` })}</p>}
       <Alert variant="info" className="mb-4"><AlertDescription>{t('app.scopeNotice')}</AlertDescription></Alert>
       <Card>
         <CardContent className="pt-5">
           <form className="grid gap-4 sm:grid-cols-2" onSubmit={(e) => { e.preventDefault(); create.mutate(undefined); }}>
-            <Field id="committee" label={t('common.committee')} required>
-              <SimpleSelect id="committee" value={f.committeeId} onChange={(v) => set('committeeId', v)} placeholder={t('common.choose')}
-                options={(cs.data ?? []).filter((c) => c.status === 'ACTIVE' && (committeeRole(c.id) ?? 'MEMBER') !== 'MEMBER').map((c) => ({ value: c.id, label: `${c.code} — ${c.name}` }))} />
-            </Field>
+            {mine.length > 1 && (
+              // Only seats appointed before the one-committee rule can leave someone on two committees.
+              <Field id="committee" label={t('common.committee')} required>
+                <SimpleSelect id="committee" value={f.committeeId} onChange={(v) => set('committeeId', v)}
+                  options={mine.map((c) => ({ value: c.committeeId, label: `${c.code} — ${c.name}` }))} />
+              </Field>
+            )}
             <Field id="type" label={t('files.type')} hint={t(`itemTypeHelp.${f.itemType}`)} required>
               <SimpleSelect id="type" value={f.itemType}
                 onChange={(v) => setF((s) => ({ ...s, itemType: v as ItemType, contractId: ['C', 'D', 'G'].includes(v) ? s.contractId : undefined }))}

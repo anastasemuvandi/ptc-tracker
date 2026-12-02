@@ -14,6 +14,7 @@ public final class ConfigKeys {
     public static final String COMMITTEE_MINIMUM_SIZE = "committee.minimumSize";
     public static final String COMMITTEE_PERIOD_MONTHS = "committee.periodMonths";
     public static final String EXCLUDED_OFFICES = "composition.excludedOffices";
+    public static final String MAX_SEATS_PER_PERSON = "committee.maxSeatsPerPerson";
     public static final String BLOCK_PO_MAJORITY = "composition.blockProcurementOfficerMajority";
     public static final String TERM_LENGTH_MONTHS = "term.lengthMonths";
     public static final String TERM_MAX_RENEWALS = "term.maxRenewals";

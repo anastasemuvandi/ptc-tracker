@@ -122,6 +122,17 @@ public class CompositionRules {
                             name + " holds an office (" + u.officeHolderCode() + ") excluded from committee membership",
                             Map.of("user", name, "office", u.officeHolderCode())));
                 }
+                // A person sits on a limited number of committees (one by default).
+                if (config.has(ConfigKeys.MAX_SEATS_PER_PERSON)) {
+                    int max = config.getInt(ConfigKeys.MAX_SEATS_PER_PERSON);
+                    List<String> elsewhere = otherCommittees(s.userId(), committee.id);
+                    if (elsewhere.size() >= max) {
+                        issues.add(error("composition.seat_limit",
+                                name + " already sits on " + String.join(", ", elsewhere) + "; a person may sit on at most "
+                                        + max + " committee(s)",
+                                Map.of("user", name, "committees", String.join(", ", elsewhere), "max", max)));
+                    }
+                }
                 if (!"ACTIVE".equals(u.status()) && !"INVITED".equals(u.status())) {
                     issues.add(error("composition.user_inactive", name + " is not an active user", Map.of("user", name)));
                 }
@@ -208,6 +219,15 @@ public class CompositionRules {
             }
         }
         return 1;
+    }
+
+    /** Names of the other active committees where the user holds an active seat. */
+    private List<String> otherCommittees(UUID userId, UUID committeeId) {
+        return jdbc.queryForList("""
+                SELECT DISTINCT c.name FROM committee_membership m JOIN committee c ON c.id = m.committee_id
+                 WHERE m.user_id = ? AND m.status = 'ACTIVE' AND c.status = 'ACTIVE' AND c.id <> ?
+                 ORDER BY c.name
+                """, String.class, userId, committeeId);
     }
 
     private static Issue error(String code, String message, Map<String, Object> params) {

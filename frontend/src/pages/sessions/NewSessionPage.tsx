@@ -45,7 +45,9 @@ export function NewSessionPage() {
   // Ordinary sessions only: the Chairperson may plan a weekly series instead of one session.
   const [repeat, setRepeat] = React.useState(false);
   const [series, setSeries] = React.useState<Series>({ weekdays: [], time: '', from: '', to: '' });
-  const isChair = officerOf.find((c) => c.committeeId === committeeId)?.role === 'CHAIRPERSON';
+  // A person sits on one committee: sessions are scheduled for the committee where the user is an officer.
+  const committee = officerOf.find((c) => c.committeeId === committeeId);
+  const isChair = committee?.role === 'CHAIRPERSON';
   const recurring = repeat && kind === 'ORDINARY' && isChair;
   const seriesBody: SeriesBody | null = recurring && series.weekdays.length > 0 && series.time && series.from && series.to
     ? { committeeId, ...series, location: location || undefined }
@@ -105,13 +107,17 @@ export function NewSessionPage() {
   return (
     <div className="max-w-3xl">
       <PageHeader title={t('sessions.schedule')} subtitle={t('sessions.scheduleHelp')} />
+      {committee && <p className="mb-3 text-sm">{t('common.forCommittee', { committee: `${committee.code} — ${committee.name}` })}</p>}
       <form onSubmit={submit} className="grid gap-4">
         <Card>
           <CardContent className="grid gap-4 pt-5">
-            <Field id="committee" label={t('common.committee')} required>
-              <SimpleSelect id="committee" value={committeeId} onChange={(v) => { setCommitteeId(v); setItems({}); }}
-                options={officerOf.map((c) => ({ value: c.committeeId, label: `${c.code} — ${c.name}` }))} />
-            </Field>
+            {officerOf.length > 1 && (
+              // Only seats appointed before the one-committee rule can leave someone on two committees.
+              <Field id="committee" label={t('common.committee')} required>
+                <SimpleSelect id="committee" value={committeeId} onChange={(v) => { setCommitteeId(v); setItems({}); }}
+                  options={officerOf.map((c) => ({ value: c.committeeId, label: `${c.code} — ${c.name}` }))} />
+              </Field>
+            )}
             <Field id="kind" label={t('sessions.kindLabel')} required>
               <SimpleSelect id="kind" value={kind} onChange={(v) => { setKind(v); setShortNotice(null); }}
                 options={['ORDINARY', 'EXTRAORDINARY'].map((k) => ({ value: k, label: t(`sessions.kind.${k}`) }))} />

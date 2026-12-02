@@ -154,6 +154,17 @@ class CommitteeCompositionTest extends IntegrationTest {
     }
 
     @Test
+    void aPersonSitsOnOneCommitteeOnly() throws Exception {
+        UUID a = committee("PTC-A", Map.of());
+        UUID b = committee("PTC-B", Map.of());
+        Actor person = actors.user(inst, Set.of(), false, null);
+        assertThat(appoint(a, person, "MEMBER").getResponse().getStatus()).isEqualTo(200);
+        MvcResult r = appoint(b, person, "CHAIRPERSON");
+        assertThat(r.getResponse().getStatus()).isEqualTo(422);
+        assertThat(actors.body(r).get("code").asText()).isEqualTo("composition.seat_limit");
+    }
+
+    @Test
     void cbmAndExcludedOfficesAreBarred() throws Exception {
         UUID c = committee("PTC-A", Map.of());
         MvcResult r = appoint(c, cbm, "MEMBER");
