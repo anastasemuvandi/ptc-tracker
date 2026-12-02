@@ -1027,7 +1027,10 @@
       "COMPLETED": "Completed",
       "TERMINATED": "Terminated",
       "CANCELLED": "Cancelled"
-    }
+    },
+    "endDate": "Contract end date",
+    "extendedFrom": "Extended from {{date}} by approved extensions",
+    "remaining": "Remaining until the end date"
   },
   "minutes": {
     "ackExplain": "Confirm that you have read these minutes and that they reflect the session.",

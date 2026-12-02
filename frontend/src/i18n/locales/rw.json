@@ -1027,7 +1027,10 @@
       "COMPLETED": "Yarangiye",
       "TERMINATED": "Yahagaritswe",
       "CANCELLED": "Yaseshwe"
-    }
+    },
+    "endDate": "Itariki amasezerano arangiriraho",
+    "extendedFrom": "Yongerewe igihe kuva ku wa {{date}} hakurikijwe iyongerwa ryemejwe",
+    "remaining": "Igihe gisigaye kugeza ku itariki y'iherezo"
   },
   "minutes": {
     "ackExplain": "Emeza ko wasomye iyi nyandikomvugo kandi ko igaragaza uko inama yagenze.",

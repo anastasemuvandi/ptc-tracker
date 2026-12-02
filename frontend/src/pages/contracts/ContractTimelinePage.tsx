@@ -2,17 +2,21 @@ import { Link, useParams } from 'react-router-dom';
 import { useQuery } from '@tanstack/react-query';
 import { useTranslation } from 'react-i18next';
 import { contracts } from '@/api/endpoints';
-import { KeyValue, PageHeader, QueryState, StatusBadge } from '@/components/app/common';
+import { Countdown, KeyValue, PageHeader, QueryState, StatusBadge } from '@/components/app/common';
 import { Card, CardContent, CardHeader, CardTitle } from '@/components/ui/card';
 import { Badge } from '@/components/ui/badge';
 import { Table, TableBody, TableCell, TableHead, TableHeader, TableRow } from '@/components/ui/table';
-import { formatDate, formatMoney, formatPct } from '@/lib/time';
+import { daysUntil, formatDate, formatMoney, formatPct } from '@/lib/time';
+import { useConfig } from '@/lib/config';
 import { cn } from '@/lib/utils';
 
 export function ContractTimelinePage() {
   const { id = '' } = useParams();
   const { t, i18n } = useTranslation();
   const q = useQuery({ queryKey: ['contract-timeline', id], queryFn: () => contracts.timeline(id) });
+  const cfg = useConfig();
+  // Warn from the same lead time as the contract completion reminder.
+  const warnAt = Number(cfg.data?.values['contract.completionAlertDays'] ?? 30);
   return (
     <QueryState query={q}>
       {(tl) => {
@@ -24,6 +28,23 @@ export function ContractTimelinePage() {
         return (
           <div className="grid gap-4">
             <PageHeader title={`${c.contractRef} — ${c.title}`} subtitle={t('contracts.timelineSubtitle')} />
+            {/* The end date is the current completion date, after any approved extension. */}
+            {tl.currentCompletionDate && (
+              <Card>
+                <CardContent className="flex flex-wrap items-center gap-4 pt-5">
+                  <div className="grid gap-0.5">
+                    <span className="text-sm text-muted-foreground">{t('contracts.endDate')}</span>
+                    <span className="text-2xl font-extrabold">{formatDate(tl.currentCompletionDate, i18n.language)}</span>
+                    {tl.currentCompletionDate !== c.originalCompletionDate && (
+                      <span className="text-xs text-muted-foreground">
+                        {t('contracts.extendedFrom', { date: formatDate(c.originalCompletionDate, i18n.language) })}
+                      </span>
+                    )}
+                  </div>
+                  <Countdown days={daysUntil(tl.currentCompletionDate)} label={t('contracts.remaining')} warnAt={warnAt} />
+                </CardContent>
+              </Card>
+            )}
             <div className="grid gap-4 lg:grid-cols-3">
               <Card className="lg:col-span-2">
                 <CardHeader><CardTitle>{t('contracts.summary')}</CardTitle></CardHeader>

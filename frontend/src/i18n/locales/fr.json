@@ -1027,7 +1027,10 @@
       "COMPLETED": "Achevé",
       "TERMINATED": "Résilié",
       "CANCELLED": "Annulé"
-    }
+    },
+    "endDate": "Date de fin du marché",
+    "extendedFrom": "Prolongée depuis le {{date}} par des prolongations approuvées",
+    "remaining": "Restant jusqu'à la date de fin"
   },
   "minutes": {
     "ackExplain": "Confirmez avoir lu ce procès-verbal et qu'il reflète la séance.",
