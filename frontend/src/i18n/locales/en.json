@@ -1999,7 +1999,7 @@
     "attachFirst": "Attach at least one supporting document first.",
     "acceptHelp": "The request becomes a file of the chosen committee. You can then put it on a session agenda.",
     "contractMatchHint": "The requester gave {{ref}}.",
-    "registerContract": "Contract not listed? Register it under Contracts first.",
+    "registerContract": "Contract not listed? The CBM registers contracts under Contracts.",
     "noOfficer": "Not assigned",
     "targetHint": "Leave empty to use the configured working days.",
     "acceptedToast": "Request accepted and registered as a file",

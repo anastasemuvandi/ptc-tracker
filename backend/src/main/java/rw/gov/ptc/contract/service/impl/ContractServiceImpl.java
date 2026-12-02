@@ -3,7 +3,6 @@ package rw.gov.ptc.contract.service.impl;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
 import rw.gov.ptc.audit.service.AuditService;
-import rw.gov.ptc.auth.api.InstitutionRole;
 import rw.gov.ptc.common.ApiException;
 import rw.gov.ptc.common.Enums;
 import rw.gov.ptc.contract.dto.ContractRequest;
@@ -42,20 +41,11 @@ public class ContractServiceImpl implements ContractService {
         return contracts.findById(id).orElseThrow(() -> ApiException.notFound("Contract"));
     }
 
-    /** CBM, institution administrators and committee officers maintain contract references. */
-    private void requireEditor() {
-        var p = access.principal();
-        if (p.has(InstitutionRole.CBM) || p.has(InstitutionRole.INSTITUTION_ADMIN)
-                || p.committees().stream().anyMatch(g -> g.role().isOfficer())) {
-            return;
-        }
-        throw ApiException.forbidden("forbidden", "You are not allowed to maintain contracts");
-    }
-
     @Override
     @Transactional
     public Contract create(ContractRequest req) {
-        requireEditor();
+        // Only the CBM registers and maintains contract references.
+        access.requireCbm();
         if (req.contractRef() == null || req.contractRef().isBlank() || req.title() == null || req.title().isBlank()
                 || req.currency() == null || req.originalValue() == null || req.originalCompletionDate() == null
                 || req.procurementType() == null) {
@@ -81,7 +71,7 @@ public class ContractServiceImpl implements ContractService {
     @Override
     @Transactional
     public Contract update(UUID id, ContractRequest req) {
-        requireEditor();
+        access.requireCbm();
         Contract c = get(id);
         if (req.version() != null && !req.version().equals(c.version)) {
             throw ApiException.conflict("concurrent_modification", "Reload and try again");

@@ -157,7 +157,7 @@ members = {k: onboard(k, people[k][1]) for k in ["chair", "vice", "sec", "m1", "
 check("officers enrolled MFA, members did not", members["chair"].secret and not members["m1"].secret)
 sec, chair = members["sec"], members["chair"]
 
-contract = sec.call("POST", "/api/contracts", {
+contract = cbm.call("POST", "/api/contracts", {
     "contractRef": f"CT-{RUN}", "title": "Rehabilitation works", "procurementType": "WORKS", "currency": "RWF",
     "originalValue": "500000000.00", "originalCompletionDate": (date.today() + timedelta(days=200)).isoformat()})
 f = sec.call("POST", "/api/files", {"committeeId": cid, "itemType": "C", "contractId": contract["id"],

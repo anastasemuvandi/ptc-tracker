@@ -149,7 +149,7 @@ When you sign in, your home page shows your requests: how many need your action 
 
 ### Requests from outside the committee
 
-**Requests** lists what requesters have submitted, newest first. Open one to read it and download its documents. *Accept as a file* registers it in your committee: choose the committee, and for amendments and extensions the contract (the one matching the requester's reference is selected for you; register it under **Contracts** first if it is missing). The file can then go on a session agenda like any other. *Return to the requester* sends it back with your reason. A file that came from a request shows the request and its documents on the file page.
+**Requests** lists what requesters have submitted, newest first. Open one to read it and download its documents. *Accept as a file* registers it in your committee: choose the committee, and for amendments and extensions the contract (the one matching the requester's reference is selected for you; ask the CBM to register it under **Contracts** if it is missing). The file can then go on a session agenda like any other. *Return to the requester* sends it back with your reason. A file that came from a request shows the request and its documents on the file page.
 
 Only the three officers can create or change sessions. Ordinary members can read the schedule and ask for a file to be tabled.
 
@@ -159,7 +159,7 @@ Only the three officers can create or change sessions. Ordinary members can read
 
 ![The files register with its filters; overdue files are flagged in red](/guide/04-files.png)
 
-To register a file choose *New file*: committee, item type (A–H), title, tender reference, procurement type and method, procurement officer and date received. Contract amendments (C), extensions (D) and framework evaluations (G) must point to a contract, so register it first under **Contracts** with its Umucyo reference, value and currency, completion date and performance security. Referred matters (H) need the referral reference and reason. The target date is filled in from the configured working days for the type; you can change it.
+To register a file choose *New file*: committee, item type (A–H), title, tender reference, procurement type and method, procurement officer and date received. Contract amendments (C), extensions (D) and framework evaluations (G) must point to a contract, so the CBM must first register it under **Contracts** with its Umucyo reference, value and currency, completion date and performance security. Referred matters (H) need the referral reference and reason. The target date is filled in from the configured working days for the type; you can change it.
 
 A file moves through stages: received → scheduled → under review → recommendation issued → submitted to CBM → closed, or returned for correction. Adding it to a session agenda moves it to *scheduled*; issuing a recommendation and the CBM's response move it on automatically.
 

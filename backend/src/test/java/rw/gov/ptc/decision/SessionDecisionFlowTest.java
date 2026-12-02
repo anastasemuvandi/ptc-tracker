@@ -96,9 +96,16 @@ class SessionDecisionFlowTest extends IntegrationTest {
         }
 
         // ---- files and contracts
-        String contract = call(actors.post_(sec, Map.of("contractRef", "CT-2026-001", "title", "Road works",
+        // Only the CBM registers contracts.
+        mvc.perform(actors.post_(sec, Map.of("contractRef", "CT-2026-000", "title", "Road works",
+                "procurementType", "WORKS", "currency", "RWF", "originalValue", "1000000000.00",
+                "originalCompletionDate", "2027-06-30"), "/api/contracts")).andExpect(status().isForbidden());
+        String contract = call(actors.post_(cbm, Map.of("contractRef", "CT-2026-001", "title", "Road works",
                 "procurementType", "WORKS", "currency", "RWF", "originalValue", "1000000000.00",
                 "originalCompletionDate", "2027-06-30"), "/api/contracts")).get("id").asText();
+        Map<String, Object> edit = Map.of("perfSecurityRef", "PS-2026-001");
+        mvc.perform(actors.put_(sec, edit, "/api/contracts/{id}", contract)).andExpect(status().isForbidden());
+        call(actors.put_(cbm, edit, "/api/contracts/{id}", contract));
         // Files are registered by the committee's officers, not by the CBM.
         mvc.perform(actors.post_(cbm, Map.of("committeeId", committee, "itemType", "B", "title", "Tender document"), "/api/files"))
                 .andExpect(status().isForbidden());

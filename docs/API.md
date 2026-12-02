@@ -134,8 +134,8 @@ warnings `composition.below_size`, `composition.secretary_not_procurement_office
 
 | Method | Path | Notes |
 |---|---|---|
-| GET/POST | `/api/contracts` | `{contractRef,tenderRef,title,supplierRef,procurementType,currency,originalValue,signedDate,originalCompletionDate,perfSecurityRef,perfSecurityAmount,perfSecurityCurrency,perfSecurityExpiry,isFramework,frameworkExpiry}` |
-| GET/PUT | `/api/contracts/{id}` | |
+| GET/POST | `/api/contracts` | POST: CBM only (403 otherwise) `{contractRef,tenderRef,title,supplierRef,procurementType,currency,originalValue,signedDate,originalCompletionDate,perfSecurityRef,perfSecurityAmount,perfSecurityCurrency,perfSecurityExpiry,isFramework,frameworkExpiry}` |
+| GET/PUT | `/api/contracts/{id}` | PUT: CBM only (403 otherwise), with `version` |
 | GET | `/api/contracts/{id}/timeline` | `{contract, events[{date,kind:"AMENDMENT"\|"EXTENSION",fileId,fileNumber,status,value?,runningCumulative?,runningPct?,newCompletionDate?}], cumulativeApproved, cumulativePct, ceilingPct, currentCompletionDate, perfSecurity:{expiry,state:"VALID"\|"EXPIRING"\|"EXPIRED"\|"NONE"}}` |
 
 ## Sessions, attendance, quorum

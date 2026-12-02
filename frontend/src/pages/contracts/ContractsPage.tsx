@@ -21,13 +21,13 @@ import { formatDate, formatMoney } from '@/lib/time';
 
 export function ContractsPage() {
   const { t, i18n } = useTranslation();
-  const { hasRole, isOfficerAnywhere } = useSession();
+  const { hasRole } = useSession();
   const q = useQuery({ queryKey: ['contracts'], queryFn: contracts.list });
   const [open, setOpen] = React.useState(false);
   return (
     <div>
       <PageHeader title={t('contracts.title')} subtitle={t('contracts.subtitle')}
-        actions={(hasRole('CBM') || isOfficerAnywhere) && <Button onClick={() => setOpen(true)}><Plus className="h-4 w-4" aria-hidden />{t('contracts.new')}</Button>} />
+        actions={hasRole('CBM') && <Button onClick={() => setOpen(true)}><Plus className="h-4 w-4" aria-hidden />{t('contracts.new')}</Button>} />
       <QueryState query={q} empty={(d) => d.length === 0}>
         {(list) => (
           <Card>

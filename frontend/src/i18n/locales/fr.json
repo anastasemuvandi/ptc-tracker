@@ -1999,7 +1999,7 @@
     "attachFirst": "Joignez d'abord au moins une pièce justificative.",
     "acceptHelp": "La demande devient un dossier du comité choisi. Vous pourrez ensuite l'inscrire à l'ordre du jour d'une séance.",
     "contractMatchHint": "Le demandeur a indiqué {{ref}}.",
-    "registerContract": "Marché absent de la liste ? Enregistrez-le d'abord sous Marchés.",
+    "registerContract": "Marché absent de la liste ? Le CBM enregistre les marchés sous Marchés.",
     "noOfficer": "Non attribué",
     "targetHint": "Laissez vide pour appliquer les jours ouvrables configurés.",
     "acceptedToast": "Demande acceptée et enregistrée comme dossier",

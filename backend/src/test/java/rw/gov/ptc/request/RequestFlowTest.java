@@ -153,7 +153,7 @@ class RequestFlowTest extends IntegrationTest {
         mvc.perform(upload(requester, id, "engineer-report.pdf", "application/pdf", PDF)).andExpect(status().isOk());
         call(actors.post_(requester, Map.of("declarationConfirmed", true), "/api/requests/{id}/submit", id));
 
-        String contract = call(actors.post_(sec, Map.of("contractRef", "CT-2026-009", "title", "Road works",
+        String contract = call(actors.post_(cbm, Map.of("contractRef", "CT-2026-009", "title", "Road works",
                 "procurementType", "WORKS", "currency", "RWF", "originalValue", "500000000.00",
                 "originalCompletionDate", "2027-06-30"), "/api/contracts")).get("id").asText();
         mvc.perform(actors.post_(cbm, Map.of("committeeId", committee, "contractId", contract), "/api/requests/{id}/accept", id))
