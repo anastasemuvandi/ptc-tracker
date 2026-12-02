@@ -33,7 +33,6 @@ const NewRequestPage = lazy(() => import('@/pages/requests/RequestPages'), 'NewR
 const RequestInboxPage = lazy(() => import('@/pages/requests/RequestPages'), 'RequestInboxPage');
 const RequestPage = lazy(() => import('@/pages/requests/RequestPages'), 'RequestPage');
 const ContractsPage = lazy(() => import('@/pages/contracts/ContractsPage'), 'ContractsPage');
-const ContractTimelinePage = lazy(() => import('@/pages/contracts/ContractTimelinePage'), 'ContractTimelinePage');
 const SessionsPage = lazy(() => import('@/pages/sessions/SessionsPage'), 'SessionsPage');
 const NewSessionPage = lazy(() => import('@/pages/sessions/NewSessionPage'), 'NewSessionPage');
 const SessionPage = lazy(() => import('@/pages/sessions/SessionPage'), 'SessionPage');
@@ -111,7 +110,7 @@ function AppRoutes() {
           <Route path="requests/inbox" element={<RequestInboxPage />} />
           <Route path="requests/:id" element={<RequestPage />} />
           <Route path="contracts" element={<ContractsPage />} />
-          <Route path="contracts/:id" element={<ContractTimelinePage />} />
+          <Route path="contracts/:id" element={<ContractsPage />} />
           <Route path="sessions" element={<SessionsPage />} />
           <Route path="sessions/new" element={<NewSessionPage />} />
           <Route path="sessions/:id" element={<SessionPage />} />

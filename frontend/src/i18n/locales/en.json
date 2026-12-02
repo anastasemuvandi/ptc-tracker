@@ -1030,7 +1030,11 @@
     },
     "endDate": "Contract end date",
     "extendedFrom": "Extended from {{date}} by approved extensions",
-    "remaining": "Remaining until the end date"
+    "remaining": "Remaining until the end date",
+    "search": "Search by reference, title or supplier",
+    "endsOn": "Ends {{date}}",
+    "backToList": "Back to the list",
+    "selectOne": "Select a contract in the list to see its details."
   },
   "minutes": {
     "ackExplain": "Confirm that you have read these minutes and that they reflect the session.",

@@ -1,14 +1,17 @@
 import * as React from 'react';
-import { Link } from 'react-router-dom';
+import { Link, useParams } from 'react-router-dom';
 import { useQuery } from '@tanstack/react-query';
 import { useTranslation } from 'react-i18next';
-import { Plus } from 'lucide-react';
+import { ArrowLeft, Plus } from 'lucide-react';
 import { contracts } from '@/api/endpoints';
 import type { Contract, ProcurementType } from '@/api/types';
 import { useSession } from '@/hooks/useSession';
 import { useMutate } from '@/hooks/useMutate';
 import { PageHeader, QueryState } from '@/components/app/common';
-import { Card } from '@/components/ui/card';
+import { Card, CardContent } from '@/components/ui/card';
+import { Badge } from '@/components/ui/badge';
+import { cn } from '@/lib/utils';
+import { ContractDetail } from '@/pages/contracts/ContractDetail';
 import { Button } from '@/components/ui/button';
 import { Dialog, DialogContent, DialogFooter, DialogHeader, DialogTitle } from '@/components/ui/dialog';
 import { Field } from '@/components/ui/field';
@@ -16,48 +19,77 @@ import { Input } from '@/components/ui/input';
 import { SimpleSelect } from '@/components/ui/select';
 import { Checkbox } from '@/components/ui/checkbox';
 import { Label } from '@/components/ui/label';
-import { Table, TableBody, TableCell, TableHead, TableHeader, TableRow } from '@/components/ui/table';
-import { formatDate, formatMoney } from '@/lib/time';
+import { daysUntil, formatDate } from '@/lib/time';
+import { useConfig } from '@/lib/config';
 
 export function ContractsPage() {
   const { t, i18n } = useTranslation();
   const { hasRole } = useSession();
+  const { id: selected } = useParams();
   const q = useQuery({ queryKey: ['contracts'], queryFn: contracts.list });
   const [open, setOpen] = React.useState(false);
+  const [search, setSearch] = React.useState('');
+  const cfg = useConfig();
+  // Amber from the same lead time as the contract completion reminder.
+  const warnAt = Number(cfg.data?.values['contract.completionAlertDays'] ?? 30);
+  const needle = search.trim().toLowerCase();
+  const shown = (q.data ?? []).filter((c) => !needle
+    || [c.contractRef, c.title, c.supplierRef ?? ''].some((v) => v.toLowerCase().includes(needle)));
   return (
     <div>
       <PageHeader title={t('contracts.title')} subtitle={t('contracts.subtitle')}
         actions={hasRole('CBM') && <Button onClick={() => setOpen(true)}><Plus className="h-4 w-4" aria-hidden />{t('contracts.new')}</Button>} />
-      <QueryState query={q} empty={(d) => d.length === 0}>
-        {(list) => (
-          <Card>
-            <Table>
-              <TableHeader>
-                <TableRow>
-                  <TableHead>{t('contracts.ref')}</TableHead>
-                  <TableHead>{t('files.titleCol')}</TableHead>
-                  <TableHead>{t('contracts.supplier')}</TableHead>
-                  <TableHead>{t('contracts.originalValue')}</TableHead>
-                  <TableHead>{t('contracts.completion')}</TableHead>
-                  <TableHead>{t('common.status')}</TableHead>
-                </TableRow>
-              </TableHeader>
-              <TableBody>
-                {list.map((c) => (
-                  <TableRow key={c.id}>
-                    <TableCell className="font-medium"><Link to={`/contracts/${c.id}`} className="text-primary underline">{c.contractRef}</Link></TableCell>
-                    <TableCell>{c.title}</TableCell>
-                    <TableCell>{c.supplierRef ?? '—'}</TableCell>
-                    <TableCell>{formatMoney(c.originalValue, c.currency, i18n.language)}</TableCell>
-                    <TableCell>{formatDate(c.currentCompletionDate, i18n.language)}</TableCell>
-                    <TableCell>{t(`contracts.status.${c.status}`, { defaultValue: c.status })}</TableCell>
-                  </TableRow>
-                ))}
-              </TableBody>
-            </Table>
-          </Card>
-        )}
-      </QueryState>
+      <div className="grid gap-4 lg:grid-cols-[minmax(0,22rem)_minmax(0,1fr)]">
+        {/* The list; on small screens it gives way to the selected contract. */}
+        <Card className={cn('self-start', selected && 'hidden lg:block')}>
+          <CardContent className="grid gap-3 pt-5">
+            <Input aria-label={t('contracts.search')} placeholder={t('contracts.search')} value={search} onChange={(e) => setSearch(e.target.value)} />
+            <QueryState query={q} empty={(d) => d.length === 0}>
+              {() => shown.length === 0 ? <p className="text-sm text-muted-foreground">{t('common.empty')}</p> : (
+                <ul className="grid gap-1" aria-label={t('contracts.title')}>
+                  {shown.map((c) => {
+                    const days = daysUntil(c.currentCompletionDate);
+                    return (
+                      <li key={c.id}>
+                        <Link to={`/contracts/${c.id}`} aria-current={c.id === selected ? 'page' : undefined}
+                          className={cn('grid gap-0.5 rounded-md border p-2 text-sm hover:bg-muted',
+                            c.id === selected && 'border-primary bg-primary/5')}>
+                          <span className="flex items-center gap-2">
+                            <span className="font-medium">{c.contractRef}</span>
+                            <span className="ml-auto text-xs text-muted-foreground">{t(`contracts.status.${c.status}`, { defaultValue: c.status })}</span>
+                          </span>
+                          <span className="truncate">{c.title}</span>
+                          <span className="flex flex-wrap items-center gap-2 text-xs text-muted-foreground">
+                            {c.supplierRef && <span>{c.supplierRef}</span>}
+                            <span>{t('contracts.endsOn', { date: formatDate(c.currentCompletionDate, i18n.language) })}</span>
+                            <Badge variant={days < 0 ? 'destructive' : days <= warnAt ? 'warning' : 'secondary'}>
+                              {days < 0 ? t('time.daysOverdue', { count: -days }) : t('time.daysLeft', { count: days })}
+                            </Badge>
+                          </span>
+                        </Link>
+                      </li>
+                    );
+                  })}
+                </ul>
+              )}
+            </QueryState>
+          </CardContent>
+        </Card>
+        <div className="min-w-0">
+          {selected ? (
+            <div className="grid gap-3">
+              <Link to="/contracts" className="flex items-center gap-1 text-sm text-primary lg:hidden">
+                <ArrowLeft className="h-4 w-4" aria-hidden />{t('contracts.backToList')}
+              </Link>
+              <ContractDetail id={selected} />
+            </div>
+          ) : (
+            <Card className="hidden lg:block">
+              <CardContent className="py-10 text-center text-sm text-muted-foreground">{t('contracts.selectOne')}</CardContent>
+            </Card>
+          )}
+        </div>
+      </div>
       <ContractDialog open={open} onClose={() => setOpen(false)} />
     </div>
   );

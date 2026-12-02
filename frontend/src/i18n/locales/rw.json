@@ -1030,7 +1030,11 @@
     },
     "endDate": "Itariki amasezerano arangiriraho",
     "extendedFrom": "Yongerewe igihe kuva ku wa {{date}} hakurikijwe iyongerwa ryemejwe",
-    "remaining": "Igihe gisigaye kugeza ku itariki y'iherezo"
+    "remaining": "Igihe gisigaye kugeza ku itariki y'iherezo",
+    "search": "Shakisha ukoresheje nimero, umutwe cyangwa utanga serivisi",
+    "endsOn": "Birangira ku wa {{date}}",
+    "backToList": "Subira ku rutonde",
+    "selectOne": "Hitamo amasezerano ku rutonde urebe ibisobanuro byayo."
   },
   "minutes": {
     "ackExplain": "Emeza ko wasomye iyi nyandikomvugo kandi ko igaragaza uko inama yagenze.",

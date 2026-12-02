@@ -1,8 +1,8 @@
-import { Link, useParams } from 'react-router-dom';
+import { Link } from 'react-router-dom';
 import { useQuery } from '@tanstack/react-query';
 import { useTranslation } from 'react-i18next';
 import { contracts } from '@/api/endpoints';
-import { Countdown, KeyValue, PageHeader, QueryState, StatusBadge } from '@/components/app/common';
+import { Countdown, KeyValue, QueryState, StatusBadge } from '@/components/app/common';
 import { Card, CardContent, CardHeader, CardTitle } from '@/components/ui/card';
 import { Badge } from '@/components/ui/badge';
 import { Table, TableBody, TableCell, TableHead, TableHeader, TableRow } from '@/components/ui/table';
@@ -10,8 +10,8 @@ import { daysUntil, formatDate, formatMoney, formatPct } from '@/lib/time';
 import { useConfig } from '@/lib/config';
 import { cn } from '@/lib/utils';
 
-export function ContractTimelinePage() {
-  const { id = '' } = useParams();
+/** Details of one contract: end date and days left, summary, ceiling use and the timeline of changes. */
+export function ContractDetail({ id }: { id: string }) {
   const { t, i18n } = useTranslation();
   const q = useQuery({ queryKey: ['contract-timeline', id], queryFn: () => contracts.timeline(id) });
   const cfg = useConfig();
@@ -27,7 +27,10 @@ export function ContractTimelinePage() {
         const ps = tl.perfSecurity.state;
         return (
           <div className="grid gap-4">
-            <PageHeader title={`${c.contractRef} — ${c.title}`} subtitle={t('contracts.timelineSubtitle')} />
+            <div>
+              <h2 className="text-xl font-bold">{c.contractRef} — {c.title}</h2>
+              <p className="text-sm text-muted-foreground">{t('contracts.timelineSubtitle')}</p>
+            </div>
             {/* The end date is the current completion date, after any approved extension. */}
             {tl.currentCompletionDate && (
               <Card>
@@ -45,8 +48,8 @@ export function ContractTimelinePage() {
                 </CardContent>
               </Card>
             )}
-            <div className="grid gap-4 lg:grid-cols-3">
-              <Card className="lg:col-span-2">
+            <div className="grid gap-4 xl:grid-cols-3">
+              <Card className="xl:col-span-2">
                 <CardHeader><CardTitle>{t('contracts.summary')}</CardTitle></CardHeader>
                 <CardContent>
                   <KeyValue items={[
