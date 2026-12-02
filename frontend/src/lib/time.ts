@@ -9,14 +9,18 @@ const localeTag = (lng: string) => (lng === 'rw' ? 'rw-RW' : lng === 'fr' ? 'fr-
 
 export function formatInstant(iso: string | null | undefined, lng = 'en'): string {
   if (!iso) return '—';
+  const at = new Date(iso);
+  // Never throw while rendering: an unexpected value is shown as it came.
+  if (Number.isNaN(at.getTime())) return iso;
   return new Intl.DateTimeFormat(localeTag(lng), {
     timeZone: KIGALI, year: 'numeric', month: 'short', day: '2-digit', hour: '2-digit', minute: '2-digit',
-  }).format(new Date(iso));
+  }).format(at);
 }
 
 export function formatDate(date: string | null | undefined, lng = 'en'): string {
   if (!date) return '—';
-  const [y, m, d] = date.split('-').map(Number);
+  if (!/^\d{4}-\d{2}-\d{2}/.test(date)) return date;
+  const [y, m, d] = date.slice(0, 10).split('-').map(Number);
   // Noon UTC keeps the calendar day stable whatever zone formats it.
   return new Intl.DateTimeFormat(localeTag(lng), { timeZone: 'UTC', year: 'numeric', month: 'short', day: '2-digit' })
     .format(new Date(Date.UTC(y, m - 1, d, 12)));

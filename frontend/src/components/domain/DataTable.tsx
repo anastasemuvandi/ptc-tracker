@@ -36,6 +36,8 @@ export function DataTable({ rows, columns, empty }: { rows: Row[] | undefined; c
     if (key === 'overdue' && v) return <Badge variant="destructive">{t('files.overdue')}</Badge>;
     if (ENUM_KEYS[key]) return t(`${ENUM_KEYS[key]}.${String(v)}`, { defaultValue: String(v) });
     if (PCT_KEYS.test(key)) return formatPct(v as number);
+    // Counts such as daysToExpiry are numbers even when the key ends like a date column.
+    if (typeof v === 'number') return String(v);
     if (INSTANT_KEYS.test(key)) return formatInstant(String(v), i18n.language);
     if (DATE_KEYS.test(key)) return formatDate(String(v), i18n.language);
     if (Array.isArray(v)) return v.map((x) => t(`errors.${x}`, { defaultValue: String(x) })).join('; ');
