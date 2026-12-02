@@ -28,6 +28,8 @@ public class AgendaActivity extends TenantEntity {
     @Enumerated(EnumType.STRING)
     public ActivityStatus status = ActivityStatus.PLANNED;
     public String note;
+    /** Minutes of this activity, included under its item in the session minutes. */
+    public String minutesText;
     public Instant recordedAt;
     @Column(columnDefinition = "uuid")
     public UUID recordedBy;

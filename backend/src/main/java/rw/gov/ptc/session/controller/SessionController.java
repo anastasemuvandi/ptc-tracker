@@ -10,6 +10,7 @@ import org.springframework.web.bind.annotation.RequestBody;
 import org.springframework.web.bind.annotation.RequestMapping;
 import org.springframework.web.bind.annotation.RequestParam;
 import org.springframework.web.bind.annotation.RestController;
+import rw.gov.ptc.session.dto.ActivityMinutes;
 import rw.gov.ptc.session.dto.CarryOver;
 import rw.gov.ptc.session.dto.RecordActivity;
 import rw.gov.ptc.session.entity.AgendaActivity;
@@ -119,6 +120,12 @@ public class SessionController {
     @PostMapping("/{id}/activities/{activityId}")
     public AgendaActivity recordActivity(@PathVariable UUID id, @PathVariable UUID activityId, @RequestBody RecordActivity req) {
         return activities.record(id, activityId, req);
+    }
+
+    @PutMapping("/{id}/activities/{activityId}/minutes")
+    public AgendaActivity writeActivityMinutes(@PathVariable UUID id, @PathVariable UUID activityId,
+                                               @RequestBody ActivityMinutes req) {
+        return activities.writeMinutes(id, activityId, req);
     }
 
     @GetMapping("/{id}/carry-over")

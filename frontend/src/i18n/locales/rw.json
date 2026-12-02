@@ -1350,7 +1350,8 @@
       "request.maxDocumentBytes": "Ingano ntarengwa y'inyandiko (bytes)",
       "request.documentTypes": "Ubwoko bw'inyandiko bwemewe",
       "term.consecutiveShareBlocks": "Hagarika gukomeza kurenze icyo gice",
-      "request.documentsOptionalTypes": "Ubwoko budasaba inyandiko zishyigikira"
+      "request.documentsOptionalTypes": "Ubwoko budasaba inyandiko zishyigikira",
+      "file.maxDocuments": "Inyandiko zasuzumwe zemewe kuri buri dosiye"
     }
   },
   "audit": {
@@ -1837,7 +1838,9 @@
       "invalid_status": "Andika ko igikorwa cyakozwe cyangwa kitakozwe.",
       "reason_required": "Sobanura impamvu igikorwa kitakozwe.",
       "stage_completed": "Iki cyiciro cy'isuzuma cyarangiye.",
-      "recommendation_not_adopted": "Iki gikorwa kirangira komite yemeje icyemezo binyuze mu matora."
+      "recommendation_not_adopted": "Iki gikorwa kirangira komite yemeje icyemezo binyuze mu matora.",
+      "minutes_not_open": "Inyandikomvugo yandikwa inama imaze gufungurwa.",
+      "minutes_final": "Inyandikomvugo y'inama yarangiye; iy'igikorwa ntishobora guhinduka."
     },
     "request": {
       "access_ended": "Uburenganzira bwawe bwo gusaba bwarangiye. Vugana n'umuyobozi wa sisitemu mu kigo.",
@@ -1867,6 +1870,10 @@
       "past": "Uruhererekane ntirushobora gutangirira mu bihe byashize.",
       "too_long": "Uruhererekane rushobora kumara amezi {{maxMonths}} gusa.",
       "empty": "Nta munsi w'akazi uhuye n'iminsi wahisemo muri icyo gihe."
+    },
+    "file_document": {
+      "declaration_required": "Emeza ko inyandiko idafite ipiganwa, inyandiko z'abapiganwa cyangwa ibiciro.",
+      "too_many": "Idosiye ishobora kugira inyandiko {{max}} gusa."
     }
   },
   "guide": {
@@ -1904,7 +1911,12 @@
     "carriedOver": "Ibikorwa byashyizwe ku murongo w'ibyigwa",
     "progress": "Ibikorwa {{done}} kuri {{total}} byakozwe",
     "recordBeforeClosing_one": "Andika igikorwa {{count}} gisigaye mbere yo gusoza inama.",
-    "recordBeforeClosing_other": "Andika ibikorwa {{count}} bisigaye mbere yo gusoza inama."
+    "recordBeforeClosing_other": "Andika ibikorwa {{count}} bisigaye mbere yo gusoza inama.",
+    "minutes": "Inyandikomvugo",
+    "writeMinutes": "Andika inyandikomvugo",
+    "editMinutes": "Hindura inyandikomvugo",
+    "minutesOf": "Inyandikomvugo: {{activity}}",
+    "minutesHelp": "Andika ibyo komite yaganiriyeho n'ibyo yafashe ku iki gikorwa. Bigaragara munsi y'ingingo mu nyandikomvugo y'inama; ongera ukore inyandikomvugo nyuma y'impinduka."
   },
   "requests": {
     "number": "Nimero",
@@ -1993,5 +2005,13 @@
       "awaitingCommittee": "Bitegereje ko komite ibwemera"
     },
     "documentsOptional": "Ubu bwoko bw'ubusabe ntibusaba inyandiko zishyigikira; ushobora ariko kongeraho inyandiko z'imbere mu kigo."
+  },
+  "fileDocuments": {
+    "title": "Inyandiko zasuzumwe",
+    "hint": "ToR, ibisobanuro bya tekiniki cyangwa umushinga w'inyandiko z'ipiganwa mbere yo gutangazwa. PDF, Word, Excel cyangwa amafoto, buri imwe itarenze MB 10. Nta piganwa, inyandiko z'abapiganwa cyangwa ibiciro: biguma muri Umucyo.",
+    "none": "Nta nyandiko yongewemo.",
+    "add": "Ongeraho inyandiko",
+    "added": "Inyandiko yongewemo",
+    "declaration": "Ndemeza ko iyi nyandiko idafite ipiganwa, inyandiko z'abapiganwa cyangwa ibiciro, biguma muri Umucyo."
   }
 }

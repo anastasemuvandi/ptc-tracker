@@ -189,12 +189,18 @@ public class MinutesContentBuilder {
         }
 
         item.set("activities", list("""
-                SELECT a.activity_code AS code, a.status, a.note, fs.session_number AS carried_from_session
+                SELECT a.activity_code AS code, a.status, a.note, a.minutes_text AS minutes,
+                       fs.session_number AS carried_from_session
                   FROM agenda_activity a
                   LEFT JOIN agenda_activity f ON f.id = a.carried_from_id
                   LEFT JOIN committee_session fs ON fs.id = f.session_id
                  WHERE a.agenda_item_id = ? ORDER BY a.position
                 """, itemId));
+
+        // Review documents of the file (names only; the documents stay in the system).
+        item.set("documents", fileId == null ? mapper.createArrayNode() : list("""
+                SELECT d.file_name AS name FROM file_document d WHERE d.file_id = ? ORDER BY d.uploaded_at
+                """, fileId));
 
         ObjectNode analysis = item.putObject("analysis");
         switch (type) {

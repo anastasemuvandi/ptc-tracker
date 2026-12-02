@@ -18,6 +18,7 @@ import rw.gov.ptc.file.entity.ProcFile;
 import rw.gov.ptc.file.repository.ProcFileRepository;
 import rw.gov.ptc.security.Access;
 import rw.gov.ptc.session.component.SessionAccess;
+import rw.gov.ptc.session.dto.ActivityMinutes;
 import rw.gov.ptc.session.dto.RecordActivity;
 import rw.gov.ptc.session.entity.AgendaActivity;
 import rw.gov.ptc.session.entity.AgendaItem;
@@ -195,6 +196,30 @@ public class ActivityServiceImpl implements ActivityService {
         return a;
     }
 
+    @Override
+    @Transactional
+    public AgendaActivity writeMinutes(UUID sessionId, UUID activityId, ActivityMinutes req) {
+        CommitteeSession s = sessions.forOfficer(sessionId);
+        if (s.status != SessionStatus.IN_PROGRESS && s.status != SessionStatus.HELD) {
+            throw ApiException.rule("activity.minutes_not_open", "Minutes are written once the session has opened");
+        }
+        Boolean fin = jdbc.queryForObject("SELECT EXISTS (SELECT 1 FROM minutes WHERE session_id = ? AND status = 'FINAL')",
+                Boolean.class, s.id);
+        if (Boolean.TRUE.equals(fin)) {
+            throw ApiException.rule("activity.minutes_final", "The session minutes are final");
+        }
+        AgendaActivity a = activities.findById(activityId).filter(x -> x.sessionId.equals(s.id))
+                .orElseThrow(() -> ApiException.notFound("Activity"));
+        if (req.version() != null && !req.version().equals(a.version)) {
+            throw ApiException.conflict("concurrent_modification", "Reload and try again");
+        }
+        var before = audit.snapshot(a);
+        a.minutesText = req.text() == null || req.text().isBlank() ? null : req.text().trim();
+        activities.saveAndFlush(a);
+        audit.record("WRITE_ACTIVITY_MINUTES", "agenda_activity", a.id, before, a);
+        return a;
+    }
+
     private void mark(AgendaActivity a, ActivityStatus status, String note) {
         var before = audit.snapshot(a);
         a.status = status;
@@ -248,7 +273,7 @@ public class ActivityServiceImpl implements ActivityService {
     @Override
     public List<Map<String, Object>> forSession(UUID sessionId) {
         return Rows.camel(jdbc.queryForList("""
-                SELECT a.id, a.agenda_item_id, a.activity_code, a.status, a.note, a.recorded_at,
+                SELECT a.id, a.agenda_item_id, a.activity_code, a.status, a.note, a.minutes_text, a.version, a.recorded_at,
                        u.full_name AS recorded_by_name, a.carried_from_id, fs.session_number AS carried_from_session
                   FROM agenda_activity a
                   LEFT JOIN app_user u ON u.id = a.recorded_by

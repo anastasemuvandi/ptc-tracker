@@ -1,6 +1,7 @@
 package rw.gov.ptc.session.service;
 
 import rw.gov.ptc.file.entity.ProcFile;
+import rw.gov.ptc.session.dto.ActivityMinutes;
 import rw.gov.ptc.session.dto.RecordActivity;
 import rw.gov.ptc.session.entity.AgendaActivity;
 import rw.gov.ptc.session.entity.AgendaItem;
@@ -32,6 +33,9 @@ public interface ActivityService {
     Map<String, Object> options(UUID fileId);
 
     AgendaActivity record(UUID sessionId, UUID activityId, RecordActivity req);
+
+    /** Officers write an activity's minutes once the session has opened, until the session minutes are final. */
+    AgendaActivity writeMinutes(UUID sessionId, UUID activityId, ActivityMinutes req);
 
     /** Activities not completed in earlier sessions of this session's committee, not yet carried over. */
     List<Map<String, Object>> carryOverCandidates(UUID sessionId);

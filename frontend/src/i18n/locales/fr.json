@@ -1350,7 +1350,8 @@
       "request.maxDocumentBytes": "Taille maximale d'un document (octets)",
       "request.documentTypes": "Formats de documents acceptés",
       "term.consecutiveShareBlocks": "Bloquer la reconduction au-delà de cette part",
-      "request.documentsOptionalTypes": "Types sans document justificatif requis"
+      "request.documentsOptionalTypes": "Types sans document justificatif requis",
+      "file.maxDocuments": "Documents examinés autorisés par dossier"
     }
   },
   "audit": {
@@ -1837,7 +1838,9 @@
       "invalid_status": "Enregistrez l'activité comme réalisée ou non réalisée.",
       "reason_required": "Indiquez pourquoi l'activité n'a pas été réalisée.",
       "stage_completed": "Cette étape d'évaluation est déjà terminée.",
-      "recommendation_not_adopted": "Cette activité est réalisée lorsque le comité adopte une recommandation par vote."
+      "recommendation_not_adopted": "Cette activité est réalisée lorsque le comité adopte une recommandation par vote.",
+      "minutes_not_open": "Le procès-verbal se rédige une fois la séance ouverte.",
+      "minutes_final": "Le procès-verbal de la séance est définitif ; celui de l'activité ne peut plus changer."
     },
     "request": {
       "access_ended": "Votre accès de demandeur a pris fin. Contactez l'administrateur de l'institution.",
@@ -1867,6 +1870,10 @@
       "past": "La série ne peut pas commencer dans le passé.",
       "too_long": "Une série peut couvrir au plus {{maxMonths}} mois.",
       "empty": "Aucun jour ouvrable ne correspond aux jours choisis sur cette période."
+    },
+    "file_document": {
+      "declaration_required": "Confirmez que le document ne contient ni offres, ni soumissions, ni prix.",
+      "too_many": "Un dossier compte au plus {{max}} documents."
     }
   },
   "guide": {
@@ -1904,7 +1911,12 @@
     "carriedOver": "Activités ajoutées à l'ordre du jour",
     "progress": "{{done}} activités réalisées sur {{total}}",
     "recordBeforeClosing_one": "Enregistrez l'activité restante avant de clore la séance.",
-    "recordBeforeClosing_other": "Enregistrez les {{count}} activités restantes avant de clore la séance."
+    "recordBeforeClosing_other": "Enregistrez les {{count}} activités restantes avant de clore la séance.",
+    "minutes": "Procès-verbal",
+    "writeMinutes": "Rédiger le procès-verbal",
+    "editMinutes": "Modifier le procès-verbal",
+    "minutesOf": "Procès-verbal : {{activity}}",
+    "minutesHelp": "Consignez ce que le comité a délibéré et décidé pour cette activité. Le texte figure sous le point dans le procès-verbal de la séance ; régénérez le procès-verbal après modification."
   },
   "requests": {
     "number": "Numéro",
@@ -1993,5 +2005,13 @@
       "awaitingCommittee": "En attente d'acceptation par le comité"
     },
     "documentsOptional": "Aucun document justificatif n'est requis pour ce type de demande ; vous pouvez tout de même joindre des documents internes."
+  },
+  "fileDocuments": {
+    "title": "Documents examinés",
+    "hint": "Termes de référence, spécifications ou projet de dossier d'appel d'offres avant publication. PDF, Word, Excel ou images, 10 Mo au plus chacun. Jamais d'offres, de soumissions ni de prix : ils restent dans Umucyo.",
+    "none": "Aucun document joint.",
+    "add": "Joindre un document",
+    "added": "Document joint",
+    "declaration": "Je confirme que ce document ne contient ni offres, ni soumissions, ni prix, qui restent dans Umucyo."
   }
 }

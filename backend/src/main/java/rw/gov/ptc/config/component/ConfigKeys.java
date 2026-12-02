@@ -46,6 +46,7 @@ public final class ConfigKeys {
     public static final String REQUEST_MAX_DOCUMENTS = "request.maxDocuments";
     public static final String REQUEST_MAX_DOCUMENT_BYTES = "request.maxDocumentBytes";
     public static final String REQUEST_DOCUMENT_TYPES = "request.documentTypes";
+    public static final String FILE_MAX_DOCUMENTS = "file.maxDocuments";
     public static final String WORKFLOW_TARGET_WORKING_DAYS = "workflow.targetWorkingDays";
     public static final String RECOMMENDATION_CODES = "recommendation.codes";
     public static final String CHECKLIST_ITEMS = "checklist.items";

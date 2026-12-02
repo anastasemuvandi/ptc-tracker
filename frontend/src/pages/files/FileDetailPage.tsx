@@ -22,6 +22,7 @@ import { ChecklistView } from '@/pages/evaluation/ChecklistView';
 import { AmendmentPanel } from '@/pages/contracts/AmendmentPanel';
 import { ExtensionPanel } from '@/pages/contracts/ExtensionPanel';
 import { FileRequestCard } from '@/pages/requests/RequestPages';
+import { FileDocumentsCard } from '@/components/domain/FileDocuments';
 
 export function FileDetailPage() {
   const { id = '' } = useParams();
@@ -129,6 +130,7 @@ function Overview({ file }: { file: FileDetail }) {
           )}
         </CardContent>
       </Card>
+      <FileDocumentsCard fileId={file.id} canEdit={isOfficer && file.stage !== 'CLOSED'} />
       <StageDialog file={file} open={dialog === 'stage'} onClose={() => setDialog(null)} />
       <ReassignDialog file={file} open={dialog === 'reassign'} onClose={() => setDialog(null)} />
       <OfficerDialog file={file} open={dialog === 'officer'} onClose={() => setDialog(null)} />

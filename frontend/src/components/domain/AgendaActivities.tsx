@@ -2,7 +2,7 @@ import * as React from 'react';
 import { useQuery } from '@tanstack/react-query';
 import { useTranslation } from 'react-i18next';
 import type { TFunction } from 'i18next';
-import { Check, X } from 'lucide-react';
+import { Check, NotebookPen, X } from 'lucide-react';
 import { sessions } from '@/api/endpoints';
 import type { AgendaActivity, AgendaItem, SessionDetail } from '@/api/types';
 import { useMutate } from '@/hooks/useMutate';
@@ -21,9 +21,14 @@ export function activityLabel(t: TFunction, code: string): string {
 }
 
 /** Activities of one agenda item, recorded as completed or not while the session is in progress. */
-export function ActivityList({ sessionId, item, canRecord }: { sessionId: string; item: AgendaItem; canRecord: boolean }) {
+export function ActivityList({ sessionId, item, canRecord, canWriteMinutes = false }: {
+  sessionId: string; item: AgendaItem; canRecord: boolean;
+  /** Officers write each activity's minutes once the session has opened. */
+  canWriteMinutes?: boolean;
+}) {
   const { t } = useTranslation();
   const [notDone, setNotDone] = React.useState<AgendaActivity | null>(null);
+  const [minutesOf, setMinutesOf] = React.useState<AgendaActivity | null>(null);
   const complete = useMutate((a: AgendaActivity) => sessions.recordActivity(sessionId, a.id, { status: 'COMPLETED' }),
     { invalidate: [['session', sessionId]], success: t('activity.recorded') });
   if (!item.activities?.length) return null;
@@ -35,12 +40,23 @@ export function ActivityList({ sessionId, item, canRecord }: { sessionId: string
             {activityLabel(t, a.activityCode)}
             {a.carriedFromSession && <span className="ml-1 text-xs text-muted-foreground">({t('activity.carriedFrom', { session: a.carriedFromSession })})</span>}
             {a.status === 'NOT_COMPLETED' && a.note && <span className="block text-xs text-muted-foreground">{a.note}</span>}
+            {a.minutesText && (
+              <span className="mt-1 block whitespace-pre-wrap rounded bg-muted/50 p-2 text-xs">
+                <span className="font-medium">{t('activity.minutes')}: </span>{a.minutesText}
+              </span>
+            )}
           </span>
           <StatusBadge ns="activity.status" value={a.status} />
           {canRecord && a.status !== 'COMPLETED' && (
             <Button size="sm" variant="outline" disabled={complete.isPending} onClick={() => complete.mutate(a)}
               aria-label={`${t('activity.markCompleted')}: ${activityLabel(t, a.activityCode)}`}>
               <Check className="h-4 w-4" aria-hidden />{t('activity.markCompleted')}
+            </Button>
+          )}
+          {canWriteMinutes && (
+            <Button size="sm" variant="outline" onClick={() => setMinutesOf(a)}
+              aria-label={`${a.minutesText ? t('activity.editMinutes') : t('activity.writeMinutes')}: ${activityLabel(t, a.activityCode)}`}>
+              <NotebookPen className="h-4 w-4" aria-hidden />{a.minutesText ? t('activity.editMinutes') : t('activity.writeMinutes')}
             </Button>
           )}
           {canRecord && a.status === 'PLANNED' && (
@@ -52,7 +68,34 @@ export function ActivityList({ sessionId, item, canRecord }: { sessionId: string
         </li>
       ))}
       <NotCompletedDialog sessionId={sessionId} activity={notDone} onClose={() => setNotDone(null)} />
+      {minutesOf && <MinutesDialog sessionId={sessionId} activity={minutesOf} onClose={() => setMinutesOf(null)} />}
     </ul>
+  );
+}
+
+/** The minutes of one activity: what the committee deliberated and decided. */
+function MinutesDialog({ sessionId, activity, onClose }: { sessionId: string; activity: AgendaActivity; onClose: () => void }) {
+  const { t } = useTranslation();
+  const [text, setText] = React.useState(activity.minutesText ?? '');
+  const save = useMutate(() => sessions.writeActivityMinutes(sessionId, activity.id, { text, version: activity.version }), {
+    invalidate: [['session', sessionId]], success: t('common.saved'), onSuccess: onClose,
+  });
+  return (
+    <Dialog open onOpenChange={(o) => !o && onClose()}>
+      <DialogContent className="max-w-2xl" closeLabel={t('common.close')}>
+        <DialogHeader>
+          <DialogTitle>{t('activity.minutesOf', { activity: activityLabel(t, activity.activityCode) })}</DialogTitle>
+          <DialogDescription>{t('activity.minutesHelp')}</DialogDescription>
+        </DialogHeader>
+        <Field id="act-minutes" label={t('activity.minutes')}>
+          <Textarea id="act-minutes" rows={10} value={text} onChange={(e) => setText(e.target.value)} />
+        </Field>
+        <DialogFooter>
+          <Button variant="outline" onClick={onClose}>{t('common.cancel')}</Button>
+          <Button disabled={save.isPending} onClick={() => save.mutate(undefined)}>{t('common.save')}</Button>
+        </DialogFooter>
+      </DialogContent>
+    </Dialog>
   );
 }
 

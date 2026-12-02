@@ -171,6 +171,16 @@ export const files = {
   decideTableRequest: (id: T.Uuid, body: { accept: boolean; note?: string; sessionId?: T.Uuid }) =>
     api.post<T.TableRequest>(`/api/table-requests/${id}/decide`, body),
   workflow: (type: T.ItemType) => api.get<T.Workflow>(`/api/workflow${qs({ type })}`),
+  documents: (id: T.Uuid) => api.get<T.FileDocumentRow[]>(`/api/files/${id}/documents`),
+  uploadDocument: (id: T.Uuid, file: File) => {
+    const form = new FormData();
+    form.append('file', file);
+    // The officer ticked the declaration that the document holds no bid content.
+    form.append('declarationConfirmed', 'true');
+    return api.post<T.FileDocumentRow>(`/api/files/${id}/documents`, form);
+  },
+  deleteDocument: (id: T.Uuid, documentId: T.Uuid) => api.del<void>(`/api/files/${id}/documents/${documentId}`),
+  downloadDocument: (id: T.Uuid, doc: T.FileDocumentRow) => download(`/api/files/${id}/documents/${doc.id}`, doc.fileName),
 };
 
 /** GET /api/files/{id} nests the entity under "file"; flatten it for the UI. */
@@ -234,6 +244,8 @@ export const sessions = {
     api.get<{ allowed: string[]; outstanding: string[] }>(`/api/sessions/${id}/activity-options${qs({ fileId })}`),
   recordActivity: (id: T.Uuid, activityId: T.Uuid, body: { status: 'COMPLETED' | 'NOT_COMPLETED'; note?: string }) =>
     api.post<T.AgendaActivity>(`/api/sessions/${id}/activities/${activityId}`, body),
+  writeActivityMinutes: (id: T.Uuid, activityId: T.Uuid, body: { text: string; version?: number }) =>
+    api.put<T.AgendaActivity>(`/api/sessions/${id}/activities/${activityId}/minutes`, body),
   carryOverCandidates: (id: T.Uuid) => api.get<T.CarryOverCandidate[]>(`/api/sessions/${id}/carry-over`),
   carryOver: (id: T.Uuid, activityIds: T.Uuid[]) => api.post<T.AgendaActivity[]>(`/api/sessions/${id}/carry-over`, { activityIds }),
   removeAgendaItem: (id: T.Uuid, itemId: T.Uuid) => api.del<void>(`/api/sessions/${id}/agenda/${itemId}`),

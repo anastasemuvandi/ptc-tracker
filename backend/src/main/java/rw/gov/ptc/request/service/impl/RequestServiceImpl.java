@@ -9,6 +9,7 @@ import rw.gov.ptc.common.ApiException;
 import rw.gov.ptc.common.Enums;
 import rw.gov.ptc.common.Rows;
 import rw.gov.ptc.common.Time;
+import rw.gov.ptc.common.Uploads;
 import rw.gov.ptc.config.component.ConfigKeys;
 import rw.gov.ptc.config.dto.ConfigSnapshot;
 import rw.gov.ptc.config.service.ConfigService;
@@ -34,11 +35,8 @@ import rw.gov.ptc.security.Access;
 import rw.gov.ptc.session.dto.AddItem;
 import rw.gov.ptc.session.service.AgendaService;
 
-import java.security.MessageDigest;
-import java.security.NoSuchAlgorithmException;
 import java.time.Instant;
 import java.util.ArrayList;
-import java.util.HexFormat;
 import java.util.LinkedHashMap;
 import java.util.List;
 import java.util.Map;
@@ -463,21 +461,11 @@ public class RequestServiceImpl implements RequestService {
         return s == null || s.isBlank();
     }
 
-    /** The last path segment, without control characters, at most 200 characters. */
     static String safeName(String name) {
-        String n = name == null ? "" : name.replace('\\', '/');
-        n = n.substring(n.lastIndexOf('/') + 1).replaceAll("[\\p{Cntrl}\"]", "").trim();
-        if (n.isEmpty()) {
-            n = "document";
-        }
-        return n.length() > 200 ? n.substring(n.length() - 200) : n;
+        return Uploads.safeName(name);
     }
 
     private static String sha256(byte[] content) {
-        try {
-            return HexFormat.of().formatHex(MessageDigest.getInstance("SHA-256").digest(content));
-        } catch (NoSuchAlgorithmException e) {
-            throw new IllegalStateException(e);
-        }
+        return Uploads.sha256(content);
     }
 }

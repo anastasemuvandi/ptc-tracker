@@ -15,6 +15,7 @@ import { ItemTypeBadge, PageHeader, QueryState, StatusBadge } from '@/components
 import { QuorumIndicator } from '@/components/domain/QuorumIndicator';
 import { AttendanceToggle } from '@/components/domain/AttendanceToggle';
 import { ActivityChecklist, ActivityList, ActivityPicker, CarryOverCard, activityProgress } from '@/components/domain/AgendaActivities';
+import { FileDocumentLinks } from '@/components/domain/FileDocuments';
 import { Tabs, TabsContent, TabsList, TabsTrigger } from '@/components/ui/tabs';
 import { useConfig } from '@/lib/config';
 import { Card, CardContent, CardHeader, CardTitle } from '@/components/ui/card';
@@ -133,7 +134,9 @@ function SessionView({ detail }: { detail: SessionDetail }) {
                   </Button>
                 )}
                 </div>
-                <ActivityList sessionId={session.id} item={item} canRecord={isOfficer && session.status === 'IN_PROGRESS'} />
+                <ActivityList sessionId={session.id} item={item} canRecord={isOfficer && session.status === 'IN_PROGRESS'}
+                  canWriteMinutes={isOfficer && (session.status === 'IN_PROGRESS' || session.status === 'HELD')} />
+                {item.fileId && <FileDocumentLinks fileId={item.fileId} />}
               </li>
             ))}
           </ol>

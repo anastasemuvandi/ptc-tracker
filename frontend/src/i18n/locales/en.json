@@ -1350,7 +1350,8 @@
       "request.maxDocumentBytes": "Largest document (bytes)",
       "request.documentTypes": "Accepted document formats",
       "term.consecutiveShareBlocks": "Block carrying over more than that share",
-      "request.documentsOptionalTypes": "Types that need no supporting document"
+      "request.documentsOptionalTypes": "Types that need no supporting document",
+      "file.maxDocuments": "Review documents allowed per file"
     }
   },
   "audit": {
@@ -1837,7 +1838,9 @@
       "invalid_status": "Record the activity as completed or not completed.",
       "reason_required": "Say why the activity was not completed.",
       "stage_completed": "This evaluation stage is already completed.",
-      "recommendation_not_adopted": "This activity completes when the committee adopts a recommendation by vote."
+      "recommendation_not_adopted": "This activity completes when the committee adopts a recommendation by vote.",
+      "minutes_not_open": "Minutes are written once the session has opened.",
+      "minutes_final": "The session minutes are final; the activity minutes can no longer change."
     },
     "request": {
       "access_ended": "Your access as a requester has ended. Contact the institution administrator.",
@@ -1867,6 +1870,10 @@
       "past": "The series cannot start in the past.",
       "too_long": "A series may cover at most {{maxMonths}} months.",
       "empty": "No working day matches the chosen days in this period."
+    },
+    "file_document": {
+      "declaration_required": "Confirm that the document holds no bid documents, bidder submissions or prices.",
+      "too_many": "A file takes at most {{max}} documents."
     }
   },
   "guide": {
@@ -1904,7 +1911,12 @@
     "carriedOver": "Activities added to the agenda",
     "progress": "{{done}} of {{total}} activities completed",
     "recordBeforeClosing_one": "Record {{count}} remaining activity before closing the session.",
-    "recordBeforeClosing_other": "Record the {{count}} remaining activities before closing the session."
+    "recordBeforeClosing_other": "Record the {{count}} remaining activities before closing the session.",
+    "minutes": "Minutes",
+    "writeMinutes": "Write minutes",
+    "editMinutes": "Edit minutes",
+    "minutesOf": "Minutes: {{activity}}",
+    "minutesHelp": "Record what the committee deliberated and decided on this activity. It appears under the item in the session minutes; regenerate the minutes after changes."
   },
   "requests": {
     "number": "Number",
@@ -1993,5 +2005,13 @@
       "awaitingCommittee": "Waiting for the committee to accept it"
     },
     "documentsOptional": "No supporting document is needed for this type of request; you may still attach internal documents."
+  },
+  "fileDocuments": {
+    "title": "Review documents",
+    "hint": "Terms of reference, specifications or a draft tender document before publication. PDF, Word, Excel or images, up to 10 MB each. Never bid documents, bidder submissions or prices: they stay in Umucyo.",
+    "none": "No review document attached.",
+    "add": "Attach a document",
+    "added": "Document attached",
+    "declaration": "I confirm that this document holds no bid documents, bidder submissions or prices, which remain in Umucyo."
   }
 }

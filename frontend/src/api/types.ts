@@ -405,6 +405,9 @@ export interface AgendaActivity {
   activityCode: string;
   status: ActivityStatus;
   note: string | null;
+  /** Minutes of this activity, included under its item in the session minutes. */
+  minutesText?: string | null;
+  version?: number;
   recordedAt: IsoInstant | null;
   recordedByName: string | null;
   carriedFromId: Uuid | null;
@@ -819,6 +822,15 @@ export interface RequestRow {
   fileStage: string | null;
   nextSessionNumber: string | null;
   nextSessionAt: IsoInstant | null;
+}
+/** A review document of a file (ToR, specifications …). */
+export interface FileDocumentRow {
+  id: Uuid;
+  fileName: string;
+  contentType: string;
+  sizeBytes: number;
+  uploadedAt: IsoInstant;
+  uploadedByName: string | null;
 }
 export interface RequestDocumentRow {
   id: Uuid;

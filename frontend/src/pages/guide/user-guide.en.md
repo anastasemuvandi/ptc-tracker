@@ -161,6 +161,8 @@ Only the three officers can create or change sessions. Ordinary members can read
 
 To register a file choose *New file*. The file goes to your own committee (a person sits on one committee only), so you give the item type (A–H), title, tender reference, procurement type and method, procurement officer and date received. Contract amendments (C), extensions (D) and framework evaluations (G) must point to a contract, so the CBM must first register it under **Contracts** with its Umucyo reference, value and currency, completion date and performance security. Referred matters (H) need the referral reference and reason. The target date is filled in from the configured working days for the type; you can change it.
 
+On the file's page, **Review documents** holds the documents the committee examines, such as terms of reference, specifications or a draft tender document before publication. Officers attach them (PDF, Word, Excel or images, up to 10 MB each) after ticking that they hold no bid documents, bidder submissions or prices; members can download them, and they are listed under the item on every session agenda where the file appears.
+
 A file moves through stages: received → scheduled → under review → recommendation issued → submitted to CBM → closed, or returned for correction. Adding it to a session agenda moves it to *scheduled*; issuing a recommendation and the CBM's response move it on automatically.
 
 ![A file's path: received, scheduled, under review, recommendation issued, submitted to CBM; the CBM approves (closed) or returns it to the committee](/guide/00-file-flow.png)
@@ -182,6 +184,8 @@ Each agenda item must be an open file of the committee, and its type must match 
 When you choose the file, also tick the **activities** the committee will perform on it in this session, for example *Preliminary / eligibility examination* and *Technical evaluation* for a type A file, or *Review of the amendment request* and *Recommendation (vote)* for a type C file. Activities already completed are greyed out; the rest are ticked for you. The list of activities per file type is set by your institution under Settings.
 
 During the session, mark each activity **Completed** or **Not completed**; not completed needs a reason. For type A, the activities are the evaluation stages: completing one here completes the stage in the evaluation (its checks still apply), and completing a stage in the evaluation marks the activity done. The *Recommendation* activity is marked done when the vote adopts the recommendation. The agenda shows how many activities are done, and the session cannot be closed until every activity is recorded.
+
+Each activity also has its own **minutes**. Once the session is open, an officer chooses *Write minutes* next to the activity and records what the committee deliberated and decided; the text can be edited until the session minutes are final. The session minutes list each activity's minutes under its item, followed by the review documents of the file; regenerate them after changes.
 
 Activities not completed are offered at the top of the committee's next session under *Carried over from previous sessions*. Tick them and choose *Add to agenda*; the file is added if it is not already there. The minutes list each item's activities and whether they were completed.
 

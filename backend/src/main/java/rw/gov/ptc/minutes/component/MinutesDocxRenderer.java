@@ -196,7 +196,21 @@ public class MinutesDocxRenderer {
                     };
                     String carried = has(act, "carriedFromSession")
                             ? " Carried over from session " + act.path("carriedFromSession").asText() + "." : "";
-                    para(label + ": " + status + "." + carried, false, false);
+                    para(label + ": " + status + "." + carried, true, false);
+                    // The minutes of the activity: what was deliberated and decided.
+                    if (has(act, "minutes")) {
+                        for (String line : act.path("minutes").asText().split("\\R")) {
+                            if (!line.isBlank()) para(line, false, false);
+                        }
+                    }
+                }
+            }
+
+            JsonNode docs = item.path("documents");
+            if (docs.size() > 0) {
+                sub("Documents reviewed");
+                for (JsonNode d : docs) {
+                    para("• " + d.path("name").asText(), false, false);
                 }
             }
 
