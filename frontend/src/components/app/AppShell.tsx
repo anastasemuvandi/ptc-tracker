@@ -105,15 +105,24 @@ export function AppShell() {
         {t('nav.skipToContent')}
       </a>
       <header className="sticky top-0 z-30 border-b bg-primary text-primary-foreground pt-[env(safe-area-inset-top)]">
-        <div className="mx-auto flex h-14 max-w-7xl items-center gap-2 px-3">
+        <div className="mx-auto flex h-14 max-w-7xl items-center gap-1 px-2 sm:gap-2 sm:px-3">
           <Button variant="ghost" size="icon" className="text-primary-foreground hover:bg-white/10 lg:hidden" onClick={() => setOpen(true)} aria-label={t('nav.menu')}>
             <Menu className="h-5 w-5" aria-hidden />
           </Button>
-          <Link to="/" className="flex items-center gap-2 font-bold">
+          <Link to="/" className="flex shrink-0 items-center gap-2 whitespace-nowrap font-bold">
             <ShieldCheck className="h-5 w-5" aria-hidden />
             <span>PTC Tracker</span>
           </Link>
           <span className="hidden truncate text-sm opacity-80 sm:inline">{me?.institution?.abbreviation}</span>
+          {/* The signed-in user's committee seat, if any: name and role (code only on narrow screens). */}
+          {(me?.committees ?? []).map((c) => (
+            <span key={c.committeeId} className="flex shrink-0 items-center gap-1 rounded bg-white/10 px-1.5 py-0.5 text-xs sm:min-w-0 sm:shrink sm:px-2"
+              title={`${c.name} — ${t(`committee.role.${c.role}`)}`}>
+              <Users className="hidden h-3.5 w-3.5 shrink-0 sm:block" aria-hidden />
+              <span className="whitespace-nowrap sm:hidden">{c.code}</span>
+              <span className="hidden truncate sm:inline">{c.name} · {t(`committee.role.${c.role}`)}</span>
+            </span>
+          ))}
           <div className="ml-auto flex items-center gap-1">
             <label className="sr-only" htmlFor="lang">{t('settings.language')}</label>
             <select
