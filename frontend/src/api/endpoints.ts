@@ -373,9 +373,9 @@ export const requests = {
   deleteDocument: (id: T.Uuid, documentId: T.Uuid) => api.del<void>(`/api/requests/${id}/documents/${documentId}`),
   downloadDocument: (id: T.Uuid, doc: T.RequestDocumentRow) =>
     download(`/api/requests/${id}/documents/${doc.id}`, doc.fileName),
-  accept: (id: T.Uuid, body: { committeeId?: T.Uuid; contractId?: T.Uuid; procurementOfficerId?: T.Uuid; targetDate?: string; title?: string }) =>
+  accept: (id: T.Uuid, body: { committeeId?: T.Uuid; procurementOfficerId?: T.Uuid; targetDate?: string; title?: string }) =>
     api.post<{ fileId: T.Uuid }>(`/api/requests/${id}/accept`, body),
-  schedule: (id: T.Uuid, body: { sessionId: T.Uuid; contractId?: T.Uuid; activities: string[] }) =>
+  schedule: (id: T.Uuid, body: { sessionId: T.Uuid; activities: string[] }) =>
     api.post<{ fileId: T.Uuid }>(`/api/requests/${id}/schedule`, body),
   returnToRequester: (id: T.Uuid, reason: string) => api.post<unknown>(`/api/requests/${id}/return`, { reason }),
   forFile: (fileId: T.Uuid) => api.get<T.FileRequestSummary | null>(`/api/files/${fileId}/request`),

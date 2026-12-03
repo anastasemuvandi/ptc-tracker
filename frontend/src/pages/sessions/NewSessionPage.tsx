@@ -2,7 +2,7 @@ import * as React from 'react';
 import { Link, useNavigate } from 'react-router-dom';
 import { useQuery } from '@tanstack/react-query';
 import { useTranslation } from 'react-i18next';
-import { contracts, files, requests, sessions } from '@/api/endpoints';
+import { files, requests, sessions } from '@/api/endpoints';
 import type { RequestRow, SeriesBody } from '@/api/types';
 import { ApiError } from '@/api/errors';
 import { newIdempotencyKey } from '@/api/client';
@@ -24,7 +24,7 @@ import { Alert, AlertDescription, AlertTitle } from '@/components/ui/alert';
 import { Tabs, TabsContent, TabsList, TabsTrigger } from '@/components/ui/tabs';
 import { formatDate, formatInstant, kigaliLocalToIso, todayKigali } from '@/lib/time';
 
-type PlannedRequest = { contractId: string; activities: string[] };
+type PlannedRequest = { activities: string[] };
 type Series = { weekdays: string[]; time: string; from: string; to: string };
 
 const WEEKDAYS = ['MONDAY', 'TUESDAY', 'WEDNESDAY', 'THURSDAY', 'FRIDAY'];
@@ -69,7 +69,7 @@ export function NewSessionPage() {
   const requestIds = Object.keys(planned);
   const chosenRequests = (waiting.data ?? []).filter((r) => requestIds.includes(r.id));
   const incomplete = itemIds.some((id) => items[id].length === 0)
-    || chosenRequests.some((r) => planned[r.id].activities.length === 0 || (['C', 'D'].includes(r.itemType) && !planned[r.id].contractId));
+    || chosenRequests.some((r) => planned[r.id].activities.length === 0);
 
   const submit = async (e: React.FormEvent) => {
     e.preventDefault();
@@ -86,7 +86,7 @@ export function NewSessionPage() {
         {
           committeeId, kind, scheduledAt: kigaliLocalToIso(when), location, shortNoticeReason: shortNotice ? reason : undefined,
           items: itemIds.map((fileId) => ({ fileId, activities: items[fileId] })),
-          requests: requestIds.map((requestId) => ({ requestId, contractId: planned[requestId].contractId || undefined, activities: planned[requestId].activities })),
+          requests: requestIds.map((requestId) => ({ requestId, activities: planned[requestId].activities })),
         },
         { idempotencyKey: key.current },
       );
@@ -328,32 +328,16 @@ function SubmittedRequests({ list, loading, planned, onChange }: {
 }) {
   const { t } = useTranslation();
   const cfg = useConfig();
-  const needContracts = list.some((r) => r.id in planned && ['C', 'D'].includes(r.itemType));
-  const cts = useQuery({ queryKey: ['contracts'], queryFn: contracts.list, enabled: needContracts });
   const allowed = (type: string) => (cfg.data?.values['agenda.activities'] as Record<string, string[]> | undefined)?.[type] ?? [];
   const toggle = (r: RequestRow, on: boolean) => {
     const next = { ...planned };
     if (on) {
-      const match = (cts.data ?? []).find((c) => c.contractRef.trim().toLowerCase() === (r.contractRef ?? '').trim().toLowerCase());
-      next[r.id] = { contractId: match?.id ?? '', activities: allowed(r.itemType) };
+      next[r.id] = { activities: allowed(r.itemType) };
     } else {
       delete next[r.id];
     }
     onChange(next);
   };
-  // Preselect the contract matching the requester's reference once contracts are loaded.
-  React.useEffect(() => {
-    if (!cts.data) return;
-    let changed = false;
-    const next = { ...planned };
-    for (const r of list) {
-      if (r.id in next && !next[r.id].contractId && ['C', 'D'].includes(r.itemType)) {
-        const match = cts.data.find((c) => c.contractRef.trim().toLowerCase() === (r.contractRef ?? '').trim().toLowerCase());
-        if (match) { next[r.id] = { ...next[r.id], contractId: match.id }; changed = true; }
-      }
-    }
-    if (changed) onChange(next);
-  }, [cts.data, list, planned, onChange]);
   if (loading) return null;
   if (list.length === 0) return <p className="text-sm text-muted-foreground">{t('agenda.noSubmittedRequests')}</p>;
   return (
@@ -373,13 +357,6 @@ function SubmittedRequests({ list, loading, planned, onChange }: {
           </div>
           {r.id in planned && (
             <div className="mt-3 grid gap-3 pl-6">
-              {['C', 'D'].includes(r.itemType) && (
-                <Field id={`sr-c-${r.id}`} label={t('files.contract')} hint={t('requests.contractMatchHint', { ref: r.contractRef ?? '' })} required>
-                  <SimpleSelect id={`sr-c-${r.id}`} value={planned[r.id].contractId} placeholder={t('common.choose')}
-                    onChange={(v) => onChange({ ...planned, [r.id]: { ...planned[r.id], contractId: v } })}
-                    options={(cts.data ?? []).map((c) => ({ value: c.id, label: `${c.contractRef} — ${c.title}` }))} />
-                </Field>
-              )}
               <ActivityChecklist allowed={allowed(r.itemType)} outstanding={allowed(r.itemType)} value={planned[r.id].activities}
                 onChange={(codes) => onChange({ ...planned, [r.id]: { ...planned[r.id], activities: codes } })} />
             </div>

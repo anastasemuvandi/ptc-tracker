@@ -151,8 +151,9 @@ class RequestFlowTest extends IntegrationTest {
         // ---- drafting: allowed types, contract reference, documents
         mvc.perform(actors.post_(requester, Map.of("itemType", "A", "title", "x", "description", "y"), "/api/requests"))
                 .andExpect(status().isBadRequest()).andExpect(jsonPath("$.code").value("request.invalid_type"));
-        mvc.perform(actors.post_(requester, Map.of("itemType", "C", "title", "Addendum 2", "description", "Extra drainage"), "/api/requests"))
-                .andExpect(status().isBadRequest()).andExpect(jsonPath("$.code").value("request.contract_ref_required"));
+        // Not every request concerns a contract: the reference is the requester's to give, or not.
+        assertThat(call(actors.post_(other, Map.of("itemType", "C", "title", "Addendum 2", "description", "Extra drainage"),
+                "/api/requests")).get("status").asText()).isEqualTo("DRAFT");
         JsonNode draft = call(actors.post_(requester, Map.of("itemType", "C", "title", "Addendum 2 — drainage works",
                 "description", "Additional drainage on km 4–6 found during works", "contractRef", "CT-2026-009"), "/api/requests"));
         String id = draft.get("id").asText();
@@ -219,12 +220,13 @@ class RequestFlowTest extends IntegrationTest {
         String contract = call(actors.post_(cbm, Map.of("contractRef", "CT-2026-009", "title", "Road works",
                 "procurementType", "WORKS", "currency", "RWF", "originalValue", "500000000.00",
                 "originalCompletionDate", "2027-06-30"), "/api/contracts")).get("id").asText();
-        mvc.perform(actors.post_(cbm, Map.of("committeeId", committee, "contractId", contract), "/api/requests/{id}/accept", id))
+        mvc.perform(actors.post_(cbm, Map.of("committeeId", committee), "/api/requests/{id}/accept", id))
                 .andExpect(status().isForbidden());
-        JsonNode accepted = call(actors.post_(sec, Map.of("committeeId", committee, "contractId", contract),
-                "/api/requests/{id}/accept", id));
+        // The officer does not choose the contract: the requester's reference links the registered one.
+        JsonNode accepted = call(actors.post_(sec, Map.of("committeeId", committee), "/api/requests/{id}/accept", id));
         assertThat(accepted.get("status").asText()).isEqualTo("ACCEPTED");
         String fileId = accepted.get("fileId").asText();
+        assertThat(call(actors.get_(sec, "/api/files/{id}", fileId)).get("contract").get("id").asText()).isEqualTo(contract);
         mvc.perform(actors.post_(sec, Map.of("reason", "late"), "/api/requests/{id}/return", id)).andExpect(status().isConflict());
 
         // ---- the requester follows the file, not the committee's work
@@ -275,12 +277,12 @@ class RequestFlowTest extends IntegrationTest {
                 "shortNoticeReason", "Two contract matters need a decision this week");
         var failing = new java.util.HashMap<String, Object>(base);
         failing.put("items", List.of(Map.of("fileId", fileId, "activities", List.of("AMENDMENT_REVIEW"))));
-        failing.put("requests", List.of(Map.of("requestId", d, "activities", List.of("EXTENSION_REVIEW"))));
+        failing.put("requests", List.of(Map.of("requestId", d, "activities", List.of("AMENDMENT_REVIEW"))));
         mvc.perform(actors.post_(sec, failing, "/api/sessions"))
-                .andExpect(status().isUnprocessableEntity()).andExpect(jsonPath("$.code").value("file.contract_required"));
+                .andExpect(status().isUnprocessableEntity()).andExpect(jsonPath("$.code").value("agenda.activity_unknown"));
         assertThat(call(actors.get_(sec, "/api/requests/{id}", d)).get("status").asText()).isEqualTo("SUBMITTED");
         var ok = new java.util.HashMap<String, Object>(failing);
-        ok.put("requests", List.of(Map.of("requestId", d, "contractId", contract, "activities", List.of("EXTENSION_REVIEW", "RECOMMENDATION"))));
+        ok.put("requests", List.of(Map.of("requestId", d, "activities", List.of("EXTENSION_REVIEW", "RECOMMENDATION"))));
         String withAgenda = call(actors.post_(sec, ok, "/api/sessions")).get("id").asText();
         JsonNode agenda = call(actors.get_(sec, "/api/sessions/{id}", withAgenda)).get("agenda");
         assertThat(agenda).hasSize(2);
@@ -296,6 +298,15 @@ class RequestFlowTest extends IntegrationTest {
         assertThat(Owner.jdbc().queryForObject("SELECT status FROM app_user WHERE id = ?", String.class, other.userId))
                 .isEqualTo("DISABLED");
         mvc.perform(actors.get_(other, "/api/requests/mine")).andExpect(status().isUnauthorized());
+
+        // An extension naming a contract that is not in the register is accepted without one.
+        String unregistered = call(actors.post_(requester, Map.of("itemType", "D", "title", "Extension of 30 days",
+                "description", "Late delivery of materials", "contractRef", "CT-NOT-REGISTERED", "committeeId", committee),
+                "/api/requests")).get("id").asText();
+        mvc.perform(upload(requester, unregistered, "letter.pdf", "application/pdf", PDF)).andExpect(status().isOk());
+        call(actors.post_(requester, Map.of("declarationConfirmed", true), "/api/requests/{id}/submit", unregistered));
+        String looseFile = call(actors.post_(sec, Map.of(), "/api/requests/{id}/accept", unregistered)).get("fileId").asText();
+        assertThat(call(actors.get_(sec, "/api/files/{id}", looseFile)).get("contract").isNull()).isTrue();
 
         // A ToR review (type B) needs no supporting document, and so no declaration.
         JsonNode tor = call(actors.post_(requester, Map.of("itemType", "B", "title", "ToR for the feasibility study",

@@ -19,6 +19,13 @@ public interface FileService {
 
     ProcFile create(FileRequest req);
 
+    /**
+     * Registers the file of an accepted request: like {@link #create}, except that an
+     * amendment or extension may have no contract when the requester named none that
+     * is in the register.
+     */
+    ProcFile createFromRequest(FileRequest req);
+
     Map<String, Object> detail(UUID id);
 
     ProcFile update(UUID id, FileRequest req);

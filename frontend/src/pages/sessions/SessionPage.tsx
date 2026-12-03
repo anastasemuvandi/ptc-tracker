@@ -3,7 +3,7 @@ import { Link, useParams } from 'react-router-dom';
 import { useQuery, useQueryClient } from '@tanstack/react-query';
 import { useTranslation } from 'react-i18next';
 import { ChevronRight, FileDown, FileText, Plus, Trash2, WifiOff } from 'lucide-react';
-import { sessions, files, decisions, requests, contracts } from '@/api/endpoints';
+import { sessions, files, decisions, requests } from '@/api/endpoints';
 import type { AttendanceStatus, ItemType, SessionDetail } from '@/api/types';
 import { submitQueueable } from '@/lib/outbox';
 import { liveQuorum } from '@/lib/quorum';
@@ -354,22 +354,14 @@ function FromRequestForm({ detail, onDone, onCancel }: { detail: SessionDetail; 
     select: (list) => list.filter((r) => !r.committeeId || r.committeeId === detail.committee.id),
   });
   const [requestId, setRequestId] = React.useState('');
-  const [contractId, setContractId] = React.useState('');
   const [activities, setActivities] = React.useState<string[]>([]);
   const chosen = (submitted.data ?? []).find((r) => r.id === requestId);
-  const needsContract = !!chosen && (chosen.itemType === 'C' || chosen.itemType === 'D');
-  const cts = useQuery({ queryKey: ['contracts'], queryFn: contracts.list, enabled: needsContract });
   const allowed = chosen ? ((cfg.data?.values['agenda.activities'] as Record<string, string[]> | undefined)?.[chosen.itemType] ?? []) : [];
   React.useEffect(() => {
     setActivities(allowed);
-    setContractId('');
     // Reset when another request is chosen.
   }, [requestId, cfg.data]);
-  React.useEffect(() => {
-    const match = (cts.data ?? []).find((c) => c.contractRef.trim().toLowerCase() === (chosen?.contractRef ?? '').trim().toLowerCase());
-    if (match && !contractId) setContractId(match.id);
-  }, [cts.data, chosen, contractId]);
-  const schedule = useMutate(() => requests.schedule(requestId, { sessionId: detail.session.id, contractId: contractId || undefined, activities }), {
+  const schedule = useMutate(() => requests.schedule(requestId, { sessionId: detail.session.id, activities }), {
     invalidate: [['session', detail.session.id], ['requests'], ['files']],
     onSuccess: () => { setRequestId(''); onDone(); }, success: t('agenda.requestScheduled'),
   });
@@ -390,20 +382,15 @@ function FromRequestForm({ detail, onDone, onCancel }: { detail: SessionDetail; 
       </Field>
       {chosen && (
         <p className="text-sm">
-          <ItemTypeBadge type={chosen.itemType} /> {t(`itemType.${chosen.itemType}`)} · {t('agenda.requestDocuments', { count: chosen.documentCount })} ·{' '}
+          <ItemTypeBadge type={chosen.itemType} /> {t(`itemType.${chosen.itemType}`)} · {t('agenda.requestDocuments', { count: chosen.documentCount })}
+          {chosen.contractRef && ` · ${chosen.contractRef}`} ·{' '}
           <Link className="text-primary underline" to={`/requests/${chosen.id}`} target="_blank" rel="noreferrer">{t('requests.openRequest')}</Link>
         </p>
-      )}
-      {needsContract && (
-        <Field id="req-contract" label={t('files.contract')} hint={t('requests.contractMatchHint', { ref: chosen?.contractRef ?? '' })} required>
-          <SimpleSelect id="req-contract" value={contractId} onChange={setContractId} placeholder={t('common.choose')}
-            options={(cts.data ?? []).map((c) => ({ value: c.id, label: `${c.contractRef} — ${c.title}` }))} />
-        </Field>
       )}
       {chosen && <ActivityChecklist allowed={allowed} outstanding={allowed} value={activities} onChange={setActivities} />}
       <DialogFooter>
         <Button variant="outline" onClick={onCancel}>{t('common.cancel')}</Button>
-        <Button disabled={!chosen || activities.length === 0 || (needsContract && !contractId) || schedule.isPending}
+        <Button disabled={!chosen || activities.length === 0 || schedule.isPending}
           onClick={() => schedule.mutate(undefined)}>{t('agenda.acceptAndAdd')}</Button>
       </DialogFooter>
     </div>

@@ -1695,7 +1695,7 @@
       "invalid_status": "Imiterere itazwi.",
       "invalid_type": "Ubwoko bw'isoko butazwi.",
       "invalid_value": "Andika agaciro kari hejuru ya zeru.",
-      "required": "Hitamo amasezerano."
+      "required": "Iyi dosiye ntihujwe n'amasezerano yanditswe, bityo igenzura ry'amasezerano ntirishoboka."
     },
     "checklist": {
       "invalid_answer": "Igisubizo kitazwi.",
@@ -1980,7 +1980,7 @@
     "description": "Ibisobanuro",
     "descriptionHint": "Ibisabwa n'impamvu. Ntushyiremo ibiciro by'abapiganwa cyangwa ibikubiye mu mapiganwa.",
     "contractRef": "Nimero y'amasezerano",
-    "contractRefHint": "Nk'uko iri muri Umucyo, urugero CT-2026-009.",
+    "contractRefHint": "Igihe gusa ubusabe bureba amasezerano yasinywe: nimero yayo nk'uko iri muri Umucyo, urugero CT-2026-009.",
     "draftSaved": "Umushinga wabitswe: ubu omekaho inyandiko zibushyigikira",
     "newHelp": "Bika ubusabe nk'umushinga, omekaho inyandiko zibushyigikira, hanyuma ubwohereze.",
     "scopeNotice": "Umucyo ukomeza kuba ububiko nyamukuru: ntuzigere womekaho inyandiko z'ipiganwa, ibyo abapiganwa batanze cyangwa ibiciro.",
@@ -2037,7 +2037,9 @@
     "committee": "Komite y'amasoko",
     "committeeHint": "Hitamo komite izakurikirana ubusabe bwawe ikabusubiza.",
     "chairedBy": "Iyobowe na {{name}}",
-    "noCommittee": "Ikigo nta komite y'amasoko ikora gifite, bityo ubusabe ntibushobora kugenerwa komite. Vugana na Chief Budget Manager."
+    "noCommittee": "Ikigo nta komite y'amasoko ikora gifite, bityo ubusabe ntibushobora kugenerwa komite. Vugana na Chief Budget Manager.",
+    "contractGiven": "{{ref}} (yatanzwe n'usaba; ihuzwa n'amasezerano yanditswe afite iyo nimero, niba ahari)",
+    "noContract": "nta yo usaba yatanze"
   },
   "fileDocuments": {
     "title": "Inyandiko zasuzumwe",

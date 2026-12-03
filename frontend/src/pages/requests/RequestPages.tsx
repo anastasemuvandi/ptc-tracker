@@ -3,7 +3,7 @@ import { Link, useNavigate, useParams } from 'react-router-dom';
 import { useQuery } from '@tanstack/react-query';
 import { useTranslation } from 'react-i18next';
 import { Download, FilePlus2, Paperclip, Trash2, Upload } from 'lucide-react';
-import { committees, contracts, identity, requests } from '@/api/endpoints';
+import { committees, identity, requests } from '@/api/endpoints';
 import type { ItemType, RequestDetail, RequestDocumentRow, RequestInput, RequestRow } from '@/api/types';
 import { useSession } from '@/hooks/useSession';
 import { useMutate } from '@/hooks/useMutate';
@@ -24,7 +24,6 @@ import { Dialog, DialogContent, DialogFooter, DialogHeader, DialogTitle, DialogD
 import { Table, TableBody, TableCell, TableHead, TableHeader, TableRow } from '@/components/ui/table';
 import { toast } from '@/components/ui/toast';
 
-const NEEDS_CONTRACT: ItemType[] = ['C', 'D'];
 const EDITABLE = ['DRAFT', 'RETURNED'];
 /** What a requester follows once the request is a file. */
 const PROGRESS = ['RECEIVED', 'SCHEDULED', 'UNDER_REVIEW', 'RECOMMENDATION_ISSUED', 'SUBMITTED_TO_CBM', 'CLOSED'];
@@ -102,7 +101,6 @@ function RequestForm({ initial, onSave, saving, submitLabel }: {
   const types = (configList(cfg.data?.values, 'request.types') as ItemType[]);
   const [f, setF] = React.useState<RequestInput>(initial);
   const set = <K extends keyof RequestInput>(k: K, v: RequestInput[K]) => setF((s) => ({ ...s, [k]: v }));
-  const needsContract = NEEDS_CONTRACT.includes(f.itemType);
   // Always the current list: a committee created a moment ago must be offered at once.
   const cs = useQuery({ queryKey: ['requests', 'committees'], queryFn: requests.committees, staleTime: 0, refetchOnMount: 'always' });
   const choices = cs.data ?? [];
@@ -149,14 +147,14 @@ function RequestForm({ initial, onSave, saving, submitLabel }: {
       <Field id="rq-desc" label={t('requests.description')} hint={t('requests.descriptionHint')} required className="sm:col-span-2">
         <Textarea id="rq-desc" rows={5} value={f.description} onChange={(e) => set('description', e.target.value)} />
       </Field>
-      <Field id="rq-contract" label={t('requests.contractRef')} hint={t('requests.contractRefHint')} required={needsContract}>
+      <Field id="rq-contract" label={t('requests.contractRef')} hint={t('requests.contractRefHint')}>
         <Input id="rq-contract" value={f.contractRef ?? ''} onChange={(e) => set('contractRef', e.target.value)} />
       </Field>
       <Field id="rq-tender" label={t('files.tenderRef')}>
         <Input id="rq-tender" value={f.tenderRef ?? ''} onChange={(e) => set('tenderRef', e.target.value)} />
       </Field>
       <div className="sm:col-span-2">
-        <Button type="submit" disabled={saving || !f.committeeId || !f.title.trim() || !f.description.trim() || (needsContract && !f.contractRef?.trim())}>{submitLabel}</Button>
+        <Button type="submit" disabled={saving || !f.committeeId || !f.title.trim() || !f.description.trim()}>{submitLabel}</Button>
       </div>
     </form>
   );
@@ -365,25 +363,18 @@ function AcceptDialog({ r, open, onClose }: { r: RequestDetail; open: boolean; o
   const { t } = useTranslation();
   const navigate = useNavigate();
   const cs = useQuery({ queryKey: ['committees'], queryFn: committees.list, enabled: open });
-  const needsContract = NEEDS_CONTRACT.includes(r.itemType);
-  const cts = useQuery({ queryKey: ['contracts'], queryFn: contracts.list, enabled: open && needsContract });
   const users = useQuery({ queryKey: ['users'], queryFn: identity.users, enabled: open });
   const mine = (cs.data ?? []).filter((c) => c.status === 'ACTIVE' && c.myRole && c.myRole !== 'MEMBER'
     && (!r.committeeId || c.id === r.committeeId));
   // The requester chose the committee; only older requests without one let the officer choose.
   const [committeeId, setCommitteeId] = React.useState(r.committeeId ?? '');
-  const [contractId, setContractId] = React.useState('');
   const [officerId, setOfficerId] = React.useState('');
   const [targetDate, setTargetDate] = React.useState('');
   React.useEffect(() => {
     if (!committeeId && mine.length === 1) setCommitteeId(mine[0].id);
   }, [mine, committeeId]);
-  React.useEffect(() => {
-    const match = (cts.data ?? []).find((c) => c.contractRef.trim().toLowerCase() === (r.contractRef ?? '').trim().toLowerCase());
-    if (match && !contractId) setContractId(match.id);
-  }, [cts.data, r.contractRef, contractId]);
   const accept = useMutate(() => requests.accept(r.id, {
-    committeeId, contractId: contractId || undefined, procurementOfficerId: officerId || undefined, targetDate: targetDate || undefined,
+    committeeId, procurementOfficerId: officerId || undefined, targetDate: targetDate || undefined,
   }), { invalidate: [['request', r.id], ['requests'], ['files']], onSuccess: (res) => { onClose(); navigate(`/files/${res.fileId}`); }, success: t('requests.acceptedToast') });
   return (
     <Dialog open={open} onOpenChange={(o) => !o && onClose()}>
@@ -401,15 +392,8 @@ function AcceptDialog({ r, open, onClose }: { r: RequestDetail; open: boolean; o
                 options={mine.map((c) => ({ value: c.id, label: `${c.code} — ${c.name}` }))} />
             </Field>
           )}
-          {needsContract && (
-            <Field id="ac-contract" label={t('files.contract')} hint={t('requests.contractMatchHint', { ref: r.contractRef ?? '' })} required>
-              <SimpleSelect id="ac-contract" value={contractId} onChange={setContractId} placeholder={t('common.choose')}
-                options={(cts.data ?? []).map((c) => ({ value: c.id, label: `${c.contractRef} — ${c.title}` }))} />
-            </Field>
-          )}
-          {needsContract && (cts.data ?? []).length > 0 && !contractId && (
-            <p className="text-xs"><Link className="text-primary underline" to="/contracts">{t('requests.registerContract')}</Link></p>
-          )}
+          <p className="text-sm"><span className="text-muted-foreground">{t('requests.contractRef')}:</span>{' '}
+            {r.contractRef ? t('requests.contractGiven', { ref: r.contractRef }) : t('requests.noContract')}</p>
           <Field id="ac-officer" label={t('files.officer')}>
             <SimpleSelect id="ac-officer" value={officerId} onChange={setOfficerId} allowEmpty emptyLabel={t('requests.noOfficer')}
               options={(users.data ?? []).filter((u) => u.isProcurementOfficer).map((u) => ({ value: u.id, label: u.fullName }))} />
@@ -420,7 +404,7 @@ function AcceptDialog({ r, open, onClose }: { r: RequestDetail; open: boolean; o
         </div>
         <DialogFooter>
           <Button variant="outline" onClick={onClose}>{t('common.cancel')}</Button>
-          <Button disabled={!committeeId || (needsContract && !contractId) || accept.isPending} onClick={() => accept.mutate(undefined)}>{t('requests.accept')}</Button>
+          <Button disabled={!committeeId || accept.isPending} onClick={() => accept.mutate(undefined)}>{t('requests.accept')}</Button>
         </DialogFooter>
       </DialogContent>
     </Dialog>

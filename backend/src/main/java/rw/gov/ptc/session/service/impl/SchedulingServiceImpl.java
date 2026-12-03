@@ -71,7 +71,7 @@ public class SchedulingServiceImpl implements SchedulingService {
             agenda.add(s.id, new AddItem(f.id, f.itemType, null, null, item.activities()));
         }
         for (PlannedRequest r : req.requests() == null ? List.<PlannedRequest>of() : req.requests()) {
-            requests.schedule(r.requestId(), new ScheduleRequest(s.id, r.contractId(), null, r.activities()));
+            requests.schedule(r.requestId(), new ScheduleRequest(s.id, null, r.activities()));
         }
         return s;
     }

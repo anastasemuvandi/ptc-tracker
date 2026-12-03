@@ -1695,7 +1695,7 @@
       "invalid_status": "Statut inconnu.",
       "invalid_type": "Catégorie de marché inconnue.",
       "invalid_value": "Saisissez un montant positif.",
-      "required": "Choisissez le contrat."
+      "required": "Ce dossier n'est lié à aucun marché enregistré : les contrôles du marché ne peuvent pas être faits."
     },
     "checklist": {
       "invalid_answer": "Réponse inconnue.",
@@ -1980,7 +1980,7 @@
     "description": "Description",
     "descriptionHint": "Ce qui est demandé et pourquoi. Ne collez pas de prix ni de contenu d'offres.",
     "contractRef": "Référence du marché",
-    "contractRefHint": "Comme dans Umucyo, p. ex. CT-2026-009.",
+    "contractRefHint": "Seulement si la demande concerne un marché signé : sa référence comme dans Umucyo, p. ex. CT-2026-009.",
     "draftSaved": "Brouillon enregistré : joignez maintenant les pièces justificatives",
     "newHelp": "Enregistrez la demande comme brouillon, joignez les pièces justificatives, puis soumettez-la.",
     "scopeNotice": "Umucyo reste le système de référence : ne joignez jamais d'offres, de soumissions ni de prix.",
@@ -2037,7 +2037,9 @@
     "committee": "Comité des marchés",
     "committeeHint": "Sélectionnez le comité qui traitera votre demande et y répondra.",
     "chairedBy": "Présidé par {{name}}",
-    "noCommittee": "L'institution n'a pas encore de comité des marchés actif ; la demande ne peut pas être adressée. Contactez le Chief Budget Manager."
+    "noCommittee": "L'institution n'a pas encore de comité des marchés actif ; la demande ne peut pas être adressée. Contactez le Chief Budget Manager.",
+    "contractGiven": "{{ref}} (indiquée par le demandeur ; liée au marché enregistré sous cette référence, s'il existe)",
+    "noContract": "aucune indiquée par le demandeur"
   },
   "fileDocuments": {
     "title": "Documents examinés",

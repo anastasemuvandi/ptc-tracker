@@ -1695,7 +1695,7 @@
       "invalid_status": "Unknown status.",
       "invalid_type": "Unknown procurement type.",
       "invalid_value": "Enter a positive value.",
-      "required": "Choose the contract."
+      "required": "This file is not linked to a registered contract, so the contract checks cannot run."
     },
     "checklist": {
       "invalid_answer": "Unknown answer.",
@@ -1980,7 +1980,7 @@
     "description": "Description",
     "descriptionHint": "What is requested and why. Do not paste bidders' prices or bid content.",
     "contractRef": "Contract reference",
-    "contractRefHint": "As in Umucyo, e.g. CT-2026-009.",
+    "contractRefHint": "Only if the request concerns a signed contract: its reference as in Umucyo, e.g. CT-2026-009.",
     "draftSaved": "Draft saved: now attach the supporting documents",
     "newHelp": "Save the request as a draft, attach the supporting documents, then submit it.",
     "scopeNotice": "Umucyo remains the system of record: never attach bid documents, bidder submissions or prices.",
@@ -2037,7 +2037,9 @@
     "committee": "Tender committee",
     "committeeHint": "Select the committee that will handle and respond to your request.",
     "chairedBy": "Chaired by {{name}}",
-    "noCommittee": "The institution has no active tender committee yet, so the request cannot be addressed. Contact the Chief Budget Manager."
+    "noCommittee": "The institution has no active tender committee yet, so the request cannot be addressed. Contact the Chief Budget Manager.",
+    "contractGiven": "{{ref}} (given by the requester; linked to the registered contract with this reference, if there is one)",
+    "noContract": "none given by the requester"
   },
   "fileDocuments": {
     "title": "Review documents",

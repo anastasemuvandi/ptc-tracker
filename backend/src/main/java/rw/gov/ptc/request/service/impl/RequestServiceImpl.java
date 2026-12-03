@@ -46,6 +46,7 @@ import java.util.UUID;
 @Service
 public class RequestServiceImpl implements RequestService {
 
+    /** Request types that may concern a signed contract (amendment, extension). */
     private static final Set<String> NEEDS_CONTRACT = Set.of("C", "D");
     private static final Set<RequestStatus> EDITABLE = Set.of(RequestStatus.DRAFT, RequestStatus.RETURNED);
 
@@ -259,9 +260,6 @@ public class RequestServiceImpl implements RequestService {
         if (blank(in.title()) || blank(in.description())) {
             throw ApiException.badRequest("request.invalid", "Give a title and describe the request");
         }
-        if (NEEDS_CONTRACT.contains(in.itemType()) && blank(in.contractRef())) {
-            throw ApiException.badRequest("request.contract_ref_required", "Give the reference of the contract concerned");
-        }
         r.itemType = in.itemType();
         r.title = in.title().trim();
         r.description = in.description().trim();
@@ -444,7 +442,7 @@ public class RequestServiceImpl implements RequestService {
             throw ApiException.conflict("request.decided", "This request has already been decided");
         }
         boolean referral = "H".equals(r.itemType);
-        ProcFile f = files.create(new FileRequest(committeeId, r.itemType, r.tenderRef, in.contractId(),
+        ProcFile f = files.createFromRequest(new FileRequest(committeeId, r.itemType, r.tenderRef, contractOf(r),
                 blank(in.title()) ? r.title : in.title(), null, null, in.procurementOfficerId(),
                 Time.localDate(r.submittedAt), in.targetDate(),
                 referral ? r.requestNumber : null, referral ? r.description : null, null, null));
@@ -461,6 +459,20 @@ public class RequestServiceImpl implements RequestService {
         return r;
     }
 
+    /**
+     * The registered contract the requester referred to: only amendments and extensions
+     * concern a contract, and only when the requester gave a reference that is in the
+     * contract register. Otherwise the file has none (it can be linked later).
+     */
+    private UUID contractOf(PtcRequest r) {
+        if (!NEEDS_CONTRACT.contains(r.itemType) || blank(r.contractRef)) {
+            return null;
+        }
+        return jdbc.queryForList("""
+                SELECT id FROM contract WHERE lower(trim(contract_ref)) = lower(trim(?)) ORDER BY created_at LIMIT 1
+                """, UUID.class, r.contractRef).stream().findFirst().orElse(null);
+    }
+
     @Override
     @Transactional
     public PtcRequest schedule(UUID id, ScheduleRequest in) {
@@ -469,7 +481,7 @@ public class RequestServiceImpl implements RequestService {
         }
         UUID committeeId = jdbc.queryForList("SELECT committee_id FROM committee_session WHERE id = ?", UUID.class, in.sessionId())
                 .stream().findFirst().orElseThrow(() -> ApiException.notFound("Session"));
-        PtcRequest r = accept(id, new AcceptRequest(committeeId, in.contractId(), in.procurementOfficerId(), null, null));
+        PtcRequest r = accept(id, new AcceptRequest(committeeId, in.procurementOfficerId(), null, null));
         agenda.add(in.sessionId(), new AddItem(r.fileId, r.itemType, null, null, in.activities()));
         return r;
     }

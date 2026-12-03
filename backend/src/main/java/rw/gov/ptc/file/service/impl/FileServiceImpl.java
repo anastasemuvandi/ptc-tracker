@@ -147,6 +147,16 @@ public class FileServiceImpl implements FileService {
     @Override
     @Transactional
     public ProcFile create(FileRequest req) {
+        return create(req, false);
+    }
+
+    @Override
+    @Transactional
+    public ProcFile createFromRequest(FileRequest req) {
+        return create(req, true);
+    }
+
+    private ProcFile create(FileRequest req, boolean fromRequest) {
         if (req.committeeId() == null || req.itemType() == null || !TYPES.contains(req.itemType())) {
             throw ApiException.badRequest("file.invalid", "Committee and a valid item type are required");
         }
@@ -173,7 +183,7 @@ public class FileServiceImpl implements FileService {
                 f.targetDate = calendar.addWorkingDays(f.dateReceived, targets.get(f.itemType).asInt());
             }
         }
-        validate(f);
+        validate(f, fromRequest);
         int year = f.dateReceived.getYear();
         f.fileNumber = "F-%d/%04d".formatted(year, numbering.next("FILE:" + year));
         f.openedAt = Instant.now();
@@ -199,7 +209,14 @@ public class FileServiceImpl implements FileService {
         if (req.bidValidityExpiry() != null) f.bidValidityExpiry = req.bidValidityExpiry();
     }
 
-    private void validate(ProcFile f) {
+    /** Whether the file was registered from a requester's request. */
+    private boolean fromRequest(UUID fileId) {
+        return Boolean.TRUE.equals(jdbc.queryForObject(
+                "SELECT EXISTS (SELECT 1 FROM ptc_request WHERE file_id = ?)", Boolean.class, fileId));
+    }
+
+    /** {@code contractOptional}: a file from a request may concern no registered contract. */
+    private void validate(ProcFile f, boolean contractOptional) {
         if (f.procurementType != null && !PROCUREMENT_TYPES.contains(f.procurementType)) {
             throw ApiException.badRequest("file.invalid_procurement_type", "Unknown procurement type");
         }
@@ -208,7 +225,7 @@ public class FileServiceImpl implements FileService {
                     "A referred matter needs the reference of the CBM's referral and the stated reason");
         }
         if (CONTRACT_TYPES.contains(f.itemType)) {
-            if (f.contractId == null) {
+            if (f.contractId == null && !contractOptional) {
                 throw ApiException.rule("file.contract_required", "This item type concerns a signed contract: choose it");
             }
         }
@@ -309,7 +326,7 @@ public class FileServiceImpl implements FileService {
         var before = audit.snapshot(f);
         UUID officerBefore = f.procurementOfficerId;
         apply(f, req);
-        validate(f);
+        validate(f, fromRequest(f.id));
         files.saveAndFlush(f);
         audit.updated("proc_file", f.id, before, f);
         if (f.procurementOfficerId != null && !f.procurementOfficerId.equals(officerBefore)) {
