@@ -193,7 +193,8 @@ warnings `composition.below_size`, `composition.secretary_not_procurement_office
 | PUT | `/api/files/{id}/evaluation/findings` | `{defectFindings}` |
 | POST | `/api/files/{id}/evaluation/stages/{code}/start` · `/complete` | complete `{outcome}`; 422 lists blockers |
 | PUT | `/api/files/{id}/evaluation/stages/{code}` | `{data, outcome, version}` |
-| PUT | `/api/files/{id}/evaluation/stages/{code}/bidders` | `{bidderRef,result,failedRequirement?,failureReason?,rank?}` |
+| PUT | `/api/files/{id}/evaluation/stages/{code}/bidders` | `{bidderRef,result,failedRequirement?,failureReason?,rank?}`. At **A2** result and rank are ignored: bidders are recorded in ranked order once `evaluatedCount`/`passingCount` are saved; the first `passingCount` pass with ranks 1, 2, …, the rest (up to `evaluatedCount`) fail and need requirement and reason; re-recording a bidder keeps its place. 422 `evaluation.counts_first`, `evaluation.all_bidders_recorded` |
+| DELETE | `/api/files/{id}/evaluation/stages/{code}/bidders/{bidderRef}` | officer, stage in progress: removes the bidder's result; ranks after it move up |
 | POST/PUT | `/api/files/{id}/abnormal-prices` · `/api/abnormal-prices/{id}` | 422 `evaluation.abnormal_rejection_without_exchange` |
 | POST/PUT | `/api/files/{id}/cure-requests` · `/api/cure-requests/{id}` | deadline = issuedOn + N working days |
 | POST/PUT | `/api/files/{id}/due-diligence` · `/api/due-diligence/{id}` | |

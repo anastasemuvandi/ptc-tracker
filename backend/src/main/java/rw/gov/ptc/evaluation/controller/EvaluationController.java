@@ -1,5 +1,6 @@
 package rw.gov.ptc.evaluation.controller;
 
+import org.springframework.web.bind.annotation.DeleteMapping;
 import org.springframework.web.bind.annotation.GetMapping;
 import org.springframework.web.bind.annotation.PathVariable;
 import org.springframework.web.bind.annotation.PostMapping;
@@ -75,6 +76,11 @@ public class EvaluationController {
     public Map<String, Object> bidder(@PathVariable UUID id, @PathVariable String code,
                                       @RequestBody BidderInput req) {
         return evaluation.recordBidder(id, code, req);
+    }
+
+    @DeleteMapping("/files/{id}/evaluation/stages/{code}/bidders/{bidderRef}")
+    public Map<String, Object> removeBidder(@PathVariable UUID id, @PathVariable String code, @PathVariable String bidderRef) {
+        return evaluation.removeBidder(id, code, bidderRef);
     }
 
     @PostMapping("/files/{id}/abnormal-prices")

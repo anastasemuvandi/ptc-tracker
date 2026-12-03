@@ -692,7 +692,15 @@
       "rank": "Rang",
       "record": "Enregistrer le résultat",
       "reasonTooVague": "Précisez quelle exigence n'a pas été substantiellement satisfaite et pourquoi. « Non conforme » seul ne suffit pas.",
-      "criterionPlaceholder": "Critère tel que publié"
+      "criterionPlaceholder": "Critère tel que publié",
+      "countsFirst": "Enregistrez d'abord le nombre de soumissionnaires évalués et retenus. Saisissez ensuite les soumissionnaires dans l'ordre du classement, en commençant par le premier : le système marque les premiers comme retenus avec leur rang, et les suivants comme non retenus.",
+      "allRecorded_one": "Le soumissionnaire évalué est enregistré.",
+      "allRecorded_other": "Les {{count}} soumissionnaires évalués sont enregistrés.",
+      "nextPosition": "Soumissionnaire {{n}} sur {{total}}",
+      "nextPasses": "retenu, rang {{rank}}",
+      "nextFails": "non retenu : indiquez l'exigence non satisfaite et le motif",
+      "remove": "Retirer",
+      "removeConfirm": "Retirer le soumissionnaire {{ref}} de cette étape ? Ceux classés après lui remontent."
     },
     "requirements": {
       "SUBMITTED_ON_TIME_VIA_EPROCUREMENT": "Offre soumise dans les délais via le système électronique",
@@ -1751,7 +1759,9 @@
         "due_diligence_missing": "Enregistrez la vérification diligente.",
         "recommendation_not_issued": "Émettez la recommandation depuis la séance.",
         "clarification_pending": "{{count}} éclaircissement(s) en attente de réponse ou de traitement."
-      }
+      },
+      "counts_first": "Enregistrez le nombre de soumissionnaires évalués et retenus avant de saisir les soumissionnaires.",
+      "all_bidders_recorded": "Les {{evaluated}} soumissionnaires évalués sont déjà enregistrés."
     },
     "amendment": {
       "absolute_ceiling_exceeded": "Au-delà du plafond absolu de {{absoluteCeiling}}.",

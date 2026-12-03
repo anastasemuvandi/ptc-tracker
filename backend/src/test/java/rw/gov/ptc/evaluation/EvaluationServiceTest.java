@@ -53,6 +53,15 @@ class EvaluationServiceTest extends IntegrationTest {
         throw new AssertionError("expected ApiException");
     }
 
+    /** A2 results as "ref:result:rank", in ranked order. */
+    @SuppressWarnings("unchecked")
+    private List<String> a2Ranks(UUID file) {
+        return ((List<Map<String, Object>>) evaluation.progress(file).get("bidderResults")).stream()
+                .filter(m -> "A2".equals(m.get("stageCode")))
+                .sorted(java.util.Comparator.comparing(m -> (Integer) m.get("rank"), java.util.Comparator.nullsLast(Integer::compare)))
+                .map(m -> m.get("bidderRef") + ":" + m.get("result") + ":" + m.get("rank")).toList();
+    }
+
     private BidderInput pass(String ref, Integer rank) {
         return new BidderInput(ref, "PASS", null, null, rank, null);
     }
@@ -88,6 +97,10 @@ class EvaluationServiceTest extends IntegrationTest {
             evaluation.completeStage(file, "A1", "2 of 3 bidders passed preliminary examination");
 
             evaluation.startStage(file, "A2");
+            // Bidders are recorded in order once the counts are known.
+            e = apiError(() -> evaluation.recordBidder(file, "A2", pass("BID-1", null)));
+            assertThat(e.code()).isEqualTo("evaluation.counts_first");
+            evaluation.updateStage(file, "A2", json.createObjectNode().put("evaluatedCount", 2).put("passingCount", 2), null, null);
             e = apiError(() -> evaluation.recordBidder(file, "A2", pass("BID-3", 1)));
             assertThat(e.code()).isEqualTo("evaluation.bidder_eliminated");
 
@@ -96,8 +109,17 @@ class EvaluationServiceTest extends IntegrationTest {
                     json.createObjectNode().put("technicalScore", 80), null, null));
             assertThat(e.code()).isEqualTo("evaluation.scores_not_stored");
 
-            evaluation.recordBidder(file, "A2", pass("BID-1", 1));
-            evaluation.recordBidder(file, "A2", pass("BID-2", 2));
+            // The system decides result and rank from the order: what the recorder sends is ignored.
+            evaluation.recordBidder(file, "A2", new BidderInput("BID-2", "FAIL", null, null, 7, null));
+            evaluation.recordBidder(file, "A2", new BidderInput("BID-1", null, null, null, null, null));
+            e = apiError(() -> evaluation.recordBidder(file, "A2", pass("BID-9", null)));
+            assertThat(e.code()).isEqualTo("evaluation.all_bidders_recorded");
+            assertThat(a2Ranks(file)).containsExactly("BID-2:PASS:1", "BID-1:PASS:2");
+            // Removing a bidder moves the next ones up; re-recording puts it last.
+            evaluation.removeBidder(file, "A2", "BID-2");
+            assertThat(a2Ranks(file)).containsExactly("BID-1:PASS:1");
+            evaluation.recordBidder(file, "A2", pass("BID-2", null));
+            assertThat(a2Ranks(file)).containsExactly("BID-1:PASS:1", "BID-2:PASS:2");
             var data = json.createObjectNode().put("evaluatedCount", 2).put("passingCount", 2);
             data.putObject("resourcePerson").put("name", "Eng. K.").put("institution", "RTDA");
             evaluation.updateStage(file, "A2", data, "Both technically responsive", null);
@@ -137,8 +159,8 @@ class EvaluationServiceTest extends IntegrationTest {
             evaluation.recordBidder(file, "A1", pass("BID-1", null));
             evaluation.completeStage(file, "A1", "ok");
             evaluation.startStage(file, "A2");
-            evaluation.recordBidder(file, "A2", pass("BID-1", 1));
             evaluation.updateStage(file, "A2", json.createObjectNode().put("evaluatedCount", 1).put("passingCount", 1), "ok", null);
+            evaluation.recordBidder(file, "A2", pass("BID-1", 1));
             evaluation.completeStage(file, "A2", null);
             evaluation.startStage(file, "A3");
             evaluation.recordBidder(file, "A3", pass("BID-1", 1));
@@ -213,8 +235,8 @@ class EvaluationServiceTest extends IntegrationTest {
             evaluation.recordBidder(file, "A1", pass("BID-1", null));
             evaluation.completeStage(file, "A1", "ok");
             evaluation.startStage(file, "A2");
-            evaluation.recordBidder(file, "A2", pass("BID-1", 1));
             evaluation.updateStage(file, "A2", json.createObjectNode().put("evaluatedCount", 1).put("passingCount", 1), "ok", null);
+            evaluation.recordBidder(file, "A2", pass("BID-1", 1));
             evaluation.completeStage(file, "A2", null);
             evaluation.startStage(file, "A3");
             Map<String, Object> raised = evaluation.raiseRejectionOfAll(file, "ALL_OVER_BUDGET", "All bids exceed the budget");

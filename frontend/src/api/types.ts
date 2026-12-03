@@ -565,6 +565,7 @@ export interface BidderResult {
   failedRequirement: string | null;
   failureReason: string | null;
   rank: number | null;
+  recordedAt?: IsoInstant | null;
 }
 export interface AbnormalPriceCheck {
   id: Uuid;

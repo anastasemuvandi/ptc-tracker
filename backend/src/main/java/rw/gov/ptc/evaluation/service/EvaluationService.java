@@ -44,6 +44,9 @@ public interface EvaluationService {
 
     Map<String, Object> recordBidder(UUID fileId, String code, BidderInput in);
 
+    /** Removes a bidder's result at a stage in progress; ranks after it move up. */
+    Map<String, Object> removeBidder(UUID fileId, String code, String bidderRef);
+
     AbnormalPriceCheck createAbnormal(UUID fileId, AbnormalInput in);
 
     AbnormalPriceCheck updateAbnormal(UUID id, AbnormalInput in);

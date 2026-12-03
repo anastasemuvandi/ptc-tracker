@@ -692,7 +692,15 @@
       "rank": "Umwanya",
       "record": "Andika icyavuyemo",
       "reasonTooVague": "Vuga icyasabwaga kitujujwe uko bikwiye n'impamvu. Kuvuga \"ntiyujuje\" gusa ntibihagije.",
-      "criterionPlaceholder": "Igipimo uko cyatangajwe"
+      "criterionPlaceholder": "Igipimo uko cyatangajwe",
+      "countsFirst": "Banza ubike umubare w'abapiganwa basuzumwe n'abatsinze. Hanyuma wandike abapiganwa ukurikije urutonde, uhereye ku wa mbere: sisitemu ishyira aba mbere mu batsinze n'umwanya wabo, abasigaye mu batatsinze.",
+      "allRecorded_one": "Umupiganwa {{count}} wasuzumwe yanditswe.",
+      "allRecorded_other": "Abapiganwa {{count}} bose basuzumwe banditswe.",
+      "nextPosition": "Umupiganwa wa {{n}} muri {{total}}",
+      "nextPasses": "aratsinze, umwanya wa {{rank}}",
+      "nextFails": "ntiyatsinze: andika icyo atujuje n'impamvu",
+      "remove": "Kuramo",
+      "removeConfirm": "Gukura umupiganwa {{ref}} kuri iki cyiciro? Abamukurikira barazamuka."
     },
     "requirements": {
       "SUBMITTED_ON_TIME_VIA_EPROCUREMENT": "Ipiganwa ryatanzwe ku gihe binyuze muri sisitemu y'ikoranabuhanga",
@@ -1751,7 +1759,9 @@
         "due_diligence_missing": "Andika igenzura ryimbitse.",
         "recommendation_not_issued": "Tanga icyifuzo uhereye mu nama.",
         "clarification_pending": "Ibisobanuro {{count}} biracyategereje igisubizo cyangwa uko byakiriwe."
-      }
+      },
+      "counts_first": "Banza ubike umubare w'abasuzumwe n'abatsinze mbere yo kwandika abapiganwa.",
+      "all_bidders_recorded": "Abapiganwa {{evaluated}} basuzumwe bose barangije kwandikwa."
     },
     "amendment": {
       "absolute_ceiling_exceeded": "Birenze igisenge cy'agaciro cya {{absoluteCeiling}}.",

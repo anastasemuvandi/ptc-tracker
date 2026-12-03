@@ -288,6 +288,8 @@ export const evaluation = {
     api.post<T.EvaluationStage>(`/api/files/${fileId}/evaluation/stages/${code}/complete`, { outcome }),
   saveBidder: (fileId: T.Uuid, code: string, body: Partial<T.BidderResult>) =>
     api.put<T.BidderResult>(`/api/files/${fileId}/evaluation/stages/${code}/bidders`, body),
+  removeBidder: (fileId: T.Uuid, code: string, bidderRef: string) =>
+    api.del<unknown>(`/api/files/${fileId}/evaluation/stages/${code}/bidders/${encodeURIComponent(bidderRef)}`),
   addAbnormal: (fileId: T.Uuid, body: Partial<T.AbnormalPriceCheck>) =>
     api.post<T.AbnormalPriceCheck>(`/api/files/${fileId}/abnormal-prices`, body),
   updateAbnormal: (id: T.Uuid, body: Partial<T.AbnormalPriceCheck>) => api.put<T.AbnormalPriceCheck>(`/api/abnormal-prices/${id}`, body),

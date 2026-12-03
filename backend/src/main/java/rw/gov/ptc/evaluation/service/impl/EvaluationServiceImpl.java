@@ -683,7 +683,7 @@ public class EvaluationServiceImpl implements EvaluationService {
 
     @Override
     @Transactional
-    public Map<String, Object> recordBidder(UUID fileId, String code, BidderInput in) {
+    public Map<String, Object> recordBidder(UUID fileId, String code, BidderInput req) {
         ProcFile f = fileAccess.write(fileId);
         Evaluation ev = ensure(f);
         EvaluationStage s = stageOf(ev, code);
@@ -692,10 +692,12 @@ public class EvaluationServiceImpl implements EvaluationService {
                     Map.of("stage", code));
         }
         requireInProgress(s);
-        if (in.bidderRef() == null || in.bidderRef().isBlank()) {
+        if (req.bidderRef() == null || req.bidderRef().isBlank()) {
             throw ApiException.badRequest("evaluation.bidder_ref_required", "Bidder reference is required");
         }
-        String ref = in.bidderRef().trim();
+        String ref = req.bidderRef().trim();
+        // Technical evaluation: the system decides result and rank from the recording order.
+        BidderInput in = "A2".equals(code) ? inRecordedOrder(s, ref, req) : req;
         if (!Set.of("PASS", "FAIL").contains(in.result())) {
             throw ApiException.badRequest("evaluation.invalid_result", "Result must be PASS or FAIL");
         }
@@ -755,6 +757,64 @@ public class EvaluationServiceImpl implements EvaluationService {
         r.recordedAt = Instant.now();
         bidders.save(r);
         audit.record(created ? "CREATE" : "UPDATE", "bidder_result", r.id, before, r);
+        return progress(fileId);
+    }
+
+    /**
+     * A2 bidders are recorded in order, starting with the first-ranked: the
+     * first {@code passingCount} recorded pass with ranks 1, 2, … and the
+     * rest, up to {@code evaluatedCount}, fail (with requirement and reason).
+     * Re-recording a bidder keeps its place; only its failure grounds change.
+     */
+    private BidderInput inRecordedOrder(EvaluationStage s, String ref, BidderInput req) {
+        JsonNode d = s.data;
+        if (d == null || !d.path("evaluatedCount").isInt() || !d.path("passingCount").isInt()) {
+            throw ApiException.rule("evaluation.counts_first",
+                    "Save the number of bidders evaluated and passing before recording bidders");
+        }
+        List<BidderResult> recorded = bidders.findByStageId(s.id);
+        Optional<BidderResult> same = recorded.stream().filter(r -> r.bidderRef.equalsIgnoreCase(ref)).findFirst();
+        if (same.isPresent()) {
+            return new BidderInput(ref, same.get().result, req.failedRequirement(), req.failureReason(),
+                    same.get().rank, req.version());
+        }
+        int evaluated = d.path("evaluatedCount").asInt();
+        if (recorded.size() >= evaluated) {
+            throw ApiException.rule("evaluation.all_bidders_recorded", "Every evaluated bidder is already recorded",
+                    Map.of("evaluated", evaluated));
+        }
+        int passingSoFar = (int) recorded.stream().filter(r -> "PASS".equals(r.result)).count();
+        boolean pass = passingSoFar < d.path("passingCount").asInt();
+        return new BidderInput(ref, pass ? "PASS" : "FAIL", req.failedRequirement(), req.failureReason(),
+                pass ? passingSoFar + 1 : null, req.version());
+    }
+
+    @Override
+    @Transactional
+    public Map<String, Object> removeBidder(UUID fileId, String code, String bidderRef) {
+        ProcFile f = fileAccess.write(fileId);
+        Evaluation ev = ensure(f);
+        EvaluationStage s = stageOf(ev, code);
+        requireInProgress(s);
+        BidderResult r = bidders.findByStageIdAndBidderRef(s.id, bidderRef == null ? "" : bidderRef.trim())
+                .orElseThrow(() -> ApiException.notFound("Bidder"));
+        bidders.delete(r);
+        bidders.flush();
+        audit.record("DELETE", "bidder_result", r.id, r, null);
+        // Close the gap in the ranked order.
+        if ("PASS".equals(r.result) && r.rank != null) {
+            List<BidderResult> ranked = bidders.findByStageId(s.id).stream()
+                    .filter(x -> x.rank != null).sorted(Comparator.comparing(x -> x.rank)).toList();
+            for (int i = 0; i < ranked.size(); i++) {
+                BidderResult x = ranked.get(i);
+                if (x.rank != i + 1) {
+                    var before = audit.snapshot(x);
+                    x.rank = i + 1;
+                    bidders.save(x);
+                    audit.record("UPDATE", "bidder_result", x.id, before, x);
+                }
+            }
+        }
         return progress(fileId);
     }
 

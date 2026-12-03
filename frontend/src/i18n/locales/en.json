@@ -692,7 +692,15 @@
       "rank": "Rank",
       "record": "Record outcome",
       "reasonTooVague": "Explain which requirement was not substantially met and why. \"Non-compliant\" alone is not sufficient.",
-      "criterionPlaceholder": "Criterion as published"
+      "criterionPlaceholder": "Criterion as published",
+      "countsFirst": "Save the number of bidders evaluated and passing first. Then record the bidders in ranked order, starting with the first-ranked: the system marks the first ones as passing with their rank, and the rest as not passing.",
+      "allRecorded_one": "The {{count}} evaluated bidder is recorded.",
+      "allRecorded_other": "All {{count}} evaluated bidders are recorded.",
+      "nextPosition": "Bidder {{n}} of {{total}}",
+      "nextPasses": "passes, rank {{rank}}",
+      "nextFails": "does not pass: give the requirement not met and the reason",
+      "remove": "Remove",
+      "removeConfirm": "Remove bidder {{ref}} from this stage? Bidders ranked after it move up."
     },
     "requirements": {
       "SUBMITTED_ON_TIME_VIA_EPROCUREMENT": "Bid submitted before the deadline through e-procurement",
@@ -1751,7 +1759,9 @@
         "due_diligence_missing": "Record the due diligence.",
         "recommendation_not_issued": "Issue the recommendation from the session.",
         "clarification_pending": "{{count}} clarification(s) still awaiting a response or treatment."
-      }
+      },
+      "counts_first": "Save the number of bidders evaluated and passing before recording bidders.",
+      "all_bidders_recorded": "All {{evaluated}} evaluated bidders are already recorded."
     },
     "amendment": {
       "absolute_ceiling_exceeded": "Above the absolute ceiling of {{absoluteCeiling}}.",
