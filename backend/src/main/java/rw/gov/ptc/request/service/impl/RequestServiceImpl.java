@@ -82,10 +82,13 @@ public class RequestServiceImpl implements RequestService {
 
     // ---------------------------------------------------------------- access
 
-    /** A requester whose access has not ended. */
+    /** A requester within their access period: started, and not ended. */
     private void requireRequester() {
         access.requireAny(InstitutionRole.REQUESTER);
         AppUser me = users.findById(access.userId()).orElseThrow(() -> ApiException.notFound("User"));
+        if (me.accessFrom != null && me.accessFrom.isAfter(Time.today())) {
+            throw ApiException.forbidden("request.access_not_started", "Your access as a requester has not started yet");
+        }
         if (me.accessUntil != null && me.accessUntil.isBefore(Time.today())) {
             throw ApiException.forbidden("request.access_ended", "Your access as a requester has ended");
         }
@@ -93,6 +96,25 @@ public class RequestServiceImpl implements RequestService {
 
     private boolean canReview() {
         return access.isOfficerAnywhere() || access.canReadAllCommittees();
+    }
+
+    /**
+     * Whether a reviewer deals with requests addressed to this committee: the CBM and
+     * read-all roles see every committee's, officers their own committee's (and the
+     * few older requests that name no committee).
+     */
+    private boolean concernsMe(UUID committeeId) {
+        return committeeId == null || access.canReadAllCommittees() || access.committeeRole(committeeId).isPresent();
+    }
+
+    /** SQL filter matching {@link #concernsMe}: the committees the signed-in officer sits on. */
+    private String inboxScope() {
+        if (access.canReadAllCommittees()) {
+            return "";
+        }
+        String ids = access.principal().committees().stream().map(g -> "'" + g.committeeId() + "'")
+                .reduce((a, b) -> a + "," + b).orElse("NULL");
+        return " AND (r.committee_id IS NULL OR r.committee_id IN (" + ids + "))";
     }
 
     private void requireOfficerAnywhere() {
@@ -120,7 +142,7 @@ public class RequestServiceImpl implements RequestService {
     private PtcRequest readable(UUID id) {
         PtcRequest r = requests.findById(id).orElseThrow(() -> ApiException.notFound("Request"));
         boolean mine = r.requesterId.equals(access.userId());
-        if (!mine && !(canReview() && r.status != RequestStatus.DRAFT)) {
+        if (!mine && !(canReview() && r.status != RequestStatus.DRAFT && concernsMe(r.committeeId))) {
             throw ApiException.notFound("Request");
         }
         return r;
@@ -131,6 +153,7 @@ public class RequestServiceImpl implements RequestService {
     private static final String LIST_SQL = """
             SELECT r.id, r.request_number, r.item_type, r.title, r.status, r.contract_ref, r.tender_ref,
                    r.submitted_at, r.decided_at, r.created_at, u.full_name AS requester_name,
+                   r.committee_id, c.code AS committee_code, c.name AS committee_name,
                    (SELECT count(*) FROM request_document d WHERE d.request_id = r.id) AS document_count,
                    p.file_number, p.stage AS file_stage,
                    (SELECT s.session_number FROM agenda_item a JOIN committee_session s ON s.id = a.session_id
@@ -140,6 +163,7 @@ public class RequestServiceImpl implements RequestService {
                      WHERE a.file_id = r.file_id AND s.status IN ('PLANNED', 'IN_PROGRESS')) AS next_session_at
               FROM ptc_request r
               JOIN app_user u ON u.id = r.requester_id
+              LEFT JOIN committee c ON c.id = r.committee_id
               LEFT JOIN proc_file p ON p.id = r.file_id
             """;
 
@@ -160,10 +184,11 @@ public class RequestServiceImpl implements RequestService {
             return List.of();
         }
         if (wanted == null) {
-            return Rows.camel(jdbc.queryForList(LIST_SQL
-                    + " WHERE r.status <> 'DRAFT' ORDER BY (r.status = 'SUBMITTED') DESC, r.submitted_at DESC"));
+            return Rows.camel(jdbc.queryForList(LIST_SQL + " WHERE r.status <> 'DRAFT'" + inboxScope()
+                    + " ORDER BY (r.status = 'SUBMITTED') DESC, r.submitted_at DESC"));
         }
-        return Rows.camel(jdbc.queryForList(LIST_SQL + " WHERE r.status = ? ORDER BY r.submitted_at DESC", wanted.name()));
+        return Rows.camel(jdbc.queryForList(LIST_SQL + " WHERE r.status = ?" + inboxScope() + " ORDER BY r.submitted_at DESC",
+                wanted.name()));
     }
 
     @Override
@@ -173,10 +198,12 @@ public class RequestServiceImpl implements RequestService {
                 SELECT r.id, r.request_number, r.item_type, r.title, r.description, r.contract_ref, r.tender_ref,
                        r.status, r.declared_at, r.submitted_at, r.decided_at, r.decision_note, r.created_at, r.version,
                        u.full_name AS requester_name, u.email AS requester_email, u.job_title AS requester_job_title,
-                       d.full_name AS decided_by_name
+                       d.full_name AS decided_by_name,
+                       r.committee_id, c.code AS committee_code, c.name AS committee_name
                   FROM ptc_request r
                   JOIN app_user u ON u.id = r.requester_id
                   LEFT JOIN app_user d ON d.id = r.decided_by
+                  LEFT JOIN committee c ON c.id = r.committee_id
                  WHERE r.id = ?
                 """, id)));
         out.put("mine", r.requesterId.equals(access.userId()));
@@ -240,6 +267,26 @@ public class RequestServiceImpl implements RequestService {
         r.description = in.description().trim();
         r.contractRef = blank(in.contractRef()) ? null : in.contractRef().trim();
         r.tenderRef = blank(in.tenderRef()) ? null : in.tenderRef().trim();
+        if (in.committeeId() != null && !in.committeeId().equals(r.committeeId) && !activeCommittee(in.committeeId())) {
+            throw ApiException.badRequest("request.invalid_committee", "Choose one of the institution's active tender committees");
+        }
+        r.committeeId = in.committeeId();
+    }
+
+    private boolean activeCommittee(UUID committeeId) {
+        return Boolean.TRUE.equals(jdbc.queryForObject(
+                "SELECT EXISTS (SELECT 1 FROM committee WHERE id = ? AND status = 'ACTIVE')", Boolean.class, committeeId));
+    }
+
+    @Override
+    public List<Map<String, Object>> committees() {
+        requireRequester();
+        return Rows.camel(jdbc.queryForList("""
+                SELECT c.id, c.code, c.name,
+                       (SELECT u.full_name FROM committee_membership m JOIN app_user u ON u.id = m.user_id
+                         WHERE m.committee_id = c.id AND m.status = 'ACTIVE' AND m.role = 'CHAIRPERSON' LIMIT 1) AS chairperson_name
+                  FROM committee c WHERE c.status = 'ACTIVE' ORDER BY c.code
+                """));
     }
 
     @Override
@@ -285,6 +332,12 @@ public class RequestServiceImpl implements RequestService {
             throw ApiException.rule("request.documents_required", "Attach the supporting documents before submitting",
                     Map.of("min", min));
         }
+        if (r.committeeId == null) {
+            throw ApiException.badRequest("request.committee_required", "Choose the tender committee to address the request to");
+        }
+        if (!activeCommittee(r.committeeId)) {
+            throw ApiException.rule("request.committee_inactive", "This committee is no longer active; choose another one");
+        }
         var before = audit.snapshot(r);
         Instant now = Instant.now();
         r.status = RequestStatus.SUBMITTED;
@@ -294,9 +347,9 @@ public class RequestServiceImpl implements RequestService {
         audit.record("SUBMIT_REQUEST", "ptc_request", r.id, before, r);
         String requester = users.findById(r.requesterId).map(u -> u.fullName).orElse("");
         for (UUID officer : jdbc.queryForList("""
-                SELECT DISTINCT m.user_id FROM committee_membership m JOIN committee c ON c.id = m.committee_id
-                 WHERE m.status = 'ACTIVE' AND m.role <> 'MEMBER' AND c.status = 'ACTIVE'
-                """, UUID.class)) {
+                SELECT DISTINCT m.user_id FROM committee_membership m
+                 WHERE m.committee_id = ? AND m.status = 'ACTIVE' AND m.role <> 'MEMBER'
+                """, UUID.class, r.committeeId)) {
             notifications.notify(officer, "REQUEST_SUBMITTED", List.of(r.requestNumber, r.title, requester),
                     "/requests/" + r.id, "ptc_request", r.id, "REQUEST_SUBMITTED:" + r.id + ":" + now.toEpochMilli());
         }
@@ -378,21 +431,26 @@ public class RequestServiceImpl implements RequestService {
     public PtcRequest accept(UUID id, AcceptRequest in) {
         PtcRequest r = requests.findById(id).filter(x -> x.status != RequestStatus.DRAFT)
                 .orElseThrow(() -> ApiException.notFound("Request"));
-        if (in.committeeId() == null) {
+        // The requester chose the committee; only older requests without one let the officer choose.
+        UUID committeeId = r.committeeId != null ? r.committeeId : in.committeeId();
+        if (committeeId == null) {
             throw ApiException.badRequest("request.committee_required", "Choose the committee that will examine it");
         }
-        access.requireOfficer(in.committeeId());
+        if (in.committeeId() != null && !in.committeeId().equals(committeeId)) {
+            throw ApiException.rule("request.other_committee", "This request is addressed to another committee");
+        }
+        access.requireOfficer(committeeId);
         if (r.status != RequestStatus.SUBMITTED) {
             throw ApiException.conflict("request.decided", "This request has already been decided");
         }
         boolean referral = "H".equals(r.itemType);
-        ProcFile f = files.create(new FileRequest(in.committeeId(), r.itemType, r.tenderRef, in.contractId(),
+        ProcFile f = files.create(new FileRequest(committeeId, r.itemType, r.tenderRef, in.contractId(),
                 blank(in.title()) ? r.title : in.title(), null, null, in.procurementOfficerId(),
                 Time.localDate(r.submittedAt), in.targetDate(),
                 referral ? r.requestNumber : null, referral ? r.description : null, null, null));
         var before = audit.snapshot(r);
         r.status = RequestStatus.ACCEPTED;
-        r.committeeId = in.committeeId();
+        r.committeeId = committeeId;
         r.fileId = f.id;
         r.decidedBy = access.userId();
         r.decidedAt = Instant.now();
@@ -419,9 +477,13 @@ public class RequestServiceImpl implements RequestService {
     @Override
     @Transactional
     public PtcRequest returnToRequester(UUID id, String reason) {
-        requireOfficerAnywhere();
         PtcRequest r = requests.findById(id).filter(x -> x.status != RequestStatus.DRAFT)
                 .orElseThrow(() -> ApiException.notFound("Request"));
+        if (r.committeeId != null) {
+            access.requireOfficer(r.committeeId);
+        } else {
+            requireOfficerAnywhere();
+        }
         if (r.status != RequestStatus.SUBMITTED) {
             throw ApiException.conflict("request.decided", "This request has already been decided");
         }

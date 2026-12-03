@@ -9,6 +9,8 @@ export type Decimal = string | number;
 
 export type InstitutionRole = 'PLATFORM_ADMIN' | 'INSTITUTION_ADMIN' | 'CBM' | 'READ_ONLY' | 'REQUESTER';
 export type RequesterCategory = 'SHORT_TERM' | 'LONG_TERM';
+/** A requester's access period: from a start date; short term also ends on a date. */
+export interface RequesterAccessInput { category: RequesterCategory; accessFrom?: IsoDate; accessUntil?: IsoDate }
 export type CommitteeRole = 'CHAIRPERSON' | 'VICE_CHAIRPERSON' | 'SECRETARY' | 'MEMBER';
 export type ItemType = 'A' | 'B' | 'C' | 'D' | 'E' | 'F' | 'G' | 'H' | 'I';
 export type ProcurementType = 'WORKS' | 'GOODS' | 'CONSULTANCY' | 'NON_CONSULTANCY';
@@ -74,6 +76,7 @@ export interface UserRow {
   locale: Locale;
   roles: InstitutionRole[];
   requesterCategory: RequesterCategory | null;
+  accessFrom: IsoDate | null;
   accessUntil: IsoDate | null;
 }
 export interface Institution {
@@ -818,6 +821,10 @@ export interface RequestRow {
   decidedAt: IsoInstant | null;
   createdAt: IsoInstant;
   requesterName: string;
+  /** The tender committee the requester addressed it to. */
+  committeeId: Uuid | null;
+  committeeCode: string | null;
+  committeeName: string | null;
   documentCount: number;
   fileNumber: string | null;
   fileStage: string | null;
@@ -861,6 +868,9 @@ export interface RequestDetail {
   requesterEmail: string;
   requesterJobTitle: string | null;
   decidedByName: string | null;
+  committeeId: Uuid | null;
+  committeeCode: string | null;
+  committeeName: string | null;
   mine: boolean;
   documents: RequestDocumentRow[];
   file: {
@@ -874,8 +884,12 @@ export interface RequestInput {
   description: string;
   contractRef?: string;
   tenderRef?: string;
+  /** The tender committee to respond to the request; needed to submit. */
+  committeeId?: Uuid;
   version?: number;
 }
+/** An active tender committee a requester may address a request to. */
+export interface RequestCommittee { id: Uuid; code: string; name: string; chairpersonName: string | null }
 export interface FileRequestSummary {
   id: Uuid;
   requestNumber: string;

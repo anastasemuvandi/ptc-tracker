@@ -58,7 +58,10 @@ export function NewSessionPage() {
   const [source, setSource] = React.useState<'normal' | 'request'>('normal');
   const [items, setItems] = React.useState<Record<string, string[]>>({});
   const [planned, setPlanned] = React.useState<Record<string, PlannedRequest>>({});
-  const waiting = useQuery({ queryKey: ['requests', 'inbox', 'SUBMITTED'], queryFn: () => requests.inbox('SUBMITTED'), enabled: officerOf.length > 0 });
+  const waiting = useQuery({
+    queryKey: ['requests', 'inbox', 'SUBMITTED'], queryFn: () => requests.inbox('SUBMITTED'), enabled: officerOf.length > 0,
+    select: (list) => list.filter((r) => !r.committeeId || r.committeeId === committeeId),
+  });
   // One logical "schedule" action: retries reuse the key.
   const key = React.useRef(newIdempotencyKey());
 

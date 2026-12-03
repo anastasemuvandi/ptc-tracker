@@ -35,6 +35,7 @@ public class AppUser extends BaseEntity {
     public String locale;
     @Enumerated(EnumType.STRING)
     public RequesterCategory requesterCategory;
+    public LocalDate accessFrom;
     public LocalDate accessUntil;
     @Column(updatable = false, insertable = false)
     @Enumerated(EnumType.STRING)

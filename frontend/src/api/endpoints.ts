@@ -76,10 +76,14 @@ export const identity = {
   invite: (body: {
     email: string; fullName: string; jobTitle?: string; officeHolderCode?: string;
     procurementOfficer: boolean; locale: T.Locale; roles: T.InstitutionRole[];
-    requesterCategory?: T.RequesterCategory; accessUntil?: string;
+    requesterCategory?: T.RequesterCategory; accessFrom?: string; accessUntil?: string;
   }) => api.post<{ id: T.Uuid }>('/api/users', body),
-  setRequesterAccess: (id: T.Uuid, body: { category: T.RequesterCategory; accessUntil?: string }) =>
+  setRequesterAccess: (id: T.Uuid, body: T.RequesterAccessInput) =>
     api.put<unknown>(`/api/users/${id}/requester-access`, body),
+  /** Gives an existing account request access over a period (adds the REQUESTER role). */
+  grantRequester: (id: T.Uuid, body: T.RequesterAccessInput) => api.post<unknown>(`/api/users/${id}/requester`, body),
+  /** Ends request access now. */
+  endRequester: (id: T.Uuid) => api.del<void>(`/api/users/${id}/requester`),
   updateUser: (id: T.Uuid, body: Record<string, unknown>) => api.put<unknown>(`/api/users/${id}`, body),
   setRoles: (id: T.Uuid, roles: T.InstitutionRole[]) => api.put<void>(`/api/users/${id}/roles`, roles),
   setStatus: (id: T.Uuid, status: string) => api.put<void>(`/api/users/${id}/status`, { status }),
@@ -356,6 +360,7 @@ export const requests = {
   mine: () => api.get<T.RequestRow[]>('/api/requests/mine'),
   inbox: (status?: string) => api.get<T.RequestRow[]>(`/api/requests/inbox${qs({ status })}`),
   get: (id: T.Uuid) => api.get<T.RequestDetail>(`/api/requests/${id}`),
+  committees: () => api.get<T.RequestCommittee[]>('/api/requests/committees'),
   create: (body: T.RequestInput) => api.post<{ id: T.Uuid }>('/api/requests', body),
   update: (id: T.Uuid, body: T.RequestInput) => api.put<unknown>(`/api/requests/${id}`, body),
   submit: (id: T.Uuid) => api.post<unknown>(`/api/requests/${id}/submit`, { declarationConfirmed: true }),
@@ -368,7 +373,7 @@ export const requests = {
   deleteDocument: (id: T.Uuid, documentId: T.Uuid) => api.del<void>(`/api/requests/${id}/documents/${documentId}`),
   downloadDocument: (id: T.Uuid, doc: T.RequestDocumentRow) =>
     download(`/api/requests/${id}/documents/${doc.id}`, doc.fileName),
-  accept: (id: T.Uuid, body: { committeeId: T.Uuid; contractId?: T.Uuid; procurementOfficerId?: T.Uuid; targetDate?: string; title?: string }) =>
+  accept: (id: T.Uuid, body: { committeeId?: T.Uuid; contractId?: T.Uuid; procurementOfficerId?: T.Uuid; targetDate?: string; title?: string }) =>
     api.post<{ fileId: T.Uuid }>(`/api/requests/${id}/accept`, body),
   schedule: (id: T.Uuid, body: { sessionId: T.Uuid; contractId?: T.Uuid; activities: string[] }) =>
     api.post<{ fileId: T.Uuid }>(`/api/requests/${id}/schedule`, body),

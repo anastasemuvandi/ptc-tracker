@@ -50,11 +50,13 @@ roles[], committees[{committee_id, role}], token_version, sid, amr`.
 | Method | Path | Notes |
 |---|---|---|
 | GET/PUT | `/api/me` | profile, `roles`, `committees[{committeeId,name,code,role,membershipId,termEnd}]`, `institution` |
-| GET | `/api/users` | institution users (`roles[]`, `isProcurementOfficer`, `officeHolderCode`, `status`, `requesterCategory`, `accessUntil`) |
-| POST | `/api/users` | invite (INSTITUTION_ADMIN) `{email,fullName,jobTitle,officeHolderCode,procurementOfficer,locale,roles[],requesterCategory?,accessUntil?}`; with role REQUESTER: `requesterCategory` SHORT_TERM (needs `accessUntil`) or LONG_TERM. 400 `user.requester_category_required`, `user.access_until_required`; 422 `user.access_until_past` |
-| PUT | `/api/users/{id}/requester-access` | admin `{category, accessUntil?}`; short-term access ends automatically after `accessUntil` (daily job: the REQUESTER role is removed, or the account disabled if it had no other role) |
+| GET | `/api/users` | institution users (`roles[]`, `isProcurementOfficer`, `officeHolderCode`, `status`, `requesterCategory`, `accessFrom`, `accessUntil`) |
+| POST | `/api/users` | invite `{email,fullName,jobTitle,officeHolderCode,procurementOfficer,locale,roles[],requesterCategory?,accessFrom?,accessUntil?}`. INSTITUTION_ADMIN: any institution role. CBM: requesters only (roles exactly `[REQUESTER]`, no office, not a procurement officer), else 403 `user.cbm_requesters_only`. With role REQUESTER: `requesterCategory` SHORT_TERM (needs `accessUntil`) or LONG_TERM; `accessFrom` defaults to today. 400 `user.requester_category_required`, `user.access_until_required`; 422 `user.access_until_past`, `user.access_until_before_from` |
+| PUT | `/api/users/{id}/requester-access` | admin or CBM `{category, accessFrom?, accessUntil?}`: the access period. Before `accessFrom` request calls answer 403 `request.access_not_started`; short-term access ends automatically after `accessUntil` (daily job: the REQUESTER role is removed, and the account disabled if it had no other role and no committee seat) |
+| POST | `/api/users/{id}/requester` | admin or CBM `{category, accessFrom?, accessUntil?}`: gives an existing account request access (sets the period, adds REQUESTER). A requester-only account disabled when its access ended is reactivated; any other disabled account: 422 `user.disabled` |
+| DELETE | `/api/users/{id}/requester` | admin or CBM: ends request access now (REQUESTER removed; account disabled if no other role and no seat). 422 `user.not_requester` |
 | PUT | `/api/users/{id}` · `/roles` · `/status` | admin edits |
-| POST | `/api/users/{id}/resend-invitation` · `/reset-mfa` | |
+| POST | `/api/users/{id}/resend-invitation` · `/reset-mfa` | admin; the CBM may resend the invitation of a requester-only account |
 | GET/PUT | `/api/institution` | settings, minutes letterhead/font, `holidayOverride` |
 | POST/GET | `/api/institution/minutes-template` | multipart `.docx` upload / download |
 | GET | `/api/config?at=` | resolved snapshot `{resolvedAt, values{}, sources{key:{scope,effectiveFrom}}}` |
@@ -73,18 +75,19 @@ Request types come from `request.types` (default C, D, H). Numbers are `REQ-<yea
 
 | Method | Path | Notes |
 |---|---|---|
-| GET | `/api/requests/mine` | requester's own `[{id,requestNumber,itemType,title,status,contractRef,tenderRef,submittedAt,decidedAt,createdAt,requesterName,documentCount,fileNumber,fileStage,nextSessionNumber,nextSessionAt}]` |
-| GET | `/api/requests/inbox?status` | officers of any committee and readers of all committees; never drafts |
-| POST | `/api/requests` | REQUESTER `{itemType,title,description,contractRef?,tenderRef?}` → DRAFT; types from `request.types` (default B, C, D, H); C/D need `contractRef`. 400 `request.invalid_type`, `request.invalid`, `request.contract_ref_required`; 403 `request.access_ended` |
-| GET | `/api/requests/{id}` | requester, or a reviewer once submitted: request + `documents[]` + `file{id,fileNumber,stage,committeeCode,nextSession}` |
+| GET | `/api/requests/mine` | requester's own `[{id,requestNumber,itemType,title,status,contractRef,tenderRef,submittedAt,decidedAt,createdAt,requesterName,committeeId,committeeCode,committeeName,documentCount,fileNumber,fileStage,nextSessionNumber,nextSessionAt}]` |
+| GET | `/api/requests/inbox?status` | officers see the requests addressed to their committee (and older ones naming none); the CBM and readers of all committees see every one; never drafts |
+| GET | `/api/requests/committees` | REQUESTER: the institution's active tender committees `[{id,code,name}]` to address a request to |
+| POST | `/api/requests` | REQUESTER `{itemType,title,description,contractRef?,tenderRef?,committeeId?}` (the tender committee chosen to respond; 400 `request.invalid_committee` if not an active committee) → DRAFT; types from `request.types` (default B, C, D, H); C/D need `contractRef`. 400 `request.invalid_type`, `request.invalid`, `request.contract_ref_required`; 403 `request.access_ended` |
+| GET | `/api/requests/{id}` | requester, or a reviewer of the addressed committee once submitted: request + `committeeId,committeeCode,committeeName` + `documents[]` + `file{id,fileNumber,stage,committeeCode,nextSession}` |
 | PUT | `/api/requests/{id}` | requester, DRAFT/RETURNED; 422 `request.not_editable` |
 | POST | `/api/requests/{id}/documents` | multipart `file`; requester, DRAFT/RETURNED; formats `request.documentTypes` (content checked against the declared type), size `request.maxDocumentBytes`, count `request.maxDocuments`. 422 `request.document_type`, `request.document_too_large`, `request.too_many_documents` |
 | GET · DELETE | `/api/requests/{id}/documents/{docId}` | download (requester or reviewer) · remove (requester, DRAFT/RETURNED) |
-| POST | `/api/requests/{id}/submit` | `{declarationConfirmed:true}` (no bid documents, bidder submissions or prices; required only when documents are attached); needs `request.minDocuments`, except for types in `request.documentsOptionalTypes` (default B, ToR / tender document review). The request detail carries `documentsRequired`. Notifies committee officers |
+| POST | `/api/requests/{id}/submit` | needs a committee (400 `request.committee_required`, 422 `request.committee_inactive`); notifies that committee's officers only. `{declarationConfirmed:true}` (no bid documents, bidder submissions or prices; required only when documents are attached); needs `request.minDocuments`, except for types in `request.documentsOptionalTypes` (default B, ToR / tender document review). The request detail carries `documentsRequired`. Notifies committee officers |
 | POST | `/api/requests/{id}/withdraw` | requester, before acceptance |
-| POST | `/api/requests/{id}/accept` | officer of `committeeId` `{committeeId, contractId?, procurementOfficerId?, targetDate?, title?}` → registers the file (H: referral = request number and description) and notifies the requester |
+| POST | `/api/requests/{id}/accept` | officer of the committee the requester chose (`committeeId` optional; any other: 422 `request.other_committee`; only a request naming no committee takes it from the officer) `{committeeId?, contractId?, procurementOfficerId?, targetDate?, title?}` → registers the file (H: referral = request number and description) and notifies the requester |
 | POST | `/api/requests/{id}/schedule` | officer of the session's committee `{sessionId, contractId?, procurementOfficerId?, activities?}`: accepts the request as a file of that committee and puts it on the session agenda in one transaction (agenda and activity errors as for `POST /api/sessions/{id}/agenda`; nothing is kept if either step fails) |
-| POST | `/api/requests/{id}/return` | officer `{reason}` → RETURNED; requester may edit and submit again |
+| POST | `/api/requests/{id}/return` | officer of the addressed committee `{reason}` → RETURNED; requester may edit and submit again |
 | GET | `/api/files/{fileId}/request` | the request behind a file with its documents (204 when none) |
 
 ## Committees (CBM constitutes; officers read)

@@ -268,7 +268,7 @@ function AddAgendaItemDialog({ open, onOpenChange, detail }: { open: boolean; on
   const [activities, setActivities] = React.useState<string[]>([]);
   const [source, setSource] = React.useState<'normal' | 'request'>('normal');
   const submitted = useQuery({ queryKey: ['requests', 'inbox', 'SUBMITTED'], queryFn: () => requests.inbox('SUBMITTED'), enabled: open });
-  const waiting = submitted.data?.length ?? 0;
+  const waiting = (submitted.data ?? []).filter((r) => !r.committeeId || r.committeeId === detail.committee.id).length;
   const fileList = useQuery({
     queryKey: ['files', { committeeId: detail.committee.id, type: itemType }],
     queryFn: () => files.list({ committeeId: detail.committee.id, type: itemType }),
@@ -349,7 +349,10 @@ function AddAgendaItemDialog({ open, onOpenChange, detail }: { open: boolean; on
 function FromRequestForm({ detail, onDone, onCancel }: { detail: SessionDetail; onDone: () => void; onCancel: () => void }) {
   const { t } = useTranslation();
   const cfg = useConfig();
-  const submitted = useQuery({ queryKey: ['requests', 'inbox', 'SUBMITTED'], queryFn: () => requests.inbox('SUBMITTED') });
+  const submitted = useQuery({
+    queryKey: ['requests', 'inbox', 'SUBMITTED'], queryFn: () => requests.inbox('SUBMITTED'),
+    select: (list) => list.filter((r) => !r.committeeId || r.committeeId === detail.committee.id),
+  });
   const [requestId, setRequestId] = React.useState('');
   const [contractId, setContractId] = React.useState('');
   const [activities, setActivities] = React.useState<string[]>([]);

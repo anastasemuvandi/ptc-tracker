@@ -71,7 +71,8 @@
     "users": "Users",
     "guide": "User guide",
     "requestInbox": "Requests",
-    "myRequests": "My requests"
+    "myRequests": "My requests",
+    "requesters": "Requesters"
   },
   "auth": {
     "acceptInviteHelp": "Choose a password to activate your account.",
@@ -1242,9 +1243,13 @@
     "requesterCategory": "Requester access",
     "accessUntil": "Access ends on",
     "accessUntilHint": "The account is disabled automatically after this day.",
-    "requesterHelp": "A requester submits requests to the committee (amendments, extensions, requests for a recommendation) and follows their progress. They see nothing else of the committee's work.",
+    "requesterHelp": "A requester submits requests to the committee (ToR reviews, amendments, extensions, requests for a recommendation) and follows their progress, only within the access period. They see nothing else of the committee's work.",
     "requesterAccess": "Requester access",
-    "saveAccess": "Save access"
+    "saveAccess": "Save access",
+    "accessFrom": "Access starts on",
+    "accessFromHint": "Requests can be submitted from this day.",
+    "period": "{{from}} – {{until}}",
+    "longTermFrom": "Long term, from {{date}}"
   },
   "institution": {
     "calendar": "Holiday calendar",
@@ -1524,7 +1529,11 @@
       "not_invited": "This user has already accepted the invitation.",
       "requester_category_required": "Choose short-term or long-term access for the requester.",
       "access_until_required": "Short-term access needs an end date.",
-      "access_until_past": "The end of access cannot be in the past."
+      "access_until_past": "The end of access cannot be in the past.",
+      "access_until_before_from": "Access cannot end before it starts.",
+      "cbm_requesters_only": "The Chief Budget Manager may register requesters only.",
+      "not_requester": "This person has no request access.",
+      "disabled": "This account is disabled; the institution administrator must reactivate it."
     },
     "institution": {
       "font_size": "Font size must be between 8 and 16.",
@@ -1859,7 +1868,7 @@
       "minutes_final": "The session minutes are final; the activity minutes can no longer change."
     },
     "request": {
-      "access_ended": "Your access as a requester has ended. Contact the institution administrator.",
+      "access_ended": "Your access as a requester has ended. Contact the Chief Budget Manager or the institution administrator.",
       "invalid_type": "Choose a type of request.",
       "invalid": "Give a title and describe the request.",
       "contract_ref_required": "Give the reference of the contract concerned.",
@@ -1871,10 +1880,14 @@
       "document_empty": "The document is empty.",
       "document_too_large": "The document is larger than {{maxMb}} MB.",
       "document_type": "Attach PDF, Word, Excel or image documents only.",
-      "committee_required": "Choose the committee that will examine it.",
+      "committee_required": "Choose the tender committee that will examine the request.",
       "decided": "This request has already been decided.",
       "reason_required": "Say why the request is returned.",
-      "session_required": "Choose the session."
+      "session_required": "Choose the session.",
+      "access_not_started": "Your access as a requester has not started yet.",
+      "invalid_committee": "Choose one of the institution's active tender committees.",
+      "committee_inactive": "This committee is no longer active; choose another one.",
+      "other_committee": "This request is addressed to another committee."
     },
     "platform": {
       "not_institution_admin": "Only an institution administrator's two-step verification can be reset here."
@@ -2020,7 +2033,11 @@
       "draftHint": "Draft: attach the documents and submit it.",
       "awaitingCommittee": "Waiting for the committee to accept it"
     },
-    "documentsOptional": "No supporting document is needed for this type of request; you may still attach internal documents."
+    "documentsOptional": "No supporting document is needed for this type of request; you may still attach internal documents.",
+    "committee": "Tender committee",
+    "committeeHint": "Select the committee that will handle and respond to your request.",
+    "chairedBy": "Chaired by {{name}}",
+    "noCommittee": "The institution has no active tender committee yet, so the request cannot be addressed. Contact the Chief Budget Manager."
   },
   "fileDocuments": {
     "title": "Review documents",
@@ -2029,5 +2046,27 @@
     "add": "Attach a document",
     "added": "Document attached",
     "declaration": "I confirm that this document holds no bid documents, bidder submissions or prices, which remain in Umucyo."
+  },
+  "requesters": {
+    "title": "Requesters",
+    "subtitle": "People who submit requests to the committee, and the period in which they may do so.",
+    "register": "Register requester",
+    "registerHelp": "Anyone who will submit a request to the committee. A new person receives an invitation by email to set a password.",
+    "existingAccount": "{{name}} already has an account. They will get request access for the period below.",
+    "alreadyRequester": "{{name}} already has request access. Use Manage in the list to change the period.",
+    "giveAccess": "Give request access",
+    "granted": "Request access given.",
+    "period": "Access period",
+    "access": "Access",
+    "state": {
+      "NOT_STARTED": "Not started",
+      "ACTIVE": "Active",
+      "ENDED": "Ended"
+    },
+    "savePeriod": "Save period",
+    "end": "End access now",
+    "endConfirm": "End request access for {{name}} now? Requests already submitted continue.",
+    "ended": "Request access ended.",
+    "endedNote": "This person's request access has ended. Set a new period to give it again."
   }
 }

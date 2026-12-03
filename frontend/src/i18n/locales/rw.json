@@ -71,7 +71,8 @@
     "users": "Abakoresha",
     "guide": "Igitabo cy’imikoreshereze",
     "requestInbox": "Ubusabe",
-    "myRequests": "Ubusabe bwanjye"
+    "myRequests": "Ubusabe bwanjye",
+    "requesters": "Abasaba"
   },
   "auth": {
     "acceptInviteHelp": "Hitamo ijambobanga kugira ngo konti yawe ikore.",
@@ -1242,9 +1243,13 @@
     "requesterCategory": "Uburenganzira bw'usaba",
     "accessUntil": "Uburenganzira burangira ku wa",
     "accessUntilHint": "Konti ihagarikwa ubwayo nyuma y'uyu munsi.",
-    "requesterHelp": "Usaba yohereza ubusabe kuri komite (guhindura amasezerano, kongera igihe, gusaba icyemezo) kandi akurikirana aho bugeze. Nta kindi abona ku mirimo ya komite.",
+    "requesterHelp": "Usaba ashyikiriza komite ubusabe (gusuzuma ToR, amasezerano y'inyongera, kongera igihe, gusaba inama) kandi agakurikirana aho bugeze, mu gihe cy'uburenganzira bwe gusa. Nta kindi abona ku mirimo ya komite.",
     "requesterAccess": "Uburenganzira bw'usaba",
-    "saveAccess": "Bika uburenganzira"
+    "saveAccess": "Bika uburenganzira",
+    "accessFrom": "Uburenganzira butangira ku itariki",
+    "accessFromHint": "Ubusabe bushobora gutangwa guhera kuri uyu munsi.",
+    "period": "{{from}} – {{until}}",
+    "longTermFrom": "Igihe kirekire, guhera {{date}}"
   },
   "institution": {
     "calendar": "Ingengabihe y'iminsi y'ikiruhuko",
@@ -1524,7 +1529,11 @@
       "not_invited": "Uyu muntu yamaze kwemera ubutumire.",
       "requester_category_required": "Hitamo uburenganzira bw'igihe gito cyangwa kirekire ku usaba.",
       "access_until_required": "Uburenganzira bw'igihe gito busaba itariki burangiriraho.",
-      "access_until_past": "Itariki uburenganzira burangiriraho ntishobora kuba yarenze."
+      "access_until_past": "Itariki uburenganzira burangiriraho ntishobora kuba yarenze.",
+      "access_until_before_from": "Uburenganzira ntibushobora kurangira mbere y'uko butangira.",
+      "cbm_requesters_only": "Chief Budget Manager yandika abasaba gusa.",
+      "not_requester": "Uyu muntu nta burenganzira bwo gusaba afite.",
+      "disabled": "Iyi konti yarahagaritswe; umuyobozi wa sisitemu mu kigo agomba kuyisubizaho."
     },
     "institution": {
       "font_size": "Ingano y'inyuguti igomba kuba hagati ya 8 na 16.",
@@ -1859,7 +1868,7 @@
       "minutes_final": "Inyandikomvugo y'inama yarangiye; iy'igikorwa ntishobora guhinduka."
     },
     "request": {
-      "access_ended": "Uburenganzira bwawe bwo gusaba bwarangiye. Vugana n'umuyobozi wa sisitemu mu kigo.",
+      "access_ended": "Uburenganzira bwawe bwo gusaba bwarangiye. Vugana na Chief Budget Manager cyangwa umuyobozi wa sisitemu mu kigo.",
       "invalid_type": "Hitamo ubwoko bw'ubusabe.",
       "invalid": "Tanga umutwe kandi usobanure ubusabe.",
       "contract_ref_required": "Tanga nimero y'amasezerano bireba.",
@@ -1871,10 +1880,14 @@
       "document_empty": "Inyandiko irimo ubusa.",
       "document_too_large": "Inyandiko irenze MB {{maxMb}}.",
       "document_type": "Omekaho inyandiko za PDF, Word, Excel cyangwa amafoto gusa.",
-      "committee_required": "Hitamo komite izabusuzuma.",
+      "committee_required": "Hitamo komite y'amasoko izasuzuma ubusabe.",
       "decided": "Ubu busabe bwafashweho icyemezo.",
       "reason_required": "Sobanura impamvu ubusabe busubijwe.",
-      "session_required": "Hitamo inama."
+      "session_required": "Hitamo inama.",
+      "access_not_started": "Uburenganzira bwawe bwo gusaba ntiburatangira.",
+      "invalid_committee": "Hitamo imwe muri komite z'amasoko z'ikigo zikora.",
+      "committee_inactive": "Iyi komite ntigikora; hitamo indi.",
+      "other_committee": "Ubu busabe bugenewe indi komite."
     },
     "platform": {
       "not_institution_admin": "Hano hashobora gusubirwamo gusa kwemeza mu byiciro bibiri k'umuyobozi w'ikigo."
@@ -2020,7 +2033,11 @@
       "draftHint": "Umushinga: omekaho inyandiko hanyuma ubwohereze.",
       "awaitingCommittee": "Bitegereje ko komite ibwemera"
     },
-    "documentsOptional": "Ubu bwoko bw'ubusabe ntibusaba inyandiko zishyigikira; ushobora ariko kongeraho inyandiko z'imbere mu kigo."
+    "documentsOptional": "Ubu bwoko bw'ubusabe ntibusaba inyandiko zishyigikira; ushobora ariko kongeraho inyandiko z'imbere mu kigo.",
+    "committee": "Komite y'amasoko",
+    "committeeHint": "Hitamo komite izakurikirana ubusabe bwawe ikabusubiza.",
+    "chairedBy": "Iyobowe na {{name}}",
+    "noCommittee": "Ikigo nta komite y'amasoko ikora gifite, bityo ubusabe ntibushobora kugenerwa komite. Vugana na Chief Budget Manager."
   },
   "fileDocuments": {
     "title": "Inyandiko zasuzumwe",
@@ -2029,5 +2046,27 @@
     "add": "Ongeraho inyandiko",
     "added": "Inyandiko yongewemo",
     "declaration": "Ndemeza ko iyi nyandiko idafite ipiganwa, inyandiko z'abapiganwa cyangwa ibiciro, biguma muri Umucyo."
+  },
+  "requesters": {
+    "title": "Abasaba",
+    "subtitle": "Abantu bashyikiriza komite ubusabe, n'igihe bemerewe kubikora.",
+    "register": "Andika usaba",
+    "registerHelp": "Umuntu wese uzashyikiriza komite ubusabe. Umuntu mushya yakira ubutumire kuri imeri bwo gushyiraho ijambo ry'ibanga.",
+    "existingAccount": "{{name}} asanzwe afite konti. Azahabwa uburenganzira bwo gusaba mu gihe kiri hepfo.",
+    "alreadyRequester": "{{name}} asanzwe afite uburenganzira bwo gusaba. Koresha Genzura ku rutonde uhindure igihe.",
+    "giveAccess": "Tanga uburenganzira bwo gusaba",
+    "granted": "Uburenganzira bwo gusaba bwatanzwe.",
+    "period": "Igihe cy'uburenganzira",
+    "access": "Uburenganzira",
+    "state": {
+      "NOT_STARTED": "Ntiburatangira",
+      "ACTIVE": "Burakora",
+      "ENDED": "Bwarangiye"
+    },
+    "savePeriod": "Bika igihe",
+    "end": "Hagarika uburenganzira ubu",
+    "endConfirm": "Uhagaritse ubu uburenganzira bwo gusaba bwa {{name}}? Ubusabe bwamaze gutangwa burakomeza.",
+    "ended": "Uburenganzira bwo gusaba bwahagaritswe.",
+    "endedNote": "Uburenganzira bwo gusaba bw'uyu muntu bwarangiye. Shyiraho igihe gishya kugira ngo abusubizwe."
   }
 }

@@ -3,6 +3,7 @@ package rw.gov.ptc.institution.controller;
 import org.springframework.http.ResponseEntity;
 import org.springframework.jdbc.core.JdbcTemplate;
 import org.springframework.transaction.annotation.Transactional;
+import org.springframework.web.bind.annotation.DeleteMapping;
 import org.springframework.web.bind.annotation.GetMapping;
 import org.springframework.web.bind.annotation.PathVariable;
 import org.springframework.web.bind.annotation.PostMapping;
@@ -102,28 +103,40 @@ public class UserController {
         TenantContext.requireInstitution();
         return Rows.camel(jdbc.queryForList("""
                 SELECT u.id, u.email, u.full_name, u.job_title, u.office_holder_code, u.is_procurement_officer,
-                       u.status, u.locale, u.requester_category, u.access_until,
+                       u.status, u.locale, u.requester_category, u.access_from, u.access_until,
                        coalesce((SELECT array_agg(r.role ORDER BY r.role) FROM user_role r WHERE r.user_id = u.id), '{}') AS roles
                   FROM app_user u ORDER BY u.full_name
                 """));
     }
 
+    /**
+     * Invites a user. The institution administrator grants any institution role;
+     * the Chief Budget Manager registers requesters only (role REQUESTER alone,
+     * no office, not a procurement officer).
+     */
     @PostMapping("/users")
     public Map<String, Object> invite(@RequestBody InviteRequest req) {
-        access.requireInstitutionAdmin();
         Set<InstitutionRole> roles = req.roles() == null ? EnumSet.noneOf(InstitutionRole.class) : req.roles();
+        if (!access.has(InstitutionRole.INSTITUTION_ADMIN)) {
+            access.requireCbm();
+            if (!roles.equals(EnumSet.of(InstitutionRole.REQUESTER)) || req.procurementOfficer()
+                    || (req.officeHolderCode() != null && !req.officeHolderCode().isBlank())) {
+                throw ApiException.forbidden("user.cbm_requesters_only",
+                        "The Chief Budget Manager may register requesters only");
+            }
+        }
         if (roles.contains(InstitutionRole.PLATFORM_ADMIN)) {
             throw ApiException.forbidden("forbidden", "Cannot grant platform administration");
         }
         boolean requester = roles.contains(InstitutionRole.REQUESTER);
         if (requester) {
-            requesters.validate(req.requesterCategory(), req.accessUntil());
+            requesters.validate(req.requesterCategory(), req.accessFrom(), req.accessUntil());
         }
         UUID id = identity.invite(new IdentityAdmin.Invitation(TenantContext.requireInstitution(), req.email(),
                 req.fullName(), req.jobTitle(), req.officeHolderCode(), req.procurementOfficer(), req.locale(), roles),
                 access.userId());
         if (requester) {
-            requesters.apply(id, req.requesterCategory(), req.accessUntil());
+            requesters.apply(id, req.requesterCategory(), req.accessFrom(), req.accessUntil());
         }
         return Map.of("id", id);
     }
@@ -165,11 +178,26 @@ public class UserController {
         return ResponseEntity.noContent().build();
     }
 
-    /** Onboarding a requester: short-term access with an end date, or long-term access. */
+    /** A requester's access: short term from a start date to an end date, or long term from a start date. */
     @PutMapping("/users/{id}/requester-access")
     public AppUser setRequesterAccess(@PathVariable UUID id, @RequestBody RequesterAccess req) {
-        access.requireInstitutionAdmin();
-        return requesters.apply(id, req.category(), req.accessUntil());
+        access.requireAny(InstitutionRole.INSTITUTION_ADMIN, InstitutionRole.CBM);
+        return requesters.apply(id, req.category(), req.accessFrom(), req.accessUntil());
+    }
+
+    /** Gives an existing account request access over a period (adds the REQUESTER role). */
+    @PostMapping("/users/{id}/requester")
+    public AppUser grantRequester(@PathVariable UUID id, @RequestBody RequesterAccess req) {
+        access.requireAny(InstitutionRole.INSTITUTION_ADMIN, InstitutionRole.CBM);
+        return requesters.grant(id, req.category(), req.accessFrom(), req.accessUntil(), access.userId());
+    }
+
+    /** Ends request access now: the REQUESTER role goes, or the account if it had no other role or seat. */
+    @DeleteMapping("/users/{id}/requester")
+    public ResponseEntity<Void> endRequester(@PathVariable UUID id) {
+        access.requireAny(InstitutionRole.INSTITUTION_ADMIN, InstitutionRole.CBM);
+        requesters.end(id, access.userId());
+        return ResponseEntity.noContent().build();
     }
 
     @PutMapping("/users/{id}/status")
@@ -180,10 +208,17 @@ public class UserController {
         return ResponseEntity.noContent().build();
     }
 
+    /** The administrator for anyone; the CBM for the requesters they may register (REQUESTER role alone). */
     @PostMapping("/users/{id}/resend-invitation")
     public ResponseEntity<Void> resend(@PathVariable UUID id) {
-        access.requireInstitutionAdmin();
         requireSameInstitution(id);
+        if (!access.has(InstitutionRole.INSTITUTION_ADMIN)) {
+            access.requireCbm();
+            List<String> roles = jdbc.queryForList("SELECT role FROM user_role WHERE user_id = ?", String.class, id);
+            if (!roles.equals(List.of(InstitutionRole.REQUESTER.name()))) {
+                throw ApiException.forbidden("user.cbm_requesters_only", "The Chief Budget Manager may register requesters only");
+            }
+        }
         identity.resendInvitation(id, access.userId());
         return ResponseEntity.noContent().build();
     }

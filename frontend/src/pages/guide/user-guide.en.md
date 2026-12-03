@@ -68,7 +68,7 @@ What you see in the menu depends on your role. A person sits on one committee on
 | Secretary (procurement officer) | Registers files, schedules sessions, keeps attendance, records evaluation progress, drafts minutes; may also do everything the Chairperson does | Mandatory |
 | Member | Declares interests, votes, records dissent, acknowledges minutes, asks for files to be tabled | Set by institution |
 | Read-only (internal audit) | Reads everything in the institution, including the audit log; cannot change anything | Optional |
-| Requester | An employee outside the committee who submits requests (ToR / tender document review, contract amendment, extension, request for a recommendation), with supporting documents where needed, and follows their progress; sees nothing else | Optional |
+| Requester | An employee outside the committee, registered by the CBM or the institution administrator for an access period, who submits requests (ToR / tender document review, contract amendment, extension, request for a recommendation), with supporting documents where needed, and follows their progress; sees nothing else | Optional |
 
 ## Administrators
 
@@ -81,7 +81,7 @@ If an institution administrator loses both their authenticator and their recover
 ### Institution administrator
 
 - **Users:** invite people by email, giving their name, job title and language. Tick *procurement officer* where it applies, and record any office they hold (head of institution, head of finance, internal auditor, legal advisor, logistics officer, lowest job category) so committee appointments can be checked against the exclusion rules. Assign the institution roles *CBM*, *Institution administrator* or *Read-only*. Committee roles are given by the CBM, not here. From the same list you can resend an invitation, disable an account, or **reset two-step verification** for someone who lost their phone.
-- **Requesters (onboarding and offboarding):** an employee who needs to bring a request to the committee is invited like any user, with the role *Requester*. Choose **short term**, with the date access ends, or **long term**. The invitation email lets them set a password; their username is their email. Short-term access ends automatically after its last day; to offboard anyone earlier, disable the account. Use *Manage* to change the category or extend the end date.
+- **Requesters (onboarding and offboarding):** the CBM and the institution administrator both register requesters, under **Requesters** (see [Registering requesters](#registering-requesters)). You can also invite someone with the role *Requester* from **Users**, giving the same access period.
 - **Institution:** name, letterhead text and the font family and size used in minutes. Upload your own **minutes template** (.docx, under 5 MB): its headers, footers and styles are kept and the minutes are written into its body.
 - **Rules & thresholds:** every legal threshold, period and rule is a setting, not fixed in the software: committee sizes, quorum and voting fractions, notice periods, cure period, amendment ceilings, term length and so on. Each change needs an **effective date**, a reason and, ideally, the legal reference (for example the Ministerial Order article). Changes cannot be backdated, and the full history is kept. Past decisions are always shown with the rules that applied when they were taken.
 - **Holidays:** the national public holiday calendar is shared by all institutions. Islamic holidays are entered as provisional and should be confirmed when government announces them. If your institution observes a different calendar, switch on *holiday override* under **Institution**, save, and choose **Manage holidays** there to add or remove days. Working-day deadlines (cure period, notice period, target dates) use this calendar.
@@ -123,6 +123,19 @@ It **warns** without blocking when the committee is below its size, has no procu
 
 Use *Replace members* to replace one member or the whole committee (all members except the Secretary). A written reason is mandatory, because replacement requires sound reasons. When **all** members are replaced, remember to notify the regulator within the required period (7 days by default); the system does not track this letter.
 
+### Registering requesters
+
+Anyone who will submit a request to the committee (a contract manager, an engineer, a user department) needs request access. Open **Requesters** and choose *Register requester*. Give their email. For someone new, also give their name, job title and language: they receive an invitation email to set a password, and their username is their email. If the email belongs to someone who already has an account, they simply get request access.
+
+Set the **access period**:
+
+- **Short term**: from a start date to an end date. Access ends automatically after the last day.
+- **Long term**: from a start date, with no end date. Access lasts until you end it.
+
+Before the start date the person can sign in but cannot submit anything. The list shows each requester's period and whether access has not started, is active or has ended. Use *Manage* to change the period, resend an invitation that has not been accepted, or *End access now*. Requests already submitted continue. Ending access also disables the account when the person had no other role and no committee seat. To give access again, open *Manage* on an ended requester and set a new period.
+
+As CBM you register requesters only. Other roles are given by the institution administrator.
+
 ### Assigning files
 
 You can register files for a committee, move a file to another committee (with a reason, which is logged) and assign a procurement officer to each file for the financial year. You can also refer any other procurement matter to a committee as a *referred matter* (type H), with the referral reference and a stated reason. You cannot schedule a committee's sessions.
@@ -139,7 +152,7 @@ Your response is a separate, logged act. It never changes the committee's own de
 
 ## Requesters
 
-Under **My requests**, choose *New request*: the type (ToR / tender document review, contract amendment, contract extension, or request for a recommendation), a title, a description of what is requested and why, and the contract reference as in Umucyo for amendments and extensions. *Save draft*, then attach the **supporting documents** (PDF, Word, Excel or images, up to 10 MB each). Attach internal documents only, such as memos, justifications and site reports: never bid documents, bidders' submissions or prices, which stay in Umucyo. Tick the declaration and *Submit to the committee*. A ToR / tender document review needs no supporting document; without attachments there is nothing to declare.
+Under **My requests**, choose *New request*: the **tender committee** that will examine and respond to it (chosen for you when the institution has only one), the type (ToR / tender document review, contract amendment, contract extension, or request for a recommendation), a title, a description of what is requested and why, and the contract reference as in Umucyo for amendments and extensions. *Save draft*, then attach the **supporting documents** (PDF, Word, Excel or images, up to 10 MB each). Attach internal documents only, such as memos, justifications and site reports: never bid documents, bidders' submissions or prices, which stay in Umucyo. Tick the declaration and *Submit to the committee*. A ToR / tender document review needs no supporting document; without attachments there is nothing to declare.
 
 The Chairperson, Vice-Chairperson or Secretary either accepts the request, which registers it as a file, or returns it with a reason. If it is returned, correct it and submit it again. Once accepted, the request shows the file number, its progress (received, scheduled, under review, recommendation issued, submitted to CBM, closed) and the session it is on. You receive a notification at each decision. You can withdraw a request until it is accepted.
 
@@ -149,7 +162,7 @@ When you sign in, your home page shows your requests: how many need your action 
 
 ### Requests from outside the committee
 
-**Requests** lists what requesters have submitted, newest first. Open one to read it and download its documents. *Accept as a file* registers it in your committee: choose the committee, and for amendments and extensions the contract (the one matching the requester's reference is selected for you; ask the CBM to register it under **Contracts** if it is missing). The file can then go on a session agenda like any other. *Return to the requester* sends it back with your reason. A file that came from a request shows the request and its documents on the file page.
+**Requests** lists what requesters have addressed to your committee, newest first; requests addressed to another committee go to its officers only. Open one to read it and download its documents. *Accept as a file* registers it in the committee the requester chose; for amendments and extensions, also choose the contract (the one matching the requester's reference is selected for you; ask the CBM to register it under **Contracts** if it is missing). The file can then go on a session agenda like any other. *Return to the requester* sends it back with your reason. A file that came from a request shows the request and its documents on the file page.
 
 Only the three officers can create or change sessions. Ordinary members can read the schedule and ask for a file to be tabled.
 

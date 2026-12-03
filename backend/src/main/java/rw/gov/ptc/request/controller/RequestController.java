@@ -49,6 +49,11 @@ public class RequestController {
         return service.inbox(status);
     }
 
+    @GetMapping("/requests/committees")
+    public List<Map<String, Object>> committees() {
+        return service.committees();
+    }
+
     @PostMapping("/requests")
     public PtcRequest create(@RequestBody RequestInput req) {
         return service.create(req);

@@ -43,6 +43,7 @@ function RequestTable({ list, showRequester }: { list: RequestRow[]; showRequest
             <TableHead>{t('requests.number')}</TableHead>
             <TableHead>{t('requests.titleLabel')}</TableHead>
             {showRequester && <TableHead>{t('requests.requester')}</TableHead>}
+            <TableHead>{t('requests.committee')}</TableHead>
             <TableHead>{t('requests.submitted')}</TableHead>
             <TableHead>{t('common.status')}</TableHead>
           </TableRow>
@@ -53,6 +54,7 @@ function RequestTable({ list, showRequester }: { list: RequestRow[]; showRequest
               <TableCell className="whitespace-nowrap"><Link className="font-medium text-primary underline-offset-4 hover:underline" to={`/requests/${r.id}`}>{r.requestNumber}</Link></TableCell>
               <TableCell><ItemTypeBadge type={r.itemType} /> {r.title}</TableCell>
               {showRequester && <TableCell>{r.requesterName}</TableCell>}
+              <TableCell className="whitespace-nowrap" title={r.committeeName ?? undefined}>{r.committeeCode ?? '—'}</TableCell>
               <TableCell className="whitespace-nowrap">{r.submittedAt ? formatInstant(r.submittedAt, i18n.language) : '—'}</TableCell>
               <TableCell>
                 <StatusBadge ns="requests.status" value={r.status} />
@@ -101,8 +103,41 @@ function RequestForm({ initial, onSave, saving, submitLabel }: {
   const [f, setF] = React.useState<RequestInput>(initial);
   const set = <K extends keyof RequestInput>(k: K, v: RequestInput[K]) => setF((s) => ({ ...s, [k]: v }));
   const needsContract = NEEDS_CONTRACT.includes(f.itemType);
+  const cs = useQuery({ queryKey: ['requests', 'committees'], queryFn: requests.committees });
+  const choices = cs.data ?? [];
+  // With a single tender committee there is nothing to choose.
+  React.useEffect(() => {
+    if (!f.committeeId && choices.length === 1) setF((s) => ({ ...s, committeeId: choices[0].id }));
+  }, [choices, f.committeeId]);
   return (
     <form className="grid gap-4 sm:grid-cols-2" onSubmit={(e) => { e.preventDefault(); onSave(f); }}>
+      <div className="grid gap-2 sm:col-span-2">
+        <p id="rq-committee-label" className="text-sm font-medium">
+          {t('requests.committee')}<span className="ml-0.5 text-destructive" aria-hidden>*</span>
+        </p>
+        <p id="rq-committee-hint" className="text-xs text-muted-foreground">{t('requests.committeeHint')}</p>
+        {cs.isLoading ? null : choices.length === 0 ? (
+          <Alert variant="warning"><AlertDescription>{t('requests.noCommittee')}</AlertDescription></Alert>
+        ) : (
+          <div className="grid gap-2 sm:grid-cols-2" role="radiogroup" aria-labelledby="rq-committee-label"
+            aria-describedby="rq-committee-hint" aria-required>
+            {choices.map((c) => {
+              const on = f.committeeId === c.id;
+              return (
+                <label key={c.id} htmlFor={`rq-committee-${c.id}`}
+                  className={`flex cursor-pointer items-start gap-3 rounded-md border p-3 text-sm transition-colors hover:bg-muted/50 ${on ? 'border-primary bg-primary/5 ring-1 ring-primary' : ''}`}>
+                  <input id={`rq-committee-${c.id}`} type="radio" name="rq-committee" className="mt-1 accent-[hsl(var(--primary))]"
+                    checked={on} onChange={() => set('committeeId', c.id)} />
+                  <span className="grid gap-0.5">
+                    <span className="font-medium">{c.code} — {c.name}</span>
+                    {c.chairpersonName && <span className="text-xs text-muted-foreground">{t('requests.chairedBy', { name: c.chairpersonName })}</span>}
+                  </span>
+                </label>
+              );
+            })}
+          </div>
+        )}
+      </div>
       <Field id="rq-type" label={t('requests.type')} hint={t(`requests.typeHelp.${f.itemType}`, { defaultValue: '' })} required className="sm:col-span-2">
         <SimpleSelect id="rq-type" value={f.itemType} onChange={(v) => set('itemType', v as ItemType)}
           options={(types.length ? types : ['B', 'C', 'D', 'H'] as ItemType[]).map((x) => ({ value: x, label: t(`requests.types.${x}`, { defaultValue: t(`itemType.${x}`) }) }))} />
@@ -120,7 +155,7 @@ function RequestForm({ initial, onSave, saving, submitLabel }: {
         <Input id="rq-tender" value={f.tenderRef ?? ''} onChange={(e) => set('tenderRef', e.target.value)} />
       </Field>
       <div className="sm:col-span-2">
-        <Button type="submit" disabled={saving || !f.title.trim() || !f.description.trim() || (needsContract && !f.contractRef?.trim())}>{submitLabel}</Button>
+        <Button type="submit" disabled={saving || !f.committeeId || !f.title.trim() || !f.description.trim() || (needsContract && !f.contractRef?.trim())}>{submitLabel}</Button>
       </div>
     </form>
   );
@@ -136,7 +171,7 @@ export function NewRequestPage() {
     <div className="max-w-3xl">
       <PageHeader title={t('requests.new')} subtitle={t('requests.newHelp')} />
       <Alert variant="info" className="mb-4"><AlertDescription>{t('requests.scopeNotice')}</AlertDescription></Alert>
-      <Card><CardContent className="pt-5">
+      <Card><CardContent className="pt-5 sm:pt-5">
         <RequestForm initial={{ itemType: 'C', title: '', description: '' }} saving={create.isPending}
           submitLabel={t('requests.saveDraft')} onSave={(v) => create.mutate(v)} />
       </CardContent></Card>
@@ -152,7 +187,9 @@ export function RequestPage() {
 
 function RequestView({ r }: { r: RequestDetail }) {
   const { t, i18n } = useTranslation();
-  const { isOfficerAnywhere } = useSession();
+  const { me } = useSession();
+  // Only the officers of the committee the request is addressed to decide on it.
+  const decides = (me?.committees ?? []).some((c) => c.role !== 'MEMBER' && (!r.committeeId || c.committeeId === r.committeeId));
   const editable = r.mine && EDITABLE.includes(r.status);
   const inv = [['request', r.id], ['requests']];
   const update = useMutate((v: RequestInput) => requests.update(r.id, { ...v, version: r.version }), { invalidate: inv, success: t('common.saved') });
@@ -179,10 +216,11 @@ function RequestView({ r }: { r: RequestDetail }) {
         <CardHeader><CardTitle>{t('requests.details')}</CardTitle></CardHeader>
         <CardContent>
           {editable ? (
-            <RequestForm initial={{ itemType: r.itemType, title: r.title, description: r.description, contractRef: r.contractRef ?? '', tenderRef: r.tenderRef ?? '' }}
+            <RequestForm initial={{ itemType: r.itemType, title: r.title, description: r.description, contractRef: r.contractRef ?? '', tenderRef: r.tenderRef ?? '', committeeId: r.committeeId ?? undefined }}
               saving={update.isPending} submitLabel={t('common.save')} onSave={(v) => update.mutate(v)} />
           ) : (
             <dl className="grid gap-3 text-sm sm:grid-cols-2">
+              <div className="sm:col-span-2"><dt className="text-muted-foreground">{t('requests.committee')}</dt><dd>{r.committeeCode ? `${r.committeeCode} — ${r.committeeName}` : '—'}</dd></div>
               <div className="sm:col-span-2"><dt className="text-muted-foreground">{t('requests.description')}</dt><dd className="whitespace-pre-wrap">{r.description}</dd></div>
               <div><dt className="text-muted-foreground">{t('requests.contractRef')}</dt><dd>{r.contractRef ?? '—'}</dd></div>
               <div><dt className="text-muted-foreground">{t('files.tenderRef')}</dt><dd>{r.tenderRef ?? '—'}</dd></div>
@@ -201,7 +239,7 @@ function RequestView({ r }: { r: RequestDetail }) {
         <div><Button variant="outline" onClick={() => window.confirm(t('requests.withdrawConfirm')) && withdraw.mutate(undefined)}>{t('requests.withdraw')}</Button></div>
       )}
 
-      {!r.mine && r.status === 'SUBMITTED' && isOfficerAnywhere && (
+      {!r.mine && r.status === 'SUBMITTED' && decides && (
         <Card>
           <CardHeader><CardTitle>{t('requests.decide')}</CardTitle><p className="text-sm text-muted-foreground">{t('requests.decideHelp')}</p></CardHeader>
           <CardContent className="flex flex-wrap gap-2">
@@ -329,8 +367,10 @@ function AcceptDialog({ r, open, onClose }: { r: RequestDetail; open: boolean; o
   const needsContract = NEEDS_CONTRACT.includes(r.itemType);
   const cts = useQuery({ queryKey: ['contracts'], queryFn: contracts.list, enabled: open && needsContract });
   const users = useQuery({ queryKey: ['users'], queryFn: identity.users, enabled: open });
-  const mine = (cs.data ?? []).filter((c) => c.status === 'ACTIVE' && c.myRole && c.myRole !== 'MEMBER');
-  const [committeeId, setCommitteeId] = React.useState('');
+  const mine = (cs.data ?? []).filter((c) => c.status === 'ACTIVE' && c.myRole && c.myRole !== 'MEMBER'
+    && (!r.committeeId || c.id === r.committeeId));
+  // The requester chose the committee; only older requests without one let the officer choose.
+  const [committeeId, setCommitteeId] = React.useState(r.committeeId ?? '');
   const [contractId, setContractId] = React.useState('');
   const [officerId, setOfficerId] = React.useState('');
   const [targetDate, setTargetDate] = React.useState('');
@@ -352,10 +392,14 @@ function AcceptDialog({ r, open, onClose }: { r: RequestDetail; open: boolean; o
           <DialogDescription>{t('requests.acceptHelp')}</DialogDescription>
         </DialogHeader>
         <div className="grid gap-3">
-          <Field id="ac-committee" label={t('common.committee')} required>
-            <SimpleSelect id="ac-committee" value={committeeId} onChange={setCommitteeId} placeholder={t('common.choose')}
-              options={mine.map((c) => ({ value: c.id, label: `${c.code} — ${c.name}` }))} />
-          </Field>
+          {r.committeeId ? (
+            <p className="text-sm"><span className="text-muted-foreground">{t('common.committee')}:</span> {r.committeeCode} — {r.committeeName}</p>
+          ) : (
+            <Field id="ac-committee" label={t('common.committee')} required>
+              <SimpleSelect id="ac-committee" value={committeeId} onChange={setCommitteeId} placeholder={t('common.choose')}
+                options={mine.map((c) => ({ value: c.id, label: `${c.code} — ${c.name}` }))} />
+            </Field>
+          )}
           {needsContract && (
             <Field id="ac-contract" label={t('files.contract')} hint={t('requests.contractMatchHint', { ref: r.contractRef ?? '' })} required>
               <SimpleSelect id="ac-contract" value={contractId} onChange={setContractId} placeholder={t('common.choose')}

@@ -71,7 +71,8 @@
     "users": "Utilisateurs",
     "guide": "Guide de l'utilisateur",
     "requestInbox": "Demandes",
-    "myRequests": "Mes demandes"
+    "myRequests": "Mes demandes",
+    "requesters": "Demandeurs"
   },
   "auth": {
     "acceptInviteHelp": "Choisissez un mot de passe pour activer votre compte.",
@@ -1242,9 +1243,13 @@
     "requesterCategory": "Accès du demandeur",
     "accessUntil": "Fin de l'accès",
     "accessUntilHint": "Le compte est désactivé automatiquement après ce jour.",
-    "requesterHelp": "Un demandeur soumet des demandes au comité (avenants, prorogations, demandes de recommandation) et suit leur avancement. Il ne voit rien d'autre des travaux du comité.",
+    "requesterHelp": "Un demandeur soumet des demandes au comité (revue de TdR, avenants, prorogations, demandes de recommandation) et en suit l'avancement, uniquement pendant sa période d'accès. Il ne voit rien d'autre des travaux du comité.",
     "requesterAccess": "Accès du demandeur",
-    "saveAccess": "Enregistrer l'accès"
+    "saveAccess": "Enregistrer l'accès",
+    "accessFrom": "L'accès commence le",
+    "accessFromHint": "Les demandes peuvent être soumises à partir de ce jour.",
+    "period": "{{from}} – {{until}}",
+    "longTermFrom": "Long terme, à partir du {{date}}"
   },
   "institution": {
     "calendar": "Calendrier des jours fériés",
@@ -1524,7 +1529,11 @@
       "not_invited": "Cet utilisateur a déjà accepté l'invitation.",
       "requester_category_required": "Choisissez un accès court terme ou long terme pour le demandeur.",
       "access_until_required": "Un accès court terme exige une date de fin.",
-      "access_until_past": "La fin de l'accès ne peut pas être dans le passé."
+      "access_until_past": "La fin de l'accès ne peut pas être dans le passé.",
+      "access_until_before_from": "L'accès ne peut pas se terminer avant de commencer.",
+      "cbm_requesters_only": "Le Chief Budget Manager ne peut enregistrer que des demandeurs.",
+      "not_requester": "Cette personne n'a pas d'accès demandeur.",
+      "disabled": "Ce compte est désactivé ; l'administrateur de l'institution doit le réactiver."
     },
     "institution": {
       "font_size": "La taille de police doit être comprise entre 8 et 16.",
@@ -1859,7 +1868,7 @@
       "minutes_final": "Le procès-verbal de la séance est définitif ; celui de l'activité ne peut plus changer."
     },
     "request": {
-      "access_ended": "Votre accès de demandeur a pris fin. Contactez l'administrateur de l'institution.",
+      "access_ended": "Votre accès de demandeur a pris fin. Contactez le Chief Budget Manager ou l'administrateur de l'institution.",
       "invalid_type": "Choisissez un type de demande.",
       "invalid": "Donnez un titre et décrivez la demande.",
       "contract_ref_required": "Indiquez la référence du marché concerné.",
@@ -1871,10 +1880,14 @@
       "document_empty": "Le document est vide.",
       "document_too_large": "Le document dépasse {{maxMb}} Mo.",
       "document_type": "Joignez uniquement des documents PDF, Word, Excel ou des images.",
-      "committee_required": "Choisissez le comité qui l'examinera.",
+      "committee_required": "Choisissez le comité des marchés qui examinera la demande.",
       "decided": "Il a déjà été statué sur cette demande.",
       "reason_required": "Indiquez pourquoi la demande est renvoyée.",
-      "session_required": "Choisissez la séance."
+      "session_required": "Choisissez la séance.",
+      "access_not_started": "Votre accès de demandeur n'a pas encore commencé.",
+      "invalid_committee": "Choisissez l'un des comités des marchés actifs de l'institution.",
+      "committee_inactive": "Ce comité n'est plus actif ; choisissez-en un autre.",
+      "other_committee": "Cette demande est adressée à un autre comité."
     },
     "platform": {
       "not_institution_admin": "Seule la vérification en deux étapes d'un administrateur d'institution peut être réinitialisée ici."
@@ -2020,7 +2033,11 @@
       "draftHint": "Brouillon : joignez les documents et soumettez-la.",
       "awaitingCommittee": "En attente d'acceptation par le comité"
     },
-    "documentsOptional": "Aucun document justificatif n'est requis pour ce type de demande ; vous pouvez tout de même joindre des documents internes."
+    "documentsOptional": "Aucun document justificatif n'est requis pour ce type de demande ; vous pouvez tout de même joindre des documents internes.",
+    "committee": "Comité des marchés",
+    "committeeHint": "Sélectionnez le comité qui traitera votre demande et y répondra.",
+    "chairedBy": "Présidé par {{name}}",
+    "noCommittee": "L'institution n'a pas encore de comité des marchés actif ; la demande ne peut pas être adressée. Contactez le Chief Budget Manager."
   },
   "fileDocuments": {
     "title": "Documents examinés",
@@ -2029,5 +2046,27 @@
     "add": "Joindre un document",
     "added": "Document joint",
     "declaration": "Je confirme que ce document ne contient ni offres, ni soumissions, ni prix, qui restent dans Umucyo."
+  },
+  "requesters": {
+    "title": "Demandeurs",
+    "subtitle": "Les personnes qui soumettent des demandes au comité, et la période pendant laquelle elles peuvent le faire.",
+    "register": "Enregistrer un demandeur",
+    "registerHelp": "Toute personne qui soumettra une demande au comité. Une nouvelle personne reçoit une invitation par e-mail pour définir son mot de passe.",
+    "existingAccount": "{{name}} a déjà un compte. Il recevra l'accès demandeur pour la période ci-dessous.",
+    "alreadyRequester": "{{name}} a déjà un accès demandeur. Utilisez Gérer dans la liste pour changer la période.",
+    "giveAccess": "Donner l'accès demandeur",
+    "granted": "Accès demandeur accordé.",
+    "period": "Période d'accès",
+    "access": "Accès",
+    "state": {
+      "NOT_STARTED": "Pas commencé",
+      "ACTIVE": "Actif",
+      "ENDED": "Terminé"
+    },
+    "savePeriod": "Enregistrer la période",
+    "end": "Mettre fin à l'accès",
+    "endConfirm": "Mettre fin maintenant à l'accès demandeur de {{name}} ? Les demandes déjà soumises se poursuivent.",
+    "ended": "Accès demandeur terminé.",
+    "endedNote": "L'accès demandeur de cette personne a pris fin. Fixez une nouvelle période pour le redonner."
   }
 }

@@ -24,6 +24,9 @@ public interface RequestService {
     /** Submitted and decided requests, for committee officers (and those who read every committee). */
     List<Map<String, Object>> inbox(String status);
 
+    /** The institution's active tender committees a requester may address a request to. */
+    List<Map<String, Object>> committees();
+
     Map<String, Object> detail(UUID id);
 
     PtcRequest create(RequestInput req);
