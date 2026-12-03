@@ -103,7 +103,8 @@ function RequestForm({ initial, onSave, saving, submitLabel }: {
   const [f, setF] = React.useState<RequestInput>(initial);
   const set = <K extends keyof RequestInput>(k: K, v: RequestInput[K]) => setF((s) => ({ ...s, [k]: v }));
   const needsContract = NEEDS_CONTRACT.includes(f.itemType);
-  const cs = useQuery({ queryKey: ['requests', 'committees'], queryFn: requests.committees });
+  // Always the current list: a committee created a moment ago must be offered at once.
+  const cs = useQuery({ queryKey: ['requests', 'committees'], queryFn: requests.committees, staleTime: 0, refetchOnMount: 'always' });
   const choices = cs.data ?? [];
   // With a single tender committee there is nothing to choose.
   React.useEffect(() => {
