@@ -92,6 +92,8 @@ If an institution administrator loses both their authenticator and their recover
 
 The CBM constitutes committees and decides on their recommendations, but is never a committee member: the system refuses to appoint the CBM to any committee, and the CBM never votes or counts toward quorum.
 
+**Sessions** first lists the institution's committees; choose one to see its sessions, newest first, and *All committees* to go back.
+
 ### Creating a committee
 
 Under **Committees**, create a committee by giving its **name** (e.g. "PTC A") and the **date its period starts**. The name must differ from that of every other committee of your institution, including dissolved ones. The start may be today, in the past or in the future; the period lasts 3 years and its end date is set automatically (the form shows it). Members you appoint before a scheduled start begin their term on that date. The short code used in session numbers (e.g. "PTCA 2026/014") is derived from the name.
@@ -184,7 +186,7 @@ Only the three officers can create or change sessions. Ordinary members can read
 
 ![The files register with its filters; overdue files are flagged in red](/guide/04-files.png)
 
-To register a file choose *New file*. The file goes to your own committee (a person sits on one committee only), so you give the item type (A–H), title, tender reference, procurement type and method, procurement officer and date received. Contract amendments (C), extensions (D) and framework evaluations (G) must point to a contract, so the CBM must first register it under **Contracts** with its Umucyo reference, value and currency, completion date and performance security. Referred matters (H) need the referral reference and reason. The target date is filled in from the configured working days for the type; you can change it.
+To register a file choose *New file*. The file goes to your own committee (a person sits on one committee only), so you give the item type (A–H), title, tender reference, procurement type and method, procurement officer and date received. Contract amendments (C), extensions (D) and framework evaluations (G) must point to a contract, so the CBM must first register it under **Contracts** with its Umucyo reference, financing agency (RDAP, AFD, KfW, EU…), value and currency, completion date and performance security. Referred matters (H) need the referral reference and reason. The target date is filled in from the configured working days for the type; you can change it.
 
 On the file's page, **Review documents** holds the documents the committee examines, such as terms of reference, specifications or a draft tender document before publication. Officers attach them (PDF, Word, Excel or images, up to 10 MB each) after ticking that they hold no bid documents, bidder submissions or prices; members can download them, and they are listed under the item on every session agenda where the file appears.
 
@@ -319,7 +321,7 @@ Record the requested completion date, the ground (force majeure, act of governme
 
 ### Contract timeline
 
-Under **Contracts**, open a contract to see every amendment and extension filed against it, with the running cumulative value and percentage, the current completion date and the performance security status (valid, expiring or expired).
+Under **Contracts**, contracts are grouped by financing agency, with those whose agency is not yet recorded last; the CBM sets or changes a contract's agency from its summary (*Change*). Open a contract to see every amendment and extension filed against it, with the running cumulative value and percentage, the current completion date and the performance security status (valid, expiring or expired).
 
 ### Types B, E, F and G
 

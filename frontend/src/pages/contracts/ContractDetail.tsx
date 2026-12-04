@@ -1,3 +1,4 @@
+import * as React from 'react';
 import { Link } from 'react-router-dom';
 import { useQuery } from '@tanstack/react-query';
 import { useTranslation } from 'react-i18next';
@@ -7,7 +8,13 @@ import { Card, CardContent, CardHeader, CardTitle } from '@/components/ui/card';
 import { Badge } from '@/components/ui/badge';
 import { Table, TableBody, TableCell, TableHead, TableHeader, TableRow } from '@/components/ui/table';
 import { daysUntil, formatDate, formatMoney, formatPct } from '@/lib/time';
-import { useConfig } from '@/lib/config';
+import { configList, useConfig } from '@/lib/config';
+import type { Contract } from '@/api/types';
+import { useSession } from '@/hooks/useSession';
+import { useMutate } from '@/hooks/useMutate';
+import { Button } from '@/components/ui/button';
+import { SimpleSelect } from '@/components/ui/select';
+import { agencyLabel } from '@/pages/contracts/ContractsPage';
 import { cn } from '@/lib/utils';
 
 /** Details of one contract: end date and days left, summary, ceiling use and the timeline of changes. */
@@ -53,6 +60,7 @@ export function ContractDetail({ id }: { id: string }) {
                 <CardHeader><CardTitle>{t('contracts.summary')}</CardTitle></CardHeader>
                 <CardContent>
                   <KeyValue items={[
+                    [t('contracts.financingAgency'), <AgencyValue key="agency" contract={c} />],
                     [t('contracts.supplier'), c.supplierRef],
                     [t('files.tenderRef'), c.tenderRef],
                     [t('contracts.originalValue'), formatMoney(c.originalValue, c.currency, i18n.language)],
@@ -115,5 +123,40 @@ export function ContractDetail({ id }: { id: string }) {
         );
       }}
     </QueryState>
+  );
+}
+
+/** The financing agency; the CBM sets it here, e.g. for a contract registered before it was required. */
+function AgencyValue({ contract }: { contract: Contract }) {
+  const { t } = useTranslation();
+  const { hasRole } = useSession();
+  const cfg = useConfig();
+  const agencies = configList(cfg.data?.values, 'contract.financingAgencies');
+  const [editing, setEditing] = React.useState(false);
+  const [value, setValue] = React.useState(contract.financingAgency ?? '');
+  const save = useMutate(() => contracts.update(contract.id, { financingAgency: value, version: contract.version }), {
+    invalidate: [['contracts'], ['contract-timeline', contract.id]], success: t('common.saved'), onSuccess: () => setEditing(false),
+  });
+  if (!hasRole('CBM')) {
+    return <span>{contract.financingAgency ? agencyLabel(t, contract.financingAgency) : t('contracts.noFinancingAgency')}</span>;
+  }
+  if (!editing) {
+    return (
+      <span className="flex flex-wrap items-center gap-2">
+        {contract.financingAgency ? agencyLabel(t, contract.financingAgency)
+          : <Badge variant="warning">{t('contracts.noFinancingAgency')}</Badge>}
+        <Button size="sm" variant="ghost" onClick={() => { setValue(contract.financingAgency ?? ''); setEditing(true); }}>{t('common.change')}</Button>
+      </span>
+    );
+  }
+  return (
+    <span className="flex flex-wrap items-center gap-2">
+      <span className="min-w-[10rem]">
+        <SimpleSelect value={value} onChange={setValue} placeholder={t('common.choose')}
+          options={agencies.map((a) => ({ value: a, label: agencyLabel(t, a) }))} />
+      </span>
+      <Button size="sm" disabled={!value || save.isPending} onClick={() => save.mutate(undefined)}>{t('common.save')}</Button>
+      <Button size="sm" variant="outline" onClick={() => setEditing(false)}>{t('common.cancel')}</Button>
+    </span>
   );
 }

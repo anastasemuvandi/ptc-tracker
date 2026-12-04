@@ -20,7 +20,7 @@ import { SimpleSelect } from '@/components/ui/select';
 import { Checkbox } from '@/components/ui/checkbox';
 import { Label } from '@/components/ui/label';
 import { daysUntil, formatDate } from '@/lib/time';
-import { useConfig } from '@/lib/config';
+import { configList, useConfig } from '@/lib/config';
 
 export function ContractsPage() {
   const { t, i18n } = useTranslation();
@@ -34,7 +34,11 @@ export function ContractsPage() {
   const warnAt = Number(cfg.data?.values['contract.completionAlertDays'] ?? 30);
   const needle = search.trim().toLowerCase();
   const shown = (q.data ?? []).filter((c) => !needle
-    || [c.contractRef, c.title, c.supplierRef ?? ''].some((v) => v.toLowerCase().includes(needle)));
+    || [c.contractRef, c.title, c.supplierRef ?? '', c.financingAgency ?? ''].some((v) => v.toLowerCase().includes(needle)));
+  // Grouped by financing agency, in the configured order; agencies no longer configured follow, then contracts without one.
+  const agencies = configList(cfg.data?.values, 'contract.financingAgencies');
+  const keys = [...agencies, ...[...new Set(shown.map((c) => c.financingAgency ?? ''))].filter((a) => a && !agencies.includes(a)).sort(), ''];
+  const groups = keys.map((a) => ({ agency: a, list: shown.filter((c) => (c.financingAgency ?? '') === a) })).filter((g) => g.list.length > 0);
   return (
     <div>
       <PageHeader title={t('contracts.title')} subtitle={t('contracts.subtitle')}
@@ -47,8 +51,15 @@ export function ContractsPage() {
             <Input aria-label={t('contracts.search')} placeholder={t('contracts.search')} value={search} onChange={(e) => setSearch(e.target.value)} />
             <QueryState query={q} empty={(d) => d.length === 0}>
               {() => shown.length === 0 ? <p className="text-sm text-muted-foreground">{t('common.empty')}</p> : (
-                <ul className="grid gap-1" aria-label={t('contracts.title')}>
-                  {shown.map((c) => {
+                <div className="grid gap-4">
+                {groups.map((g) => (
+                <section key={g.agency || 'none'} aria-labelledby={`agency-${g.agency || 'none'}`} className="grid gap-1">
+                <h3 id={`agency-${g.agency || 'none'}`} className="flex items-center gap-2 text-sm font-semibold">
+                  {g.agency ? agencyLabel(t, g.agency) : t('contracts.noFinancingAgency')}
+                  <Badge variant="secondary">{g.list.length}</Badge>
+                </h3>
+                <ul className="grid gap-1">
+                  {g.list.map((c) => {
                     const days = daysUntil(c.currentCompletionDate);
                     return (
                       <li key={c.id}>
@@ -72,6 +83,9 @@ export function ContractsPage() {
                     );
                   })}
                 </ul>
+                </section>
+                ))}
+                </div>
               )}
             </QueryState>
           </CardContent>
@@ -92,10 +106,17 @@ export function ContractsPage() {
 
 const PROC: ProcurementType[] = ['WORKS', 'GOODS', 'CONSULTANCY', 'NON_CONSULTANCY'];
 
+/** The agency's name where one is known (e.g. KfW), otherwise its code. */
+export function agencyLabel(t: (k: string, o?: Record<string, unknown>) => string, code: string): string {
+  return t(`contracts.agency.${code}`, { defaultValue: code });
+}
+
 function ContractDialog({ open, onClose }: { open: boolean; onClose: () => void }) {
   const { t } = useTranslation();
   const { me } = useSession();
   const [c, setC] = React.useState<Partial<Contract>>({ procurementType: 'WORKS', currency: me?.institution?.defaultCurrency ?? 'RWF', isFramework: false });
+  const cfg = useConfig();
+  const agencies = configList(cfg.data?.values, 'contract.financingAgencies');
   const set = <K extends keyof Contract>(k: K, v: Contract[K] | undefined) => setC((s) => ({ ...s, [k]: v }));
   const save = useMutate(() => contracts.create(c), { invalidate: [['contracts']], onSuccess: onClose, success: t('common.saved') });
   return (
@@ -111,6 +132,10 @@ function ContractDialog({ open, onClose }: { open: boolean; onClose: () => void 
           <Field id="c-ptype" label={t('files.procurementType')}>
             <SimpleSelect id="c-ptype" value={c.procurementType ?? 'WORKS'} onChange={(v) => set('procurementType', v as ProcurementType)}
               options={PROC.map((p) => ({ value: p, label: t(`procurementType.${p}`) }))} />
+          </Field>
+          <Field id="c-agency" label={t('contracts.financingAgency')} required>
+            <SimpleSelect id="c-agency" value={c.financingAgency ?? ''} onChange={(v) => set('financingAgency', v || null)} placeholder={t('common.choose')}
+              options={agencies.map((a) => ({ value: a, label: agencyLabel(t, a) }))} />
           </Field>
           <Field id="c-value" label={t('contracts.originalValue')} required>
             <Input id="c-value" inputMode="decimal" value={String(c.originalValue ?? '')} onChange={(e) => set('originalValue', e.target.value)} />
@@ -136,7 +161,7 @@ function ContractDialog({ open, onClose }: { open: boolean; onClose: () => void 
         </div>
         <DialogFooter>
           <Button variant="outline" onClick={onClose}>{t('common.cancel')}</Button>
-          <Button disabled={save.isPending || !c.contractRef || !c.title || !c.originalValue || !c.originalCompletionDate || c.currency?.length !== 3}
+          <Button disabled={save.isPending || !c.contractRef || !c.title || !c.financingAgency || !c.originalValue || !c.originalCompletionDate || c.currency?.length !== 3}
             onClick={() => save.mutate(undefined)}>{t('common.save')}</Button>
         </DialogFooter>
       </DialogContent>

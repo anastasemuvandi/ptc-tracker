@@ -298,6 +298,8 @@ export interface Contract {
   title: string;
   supplierRef: string | null;
   procurementType: ProcurementType;
+  /** Code from contract.financingAgencies (RDAP, AFD, KFW, EU …); null for contracts registered before it was required. */
+  financingAgency: string | null;
   currency: string;
   originalValue: Decimal;
   signedDate: IsoDate | null;

@@ -46,7 +46,8 @@
       "RECOMMENDED": "Recommandé",
       "WITHDRAWN": "Retiré"
     },
-    "forCommittee": "Comité : {{committee}}"
+    "forCommittee": "Comité : {{committee}}",
+    "change": "Modifier"
   },
   "nav": {
     "audit": "Journal d'audit",
@@ -333,7 +334,10 @@
       },
       "takenTitle_one": "{{count}} date ignorée (une séance est déjà prévue ce jour-là)",
       "takenTitle_other": "{{count}} dates ignorées (une séance est déjà prévue à chacune)"
-    }
+    },
+    "chooseCommittee": "Choisissez un comité pour voir ses séances.",
+    "committeeMembers_one": "{{count}} membre",
+    "committeeMembers_other": "{{count}} membres"
   },
   "agenda": {
     "adminKindLabel": "Point administratif",
@@ -1047,7 +1051,15 @@
     "remaining": "Restant jusqu'à la date de fin",
     "search": "Rechercher par référence, intitulé ou fournisseur",
     "endsOn": "Fin le {{date}}",
-    "backToList": "Retour à la liste"
+    "backToList": "Retour à la liste",
+    "financingAgency": "Bailleur de fonds",
+    "noFinancingAgency": "Bailleur non précisé",
+    "agency": {
+      "RDAP": "RDAP",
+      "AFD": "AFD",
+      "KFW": "KfW",
+      "EU": "UE"
+    }
   },
   "minutes": {
     "ackExplain": "Confirmez avoir lu ce procès-verbal et qu'il reflète la séance.",
@@ -1375,7 +1387,8 @@
       "request.documentTypes": "Formats de documents acceptés",
       "term.consecutiveShareBlocks": "Bloquer la reconduction au-delà de cette part",
       "request.documentsOptionalTypes": "Types sans document justificatif requis",
-      "file.maxDocuments": "Documents examinés autorisés par dossier"
+      "file.maxDocuments": "Documents examinés autorisés par dossier",
+      "contract.financingAgencies": "Bailleurs de fonds des contrats"
     }
   },
   "audit": {
@@ -1702,7 +1715,9 @@
       "invalid_status": "Statut inconnu.",
       "invalid_type": "Catégorie de marché inconnue.",
       "invalid_value": "Saisissez un montant positif.",
-      "required": "Ce dossier n'est lié à aucun marché enregistré : les contrôles du marché ne peuvent pas être faits."
+      "required": "Ce dossier n'est lié à aucun marché enregistré : les contrôles du marché ne peuvent pas être faits.",
+      "financing_agency_required": "Choisissez le bailleur de fonds.",
+      "invalid_financing_agency": "Choisissez l'un des bailleurs de fonds."
     },
     "checklist": {
       "invalid_answer": "Réponse inconnue.",

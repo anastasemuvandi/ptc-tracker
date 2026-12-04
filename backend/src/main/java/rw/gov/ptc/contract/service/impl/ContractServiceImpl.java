@@ -5,6 +5,8 @@ import org.springframework.transaction.annotation.Transactional;
 import rw.gov.ptc.audit.service.AuditService;
 import rw.gov.ptc.common.ApiException;
 import rw.gov.ptc.common.Enums;
+import rw.gov.ptc.config.component.ConfigKeys;
+import rw.gov.ptc.config.service.ConfigService;
 import rw.gov.ptc.contract.dto.ContractRequest;
 import rw.gov.ptc.contract.entity.Contract;
 import rw.gov.ptc.contract.enums.ContractStatus;
@@ -13,6 +15,7 @@ import rw.gov.ptc.contract.service.ContractService;
 import rw.gov.ptc.security.Access;
 
 import java.util.List;
+import java.util.Map;
 import java.util.Set;
 import java.util.UUID;
 
@@ -24,8 +27,10 @@ public class ContractServiceImpl implements ContractService {
     private final ContractRepository contracts;
     private final AuditService audit;
     private final Access access;
+    private final ConfigService config;
 
-    public ContractServiceImpl(ContractRepository contracts, AuditService audit, Access access) {
+    public ContractServiceImpl(ContractRepository contracts, AuditService audit, Access access, ConfigService config) {
+        this.config = config;
         this.contracts = contracts;
         this.audit = audit;
         this.access = access;
@@ -54,6 +59,9 @@ public class ContractServiceImpl implements ContractService {
         }
         if (contracts.findByContractRef(req.contractRef().trim()).isPresent()) {
             throw ApiException.conflict("contract.duplicate_ref", "A contract with this reference already exists");
+        }
+        if (req.financingAgency() == null || req.financingAgency().isBlank()) {
+            throw ApiException.badRequest("contract.financing_agency_required", "Choose the financing agency");
         }
         Contract c = new Contract();
         c.contractRef = req.contractRef().trim();
@@ -99,6 +107,15 @@ public class ContractServiceImpl implements ContractService {
                 throw ApiException.badRequest("contract.invalid_type", "Unknown procurement type");
             }
             c.procurementType = req.procurementType();
+        }
+        if (req.financingAgency() != null) {
+            List<String> agencies = config.snapshot().getStrings(ConfigKeys.CONTRACT_FINANCING_AGENCIES);
+            String agency = req.financingAgency().trim().toUpperCase();
+            if (!agencies.contains(agency)) {
+                throw ApiException.badRequest("contract.invalid_financing_agency", "Choose one of the financing agencies",
+                        Map.of("allowed", agencies));
+            }
+            c.financingAgency = agency;
         }
         if (req.signedDate() != null) c.signedDate = req.signedDate();
         if (req.perfSecurityRef() != null) c.perfSecurityRef = req.perfSecurityRef();

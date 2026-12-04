@@ -139,8 +139,8 @@ warnings `composition.below_size`, `composition.secretary_not_procurement_office
 
 | Method | Path | Notes |
 |---|---|---|
-| GET/POST | `/api/contracts` | POST: CBM only (403 otherwise) `{contractRef,tenderRef,title,supplierRef,procurementType,currency,originalValue,signedDate,originalCompletionDate,perfSecurityRef,perfSecurityAmount,perfSecurityCurrency,perfSecurityExpiry,isFramework,frameworkExpiry}` |
-| GET/PUT | `/api/contracts/{id}` | PUT: CBM only (403 otherwise), with `version` |
+| GET/POST | `/api/contracts` | POST: CBM only (403 otherwise) `{contractRef,tenderRef,title,supplierRef,procurementType,financingAgency,currency,originalValue,signedDate,originalCompletionDate,perfSecurityRef,perfSecurityAmount,perfSecurityCurrency,perfSecurityExpiry,isFramework,frameworkExpiry}`. `financingAgency` is required (400 `contract.financing_agency_required`), one of config `contract.financingAgencies` (default RDAP, AFD, KFW, EU; case-insensitive, stored upper-case; 400 `contract.invalid_financing_agency` `{allowed}`). Contracts registered before it was required have `financingAgency: null` |
+| GET/PUT | `/api/contracts/{id}` | PUT: CBM only (403 otherwise), with `version`; may set or change `financingAgency` |
 | GET | `/api/contracts/{id}/timeline` | `{contract, events[{date,kind:"AMENDMENT"\|"EXTENSION",fileId,fileNumber,status,value?,runningCumulative?,runningPct?,newCompletionDate?}], cumulativeApproved, cumulativePct, ceilingPct, currentCompletionDate, perfSecurity:{expiry,state:"VALID"\|"EXPIRING"\|"EXPIRED"\|"NONE"}}` |
 
 ## Sessions, attendance, quorum

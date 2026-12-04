@@ -46,7 +46,8 @@
       "RECOMMENDED": "Recommended",
       "WITHDRAWN": "Withdrawn"
     },
-    "forCommittee": "Committee: {{committee}}"
+    "forCommittee": "Committee: {{committee}}",
+    "change": "Change"
   },
   "nav": {
     "audit": "Audit log",
@@ -333,7 +334,10 @@
       },
       "takenTitle_one": "{{count}} date skipped (a session is already planned that day)",
       "takenTitle_other": "{{count}} dates skipped (a session is already planned on each)"
-    }
+    },
+    "chooseCommittee": "Choose a committee to see its sessions.",
+    "committeeMembers_one": "{{count}} member",
+    "committeeMembers_other": "{{count}} members"
   },
   "agenda": {
     "adminKindLabel": "Administrative item",
@@ -1047,7 +1051,15 @@
     "remaining": "Remaining until the end date",
     "search": "Search by reference, title or supplier",
     "endsOn": "Ends {{date}}",
-    "backToList": "Back to the list"
+    "backToList": "Back to the list",
+    "financingAgency": "Financing agency",
+    "noFinancingAgency": "Financing agency not specified",
+    "agency": {
+      "RDAP": "RDAP",
+      "AFD": "AFD",
+      "KFW": "KfW",
+      "EU": "EU"
+    }
   },
   "minutes": {
     "ackExplain": "Confirm that you have read these minutes and that they reflect the session.",
@@ -1375,7 +1387,8 @@
       "request.documentTypes": "Accepted document formats",
       "term.consecutiveShareBlocks": "Block carrying over more than that share",
       "request.documentsOptionalTypes": "Types that need no supporting document",
-      "file.maxDocuments": "Review documents allowed per file"
+      "file.maxDocuments": "Review documents allowed per file",
+      "contract.financingAgencies": "Financing agencies of contracts"
     }
   },
   "audit": {
@@ -1702,7 +1715,9 @@
       "invalid_status": "Unknown status.",
       "invalid_type": "Unknown procurement type.",
       "invalid_value": "Enter a positive value.",
-      "required": "This file is not linked to a registered contract, so the contract checks cannot run."
+      "required": "This file is not linked to a registered contract, so the contract checks cannot run.",
+      "financing_agency_required": "Choose the financing agency.",
+      "invalid_financing_agency": "Choose one of the financing agencies."
     },
     "checklist": {
       "invalid_answer": "Unknown answer.",

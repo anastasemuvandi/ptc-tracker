@@ -26,6 +26,8 @@ public class Contract extends TenantEntity {
     public String title;
     public String supplierRef;
     public String procurementType;
+    /** Code from contract.financingAgencies; null only for contracts registered before it was required. */
+    public String financingAgency;
     @JdbcTypeCode(SqlTypes.CHAR)
     @Column(columnDefinition = "char(3)")
     public String currency;

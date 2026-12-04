@@ -158,7 +158,8 @@ check("officers enrolled MFA, members did not", members["chair"].secret and not 
 sec, chair = members["sec"], members["chair"]
 
 contract = cbm.call("POST", "/api/contracts", {
-    "contractRef": f"CT-{RUN}", "title": "Rehabilitation works", "procurementType": "WORKS", "currency": "RWF",
+    "contractRef": f"CT-{RUN}", "title": "Rehabilitation works", "procurementType": "WORKS", "financingAgency": "RDAP",
+    "currency": "RWF",
     "originalValue": "500000000.00", "originalCompletionDate": (date.today() + timedelta(days=200)).isoformat()})
 f = sec.call("POST", "/api/files", {"committeeId": cid, "itemType": "C", "contractId": contract["id"],
                                     "title": "Addendum 1 — additional drainage", "dateReceived": today})

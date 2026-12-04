@@ -46,7 +46,8 @@
       "RECOMMENDED": "Byasabwe",
       "WITHDRAWN": "Byakuweho"
     },
-    "forCommittee": "Komite: {{committee}}"
+    "forCommittee": "Komite: {{committee}}",
+    "change": "Hindura"
   },
   "nav": {
     "audit": "Igitabo cy'igenzura",
@@ -333,7 +334,10 @@
       },
       "takenTitle_one": "Itariki {{count}} yasimbutswe (hari inama isanzwe iteganyijwe uwo munsi)",
       "takenTitle_other": "Amatariki {{count}} yasimbutswe (hari inama isanzwe iteganyijwe kuri buri yose)"
-    }
+    },
+    "chooseCommittee": "Hitamo komite urebe inama zayo.",
+    "committeeMembers_one": "Umunyamuryango {{count}}",
+    "committeeMembers_other": "Abanyamuryango {{count}}"
   },
   "agenda": {
     "adminKindLabel": "Ingingo y'imbere",
@@ -1047,7 +1051,15 @@
     "remaining": "Igihe gisigaye kugeza ku itariki y'iherezo",
     "search": "Shakisha ukoresheje nimero, umutwe cyangwa utanga serivisi",
     "endsOn": "Birangira ku wa {{date}}",
-    "backToList": "Subira ku rutonde"
+    "backToList": "Subira ku rutonde",
+    "financingAgency": "Umuterankunga",
+    "noFinancingAgency": "Umuterankunga ntagaragajwe",
+    "agency": {
+      "RDAP": "RDAP",
+      "AFD": "AFD",
+      "KFW": "KfW",
+      "EU": "EU"
+    }
   },
   "minutes": {
     "ackExplain": "Emeza ko wasomye iyi nyandikomvugo kandi ko igaragaza uko inama yagenze.",
@@ -1375,7 +1387,8 @@
       "request.documentTypes": "Ubwoko bw'inyandiko bwemewe",
       "term.consecutiveShareBlocks": "Hagarika gukomeza kurenze icyo gice",
       "request.documentsOptionalTypes": "Ubwoko budasaba inyandiko zishyigikira",
-      "file.maxDocuments": "Inyandiko zasuzumwe zemewe kuri buri dosiye"
+      "file.maxDocuments": "Inyandiko zasuzumwe zemewe kuri buri dosiye",
+      "contract.financingAgencies": "Abaterankunga b’amasezerano"
     }
   },
   "audit": {
@@ -1702,7 +1715,9 @@
       "invalid_status": "Imiterere itazwi.",
       "invalid_type": "Ubwoko bw'isoko butazwi.",
       "invalid_value": "Andika agaciro kari hejuru ya zeru.",
-      "required": "Iyi dosiye ntihujwe n'amasezerano yanditswe, bityo igenzura ry'amasezerano ntirishoboka."
+      "required": "Iyi dosiye ntihujwe n'amasezerano yanditswe, bityo igenzura ry'amasezerano ntirishoboka.",
+      "financing_agency_required": "Hitamo umuterankunga.",
+      "invalid_financing_agency": "Hitamo umwe mu baterankunga bateganyijwe."
     },
     "checklist": {
       "invalid_answer": "Igisubizo kitazwi.",
