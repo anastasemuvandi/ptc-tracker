@@ -32,8 +32,8 @@ export function AmendmentPanel({ file }: { file: FileDetail }) {
 
 function Amendment({ file, request, assessment, frozenAt }: { file: FileDetail; request: AmendmentRequest | null; assessment: AmendmentAssessment | null; frozenAt?: string | null }) {
   const { t, i18n } = useTranslation();
-  const { committeeRole } = useSession();
-  const canEdit = !!committeeRole(file.committeeId) && (!request || request.status === 'OPEN');
+  const { isOfficerOf } = useSession();
+  const canEdit = isOfficerOf(file.committeeId) && (!request || request.status === 'OPEN');
   return (
     <div className="grid gap-4">
       {frozenAt && <Alert variant="info"><AlertDescription>{t('amendment.frozenAt', { at: formatInstant(frozenAt, i18n.language) })}</AlertDescription></Alert>}

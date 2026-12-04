@@ -668,7 +668,8 @@
       "locked": "Criteria locked",
       "lockedAt": "Criteria locked on {{at}}",
       "mustLockFirst": "Lock the criteria before any evaluation stage starts.",
-      "saveFindings": "Save findings"
+      "saveFindings": "Save findings",
+      "notLockedYet": "The criteria are not locked yet. The Chairperson, Vice-Chairperson or Secretary locks them before the evaluation starts."
     },
     "status": {
       "NOT_STARTED": "Not started",
@@ -838,7 +839,8 @@
         "help": "The committee's recommendation, voted in session.",
         "howTo": "The recommendation is drafted, voted and issued from the session agenda item for this file. This stage completes when it is issued."
       }
-    }
+    },
+    "officersRecord": "Only the Chairperson, Vice-Chairperson or Secretary records the evaluation. You can follow it here."
   },
   "checklist": {
     "tab": "Checklist",

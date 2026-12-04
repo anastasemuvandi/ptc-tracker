@@ -668,7 +668,8 @@
       "locked": "Ibipimo byafunzwe",
       "lockedAt": "Ibipimo byafunzwe ku wa {{at}}",
       "mustLockFirst": "Funga ibipimo mbere yo gutangira icyiciro icyo ari cyo cyose cy'isesengura.",
-      "saveFindings": "Bika inenge zabonetse"
+      "saveFindings": "Bika inenge zabonetse",
+      "notLockedYet": "Ibipimo ntibirafungwa. Perezida, Visi-Perezida cyangwa Umunyamabanga abifunga mbere y’uko isuzuma ritangira."
     },
     "status": {
       "NOT_STARTED": "Ntikiratangira",
@@ -838,7 +839,8 @@
         "help": "Icyifuzo cya komite, gitorerwa mu nama.",
         "howTo": "Icyifuzo cyandikwa, gitorwa kandi gitangwa uhereye ku ngingo y'iyi dosiye iri ku murongo w'ibyigwa. Iki cyiciro gisozwa iyo icyifuzo gitanzwe."
       }
-    }
+    },
+    "officersRecord": "Perezida, Visi-Perezida cyangwa Umunyamabanga ni bo bonyine bandika isuzuma. Wowe urarikurikirana hano."
   },
   "checklist": {
     "tab": "Urutonde rw'igenzura",

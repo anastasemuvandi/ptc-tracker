@@ -16,8 +16,8 @@ const ANSWERS = ['YES', 'NO', 'NOT_APPLICABLE'] as const;
 export function ChecklistView({ file }: { file: FileDetail }) {
   const { t } = useTranslation();
   const q = useQuery({ queryKey: ['checklist', file.id], queryFn: () => evaluation.checklist(file.id) });
-  const { committeeRole } = useSession();
-  const canEdit = !!committeeRole(file.committeeId);
+  const { isOfficerOf } = useSession();
+  const canEdit = isOfficerOf(file.committeeId);
   return (
     <Card>
       <CardHeader>

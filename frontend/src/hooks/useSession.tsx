@@ -15,6 +15,8 @@ interface SessionValue {
   logout: () => Promise<void>;
   hasRole: (...roles: InstitutionRole[]) => boolean;
   committeeRole: (committeeId: string) => CommitteeRole | null;
+  /** Chairperson, Vice-Chairperson or Secretary of this committee: they alone record the committee's work on a file. */
+  isOfficerOf: (committeeId: string) => boolean;
   isOfficerAnywhere: boolean;
   /** Institution administrator holding no other role or committee seat: sees only the administration pages. */
   isAdminOnly: boolean;
@@ -86,6 +88,7 @@ export function SessionProvider({ children }: { children: React.ReactNode }) {
     },
     hasRole: (...roles) => !!me && roles.some((r) => me.roles.includes(r)),
     committeeRole: (id) => me?.committees.find((c) => c.committeeId === id)?.role ?? null,
+    isOfficerOf: (id) => !!me?.committees.some((c) => c.committeeId === id && c.role !== 'MEMBER'),
     isOfficerAnywhere: !!me?.committees.some((c) => c.role !== 'MEMBER'),
     isAdminOnly: !!me && me.roles.length > 0 && me.roles.every((r) => r === 'INSTITUTION_ADMIN') && me.committees.length === 0,
   }), [status, me, loadMe]);

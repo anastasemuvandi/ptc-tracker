@@ -32,10 +32,10 @@ function Extension({ file, request, assessment, completion, viewGrounds }: {
 }) {
   const { t, i18n } = useTranslation();
   const navigate = useNavigate();
-  const { committeeRole } = useSession();
+  const { isOfficerOf } = useSession();
   const cfg = useConfig();
   const grounds = viewGrounds ?? (cfg.data?.values['extension.grounds'] as Ground[] | undefined) ?? [];
-  const canEdit = !!committeeRole(file.committeeId) && (!request || request.status === 'OPEN');
+  const canEdit = isOfficerOf(file.committeeId) && (!request || request.status === 'OPEN');
   const [d, setD] = React.useState<Partial<ExtensionRequest>>(request ?? { completionDateBefore: completion, hasCostClaim: false });
   React.useEffect(() => setD(request ?? { completionDateBefore: completion, hasCostClaim: false }), [request, completion]);
   const set = <K extends keyof ExtensionRequest>(k: K, v: ExtensionRequest[K] | null | undefined) => setD((s) => ({ ...s, [k]: v }));

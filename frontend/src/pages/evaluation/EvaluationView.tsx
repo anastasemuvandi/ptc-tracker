@@ -31,8 +31,9 @@ export function EvaluationView({ file }: { file: FileDetail }) {
 }
 
 function Evaluation({ file, data }: { file: FileDetail; data: EvalData }) {
-  const { committeeRole } = useSession();
-  const canEdit = !!committeeRole(file.committeeId);
+  const { t } = useTranslation();
+  const { isOfficerOf } = useSession();
+  const canEdit = isOfficerOf(file.committeeId);
   const [selected, setSelected] = React.useState<string>(
     data.stages.find((s) => s.status === 'IN_PROGRESS')?.code ?? data.stages.find((s) => s.status === 'NOT_STARTED')?.code ?? 'A1',
   );
@@ -40,6 +41,8 @@ function Evaluation({ file, data }: { file: FileDetail; data: EvalData }) {
   return (
     <div className="grid gap-4">
       <BidValidityCard data={data} />
+      {/* Members follow the evaluation; the Chairperson, Vice-Chairperson or Secretary records it. */}
+      {!canEdit && <Alert variant="info"><AlertDescription>{t('evaluation.officersRecord')}</AlertDescription></Alert>}
       <CriteriaLockCard file={file} data={data} canEdit={canEdit} />
       <StageProgress data={data} selected={selected} onSelect={setSelected} />
       {stage && <StageDetail file={file} data={data} stage={stage} canEdit={canEdit && data.criteriaLocked} />}
@@ -86,18 +89,27 @@ function CriteriaLockCard({ file, data, canEdit }: { file: FileDetail; data: Eva
           </Alert>
         ) : (
           <>
-            <Alert variant="warning"><AlertDescription>{t('evaluation.criteria.mustLockFirst')}</AlertDescription></Alert>
-            <div className="flex items-start gap-2">
-              <Checkbox id="criteria-confirm" checked={confirmed} onCheckedChange={(c) => setConfirmed(c === true)} disabled={!canEdit} />
-              <Label htmlFor="criteria-confirm" className="leading-snug">{t('evaluation.criteria.confirm')}</Label>
-            </div>
+            <Alert variant="warning"><AlertDescription>{canEdit ? t('evaluation.criteria.mustLockFirst') : t('evaluation.criteria.notLockedYet')}</AlertDescription></Alert>
+            {canEdit && (
+              <div className="flex items-start gap-2">
+                <Checkbox id="criteria-confirm" checked={confirmed} onCheckedChange={(c) => setConfirmed(c === true)} />
+                <Label htmlFor="criteria-confirm" className="leading-snug">{t('evaluation.criteria.confirm')}</Label>
+              </div>
+            )}
           </>
         )}
-        <div className="grid gap-1.5">
-          <Label htmlFor="findings">{t('evaluation.criteria.findings')}</Label>
-          <Textarea id="findings" value={findings} onChange={(e) => setFindings(e.target.value)} disabled={!canEdit} />
-          <p className="text-xs text-muted-foreground">{t('evaluation.criteria.findingsHint')}</p>
-        </div>
+        {canEdit ? (
+          <div className="grid gap-1.5">
+            <Label htmlFor="findings">{t('evaluation.criteria.findings')}</Label>
+            <Textarea id="findings" value={findings} onChange={(e) => setFindings(e.target.value)} />
+            <p className="text-xs text-muted-foreground">{t('evaluation.criteria.findingsHint')}</p>
+          </div>
+        ) : data.evaluation?.criteriaDefectFindings && (
+          <div className="grid gap-1 text-sm">
+            <span className="font-medium">{t('evaluation.criteria.findings')}</span>
+            <p className="whitespace-pre-wrap">{data.evaluation.criteriaDefectFindings}</p>
+          </div>
+        )}
         {canEdit && (data.criteriaLocked
           ? <Button variant="outline" className="justify-self-start" disabled={save.isPending} onClick={() => save.mutate(undefined)}>{t('evaluation.criteria.saveFindings')}</Button>
           : <Button className="justify-self-start" disabled={!confirmed || lock.isPending} onClick={() => lock.mutate(undefined)}>{t('evaluation.criteria.lock')}</Button>)}

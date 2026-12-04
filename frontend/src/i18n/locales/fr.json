@@ -668,7 +668,8 @@
       "locked": "Critères verrouillés",
       "lockedAt": "Critères verrouillés le {{at}}",
       "mustLockFirst": "Verrouillez les critères avant de démarrer une étape d'évaluation.",
-      "saveFindings": "Enregistrer les constatations"
+      "saveFindings": "Enregistrer les constatations",
+      "notLockedYet": "Les critères ne sont pas encore verrouillés. Le président, le vice-président ou le secrétaire les verrouille avant le début de l'évaluation."
     },
     "status": {
       "NOT_STARTED": "Non démarrée",
@@ -838,7 +839,8 @@
         "help": "La recommandation du comité, votée en séance.",
         "howTo": "La recommandation est rédigée, votée et émise depuis le point de l'ordre du jour de ce dossier. L'étape s'achève à son émission."
       }
-    }
+    },
+    "officersRecord": "Seuls le président, le vice-président ou le secrétaire enregistrent l'évaluation. Vous pouvez la suivre ici."
   },
   "checklist": {
     "tab": "Liste de contrôle",
