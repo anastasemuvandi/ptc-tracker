@@ -137,8 +137,8 @@ public class UserController {
         boolean requester = roles.contains(InstitutionRole.REQUESTER);
         if (requester) {
             requesters.validate(req.requesterCategory(), req.accessFrom(), req.accessUntil());
-            requesters.position(req.requesterPosition());
-            requesters.agency(req.requesterAgency());
+            requesters.checkPositionForAgency(requesters.position(req.requesterPosition()),
+                    requesters.agency(req.requesterAgency()));
         }
         UUID id = identity.invite(new IdentityAdmin.Invitation(TenantContext.requireInstitution(), req.email(),
                 req.fullName(), req.jobTitle(), req.officeHolderCode(), req.procurementOfficer(), req.locale(), roles),

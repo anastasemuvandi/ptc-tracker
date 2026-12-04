@@ -40,6 +40,10 @@ public class RequesterAccessServiceImpl implements RequesterAccessService {
     private final TransactionTemplate tx;
     private final Access access;
 
+    /** The positions an employee holds under an agency run by employees. */
+    private static final Set<RequesterPosition> EMPLOYEE_POSITIONS =
+            EnumSet.of(RequesterPosition.PROCUREMENT_OFFICER, RequesterPosition.PROCUREMENT_SPECIALIST);
+
     public RequesterAccessServiceImpl(AppUserRepository users, IdentityAdmin identity, AuditService audit, JdbcTemplate jdbc,
                                       PlatformTransactionManager txManager, Access access) {
         this.access = access;
@@ -92,6 +96,18 @@ public class RequesterAccessServiceImpl implements RequesterAccessService {
     }
 
     @Override
+    public void checkPositionForAgency(RequesterPosition position, String agency) {
+        if (position == null || agency == null || EMPLOYEE_POSITIONS.contains(position)) {
+            return;
+        }
+        if (Boolean.TRUE.equals(jdbc.queryForObject(
+                "SELECT EXISTS (SELECT 1 FROM financing_agency WHERE code = ? AND employees_only)", Boolean.class, agency))) {
+            throw ApiException.badRequest("user.position_not_for_agency",
+                    "This agency's projects are run by employees: choose Procurement Officer or Procurement Specialist");
+        }
+    }
+
+    @Override
     @Transactional
     public AppUser apply(UUID userId, String category, LocalDate accessFrom, LocalDate accessUntil, String position,
                          String agency) {
@@ -104,6 +120,7 @@ public class RequesterAccessServiceImpl implements RequesterAccessService {
         if (agency != null && !agency.trim().equalsIgnoreCase(String.valueOf(u.financingAgency))) {
             u.financingAgency = agency(agency);
         }
+        checkPositionForAgency(u.requesterPosition, u.financingAgency);
         u.requesterCategory = Enums.parse(RequesterCategory.class, category);
         u.accessFrom = accessFrom == null ? Time.today() : accessFrom;
         u.accessUntil = u.requesterCategory == RequesterCategory.SHORT_TERM ? accessUntil : null;

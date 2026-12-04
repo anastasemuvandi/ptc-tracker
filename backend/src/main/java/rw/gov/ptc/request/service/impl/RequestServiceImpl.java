@@ -329,7 +329,8 @@ public class RequestServiceImpl implements RequestService {
         r.itemType = in.itemType();
         r.title = in.title().trim();
         r.description = in.description().trim();
-        if (in.contractId() == null) {
+        // Only an amendment or extension names a contract; other types never carry one.
+        if (in.contractId() == null || !NEEDS_CONTRACT.contains(r.itemType)) {
             r.contractId = null;
             r.contractRef = null;
         } else if (!in.contractId().equals(r.contractId)) {

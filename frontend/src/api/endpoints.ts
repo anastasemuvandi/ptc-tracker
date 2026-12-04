@@ -231,8 +231,8 @@ export const contracts = {
 /** The CBM's register of agencies financing contracts. */
 export const financingAgencies = {
   list: () => api.get<T.FinancingAgency[]>('/api/financing-agencies'),
-  create: (body: { code: string; name: string }) => api.post<T.FinancingAgency>('/api/financing-agencies', body),
-  update: (id: T.Uuid, body: { name?: string; active?: boolean; version?: number }) =>
+  create: (body: { code: string; name: string; employeesOnly?: boolean }) => api.post<T.FinancingAgency>('/api/financing-agencies', body),
+  update: (id: T.Uuid, body: { name?: string; active?: boolean; employeesOnly?: boolean; version?: number }) =>
     api.put<T.FinancingAgency>(`/api/financing-agencies/${id}`, body),
 };
 

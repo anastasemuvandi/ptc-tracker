@@ -10,6 +10,8 @@ import { Button } from '@/components/ui/button';
 import { Dialog, DialogContent, DialogDescription, DialogHeader, DialogTitle } from '@/components/ui/dialog';
 import { Field } from '@/components/ui/field';
 import { Input } from '@/components/ui/input';
+import { Checkbox } from '@/components/ui/checkbox';
+import { Label } from '@/components/ui/label';
 import { Table, TableBody, TableCell, TableHead, TableHeader, TableRow } from '@/components/ui/table';
 
 export const AGENCIES_KEY = ['financing-agencies'];
@@ -32,8 +34,9 @@ export function FinancingAgenciesDialog({ open, onClose }: { open: boolean; onCl
   const q = useFinancingAgencies();
   const [code, setCode] = React.useState('');
   const [name, setName] = React.useState('');
-  const create = useMutate(() => financingAgencies.create({ code: code.trim(), name: name.trim() }), {
-    invalidate: [AGENCIES_KEY], success: t('common.saved'), onSuccess: () => { setCode(''); setName(''); },
+  const [employeesOnly, setEmployeesOnly] = React.useState(false);
+  const create = useMutate(() => financingAgencies.create({ code: code.trim(), name: name.trim(), employeesOnly }), {
+    invalidate: [AGENCIES_KEY], success: t('common.saved'), onSuccess: () => { setCode(''); setName(''); setEmployeesOnly(false); },
   });
   return (
     <Dialog open={open} onOpenChange={(o) => !o && onClose()}>
@@ -51,6 +54,10 @@ export function FinancingAgenciesDialog({ open, onClose }: { open: boolean; onCl
             <Input id="fa-name" value={name} onChange={(e) => setName(e.target.value)} />
           </Field>
           <Button type="submit" disabled={!code.trim() || !name.trim() || create.isPending}>{t('contracts.agencies.register')}</Button>
+          <div className="flex items-center gap-2 sm:col-span-3">
+            <Checkbox id="fa-employees" checked={employeesOnly} onCheckedChange={(v) => setEmployeesOnly(v === true)} />
+            <Label htmlFor="fa-employees" className="font-normal">{t('contracts.agencies.employeesOnlyLabel')}</Label>
+          </div>
         </form>
         <QueryState query={q} empty={(d) => d.length === 0}>
           {(list) => (
@@ -78,7 +85,7 @@ function AgencyRow({ agency }: { agency: FinancingAgency }) {
   const { t } = useTranslation();
   const [editing, setEditing] = React.useState(false);
   const [name, setName] = React.useState(agency.name);
-  const update = useMutate((body: { name?: string; active?: boolean }) =>
+  const update = useMutate((body: { name?: string; active?: boolean; employeesOnly?: boolean }) =>
     financingAgencies.update(agency.id, { ...body, version: agency.version }), {
     invalidate: [AGENCIES_KEY], success: t('common.saved'), onSuccess: () => setEditing(false),
   });
@@ -87,6 +94,7 @@ function AgencyRow({ agency }: { agency: FinancingAgency }) {
       <TableCell className="font-medium">
         {agency.code}
         {!agency.active && <Badge variant="outline" className="ml-2">{t('contracts.agencies.inactive')}</Badge>}
+        {agency.employeesOnly && <Badge variant="secondary" className="ml-2">{t('contracts.agencies.employeesOnly')}</Badge>}
       </TableCell>
       <TableCell>
         {editing ? (
@@ -103,6 +111,9 @@ function AgencyRow({ agency }: { agency: FinancingAgency }) {
         ) : (
           <>
             <Button size="sm" variant="ghost" onClick={() => setEditing(true)}>{t('contracts.agencies.rename')}</Button>
+            <Button size="sm" variant="ghost" disabled={update.isPending} onClick={() => update.mutate({ employeesOnly: !agency.employeesOnly })}>
+              {agency.employeesOnly ? t('contracts.agencies.allowConsultants') : t('contracts.agencies.markEmployeesOnly')}
+            </Button>
             <Button size="sm" variant="ghost" disabled={update.isPending} onClick={() => update.mutate({ active: !agency.active })}>
               {agency.active ? t('contracts.agencies.deactivate') : t('contracts.agencies.reactivate')}
             </Button>

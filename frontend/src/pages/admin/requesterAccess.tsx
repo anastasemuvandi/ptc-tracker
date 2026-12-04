@@ -8,6 +8,8 @@ import { daysUntil, formatDate, todayKigali } from '@/lib/time';
 import { agencyName, useFinancingAgencies } from '@/pages/contracts/FinancingAgencies';
 
 export const POSITIONS: RequesterPosition[] = ['PROJECT_MANAGER', 'PROCUREMENT_SPECIALIST', 'PROCUREMENT_OFFICER', 'ACTING_PM'];
+/** Under an agency run by employees (e.g. Government of Rwanda): employees, not consultants. */
+export const EMPLOYEE_POSITIONS: RequesterPosition[] = ['PROCUREMENT_OFFICER', 'PROCUREMENT_SPECIALIST'];
 
 /** A consultant's access as edited in a form: position, financing agency, category and period. */
 export interface AccessDraft { position: RequesterPosition | ''; agency: string; category: RequesterCategory | ''; accessFrom: string; accessUntil: string }
@@ -80,19 +82,23 @@ export function RequesterAccessFields({ idPrefix, value, onChange, help = true }
 }) {
   const { t } = useTranslation();
   const fa = useFinancingAgencies();
+  const employees = !!fa.data?.find((a) => a.code === value.agency)?.employeesOnly;
+  const positions = employees ? EMPLOYEE_POSITIONS : POSITIONS;
   const endBeforeStart = value.category === 'SHORT_TERM' && !!value.accessUntil && !!value.accessFrom && value.accessUntil < value.accessFrom;
   return (
     <div className="grid gap-3 rounded-md border p-3 sm:grid-cols-2">
+      <Field id={`${idPrefix}-agency`} label={t('contracts.financingAgency')} hint={t('requesters.agencyHint')} required className="sm:col-span-2">
+        <SimpleSelect id={`${idPrefix}-agency`} value={value.agency} placeholder={t('common.choose')}
+          onChange={(v) => onChange({ ...value, agency: v,
+            // An employees-only agency drops a consultant position chosen before.
+            position: fa.data?.find((a) => a.code === v)?.employeesOnly && value.position && !EMPLOYEE_POSITIONS.includes(value.position) ? '' : value.position })}
+          options={(fa.data ?? []).filter((a) => a.active || a.code === value.agency)
+            .map((a) => ({ value: a.code, label: agencyName(fa.data, a.code) }))} />
+      </Field>
       <Field id={`${idPrefix}-pos`} label={t('requesters.position')} required className="sm:col-span-2">
         <SimpleSelect id={`${idPrefix}-pos`} value={value.position} placeholder={t('common.choose')}
           onChange={(v) => onChange({ ...value, position: v as RequesterPosition })}
-          options={POSITIONS.map((p) => ({ value: p, label: t(`requesters.positions.${p}`) }))} />
-      </Field>
-      <Field id={`${idPrefix}-agency`} label={t('contracts.financingAgency')} hint={t('requesters.agencyHint')} required className="sm:col-span-2">
-        <SimpleSelect id={`${idPrefix}-agency`} value={value.agency} placeholder={t('common.choose')}
-          onChange={(v) => onChange({ ...value, agency: v })}
-          options={(fa.data ?? []).filter((a) => a.active || a.code === value.agency)
-            .map((a) => ({ value: a.code, label: agencyName(fa.data, a.code) }))} />
+          options={positions.map((p) => ({ value: p, label: employees ? t('requesters.employeePosition', { position: t(`requesters.positions.${p}`) }) : t(`requesters.positions.${p}`) }))} />
       </Field>
       <Field id={`${idPrefix}-cat`} label={t('users.requesterCategory')} required className="sm:col-span-2">
         <SimpleSelect id={`${idPrefix}-cat`} value={value.category} placeholder={t('common.choose')}

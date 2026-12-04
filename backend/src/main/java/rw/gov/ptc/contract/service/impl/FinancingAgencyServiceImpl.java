@@ -37,7 +37,7 @@ public class FinancingAgencyServiceImpl implements FinancingAgencyService {
     @Override
     public List<Map<String, Object>> list() {
         return Rows.camel(jdbc.queryForList("""
-                SELECT a.id, a.code, a.name, a.active, a.version,
+                SELECT a.id, a.code, a.name, a.active, a.employees_only, a.version,
                        (SELECT count(*) FROM contract c WHERE c.financing_agency = a.code) AS contract_count
                   FROM financing_agency a ORDER BY a.code
                 """));
@@ -59,6 +59,7 @@ public class FinancingAgencyServiceImpl implements FinancingAgencyService {
         FinancingAgency a = new FinancingAgency();
         a.code = code;
         a.name = name;
+        a.employeesOnly = Boolean.TRUE.equals(req.employeesOnly());
         a.createdBy = access.userId();
         agencies.saveAndFlush(a);
         audit.created("financing_agency", a.id, a);
@@ -79,6 +80,17 @@ public class FinancingAgencyServiceImpl implements FinancingAgencyService {
         var before = audit.snapshot(a);
         if (req.name() != null) a.name = requireName(req.name());
         if (req.active() != null) a.active = req.active();
+        if (req.employeesOnly() != null && req.employeesOnly() != a.employeesOnly) {
+            // People already registered under it must hold a position the change still allows.
+            if (req.employeesOnly() && Boolean.TRUE.equals(jdbc.queryForObject("""
+                    SELECT EXISTS (SELECT 1 FROM app_user WHERE financing_agency = ?
+                                      AND requester_position NOT IN ('PROCUREMENT_OFFICER', 'PROCUREMENT_SPECIALIST'))
+                    """, Boolean.class, a.code))) {
+                throw ApiException.rule("financing_agency.has_consultants",
+                        "Some people registered under this agency hold a consultant position; change it first");
+            }
+            a.employeesOnly = req.employeesOnly();
+        }
         agencies.saveAndFlush(a);
         audit.updated("financing_agency", a.id, before, a);
         return a;

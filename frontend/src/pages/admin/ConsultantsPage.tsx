@@ -64,7 +64,9 @@ export function ConsultantsPage() {
                     <TableRow key={u.id}>
                       <TableCell className="font-medium">{u.fullName}</TableCell>
                       <TableCell>{u.email}</TableCell>
-                      <TableCell>{u.requesterPosition ? t(`requesters.positions.${u.requesterPosition}`) : <Badge variant="warning">{t('requesters.noPosition')}</Badge>}</TableCell>
+                      <TableCell>{u.requesterPosition ? (fa.data?.find((a) => a.code === u.financingAgency)?.employeesOnly
+                        ? t('requesters.employeePosition', { position: t(`requesters.positions.${u.requesterPosition}`) })
+                        : t(`requesters.positions.${u.requesterPosition}`)) : <Badge variant="warning">{t('requesters.noPosition')}</Badge>}</TableCell>
                       <TableCell>{u.financingAgency ? agencyName(fa.data, u.financingAgency) : <Badge variant="warning">{t('requesters.noAgency')}</Badge>}</TableCell>
                       <TableCell>{u.jobTitle ?? '—'}</TableCell>
                       <TableCell><AccessPeriod user={u} /></TableCell>

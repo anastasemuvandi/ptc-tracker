@@ -19,6 +19,11 @@ public class FinancingAgency extends TenantEntity {
     public String name;
     /** Inactive agencies stay on their contracts but cannot be chosen for new ones. */
     public boolean active = true;
+    /**
+     * Projects run by the institution's own staff (e.g. Government of Rwanda): the people registered under it
+     * are employees, as Procurement Officer or Procurement Specialist only, not consultants.
+     */
+    public boolean employeesOnly;
     @Column(columnDefinition = "uuid")
     public UUID createdBy;
     public Instant createdAt = Instant.now();

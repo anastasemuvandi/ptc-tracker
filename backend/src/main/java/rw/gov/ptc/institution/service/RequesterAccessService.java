@@ -1,6 +1,7 @@
 package rw.gov.ptc.institution.service;
 
 import rw.gov.ptc.institution.entity.AppUser;
+import rw.gov.ptc.institution.enums.RequesterPosition;
 
 import java.time.LocalDate;
 import java.util.UUID;
@@ -17,10 +18,16 @@ public interface RequesterAccessService {
     void validate(String category, LocalDate accessFrom, LocalDate accessUntil);
 
     /** The position, required when registering someone (400 user.requester_position_required). */
-    rw.gov.ptc.institution.enums.RequesterPosition position(String position);
+    RequesterPosition position(String position);
 
     /** The code of an active agency of the CBM's register, required when registering someone (400 user.requester_agency_required). */
     String agency(String code);
+
+    /**
+     * An agency run by employees (e.g. Government of Rwanda) takes Procurement Officers and Procurement
+     * Specialists only (400 user.position_not_for_agency). Codes are checked by {@link #position} and {@link #agency}.
+     */
+    void checkPositionForAgency(RequesterPosition position, String agency);
 
     /** Sets the access period, and the position and financing agency when given. */
     AppUser apply(UUID userId, String category, LocalDate accessFrom, LocalDate accessUntil, String position, String agency);

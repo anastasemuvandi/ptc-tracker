@@ -137,6 +137,28 @@ class RequestFlowTest extends IntegrationTest {
         assertThat(row.get("requesterCategory").asText()).isEqualTo("SHORT_TERM");
         assertThat(row.get("requesterPosition").asText()).isEqualTo("PROJECT_MANAGER");
         assertThat(row.get("financingAgency").asText()).isEqualTo("EU");
+        // An agency run by employees (Government of Rwanda) takes Procurement Officers and Specialists only.
+        String gov = call(actors.post_(cbm, Map.of("code", "GOVRWANDA", "name", "Government of Rwanda", "employeesOnly", true),
+                "/api/financing-agencies")).get("id").asText();
+        Map<String, Object> employee = new java.util.HashMap<>(Map.of("email", "req.c@example.rw", "fullName", "Procurement Officer",
+                "locale", "en", "roles", List.of("REQUESTER"), "requesterCategory", "LONG_TERM",
+                "requesterPosition", "PROJECT_MANAGER", "requesterAgency", "GOVRWANDA"));
+        mvc.perform(actors.post_(cbm, employee, "/api/users"))
+                .andExpect(status().isBadRequest()).andExpect(jsonPath("$.code").value("user.position_not_for_agency"));
+        employee.put("requesterPosition", "PROCUREMENT_OFFICER");
+        String govEmployee = call(actors.post_(cbm, employee, "/api/users")).get("id").asText();
+        mvc.perform(actors.put_(cbm, Map.of("category", "LONG_TERM", "position", "ACTING_PM"),
+                        "/api/users/{id}/requester-access", govEmployee))
+                .andExpect(status().isBadRequest()).andExpect(jsonPath("$.code").value("user.position_not_for_agency"));
+        assertThat(call(actors.get_(cbm, "/api/financing-agencies")).toString()).contains("\"employeesOnly\":true");
+        // An agency with consultants cannot become employees-only.
+        String euId = null;
+        for (JsonNode a : call(actors.get_(cbm, "/api/financing-agencies"))) {
+            if ("EU".equals(a.get("code").asText())) euId = a.get("id").asText();
+        }
+        mvc.perform(actors.put_(cbm, Map.of("employeesOnly", true), "/api/financing-agencies/{id}", euId))
+                .andExpect(status().isUnprocessableEntity()).andExpect(jsonPath("$.code").value("financing_agency.has_consultants"));
+        assertThat(gov).isNotBlank();
         // The administrator neither grants nor removes request access through roles.
         mvc.perform(actors.put_(admin, List.of("READ_ONLY"), "/api/users/{id}/roles", invited))
                 .andExpect(status().isForbidden()).andExpect(jsonPath("$.code").value("user.requesters_cbm_only"));
@@ -344,7 +366,10 @@ class RequestFlowTest extends IntegrationTest {
 
         // A ToR review (type B) needs no supporting document, and so no declaration.
         JsonNode tor = call(actors.post_(requester, Map.of("itemType", "B", "title", "ToR for the feasibility study",
-                "description", "Review the terms of reference before publication", "committeeId", committee), "/api/requests"));
+                "description", "Review the terms of reference before publication", "committeeId", committee,
+                "contractId", contract), "/api/requests"));
+        // Only an amendment or extension names a contract.
+        assertThat(tor.get("contractId").isNull()).isTrue();
         assertThat(call(actors.get_(requester, "/api/requests/{id}", tor.get("id").asText())).get("documentsRequired").asBoolean()).isFalse();
         assertThat(call(actors.post_(requester, Map.of("declarationConfirmed", false), "/api/requests/{id}/submit",
                 tor.get("id").asText())).get("status").asText()).isEqualTo("SUBMITTED");

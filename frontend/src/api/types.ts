@@ -331,6 +331,8 @@ export interface FinancingAgency {
   name: string;
   /** Inactive agencies stay on their contracts but cannot be chosen for new ones. */
   active: boolean;
+  /** Projects run by employees (e.g. Government of Rwanda): Procurement Officers and Specialists only, no consultants. */
+  employeesOnly: boolean;
   version: number;
   contractCount: number;
 }

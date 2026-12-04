@@ -1072,7 +1072,11 @@
       "reactivate": "Ongera ukoreshe",
       "none": "Nta muterankunga uranditswe. CBM ni we ubandika.",
       "noneCbm": "Nta muterankunga uranditswe: bandike muri Abaterankunga mbere yo kwandika amasezerano.",
-      "registerFirst": "Banza wandike umuterankunga (Abaterankunga)."
+      "registerFirst": "Banza wandike umuterankunga (Abaterankunga).",
+      "employeesOnly": "Abakozi",
+      "employeesOnlyLabel": "Imishinga ikorwa n’abakozi b’ikigo (urugero: Leta y’u Rwanda): Abashinzwe amasoko n’Inzobere mu masoko, nta bajyanama",
+      "markEmployeesOnly": "Abakozi gusa",
+      "allowConsultants": "Emerera abajyanama"
     },
     "noAgencyYet": "CBM ntarashyiraho umuterankunga wawe. Musabe abishyireho muri Abajyanama; nyuma uzashobora kwandika amasezerano atera inkunga.",
     "yourAgency": "Umuterankunga wawe, washyizweho na CBM."
@@ -1568,7 +1572,8 @@
       "disabled": "Iyi konti yarahagaritswe; umuyobozi wa sisitemu mu kigo agomba kuyisubizaho.",
       "requester_position_required": "Hitamo umwanya: Umuyobozi w’umushinga, Inzobere mu masoko, Ushinzwe amasoko cyangwa umukozi uyobora umushinga by’agateganyo.",
       "requesters_cbm_only": "Chief Budget Manager wenyine ni we wandika abajyanama bohereza ubusabe kuri komite.",
-      "requester_agency_required": "Hitamo umuterankunga w’umujyanama."
+      "requester_agency_required": "Hitamo umuterankunga w’umujyanama.",
+      "position_not_for_agency": "Imishinga y’uyu muterankunga ikorwa n’abakozi: hitamo Ushinzwe amasoko cyangwa Inzobere mu masoko."
     },
     "institution": {
       "font_size": "Ingano y'inyuguti igomba kuba hagati ya 8 na 16.",
@@ -1954,7 +1959,8 @@
       "invalid_code": "Tanga kode ngufi: inyuguti, imibare, - cyangwa _, ntirenze inyuguti 20.",
       "duplicate": "Uyu muterankunga asanzwe yanditswe.",
       "name_required": "Tanga izina ry’umuterankunga.",
-      "code_fixed": "Kode y’umuterankunga wanditswe ntishobora guhinduka."
+      "code_fixed": "Kode y’umuterankunga wanditswe ntishobora guhinduka.",
+      "has_consultants": "Hari abanditswe kuri uyu muterankunga bafite umwanya w’umujyanama; banza uhindure umwanya wabo."
     }
   },
   "guide": {
@@ -2032,7 +2038,6 @@
     "description": "Ibisobanuro",
     "descriptionHint": "Ibisabwa n'impamvu. Ntushyiremo ibiciro by'abapiganwa cyangwa ibikubiye mu mapiganwa.",
     "contractRef": "Nimero y'amasezerano",
-    "contractRefHint": "Niba ubusabe bureba amasezerano gusa: amwe mu masezerano y’umuterankunga wawe.",
     "draftSaved": "Umushinga wabitswe: ubu omekaho inyandiko zibushyigikira",
     "newHelp": "Bika ubusabe nk'umushinga, omekaho inyandiko zibushyigikira, hanyuma ubwohereze.",
     "scopeNotice": "Umucyo ukomeza kuba ububiko nyamukuru: ntuzigere womekaho inyandiko z'ipiganwa, ibyo abapiganwa batanze cyangwa ibiciro.",
@@ -2140,8 +2145,7 @@
       "sendAnswer": "Ohereza igisubizo"
     },
     "contractRequiredHint": "Ivugurura cyangwa iyongerwa ry’igihe bireba amwe mu masezerano y’umuterankunga wawe: yahitemo.",
-    "noContractsYet": "Umuterankunga wawe ntaranditsweho amasezerano.",
-    "noContractChosen": "Nta masezerano"
+    "noContractsYet": "Umuterankunga wawe ntaranditsweho amasezerano."
   },
   "fileDocuments": {
     "title": "Inyandiko zasuzumwe",
@@ -2181,6 +2185,7 @@
       "ACTING_PM": "Umukozi uyobora umushinga by’agateganyo"
     },
     "agencyHint": "Umujyanama yandika amasezerano uyu muterankunga atera inkunga, kandi agasaba ivugurura cyangwa iyongerwa ry’igihe byayo.",
-    "noAgency": "Umuterankunga ntagaragajwe"
+    "noAgency": "Umuterankunga ntagaragajwe",
+    "employeePosition": "{{position}} (umukozi)"
   }
 }

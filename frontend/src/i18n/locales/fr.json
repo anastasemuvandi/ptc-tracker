@@ -1072,7 +1072,11 @@
       "reactivate": "Réactiver",
       "none": "Aucun bailleur de fonds n'est encore enregistré. Le CBM les enregistre.",
       "noneCbm": "Aucun bailleur de fonds n'est encore enregistré : enregistrez-les sous Bailleurs de fonds avant de saisir des contrats.",
-      "registerFirst": "Enregistrez d'abord un bailleur de fonds (Bailleurs de fonds)."
+      "registerFirst": "Enregistrez d'abord un bailleur de fonds (Bailleurs de fonds).",
+      "employeesOnly": "Employés",
+      "employeesOnlyLabel": "Projets menés par les employés de l'institution (p. ex. Gouvernement du Rwanda) : chargés et spécialistes en passation des marchés, pas de consultants",
+      "markEmployeesOnly": "Employés uniquement",
+      "allowConsultants": "Autoriser les consultants"
     },
     "noAgencyYet": "Le CBM n'a pas encore défini votre bailleur de fonds. Demandez-lui de le faire sous Consultants ; vous pourrez alors enregistrer les contrats qu'il finance.",
     "yourAgency": "Votre bailleur de fonds, défini par le CBM."
@@ -1568,7 +1572,8 @@
       "disabled": "Ce compte est désactivé ; l'administrateur de l'institution doit le réactiver.",
       "requester_position_required": "Choisissez le poste : chef de projet, spécialiste ou chargé de passation des marchés, ou employé faisant fonction de chef de projet.",
       "requesters_cbm_only": "Seul le Chief Budget Manager enregistre les consultants qui envoient des demandes au comité.",
-      "requester_agency_required": "Choisissez le bailleur de fonds du consultant."
+      "requester_agency_required": "Choisissez le bailleur de fonds du consultant.",
+      "position_not_for_agency": "Les projets de ce bailleur sont menés par des employés : choisissez chargé ou spécialiste en passation des marchés."
     },
     "institution": {
       "font_size": "La taille de police doit être comprise entre 8 et 16.",
@@ -1954,7 +1959,8 @@
       "invalid_code": "Donnez un code court : lettres, chiffres, - ou _, 20 caractères au plus.",
       "duplicate": "Ce bailleur de fonds est déjà enregistré.",
       "name_required": "Donnez le nom du bailleur.",
-      "code_fixed": "Le code d'un bailleur enregistré ne peut pas changer."
+      "code_fixed": "Le code d'un bailleur enregistré ne peut pas changer.",
+      "has_consultants": "Des personnes enregistrées sous ce bailleur occupent un poste de consultant ; changez d'abord leur poste."
     }
   },
   "guide": {
@@ -2032,7 +2038,6 @@
     "description": "Description",
     "descriptionHint": "Ce qui est demandé et pourquoi. Ne collez pas de prix ni de contenu d'offres.",
     "contractRef": "Référence du marché",
-    "contractRefHint": "Seulement si la demande concerne un contrat : l'un des contrats de votre bailleur de fonds.",
     "draftSaved": "Brouillon enregistré : joignez maintenant les pièces justificatives",
     "newHelp": "Enregistrez la demande comme brouillon, joignez les pièces justificatives, puis soumettez-la.",
     "scopeNotice": "Umucyo reste le système de référence : ne joignez jamais d'offres, de soumissions ni de prix.",
@@ -2140,8 +2145,7 @@
       "sendAnswer": "Envoyer la réponse"
     },
     "contractRequiredHint": "Un avenant ou une prolongation concerne l'un des contrats de votre bailleur de fonds : choisissez-le.",
-    "noContractsYet": "Votre bailleur de fonds n'a encore aucun contrat enregistré.",
-    "noContractChosen": "Aucun contrat"
+    "noContractsYet": "Votre bailleur de fonds n'a encore aucun contrat enregistré."
   },
   "fileDocuments": {
     "title": "Documents examinés",
@@ -2181,6 +2185,7 @@
       "ACTING_PM": "Employé faisant fonction de chef de projet (a.i.)"
     },
     "agencyHint": "Le consultant enregistre les contrats financés par ce bailleur et demande les avenants ou prolongations les concernant.",
-    "noAgency": "Bailleur non précisé"
+    "noAgency": "Bailleur non précisé",
+    "employeePosition": "{{position}} (employé)"
   }
 }

@@ -1072,7 +1072,11 @@
       "reactivate": "Reactivate",
       "none": "No financing agency is registered yet. The CBM registers them.",
       "noneCbm": "No financing agency is registered yet: register them under Financing agencies before recording contracts.",
-      "registerFirst": "Register a financing agency first (Financing agencies)."
+      "registerFirst": "Register a financing agency first (Financing agencies).",
+      "employeesOnly": "Employees",
+      "employeesOnlyLabel": "Projects run by the institution's employees (e.g. Government of Rwanda): Procurement Officers and Specialists, no consultants",
+      "markEmployeesOnly": "Employees only",
+      "allowConsultants": "Allow consultants"
     },
     "noAgencyYet": "The CBM has not set your financing agency yet. Ask them to set it under Consultants; you can then register the contracts it finances.",
     "yourAgency": "Your financing agency, set by the CBM."
@@ -1568,7 +1572,8 @@
       "disabled": "This account is disabled; the institution administrator must reactivate it.",
       "requester_position_required": "Choose the position: Project Manager, Procurement Specialist, Procurement Officer or employee acting as PM.",
       "requesters_cbm_only": "Only the Chief Budget Manager registers the consultants who send requests to the PTC.",
-      "requester_agency_required": "Choose the consultant's financing agency."
+      "requester_agency_required": "Choose the consultant's financing agency.",
+      "position_not_for_agency": "This agency's projects are run by employees: choose Procurement Officer or Procurement Specialist."
     },
     "institution": {
       "font_size": "Font size must be between 8 and 16.",
@@ -1954,7 +1959,8 @@
       "invalid_code": "Give a short code: letters, digits, - or _, at most 20 characters.",
       "duplicate": "This financing agency is already registered.",
       "name_required": "Give the agency's name.",
-      "code_fixed": "The code of a registered agency cannot change."
+      "code_fixed": "The code of a registered agency cannot change.",
+      "has_consultants": "Some people registered under this agency hold a consultant position; change their position first."
     }
   },
   "guide": {
@@ -2032,7 +2038,6 @@
     "description": "Description",
     "descriptionHint": "What is requested and why. Do not paste bidders' prices or bid content.",
     "contractRef": "Contract reference",
-    "contractRefHint": "Only if the request concerns a contract: one of your financing agency's contracts.",
     "draftSaved": "Draft saved: now attach the supporting documents",
     "newHelp": "Save the request as a draft, attach the supporting documents, then submit it.",
     "scopeNotice": "Umucyo remains the system of record: never attach bid documents, bidder submissions or prices.",
@@ -2140,8 +2145,7 @@
       "sendAnswer": "Send the answer"
     },
     "contractRequiredHint": "An amendment or extension is about one of your financing agency's contracts: choose it.",
-    "noContractsYet": "Your financing agency has no registered contract yet.",
-    "noContractChosen": "No contract"
+    "noContractsYet": "Your financing agency has no registered contract yet."
   },
   "fileDocuments": {
     "title": "Review documents",
@@ -2181,6 +2185,7 @@
       "ACTING_PM": "Employee acting as PM (Ag. PM)"
     },
     "agencyHint": "The consultant registers the contracts this agency finances, and requests amendments or extensions on them.",
-    "noAgency": "Agency not set"
+    "noAgency": "Agency not set",
+    "employeePosition": "{{position}} (employee)"
   }
 }
