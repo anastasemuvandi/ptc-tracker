@@ -349,9 +349,9 @@ The system checks deadlines throughout the working day and sends each reminder *
 
 ### Dashboards
 
-- **My dashboard** (everyone): your files, your upcoming sessions, declarations you still owe and your attendance record.
+- **My dashboard** (everyone except the CBM): your files, your upcoming sessions, declarations you still owe and your attendance record.
 - **Committee dashboard** (officers): workload per procurement officer, overdue files by stage and type, quorum risk for upcoming sessions, turnaround per type, bid validity expiring soon, and contracts approaching their amendment ceiling.
-- **CBM dashboard:** all committees, recommendations awaiting your decision, composition compliance, term expiries and workload across committees.
+- **CBM dashboard:** the CBM's only dashboard and home page: all committees, every committee's upcoming sessions, recommendations awaiting your decision, composition compliance, term expiries, workload across committees and contracts approaching their amendment ceiling.
 
 ![My dashboard: declarations and votes waiting for you, upcoming sessions and your files](/guide/03-dashboard.png)
 

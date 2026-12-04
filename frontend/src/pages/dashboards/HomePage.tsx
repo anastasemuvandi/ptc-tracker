@@ -19,9 +19,12 @@ export function HomePage() {
   const { me, hasRole, isAdminOnly } = useSession();
   // A requester outside the committee sees only their requests' progress.
   const requesterOnly = hasRole('REQUESTER') && !me?.committees.length && !hasRole('CBM', 'INSTITUTION_ADMIN', 'READ_ONLY');
-  const q = useQuery({ queryKey: ['dashboard', 'member'], queryFn: dashboards.member, enabled: !hasRole('PLATFORM_ADMIN') && !requesterOnly && !isAdminOnly });
+  const cbm = hasRole('CBM') && !me?.committees.length;
+  const q = useQuery({ queryKey: ['dashboard', 'member'], queryFn: dashboards.member, enabled: !hasRole('PLATFORM_ADMIN') && !requesterOnly && !isAdminOnly && !cbm });
   if (hasRole('PLATFORM_ADMIN')) return <Navigate to="/platform" replace />;
   if (isAdminOnly) return <Navigate to="/admin/users" replace />;
+  // The CBM holds no seat: their one dashboard is the CBM dashboard.
+  if (cbm) return <Navigate to="/dashboard/cbm" replace />;
   if (requesterOnly) {
     return (
       <div className="grid gap-4">

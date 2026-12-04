@@ -1221,8 +1221,12 @@
       "activeUsers": "Active users",
       "sessionsLast30Days": "Sessions (30 days)",
       "lastActivity": "Last activity",
-      "admins": "Administrators"
-    }
+      "admins": "Administrators",
+      "kind": "Kind",
+      "location": "Venue",
+      "agendaCount": "Agenda items"
+    },
+    "upcomingSessions": "Upcoming sessions (all committees)"
   },
   "reports": {
     "attendance": "Attendance by member",

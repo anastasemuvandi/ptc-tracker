@@ -33,8 +33,10 @@ function useNav(): NavItem[] {
   }
   // The institution administrator's own pages are Users, Institution,
   // Rules & thresholds and the Audit log; other roles the same person holds add theirs.
-  if (!isAdminOnly) items.push({ to: '/', label: t('nav.home'), icon: LayoutDashboard });
   const inCommittee = me.committees.length > 0;
+  // The CBM has one dashboard, the CBM dashboard, in place of a personal one.
+  if (hasRole('CBM')) items.push({ to: '/dashboard/cbm', label: t('nav.cbmDashboard'), icon: Gauge });
+  else if (!isAdminOnly) items.push({ to: '/', label: t('nav.home'), icon: LayoutDashboard });
   const readsAll = hasRole('CBM', 'READ_ONLY');
   if (inCommittee || readsAll) {
     items.push({ to: '/sessions', label: t('nav.sessions'), icon: CalendarDays });
@@ -50,7 +52,6 @@ function useNav(): NavItem[] {
   }
   if (hasRole('CBM')) {
     items.push({ to: '/cbm', label: t('nav.cbm'), icon: ClipboardList });
-    items.push({ to: '/dashboard/cbm', label: t('nav.cbmDashboard'), icon: Gauge });
   }
   if (isOfficerAnywhere) {
     items.push({ to: '/dashboard/chair', label: t('nav.chairDashboard'), icon: Gauge });

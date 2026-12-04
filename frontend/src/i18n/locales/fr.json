@@ -1221,8 +1221,12 @@
       "activeUsers": "Utilisateurs actifs",
       "sessionsLast30Days": "Séances (30 jours)",
       "lastActivity": "Dernière activité",
-      "admins": "Administrateurs"
-    }
+      "admins": "Administrateurs",
+      "kind": "Type",
+      "location": "Lieu",
+      "agendaCount": "Points à l'ordre du jour"
+    },
+    "upcomingSessions": "Prochaines sessions (tous les comités)"
   },
   "reports": {
     "attendance": "Présences par membre",

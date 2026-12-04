@@ -282,6 +282,16 @@ public class DashboardServiceImpl implements DashboardService {
                  GROUP BY c.code, f.item_type ORDER BY c.code, f.item_type
                 """));
         out.put("contractsNearCeiling", contractsNearCeiling(null, cfg));
+        // Every committee's coming sessions (the CBM has no seat, so no personal dashboard).
+        out.put("upcomingSessions", q("""
+                SELECT s.id, s.session_number, s.kind, s.scheduled_at, s.location, s.status,
+                       c.id AS committee_id, c.code AS committee_code,
+                       (SELECT count(*) FROM agenda_item ai WHERE ai.session_id = s.id) AS agenda_count
+                  FROM committee_session s JOIN committee c ON c.id = s.committee_id
+                 WHERE s.status IN ('PLANNED', 'IN_PROGRESS') AND s.scheduled_at > now() - interval '1 day'
+                 ORDER BY s.scheduled_at
+                 LIMIT 50
+                """));
         return out;
     }
 

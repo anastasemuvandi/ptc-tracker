@@ -1221,8 +1221,12 @@
       "activeUsers": "Abakoresha bakora",
       "sessionsLast30Days": "Inama (iminsi 30)",
       "lastActivity": "Igikorwa giheruka",
-      "admins": "Abayobozi"
-    }
+      "admins": "Abayobozi",
+      "kind": "Ubwoko",
+      "location": "Aho izabera",
+      "agendaCount": "Ingingo ku murongo w’ibyigwa"
+    },
+    "upcomingSessions": "Inama ziteganyijwe (komite zose)"
   },
   "reports": {
     "attendance": "Ubwitabire kuri buri munyamuryango",

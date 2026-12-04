@@ -114,6 +114,8 @@ class RemindersAndDashboardsTest extends IntegrationTest {
             Map<String, Object> c = dashboards.cbm();
             assertThat(c.toString()).contains(f.abbr + "-A").doesNotContain(otherCommittee);
             assertThat((List<?>) c.get("pendingRecommendations")).hasSize(2);
+            // The CBM's only dashboard also lists every committee's coming sessions.
+            assertThat(c).containsKey("upcomingSessions");
             @SuppressWarnings("unchecked")
             Map<String, Object> committee = ((List<Map<String, Object>>) c.get("committees")).get(0);
             assertThat((List<Object>) committee.get("complianceIssues")).contains("composition.no_vice_chairperson");
