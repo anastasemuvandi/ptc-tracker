@@ -84,14 +84,22 @@ class RequestFlowTest extends IntegrationTest {
         call(actors.post_(cbm, Map.of("userId", chairB.userId, "role", "CHAIRPERSON"), "/api/committees/{id}/members", committeeB));
         actors.login(chairB);
 
-        // ---- onboarding is the administrator's: a requester needs short- or long-term access
+        // ---- the consultants who send requests are the CBM's to register, not the administrator's
+        call(actors.post_(cbm, Map.of("code", "EU", "name", "European Union"), "/api/financing-agencies"));
         mvc.perform(actors.post_(admin, Map.of("email", "req.a@example.rw", "fullName", "Contract Manager", "locale", "en",
+                        "roles", List.of("REQUESTER"), "requesterCategory", "LONG_TERM", "requesterPosition", "PROJECT_MANAGER"), "/api/users"))
+                .andExpect(status().isForbidden()).andExpect(jsonPath("$.code").value("user.requesters_cbm_only"));
+        // They need short- or long-term access, and a position.
+        mvc.perform(actors.post_(cbm, Map.of("email", "req.a@example.rw", "fullName", "Contract Manager", "locale", "en",
                         "roles", List.of("REQUESTER")), "/api/users"))
                 .andExpect(status().isBadRequest()).andExpect(jsonPath("$.code").value("user.requester_category_required"));
-        mvc.perform(actors.post_(admin, Map.of("email", "req.a@example.rw", "fullName", "Contract Manager", "locale", "en",
+        mvc.perform(actors.post_(cbm, Map.of("email", "req.a@example.rw", "fullName", "Contract Manager", "locale", "en",
                         "roles", List.of("REQUESTER"), "requesterCategory", "SHORT_TERM"), "/api/users"))
                 .andExpect(status().isBadRequest()).andExpect(jsonPath("$.code").value("user.access_until_required"));
-        // ---- the CBM registers requesters too, and nothing else
+        mvc.perform(actors.post_(cbm, Map.of("email", "req.a@example.rw", "fullName", "Contract Manager", "locale", "en",
+                        "roles", List.of("REQUESTER"), "requesterCategory", "LONG_TERM"), "/api/users"))
+                .andExpect(status().isBadRequest()).andExpect(jsonPath("$.code").value("user.requester_position_required"));
+        // ---- the CBM registers consultants, and nothing else
         mvc.perform(actors.post_(cbm, Map.of("email", "aud@example.rw", "fullName", "Auditor", "locale", "en",
                         "roles", List.of("READ_ONLY")), "/api/users"))
                 .andExpect(status().isForbidden()).andExpect(jsonPath("$.code").value("user.cbm_requesters_only"));
@@ -100,32 +108,46 @@ class RequestFlowTest extends IntegrationTest {
                 .andExpect(status().isForbidden()).andExpect(jsonPath("$.code").value("user.cbm_requesters_only"));
         mvc.perform(actors.post_(cbm, Map.of("email", "req.b@example.rw", "fullName", "Engineer", "locale", "en",
                         "roles", List.of("REQUESTER"), "requesterCategory", "SHORT_TERM",
-                        "accessFrom", Time.today().plusDays(10).toString(), "accessUntil", Time.today().plusDays(5).toString()),
+                        "accessFrom", Time.today().plusDays(10).toString(), "accessUntil", Time.today().plusDays(5).toString(),
+                        "requesterPosition", "PROCUREMENT_SPECIALIST"),
                         "/api/users"))
                 .andExpect(status().isUnprocessableEntity()).andExpect(jsonPath("$.code").value("user.access_until_before_from"));
         String byCbm = call(actors.post_(cbm, Map.of("email", "req.b@example.rw", "fullName", "Engineer", "locale", "en",
                 "roles", List.of("REQUESTER"), "requesterCategory", "SHORT_TERM",
-                "accessFrom", Time.today().plusDays(2).toString(), "accessUntil", Time.today().plusDays(20).toString()),
+                "accessFrom", Time.today().plusDays(2).toString(), "accessUntil", Time.today().plusDays(20).toString(),
+                "requesterPosition", "PROCUREMENT_SPECIALIST", "requesterAgency", "EU"),
                 "/api/users")).get("id").asText();
         assertThat(mailer.token("req.b@example.rw")).isNotBlank();
         mvc.perform(actors.post_(cbm, null, "/api/users/{id}/resend-invitation", byCbm)).andExpect(status().isNoContent());
         mvc.perform(actors.post_(cbm, null, "/api/users/{id}/resend-invitation", chair.userId))
                 .andExpect(status().isForbidden());
-        String invited = call(actors.post_(admin, Map.of("email", "req.a@example.rw", "fullName", "Contract Manager",
+        Map<String, Object> invite = new java.util.HashMap<>(Map.of("email", "req.a@example.rw", "fullName", "Contract Manager",
                 "locale", "en", "roles", List.of("REQUESTER"), "requesterCategory", "SHORT_TERM",
-                "accessUntil", Time.today().plusDays(30).toString()), "/api/users")).get("id").asText();
+                "accessUntil", Time.today().plusDays(30).toString(), "requesterPosition", "PROJECT_MANAGER"));
+        // A consultant belongs to a financing agency of the CBM's register.
+        mvc.perform(actors.post_(cbm, invite, "/api/users"))
+                .andExpect(status().isBadRequest()).andExpect(jsonPath("$.code").value("user.requester_agency_required"));
+        invite.put("requesterAgency", "EU");
+        String invited = call(actors.post_(cbm, invite, "/api/users")).get("id").asText();
         assertThat(mailer.token("req.a@example.rw")).isNotBlank();
         JsonNode row = null;
         for (JsonNode u : call(actors.get_(admin, "/api/users"))) {
             if (invited.equals(u.get("id").asText())) row = u;
         }
         assertThat(row.get("requesterCategory").asText()).isEqualTo("SHORT_TERM");
+        assertThat(row.get("requesterPosition").asText()).isEqualTo("PROJECT_MANAGER");
+        assertThat(row.get("financingAgency").asText()).isEqualTo("EU");
+        // The administrator neither grants nor removes request access through roles.
+        mvc.perform(actors.put_(admin, List.of("READ_ONLY"), "/api/users/{id}/roles", invited))
+                .andExpect(status().isForbidden()).andExpect(jsonPath("$.code").value("user.requesters_cbm_only"));
         assertThat(row.get("accessFrom").asText()).isEqualTo(Time.today().toString());
 
         // An existing account gets request access over a period; before it starts nothing can be submitted.
         Actor later = actors.login(actors.user(inst, Set.of(), false, null));
+        mvc.perform(actors.post_(cbm, Map.of("category", "LONG_TERM"), "/api/users/{id}/requester", later.userId))
+                .andExpect(status().isBadRequest()).andExpect(jsonPath("$.code").value("user.requester_position_required"));
         call(actors.post_(cbm, Map.of("category", "SHORT_TERM", "accessFrom", Time.today().plusDays(1).toString(),
-                "accessUntil", Time.today().plusDays(9).toString()), "/api/users/{id}/requester", later.userId));
+                "accessUntil", Time.today().plusDays(9).toString(), "position", "ACTING_PM", "financingAgency", "EU"), "/api/users/{id}/requester", later.userId));
         actors.login(later);
         mvc.perform(actors.post_(later, Map.of("itemType", "C", "title", "x", "description", "y"), "/api/requests"))
                 .andExpect(status().isForbidden()).andExpect(jsonPath("$.code").value("request.access_not_started"));
@@ -142,20 +164,30 @@ class RequestFlowTest extends IntegrationTest {
         }
 
         Actor requester = actors.user(inst, Set.of(InstitutionRole.REQUESTER), false, null);
-        call(actors.put_(admin, Map.of("category", "LONG_TERM"), "/api/users/{id}/requester-access", requester.userId));
+        mvc.perform(actors.put_(admin, Map.of("category", "LONG_TERM"), "/api/users/{id}/requester-access", requester.userId))
+                .andExpect(status().isForbidden());
+        call(actors.put_(cbm, Map.of("category", "LONG_TERM", "position", "PROCUREMENT_OFFICER", "financingAgency", "EU"),
+                "/api/users/{id}/requester-access", requester.userId));
         actors.login(requester);
+        // The consultant registers the contracts of their financing agency.
+        String contract = call(actors.post_(requester, Map.of("contractRef", "CT-2026-009", "title", "Road works",
+                "procurementType", "WORKS", "currency", "RWF", "originalValue", "500000000.00",
+                "originalCompletionDate", "2027-06-30"), "/api/contracts")).get("id").asText();
         Actor other = actors.user(inst, Set.of(InstitutionRole.REQUESTER), false, null);
-        call(actors.put_(admin, Map.of("category", "LONG_TERM"), "/api/users/{id}/requester-access", other.userId));
+        call(actors.put_(cbm, Map.of("category", "LONG_TERM", "position", "PROJECT_MANAGER"), "/api/users/{id}/requester-access", other.userId));
         actors.login(other);
 
         // ---- drafting: allowed types, contract reference, documents
         mvc.perform(actors.post_(requester, Map.of("itemType", "A", "title", "x", "description", "y"), "/api/requests"))
                 .andExpect(status().isBadRequest()).andExpect(jsonPath("$.code").value("request.invalid_type"));
-        // Not every request concerns a contract: the reference is the requester's to give, or not.
+        // A draft may wait for its contract, chosen among the consultant's own agency's contracts.
         assertThat(call(actors.post_(other, Map.of("itemType", "C", "title", "Addendum 2", "description", "Extra drainage"),
                 "/api/requests")).get("status").asText()).isEqualTo("DRAFT");
+        mvc.perform(actors.post_(other, Map.of("itemType", "C", "title", "Addendum 2", "description", "Extra drainage",
+                        "contractId", contract), "/api/requests"))
+                .andExpect(status().isBadRequest()).andExpect(jsonPath("$.code").value("request.invalid_contract"));
         JsonNode draft = call(actors.post_(requester, Map.of("itemType", "C", "title", "Addendum 2 — drainage works",
-                "description", "Additional drainage on km 4–6 found during works", "contractRef", "CT-2026-009"), "/api/requests"));
+                "description", "Additional drainage on km 4–6 found during works", "contractId", contract), "/api/requests"));
         String id = draft.get("id").asText();
         assertThat(draft.get("requestNumber").asText()).matches("REQ-\\d{4}/\\d{4}");
         assertThat(draft.get("status").asText()).isEqualTo("DRAFT");
@@ -173,11 +205,11 @@ class RequestFlowTest extends IntegrationTest {
                 .andExpect(status().isBadRequest()).andExpect(jsonPath("$.code").value("request.committee_required"));
         assertThat(call(actors.get_(requester, "/api/requests/committees"))).hasSize(2);
         mvc.perform(actors.put_(requester, Map.of("itemType", "C", "title", "Addendum 2 — drainage works",
-                        "description", "Additional drainage on km 4–6 found during works", "contractRef", "CT-2026-009",
+                        "description", "Additional drainage on km 4–6 found during works", "contractId", contract,
                         "committeeId", UUID.randomUUID()), "/api/requests/{id}", id))
                 .andExpect(status().isBadRequest()).andExpect(jsonPath("$.code").value("request.invalid_committee"));
         call(actors.put_(requester, Map.of("itemType", "C", "title", "Addendum 2 — drainage works",
-                "description", "Additional drainage on km 4–6 found during works", "contractRef", "CT-2026-009",
+                "description", "Additional drainage on km 4–6 found during works", "contractId", contract,
                 "committeeId", committee), "/api/requests/{id}", id));
         mvc.perform(actors.post_(requester, Map.of("declarationConfirmed", false), "/api/requests/{id}/submit", id))
                 .andExpect(status().isBadRequest()).andExpect(jsonPath("$.code").value("request.declaration_required"));
@@ -217,12 +249,9 @@ class RequestFlowTest extends IntegrationTest {
         mvc.perform(upload(requester, id, "engineer-report.pdf", "application/pdf", PDF)).andExpect(status().isOk());
         call(actors.post_(requester, Map.of("declarationConfirmed", true), "/api/requests/{id}/submit", id));
 
-        String contract = call(actors.post_(cbm, Map.of("contractRef", "CT-2026-009", "title", "Road works",
-                "procurementType", "WORKS", "financingAgency", "EU", "currency", "RWF", "originalValue", "500000000.00",
-                "originalCompletionDate", "2027-06-30"), "/api/contracts")).get("id").asText();
         mvc.perform(actors.post_(cbm, Map.of("committeeId", committee), "/api/requests/{id}/accept", id))
                 .andExpect(status().isForbidden());
-        // The officer does not choose the contract: the requester's reference links the registered one.
+        // The officer does not choose the contract: the file is linked to the one the requester chose.
         JsonNode accepted = call(actors.post_(sec, Map.of("committeeId", committee), "/api/requests/{id}/accept", id));
         assertThat(accepted.get("status").asText()).isEqualTo("ACCEPTED");
         String fileId = accepted.get("fileId").asText();
@@ -267,7 +296,7 @@ class RequestFlowTest extends IntegrationTest {
 
         // ---- scheduling a session with its agenda: a normal file and a submitted request, all or nothing
         String d = call(actors.post_(requester, Map.of("itemType", "D", "title", "Extension of 60 days",
-                "description", "Rains delayed the works", "contractRef", "CT-2026-009", "committeeId", committee), "/api/requests")).get("id").asText();
+                "description", "Rains delayed the works", "contractId", contract, "committeeId", committee), "/api/requests")).get("id").asText();
         mvc.perform(upload(requester, d, "rain-log.pdf", "application/pdf", PDF)).andExpect(status().isOk());
         call(actors.post_(requester, Map.of("declarationConfirmed", true), "/api/requests/{id}/submit", d));
         JsonNode options = call(actors.get_(sec, "/api/sessions/activity-options?fileId={f}", fileId));
@@ -305,14 +334,13 @@ class RequestFlowTest extends IntegrationTest {
                 .isEqualTo("DISABLED");
         mvc.perform(actors.get_(other, "/api/requests/mine")).andExpect(status().isUnauthorized());
 
-        // An extension naming a contract that is not in the register is accepted without one.
-        String unregistered = call(actors.post_(requester, Map.of("itemType", "D", "title", "Extension of 30 days",
-                "description", "Late delivery of materials", "contractRef", "CT-NOT-REGISTERED", "committeeId", committee),
+        // An extension cannot be submitted without the contract it is about.
+        String noContract = call(actors.post_(requester, Map.of("itemType", "D", "title", "Extension of 30 days",
+                "description", "Late delivery of materials", "committeeId", committee),
                 "/api/requests")).get("id").asText();
-        mvc.perform(upload(requester, unregistered, "letter.pdf", "application/pdf", PDF)).andExpect(status().isOk());
-        call(actors.post_(requester, Map.of("declarationConfirmed", true), "/api/requests/{id}/submit", unregistered));
-        String looseFile = call(actors.post_(sec, Map.of(), "/api/requests/{id}/accept", unregistered)).get("fileId").asText();
-        assertThat(call(actors.get_(sec, "/api/files/{id}", looseFile)).get("contract").isNull()).isTrue();
+        mvc.perform(upload(requester, noContract, "letter.pdf", "application/pdf", PDF)).andExpect(status().isOk());
+        mvc.perform(actors.post_(requester, Map.of("declarationConfirmed", true), "/api/requests/{id}/submit", noContract))
+                .andExpect(status().isBadRequest()).andExpect(jsonPath("$.code").value("request.contract_required"));
 
         // A ToR review (type B) needs no supporting document, and so no declaration.
         JsonNode tor = call(actors.post_(requester, Map.of("itemType", "B", "title", "ToR for the feasibility study",

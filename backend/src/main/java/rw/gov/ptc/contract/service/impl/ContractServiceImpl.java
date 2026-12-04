@@ -5,17 +5,18 @@ import org.springframework.transaction.annotation.Transactional;
 import rw.gov.ptc.audit.service.AuditService;
 import rw.gov.ptc.common.ApiException;
 import rw.gov.ptc.common.Enums;
-import rw.gov.ptc.config.component.ConfigKeys;
-import rw.gov.ptc.config.service.ConfigService;
 import rw.gov.ptc.contract.dto.ContractRequest;
 import rw.gov.ptc.contract.entity.Contract;
 import rw.gov.ptc.contract.enums.ContractStatus;
 import rw.gov.ptc.contract.repository.ContractRepository;
 import rw.gov.ptc.contract.service.ContractService;
+import rw.gov.ptc.contract.service.FinancingAgencyService;
+import rw.gov.ptc.institution.entity.AppUser;
+import rw.gov.ptc.institution.service.RequesterAccessService;
 import rw.gov.ptc.security.Access;
+import rw.gov.ptc.auth.api.InstitutionRole;
 
 import java.util.List;
-import java.util.Map;
 import java.util.Set;
 import java.util.UUID;
 
@@ -27,10 +28,13 @@ public class ContractServiceImpl implements ContractService {
     private final ContractRepository contracts;
     private final AuditService audit;
     private final Access access;
-    private final ConfigService config;
+    private final FinancingAgencyService agencies;
+    private final RequesterAccessService consultants;
 
-    public ContractServiceImpl(ContractRepository contracts, AuditService audit, Access access, ConfigService config) {
-        this.config = config;
+    public ContractServiceImpl(ContractRepository contracts, AuditService audit, Access access, FinancingAgencyService agencies,
+                               RequesterAccessService consultants) {
+        this.consultants = consultants;
+        this.agencies = agencies;
         this.contracts = contracts;
         this.audit = audit;
         this.access = access;
@@ -38,19 +42,43 @@ public class ContractServiceImpl implements ContractService {
 
     @Override
     public List<Contract> list() {
+        if (access.has(InstitutionRole.REQUESTER) && !readsAll()) {
+            String agency = consultants.requireActiveConsultant().financingAgency;
+            return agency == null ? List.of() : contracts.findAllByFinancingAgencyOrderByContractRefAsc(agency);
+        }
         return contracts.findAllByOrderByContractRefAsc();
     }
 
     @Override
     public Contract get(UUID id) {
-        return contracts.findById(id).orElseThrow(() -> ApiException.notFound("Contract"));
+        Contract c = contracts.findById(id).orElseThrow(() -> ApiException.notFound("Contract"));
+        if (access.has(InstitutionRole.REQUESTER) && !readsAll()
+                && !java.util.Objects.equals(c.financingAgency, consultants.requireActiveConsultant().financingAgency)) {
+            throw ApiException.notFound("Contract");
+        }
+        return c;
+    }
+
+    /** Committee members and the institution's read-all roles see every contract. */
+    private boolean readsAll() {
+        return access.canReadAllCommittees() || !access.principal().committees().isEmpty();
+    }
+
+    /** The signed-in consultant's financing agency, active in the CBM's register. */
+    private String myAgency() {
+        AppUser me = consultants.requireActiveConsultant();
+        if (me.financingAgency == null) {
+            throw ApiException.rule("contract.no_financing_agency",
+                    "The CBM has not set your financing agency yet; ask them to set it under Consultants");
+        }
+        return agencies.requireActive(me.financingAgency).code;
     }
 
     @Override
     @Transactional
     public Contract create(ContractRequest req) {
-        // Only the CBM registers and maintains contract references.
-        access.requireCbm();
+        // Consultants register the contracts of their own financing agency; the CBM no longer does.
+        String agency = myAgency();
         if (req.contractRef() == null || req.contractRef().isBlank() || req.title() == null || req.title().isBlank()
                 || req.currency() == null || req.originalValue() == null || req.originalCompletionDate() == null
                 || req.procurementType() == null) {
@@ -60,10 +88,8 @@ public class ContractServiceImpl implements ContractService {
         if (contracts.findByContractRef(req.contractRef().trim()).isPresent()) {
             throw ApiException.conflict("contract.duplicate_ref", "A contract with this reference already exists");
         }
-        if (req.financingAgency() == null || req.financingAgency().isBlank()) {
-            throw ApiException.badRequest("contract.financing_agency_required", "Choose the financing agency");
-        }
         Contract c = new Contract();
+        c.financingAgency = agency;
         c.contractRef = req.contractRef().trim();
         c.currency = req.currency().trim().toUpperCase();
         c.originalValue = req.originalValue();
@@ -79,8 +105,11 @@ public class ContractServiceImpl implements ContractService {
     @Override
     @Transactional
     public Contract update(UUID id, ContractRequest req) {
-        access.requireCbm();
+        String agency = myAgency();
         Contract c = get(id);
+        if (!agency.equals(c.financingAgency)) {
+            throw ApiException.notFound("Contract");
+        }
         if (req.version() != null && !req.version().equals(c.version)) {
             throw ApiException.conflict("concurrent_modification", "Reload and try again");
         }
@@ -108,15 +137,7 @@ public class ContractServiceImpl implements ContractService {
             }
             c.procurementType = req.procurementType();
         }
-        if (req.financingAgency() != null) {
-            List<String> agencies = config.snapshot().getStrings(ConfigKeys.CONTRACT_FINANCING_AGENCIES);
-            String agency = req.financingAgency().trim().toUpperCase();
-            if (!agencies.contains(agency)) {
-                throw ApiException.badRequest("contract.invalid_financing_agency", "Choose one of the financing agencies",
-                        Map.of("allowed", agencies));
-            }
-            c.financingAgency = agency;
-        }
+        // The agency is the consultant's own: it is set on registration and never changed here.
         if (req.signedDate() != null) c.signedDate = req.signedDate();
         if (req.perfSecurityRef() != null) c.perfSecurityRef = req.perfSecurityRef();
         if (req.perfSecurityAmount() != null) {

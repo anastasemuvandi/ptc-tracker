@@ -43,7 +43,11 @@ function useNav(): NavItem[] {
     items.push({ to: '/committees', label: t('nav.committees'), icon: Users });
   }
   if (isOfficerAnywhere || readsAll) items.push({ to: '/requests/inbox', label: t('nav.requestInbox'), icon: Inbox });
-  if (hasRole('REQUESTER')) items.push({ to: '/requests', label: t('nav.myRequests'), icon: Send });
+  if (hasRole('REQUESTER')) {
+    items.push({ to: '/requests', label: t('nav.myRequests'), icon: Send });
+    // Consultants register the contracts of their financing agency.
+    if (!inCommittee && !readsAll) items.push({ to: '/contracts', label: t('nav.contracts'), icon: FileSignature });
+  }
   if (hasRole('CBM')) {
     items.push({ to: '/cbm', label: t('nav.cbm'), icon: ClipboardList });
     items.push({ to: '/dashboard/cbm', label: t('nav.cbmDashboard'), icon: Gauge });
@@ -52,8 +56,8 @@ function useNav(): NavItem[] {
     items.push({ to: '/dashboard/chair', label: t('nav.chairDashboard'), icon: Gauge });
   }
   if (readsAll || isOfficerAnywhere) items.push({ to: '/reports', label: t('nav.reports'), icon: BarChart3 });
-  // The CBM and the administrator register the people who submit requests.
-  if (hasRole('CBM', 'INSTITUTION_ADMIN')) items.push({ to: '/requesters', label: t('nav.requesters'), icon: UserCheck });
+  // The CBM alone registers the consultants who send requests to the PTC.
+  if (hasRole('CBM')) items.push({ to: '/consultants', label: t('nav.consultants'), icon: UserCheck });
   if (hasRole('INSTITUTION_ADMIN')) {
     items.push({ to: '/admin/users', label: t('nav.users'), icon: Users });
     items.push({ to: '/admin/institution', label: t('nav.institution'), icon: Building2 });

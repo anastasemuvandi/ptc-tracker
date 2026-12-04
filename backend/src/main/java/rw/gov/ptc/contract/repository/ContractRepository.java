@@ -12,4 +12,6 @@ public interface ContractRepository extends JpaRepository<Contract, UUID> {
     List<Contract> findAllByOrderByContractRefAsc();
 
     Optional<Contract> findByContractRef(String contractRef);
+
+    List<Contract> findAllByFinancingAgencyOrderByContractRefAsc(String financingAgency);
 }

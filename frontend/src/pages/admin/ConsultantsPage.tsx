@@ -19,17 +19,21 @@ import {
   AccessPeriod, RequesterAccessFields, accessState, draftComplete, draftOf, draftToInput, type AccessDraft,
 } from './requesterAccess';
 import { requesterFields } from './UsersPage';
+import { agencyName, useFinancingAgencies } from '@/pages/contracts/FinancingAgencies';
 
 const isRequester = (u: UserRow) => u.roles.includes('REQUESTER') || u.requesterCategory !== null;
 const hasAccess = (u: UserRow) => u.roles.includes('REQUESTER') && u.status !== 'DISABLED';
 
 /**
- * People who submit requests to the committee, registered by the Chief Budget
- * Manager or the institution administrator with an access period.
+ * The consultants (Project Manager, Procurement Specialist, Procurement Officer)
+ * and, where no PM consultant is available, employees acting as PM, who send
+ * requests to the PTC. The Chief Budget Manager alone registers them, with their
+ * position and an access period.
  */
-export function RequestersPage() {
+export function ConsultantsPage() {
   const { t } = useTranslation();
   const q = useQuery({ queryKey: ['users'], queryFn: identity.users });
+  const fa = useFinancingAgencies();
   const [registerOpen, setRegisterOpen] = React.useState(false);
   const [editing, setEditing] = React.useState<UserRow | null>(null);
   return (
@@ -44,6 +48,8 @@ export function RequestersPage() {
                 <TableRow>
                   <TableHead>{t('common.name')}</TableHead>
                   <TableHead>{t('auth.email')}</TableHead>
+                  <TableHead>{t('requesters.position')}</TableHead>
+                  <TableHead>{t('contracts.financingAgency')}</TableHead>
                   <TableHead>{t('users.jobTitle')}</TableHead>
                   <TableHead>{t('requesters.period')}</TableHead>
                   <TableHead>{t('requesters.access')}</TableHead>
@@ -58,6 +64,8 @@ export function RequestersPage() {
                     <TableRow key={u.id}>
                       <TableCell className="font-medium">{u.fullName}</TableCell>
                       <TableCell>{u.email}</TableCell>
+                      <TableCell>{u.requesterPosition ? t(`requesters.positions.${u.requesterPosition}`) : <Badge variant="warning">{t('requesters.noPosition')}</Badge>}</TableCell>
+                      <TableCell>{u.financingAgency ? agencyName(fa.data, u.financingAgency) : <Badge variant="warning">{t('requesters.noAgency')}</Badge>}</TableCell>
                       <TableCell>{u.jobTitle ?? '—'}</TableCell>
                       <TableCell><AccessPeriod user={u} /></TableCell>
                       <TableCell>

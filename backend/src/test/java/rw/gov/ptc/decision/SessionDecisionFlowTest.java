@@ -95,27 +95,62 @@ class SessionDecisionFlowTest extends IntegrationTest {
             actors.login(a);
         }
 
-        // ---- files and contracts
-        // Only the CBM registers contracts.
-        mvc.perform(actors.post_(sec, Map.of("contractRef", "CT-2026-000", "title", "Road works",
+        // ---- the CBM keeps the register of financing agencies
+        mvc.perform(actors.post_(sec, Map.of("code", "AFD", "name", "Agence Française de Développement"), "/api/financing-agencies"))
+                .andExpect(status().isForbidden());
+        mvc.perform(actors.post_(cbm, Map.of("code", "A F D", "name", "AFD"), "/api/financing-agencies"))
+                .andExpect(status().isBadRequest()).andExpect(jsonPath("$.code").value("financing_agency.invalid_code"));
+        call(actors.post_(cbm, Map.of("code", "afd", "name", "Agence Française de Développement"), "/api/financing-agencies"));
+        mvc.perform(actors.post_(cbm, Map.of("code", "AFD", "name", "Again"), "/api/financing-agencies"))
+                .andExpect(status().isConflict()).andExpect(jsonPath("$.code").value("financing_agency.duplicate"));
+        String kfw = call(actors.post_(cbm, Map.of("code", "KFW", "name", "KfW"), "/api/financing-agencies")).get("id").asText();
+        String eu = call(actors.post_(cbm, Map.of("code", "EU", "name", "European Union"), "/api/financing-agencies")).get("id").asText();
+        call(actors.put_(cbm, Map.of("active", false), "/api/financing-agencies/{id}", eu));
+        mvc.perform(actors.put_(cbm, Map.of("code", "EUR"), "/api/financing-agencies/{id}", eu))
+                .andExpect(status().isUnprocessableEntity()).andExpect(jsonPath("$.code").value("financing_agency.code_fixed"));
+        call(actors.put_(cbm, Map.of("name", "KfW Development Bank"), "/api/financing-agencies/{id}", kfw));
+        assertThat(call(actors.get_(sec, "/api/financing-agencies")).toString()).contains("KfW Development Bank");
+
+        // ---- consultants register the contracts of their own financing agency; the CBM no longer does
+        Map<String, Object> road = Map.of("contractRef", "CT-2026-001", "title", "Road works",
                 "procurementType", "WORKS", "currency", "RWF", "originalValue", "1000000000.00",
-                "originalCompletionDate", "2027-06-30"), "/api/contracts")).andExpect(status().isForbidden());
-        // The financing agency is required, and must be one of the configured agencies.
-        mvc.perform(actors.post_(cbm, Map.of("contractRef", "CT-2026-001", "title", "Road works",
-                "procurementType", "WORKS", "currency", "RWF", "originalValue", "1000000000.00",
-                "originalCompletionDate", "2027-06-30"), "/api/contracts"))
-                .andExpect(status().isBadRequest()).andExpect(jsonPath("$.code").value("contract.financing_agency_required"));
-        mvc.perform(actors.post_(cbm, Map.of("contractRef", "CT-2026-001", "title", "Road works", "financingAgency", "XYZ",
-                "procurementType", "WORKS", "currency", "RWF", "originalValue", "1000000000.00",
-                "originalCompletionDate", "2027-06-30"), "/api/contracts"))
+                "originalCompletionDate", "2027-06-30");
+        mvc.perform(actors.post_(cbm, road, "/api/contracts")).andExpect(status().isForbidden());
+        mvc.perform(actors.post_(sec, road, "/api/contracts")).andExpect(status().isForbidden());
+        Actor consultant = actors.user(inst, Set.of(InstitutionRole.REQUESTER), false, null);
+        Actor otherAgency = actors.user(inst, Set.of(InstitutionRole.REQUESTER), false, null);
+        actors.login(consultant);
+        actors.login(otherAgency);
+        // Before the CBM sets their agency, a consultant cannot register contracts.
+        call(actors.put_(cbm, Map.of("category", "LONG_TERM", "position", "PROJECT_MANAGER"),
+                "/api/users/{id}/requester-access", consultant.userId));
+        mvc.perform(actors.post_(consultant, road, "/api/contracts"))
+                .andExpect(status().isUnprocessableEntity()).andExpect(jsonPath("$.code").value("contract.no_financing_agency"));
+        // Only an active agency of the register.
+        mvc.perform(actors.put_(cbm, Map.of("category", "LONG_TERM", "financingAgency", "EU"),
+                        "/api/users/{id}/requester-access", consultant.userId))
                 .andExpect(status().isBadRequest()).andExpect(jsonPath("$.code").value("contract.invalid_financing_agency"));
-        String contract = call(actors.post_(cbm, Map.of("contractRef", "CT-2026-001", "title", "Road works", "financingAgency", "afd",
-                "procurementType", "WORKS", "currency", "RWF", "originalValue", "1000000000.00",
-                "originalCompletionDate", "2027-06-30"), "/api/contracts")).get("id").asText();
-        assertThat(call(actors.get_(cbm, "/api/contracts/{id}", contract)).get("financingAgency").asText()).isEqualTo("AFD");
-        Map<String, Object> edit = Map.of("perfSecurityRef", "PS-2026-001", "financingAgency", "KFW");
-        mvc.perform(actors.put_(sec, edit, "/api/contracts/{id}", contract)).andExpect(status().isForbidden());
-        call(actors.put_(cbm, edit, "/api/contracts/{id}", contract));
+        call(actors.put_(cbm, Map.of("category", "LONG_TERM", "financingAgency", "kfw"),
+                "/api/users/{id}/requester-access", consultant.userId));
+        call(actors.put_(cbm, Map.of("category", "LONG_TERM", "position", "PROCUREMENT_SPECIALIST", "financingAgency", "AFD"),
+                "/api/users/{id}/requester-access", otherAgency.userId));
+        // The agency is the consultant's own, whatever the body says.
+        String contract = call(actors.post_(consultant, road, "/api/contracts")).get("id").asText();
+        assertThat(call(actors.get_(cbm, "/api/contracts/{id}", contract)).get("financingAgency").asText()).isEqualTo("KFW");
+        // Another agency's consultant neither sees nor edits it; the CBM and officers read it.
+        assertThat(call(actors.get_(otherAgency, "/api/contracts"))).isEmpty();
+        mvc.perform(actors.get_(otherAgency, "/api/contracts/{id}", contract)).andExpect(status().isNotFound());
+        mvc.perform(actors.put_(otherAgency, Map.of("perfSecurityRef", "x"), "/api/contracts/{id}", contract))
+                .andExpect(status().isNotFound());
+        assertThat(call(actors.get_(consultant, "/api/contracts"))).hasSize(1);
+        assertThat(call(actors.get_(sec, "/api/contracts"))).hasSize(1);
+        Map<String, Object> edit = Map.of("perfSecurityRef", "PS-2026-001");
+        mvc.perform(actors.put_(cbm, edit, "/api/contracts/{id}", contract)).andExpect(status().isForbidden());
+        call(actors.put_(consultant, edit, "/api/contracts/{id}", contract));
+        JsonNode agencies = call(actors.get_(cbm, "/api/financing-agencies"));
+        for (JsonNode a : agencies) {
+            assertThat(a.get("contractCount").asInt()).isEqualTo("KFW".equals(a.get("code").asText()) ? 1 : 0);
+        }
         // Files are registered by the committee's officers, not by the CBM.
         mvc.perform(actors.post_(cbm, Map.of("committeeId", committee, "itemType", "B", "title", "Tender document"), "/api/files"))
                 .andExpect(status().isForbidden());

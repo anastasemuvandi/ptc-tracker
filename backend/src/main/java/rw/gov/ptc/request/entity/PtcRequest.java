@@ -27,7 +27,10 @@ public class PtcRequest extends TenantEntity {
     public String itemType;
     public String title;
     public String description;
+    /** The contract's reference, copied from {@link #contractId}; older requests typed it. */
     public String contractRef;
+    @Column(columnDefinition = "uuid")
+    public UUID contractId;
     public String tenderRef;
     @Enumerated(EnumType.STRING)
     public RequestStatus status = RequestStatus.DRAFT;

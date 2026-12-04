@@ -3,7 +3,7 @@ import { Link, useNavigate, useParams } from 'react-router-dom';
 import { useQuery } from '@tanstack/react-query';
 import { useTranslation } from 'react-i18next';
 import { Download, FilePlus2, Paperclip, Trash2, Upload } from 'lucide-react';
-import { committees, identity, requests } from '@/api/endpoints';
+import { committees, contracts, identity, requests } from '@/api/endpoints';
 import type { ItemType, RequestDetail, RequestDocumentRow, RequestInput, RequestMessageKind, RequestRow } from '@/api/types';
 import { useSession } from '@/hooks/useSession';
 import { useMutate } from '@/hooks/useMutate';
@@ -108,6 +108,8 @@ function RequestForm({ initial, onSave, saving, submitLabel }: {
   // Always the current list: a committee created a moment ago must be offered at once.
   const cs = useQuery({ queryKey: ['requests', 'committees'], queryFn: requests.committees, staleTime: 0, refetchOnMount: 'always' });
   const choices = cs.data ?? [];
+  const cl = useQuery({ queryKey: ['contracts'], queryFn: contracts.list });
+  const needsContract = f.itemType === 'C' || f.itemType === 'D';
   // With a single tender committee there is nothing to choose.
   React.useEffect(() => {
     if (!f.committeeId && choices.length === 1) setF((s) => ({ ...s, committeeId: choices[0].id }));
@@ -151,8 +153,19 @@ function RequestForm({ initial, onSave, saving, submitLabel }: {
       <Field id="rq-desc" label={t('requests.description')} hint={t('requests.descriptionHint')} required className="sm:col-span-2">
         <Textarea id="rq-desc" rows={5} value={f.description} onChange={(e) => set('description', e.target.value)} />
       </Field>
-      <Field id="rq-contract" label={t('requests.contractRef')} hint={t('requests.contractRefHint')}>
-        <Input id="rq-contract" value={f.contractRef ?? ''} onChange={(e) => set('contractRef', e.target.value)} />
+      {/* One of the contracts of the consultant's financing agency; an amendment or extension needs one. */}
+      <Field id="rq-contract" label={t('requests.contractRef')} required={needsContract}
+        hint={needsContract ? t('requests.contractRequiredHint') : t('requests.contractRefHint')}>
+        {cl.isSuccess && cl.data.length === 0 ? (
+          <p className="text-sm text-muted-foreground">
+            {t('requests.noContractsYet')} <Link to="/contracts" className="text-primary underline">{t('requests.registerContract')}</Link>
+          </p>
+        ) : (
+          <SimpleSelect id="rq-contract" value={f.contractId ?? ''} onChange={(v) => set('contractId', v || null)}
+            allowEmpty={!needsContract} emptyLabel={t('requests.noContractChosen')} placeholder={t('common.choose')}
+            options={(cl.data ?? []).filter((c) => c.status === 'ACTIVE' || c.id === f.contractId)
+              .map((c) => ({ value: c.id, label: `${c.contractRef} — ${c.title}` }))} />
+        )}
       </Field>
       <Field id="rq-tender" label={t('files.tenderRef')}>
         <Input id="rq-tender" value={f.tenderRef ?? ''} onChange={(e) => set('tenderRef', e.target.value)} />
@@ -219,7 +232,7 @@ function RequestView({ r }: { r: RequestDetail }) {
         <CardHeader><CardTitle>{t('requests.details')}</CardTitle></CardHeader>
         <CardContent>
           {editable ? (
-            <RequestForm initial={{ itemType: r.itemType, title: r.title, description: r.description, contractRef: r.contractRef ?? '', tenderRef: r.tenderRef ?? '', committeeId: r.committeeId ?? undefined }}
+            <RequestForm initial={{ itemType: r.itemType, title: r.title, description: r.description, contractId: r.contractId, tenderRef: r.tenderRef ?? '', committeeId: r.committeeId ?? undefined }}
               saving={update.isPending} submitLabel={t('common.save')} onSave={(v) => update.mutate(v)} />
           ) : (
             <dl className="grid gap-3 text-sm sm:grid-cols-2">
@@ -404,7 +417,7 @@ function AcceptDialog({ r, open, onClose }: { r: RequestDetail; open: boolean; o
             </Field>
           )}
           <p className="text-sm"><span className="text-muted-foreground">{t('requests.contractRef')}:</span>{' '}
-            {r.contractRef ? t('requests.contractGiven', { ref: r.contractRef }) : t('requests.noContract')}</p>
+            {r.contractId ? r.contractRef : r.contractRef ? t('requests.contractGiven', { ref: r.contractRef }) : t('requests.noContract')}</p>
           <Field id="ac-officer" label={t('files.officer')}>
             <SimpleSelect id="ac-officer" value={officerId} onChange={setOfficerId} allowEmpty emptyLabel={t('requests.noOfficer')}
               options={(users.data ?? []).filter((u) => u.isProcurementOfficer).map((u) => ({ value: u.id, label: u.fullName }))} />

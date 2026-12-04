@@ -15,9 +15,11 @@ import rw.gov.ptc.common.Enums;
 import rw.gov.ptc.common.Time;
 import rw.gov.ptc.institution.entity.AppUser;
 import rw.gov.ptc.institution.enums.RequesterCategory;
+import rw.gov.ptc.institution.enums.RequesterPosition;
 import rw.gov.ptc.institution.enums.UserStatus;
 import rw.gov.ptc.institution.repository.AppUserRepository;
 import rw.gov.ptc.institution.service.RequesterAccessService;
+import rw.gov.ptc.security.Access;
 import rw.gov.ptc.tenancy.TenantContext;
 
 import java.time.LocalDate;
@@ -36,9 +38,11 @@ public class RequesterAccessServiceImpl implements RequesterAccessService {
     private final AuditService audit;
     private final JdbcTemplate jdbc;
     private final TransactionTemplate tx;
+    private final Access access;
 
     public RequesterAccessServiceImpl(AppUserRepository users, IdentityAdmin identity, AuditService audit, JdbcTemplate jdbc,
-                                      PlatformTransactionManager txManager) {
+                                      PlatformTransactionManager txManager, Access access) {
+        this.access = access;
         this.tx = new TransactionTemplate(txManager);
         this.users = users;
         this.identity = identity;
@@ -67,11 +71,39 @@ public class RequesterAccessServiceImpl implements RequesterAccessService {
     }
 
     @Override
+    public RequesterPosition position(String position) {
+        RequesterPosition p = Enums.parse(RequesterPosition.class, position);
+        if (p == null) {
+            throw ApiException.badRequest("user.requester_position_required",
+                    "Choose the position: Project Manager, Procurement Specialist, Procurement Officer or acting PM");
+        }
+        return p;
+    }
+
+    @Override
+    public String agency(String code) {
+        if (code == null || code.isBlank()) {
+            throw ApiException.badRequest("user.requester_agency_required", "Choose the consultant's financing agency");
+        }
+        return jdbc.queryForList("SELECT code FROM financing_agency WHERE code = ? AND active", String.class,
+                code.trim().toUpperCase()).stream().findFirst()
+                .orElseThrow(() -> ApiException.badRequest("contract.invalid_financing_agency",
+                        "Choose one of the financing agencies registered by the CBM"));
+    }
+
+    @Override
     @Transactional
-    public AppUser apply(UUID userId, String category, LocalDate accessFrom, LocalDate accessUntil) {
+    public AppUser apply(UUID userId, String category, LocalDate accessFrom, LocalDate accessUntil, String position,
+                         String agency) {
         validate(category, accessFrom, accessUntil);
         AppUser u = find(userId);
         var before = audit.snapshot(u);
+        if (position != null) {
+            u.requesterPosition = position(position);
+        }
+        if (agency != null && !agency.trim().equalsIgnoreCase(String.valueOf(u.financingAgency))) {
+            u.financingAgency = agency(agency);
+        }
         u.requesterCategory = Enums.parse(RequesterCategory.class, category);
         u.accessFrom = accessFrom == null ? Time.today() : accessFrom;
         u.accessUntil = u.requesterCategory == RequesterCategory.SHORT_TERM ? accessUntil : null;
@@ -81,9 +113,17 @@ public class RequesterAccessServiceImpl implements RequesterAccessService {
     }
 
     @Override
-    public AppUser grant(UUID userId, String category, LocalDate accessFrom, LocalDate accessUntil, UUID actor) {
+    public AppUser grant(UUID userId, String category, LocalDate accessFrom, LocalDate accessUntil, String position,
+                         String agency, UUID actor) {
+        AppUser existing = find(userId);
+        if (position == null && existing.requesterPosition == null) {
+            position(null);
+        }
+        if (agency == null && existing.financingAgency == null) {
+            agency(null);
+        }
         // Roles and status change through the auth module after the access itself is committed.
-        AppUser u = tx.execute(t -> apply(userId, category, accessFrom, accessUntil));
+        AppUser u = tx.execute(t -> apply(userId, category, accessFrom, accessUntil, position, agency));
         Set<InstitutionRole> roles = roles(userId);
         if (roles.add(InstitutionRole.REQUESTER)) {
             identity.setInstitutionRoles(userId, TenantContext.requireInstitution(), roles, actor);
@@ -95,6 +135,19 @@ public class RequesterAccessServiceImpl implements RequesterAccessService {
             identity.setStatus(userId, "ACTIVE", actor);
         }
         return find(userId);
+    }
+
+    @Override
+    public AppUser requireActiveConsultant() {
+        access.requireAny(InstitutionRole.REQUESTER);
+        AppUser me = find(access.userId());
+        if (me.accessFrom != null && me.accessFrom.isAfter(Time.today())) {
+            throw ApiException.forbidden("request.access_not_started", "Your access as a requester has not started yet");
+        }
+        if (me.accessUntil != null && me.accessUntil.isBefore(Time.today())) {
+            throw ApiException.forbidden("request.access_ended", "Your access as a requester has ended");
+        }
+        return me;
     }
 
     @Override

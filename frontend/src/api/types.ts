@@ -9,8 +9,14 @@ export type Decimal = string | number;
 
 export type InstitutionRole = 'PLATFORM_ADMIN' | 'INSTITUTION_ADMIN' | 'CBM' | 'READ_ONLY' | 'REQUESTER';
 export type RequesterCategory = 'SHORT_TERM' | 'LONG_TERM';
-/** A requester's access period: from a start date; short term also ends on a date. */
-export interface RequesterAccessInput { category: RequesterCategory; accessFrom?: IsoDate; accessUntil?: IsoDate }
+/** Position of a consultant (or acting PM) registered by the CBM to send requests. */
+export type RequesterPosition = 'PROJECT_MANAGER' | 'PROCUREMENT_SPECIALIST' | 'PROCUREMENT_OFFICER' | 'ACTING_PM';
+/** A consultant's access period (from a start date; short term also ends on a date) and position. */
+export interface RequesterAccessInput {
+  category: RequesterCategory; accessFrom?: IsoDate; accessUntil?: IsoDate; position?: RequesterPosition;
+  /** The consultant's financing agency (code in the CBM's register). */
+  financingAgency?: string;
+}
 export type CommitteeRole = 'CHAIRPERSON' | 'VICE_CHAIRPERSON' | 'SECRETARY' | 'MEMBER';
 export type ItemType = 'A' | 'B' | 'C' | 'D' | 'E' | 'F' | 'G' | 'H' | 'I';
 export type ProcurementType = 'WORKS' | 'GOODS' | 'CONSULTANCY' | 'NON_CONSULTANCY';
@@ -62,6 +68,8 @@ export interface Me {
   roles: InstitutionRole[];
   mfaVerified: boolean;
   isProcurementOfficer: boolean;
+  /** A consultant's financing agency: the contracts they register and request on. */
+  financingAgency?: string | null;
   committees: MyCommittee[];
   institution?: { name: string; abbreviation: string; defaultCurrency?: string };
 }
@@ -78,6 +86,8 @@ export interface UserRow {
   requesterCategory: RequesterCategory | null;
   accessFrom: IsoDate | null;
   accessUntil: IsoDate | null;
+  requesterPosition: RequesterPosition | null;
+  financingAgency: string | null;
 }
 export interface Institution {
   id: Uuid;
@@ -298,7 +308,7 @@ export interface Contract {
   title: string;
   supplierRef: string | null;
   procurementType: ProcurementType;
-  /** Code from contract.financingAgencies (RDAP, AFD, KFW, EU …); null for contracts registered before it was required. */
+  /** Code of an agency of the CBM's register (e.g. AFD); null for contracts registered before it was required. */
   financingAgency: string | null;
   currency: string;
   originalValue: Decimal;
@@ -313,6 +323,16 @@ export interface Contract {
   frameworkExpiry: IsoDate | null;
   status: string;
   version?: number;
+}
+/** An agency financing contracts, from the CBM's register. */
+export interface FinancingAgency {
+  id: Uuid;
+  code: string;
+  name: string;
+  /** Inactive agencies stay on their contracts but cannot be chosen for new ones. */
+  active: boolean;
+  version: number;
+  contractCount: number;
 }
 export interface TimelineEvent {
   date: IsoDate;
@@ -885,6 +905,8 @@ export interface RequestDetail {
   title: string;
   description: string;
   contractRef: string | null;
+  /** The contract chosen from the consultant's agency; null on older requests that typed a reference. */
+  contractId: Uuid | null;
   tenderRef: string | null;
   status: RequestStatus;
   declaredAt: IsoInstant | null;
@@ -913,7 +935,8 @@ export interface RequestInput {
   itemType: ItemType;
   title: string;
   description: string;
-  contractRef?: string;
+  /** One of the contracts of the consultant's financing agency; needed for an amendment or extension. */
+  contractId?: Uuid | null;
   tenderRef?: string;
   /** The tender committee to respond to the request; needed to submit. */
   committeeId?: Uuid;

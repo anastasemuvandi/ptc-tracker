@@ -1,25 +1,30 @@
 import { useTranslation } from 'react-i18next';
-import type { RequesterAccessInput, RequesterCategory, UserRow } from '@/api/types';
+import type { RequesterAccessInput, RequesterCategory, RequesterPosition, UserRow } from '@/api/types';
 import { Badge } from '@/components/ui/badge';
 import { Field } from '@/components/ui/field';
 import { Input } from '@/components/ui/input';
 import { SimpleSelect } from '@/components/ui/select';
 import { daysUntil, formatDate, todayKigali } from '@/lib/time';
+import { agencyName, useFinancingAgencies } from '@/pages/contracts/FinancingAgencies';
 
-/** A requester's access as edited in a form: category and period. */
-export interface AccessDraft { category: RequesterCategory | ''; accessFrom: string; accessUntil: string }
+export const POSITIONS: RequesterPosition[] = ['PROJECT_MANAGER', 'PROCUREMENT_SPECIALIST', 'PROCUREMENT_OFFICER', 'ACTING_PM'];
+
+/** A consultant's access as edited in a form: position, financing agency, category and period. */
+export interface AccessDraft { position: RequesterPosition | ''; agency: string; category: RequesterCategory | ''; accessFrom: string; accessUntil: string }
 
 export function draftOf(user?: UserRow): AccessDraft {
   return {
+    position: user?.requesterPosition ?? '',
+    agency: user?.financingAgency ?? '',
     category: user?.requesterCategory ?? '',
     accessFrom: user?.accessFrom ?? todayKigali(),
     accessUntil: user?.accessUntil ?? '',
   };
 }
 
-/** Complete: a category and a start; short term also needs an end on or after the start. */
+/** Complete: a position, an agency, a category and a start; short term also needs an end on or after the start. */
 export function draftComplete(d: AccessDraft): boolean {
-  if (!d.category || !d.accessFrom) return false;
+  if (!d.position || !d.agency || !d.category || !d.accessFrom) return false;
   if (d.category === 'LONG_TERM') return true;
   return !!d.accessUntil && d.accessUntil >= d.accessFrom;
 }
@@ -29,6 +34,8 @@ export function draftToInput(d: AccessDraft): RequesterAccessInput {
     category: d.category as RequesterCategory,
     accessFrom: d.accessFrom || undefined,
     accessUntil: d.category === 'SHORT_TERM' ? d.accessUntil : undefined,
+    position: d.position || undefined,
+    financingAgency: d.agency || undefined,
   };
 }
 
@@ -67,14 +74,26 @@ export function RequesterAccessBadge({ user }: { user: UserRow }) {
   );
 }
 
-/** Category and period of a requester's access: from a start date, and to an end date for short term. */
+/** Position, financing agency, category and period of a consultant's access: from a start date, and to an end date for short term. */
 export function RequesterAccessFields({ idPrefix, value, onChange, help = true }: {
   idPrefix: string; value: AccessDraft; onChange: (v: AccessDraft) => void; help?: boolean;
 }) {
   const { t } = useTranslation();
+  const fa = useFinancingAgencies();
   const endBeforeStart = value.category === 'SHORT_TERM' && !!value.accessUntil && !!value.accessFrom && value.accessUntil < value.accessFrom;
   return (
     <div className="grid gap-3 rounded-md border p-3 sm:grid-cols-2">
+      <Field id={`${idPrefix}-pos`} label={t('requesters.position')} required className="sm:col-span-2">
+        <SimpleSelect id={`${idPrefix}-pos`} value={value.position} placeholder={t('common.choose')}
+          onChange={(v) => onChange({ ...value, position: v as RequesterPosition })}
+          options={POSITIONS.map((p) => ({ value: p, label: t(`requesters.positions.${p}`) }))} />
+      </Field>
+      <Field id={`${idPrefix}-agency`} label={t('contracts.financingAgency')} hint={t('requesters.agencyHint')} required className="sm:col-span-2">
+        <SimpleSelect id={`${idPrefix}-agency`} value={value.agency} placeholder={t('common.choose')}
+          onChange={(v) => onChange({ ...value, agency: v })}
+          options={(fa.data ?? []).filter((a) => a.active || a.code === value.agency)
+            .map((a) => ({ value: a.code, label: agencyName(fa.data, a.code) }))} />
+      </Field>
       <Field id={`${idPrefix}-cat`} label={t('users.requesterCategory')} required className="sm:col-span-2">
         <SimpleSelect id={`${idPrefix}-cat`} value={value.category} placeholder={t('common.choose')}
           onChange={(v) => onChange({ ...value, category: v as RequesterCategory })}

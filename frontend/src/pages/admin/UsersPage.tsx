@@ -16,9 +16,10 @@ import { SimpleSelect } from '@/components/ui/select';
 import { Checkbox } from '@/components/ui/checkbox';
 import { Label } from '@/components/ui/label';
 import { Table, TableBody, TableCell, TableHead, TableHeader, TableRow } from '@/components/ui/table';
-import { RequesterAccessBadge, RequesterAccessFields, draftComplete, draftOf, draftToInput, type AccessDraft } from './requesterAccess';
+import { RequesterAccessBadge, draftToInput, type AccessDraft } from './requesterAccess';
 
-const ROLES: InstitutionRole[] = ['INSTITUTION_ADMIN', 'CBM', 'READ_ONLY', 'REQUESTER'];
+/** Request access (role REQUESTER) is the CBM's to give, under Consultants. */
+const ROLES: InstitutionRole[] = ['INSTITUTION_ADMIN', 'CBM', 'READ_ONLY'];
 export const OFFICES = ['HEAD_OF_INSTITUTION', 'CBM', 'HEAD_OF_FINANCE', 'INTERNAL_AUDITOR', 'LEGAL_ADVISOR', 'LOGISTICS_OFFICER', 'LOWEST_JOB_CATEGORY'];
 
 export function UsersPage() {
@@ -69,21 +70,17 @@ export function UsersPage() {
   );
 }
 
-/** The invitation's requester fields from an access draft. */
+/** The invitation's consultant fields from an access draft. */
 export function requesterFields(d: AccessDraft) {
-  const { category, accessFrom, accessUntil } = draftToInput(d);
-  return { requesterCategory: category, accessFrom, accessUntil };
+  const { category, accessFrom, accessUntil, position, financingAgency } = draftToInput(d);
+  return { requesterCategory: category, accessFrom, accessUntil, requesterPosition: position, requesterAgency: financingAgency };
 }
 
 function InviteDialog({ open, onClose }: { open: boolean; onClose: () => void }) {
   const { t } = useTranslation();
   const [f, setF] = React.useState({ email: '', fullName: '', jobTitle: '', officeHolderCode: '', procurementOfficer: false, locale: 'en' as Locale, roles: [] as InstitutionRole[] });
-  const [access, setAccess] = React.useState<AccessDraft>(draftOf());
-  const requester = f.roles.includes('REQUESTER');
-  const accessIncomplete = requester && !draftComplete(access);
   const invite = useMutate(() => identity.invite({
     ...f, jobTitle: f.jobTitle || undefined, officeHolderCode: f.officeHolderCode || undefined,
-    ...(requester ? requesterFields(access) : {}),
   }), {
     invalidate: [['users']], onSuccess: onClose, success: t('users.invited'),
   });
@@ -117,11 +114,10 @@ function InviteDialog({ open, onClose }: { open: boolean; onClose: () => void })
             ))}
             <p className="text-xs text-muted-foreground">{t('users.committeeRolesNote')}</p>
           </fieldset>
-          {requester && <RequesterAccessFields idPrefix="iv" value={access} onChange={setAccess} />}
         </div>
         <DialogFooter>
           <Button variant="outline" onClick={onClose}>{t('common.cancel')}</Button>
-          <Button disabled={!f.email || !f.fullName || accessIncomplete || invite.isPending} onClick={() => invite.mutate(undefined)}>{t('users.sendInvite')}</Button>
+          <Button disabled={!f.email || !f.fullName || invite.isPending} onClick={() => invite.mutate(undefined)}>{t('users.sendInvite')}</Button>
         </DialogFooter>
       </DialogContent>
     </Dialog>
@@ -134,13 +130,13 @@ function ManageDialog({ user, onClose }: { user: UserRow; onClose: () => void })
   const [office, setOffice] = React.useState(user.officeHolderCode ?? '');
   const [po, setPo] = React.useState(user.isProcurementOfficer);
   const inv = [['users']];
-  const saveRoles = useMutate(() => identity.setRoles(user.id, roles), { invalidate: inv, success: t('common.saved') });
+  // Request access stays as the CBM set it.
+  const saveRoles = useMutate(() => identity.setRoles(user.id, [...roles.filter((r) => r !== 'REQUESTER'),
+    ...(user.roles.includes('REQUESTER') ? ['REQUESTER' as const] : [])]), { invalidate: inv, success: t('common.saved') });
   const saveProfile = useMutate(() => identity.updateUser(user.id, { officeHolderCode: office, procurementOfficer: po }), { invalidate: inv, success: t('common.saved') });
   const setStatus = useMutate((s: string) => identity.setStatus(user.id, s), { invalidate: inv, onSuccess: onClose, success: t('common.saved') });
   const resend = useMutate(() => identity.resendInvitation(user.id), { success: t('users.invitationResent') });
   const resetMfa = useMutate(() => identity.resetMfa(user.id), { success: t('users.mfaReset') });
-  const [access, setAccess] = React.useState<AccessDraft>(draftOf(user));
-  const saveAccess = useMutate(() => identity.setRequesterAccess(user.id, draftToInput(access)), { invalidate: inv, success: t('common.saved') });
   return (
     <Dialog open onOpenChange={(o) => !o && onClose()}>
       <DialogContent className="max-w-xl" closeLabel={t('common.close')}>
@@ -157,15 +153,7 @@ function ManageDialog({ user, onClose }: { user: UserRow; onClose: () => void })
             <Button size="sm" variant="outline" className="justify-self-start" onClick={() => saveRoles.mutate(undefined)}>{t('users.saveRoles')}</Button>
             <p className="text-xs text-muted-foreground">{t('users.rolesRevokeNote')}</p>
           </fieldset>
-          {(roles.includes('REQUESTER') || user.requesterCategory) && (
-            <div className="grid gap-2">
-              <p className="text-sm font-medium">{t('users.requesterAccess')}</p>
-              <RequesterAccessFields idPrefix="mg" value={access} onChange={setAccess} />
-              <Button size="sm" variant="outline" className="justify-self-start"
-                disabled={!draftComplete(access) || saveAccess.isPending}
-                onClick={() => saveAccess.mutate(undefined)}>{t('users.saveAccess')}</Button>
-            </div>
-          )}
+          {user.roles.includes('REQUESTER') && <p className="text-xs text-muted-foreground">{t('users.consultantNote')}</p>}
           <div className="grid gap-2">
             <Field id="mg-office" label={t('users.office')}>
               <SimpleSelect id="mg-office" value={office} onChange={setOffice} allowEmpty emptyLabel={t('users.noOffice')} options={OFFICES.map((o) => ({ value: o, label: t(`users.offices.${o}`) }))} />

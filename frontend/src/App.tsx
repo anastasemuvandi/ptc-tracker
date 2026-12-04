@@ -40,7 +40,7 @@ const AgendaItemPage = lazy(() => import('@/pages/sessions/AgendaItemPage'), 'Ag
 const MinutesPage = lazy(() => import('@/pages/minutes/MinutesPage'), 'MinutesPage');
 const CbmPendingPage = lazy(() => import('@/pages/cbm/CbmPendingPage'), 'CbmPendingPage');
 const UsersPage = lazy(() => import('@/pages/admin/UsersPage'), 'UsersPage');
-const RequestersPage = lazy(() => import('@/pages/admin/RequestersPage'), 'RequestersPage');
+const ConsultantsPage = lazy(() => import('@/pages/admin/ConsultantsPage'), 'ConsultantsPage');
 const InstitutionPage = lazy(() => import('@/pages/admin/InstitutionPage'), 'InstitutionPage');
 const ConfigPage = lazy(() => import('@/pages/admin/ConfigPage'), 'ConfigPage');
 const HolidaysPage = lazy(() => import('@/pages/admin/HolidaysPage'), 'HolidaysPage');
@@ -119,7 +119,8 @@ function AppRoutes() {
           <Route path="sessions/:id/minutes" element={<MinutesPage />} />
           <Route path="cbm" element={<CbmPendingPage />} />
           <Route path="admin/users" element={<UsersPage />} />
-          <Route path="requesters" element={<RequestersPage />} />
+          <Route path="consultants" element={<ConsultantsPage />} />
+          <Route path="requesters" element={<Navigate to="/consultants" replace />} />
           <Route path="admin/institution" element={<InstitutionPage />} />
           <Route path="admin/config" element={<ConfigPage />} />
           <Route path="admin/holidays" element={<HolidaysPage />} />

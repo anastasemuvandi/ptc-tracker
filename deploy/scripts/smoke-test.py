@@ -157,8 +157,14 @@ members = {k: onboard(k, people[k][1]) for k in ["chair", "vice", "sec", "m1", "
 check("officers enrolled MFA, members did not", members["chair"].secret and not members["m1"].secret)
 sec, chair = members["sec"], members["chair"]
 
-contract = cbm.call("POST", "/api/contracts", {
-    "contractRef": f"CT-{RUN}", "title": "Rehabilitation works", "procurementType": "WORKS", "financingAgency": "RDAP",
+# The CBM keeps the agency register and registers the consultants; a consultant registers their agency's contracts.
+cbm.call("POST", "/api/financing-agencies", {"code": "RDAP", "name": "RDAP"})
+cbm.call("POST", "/api/users", {"email": f"req.{RUN}@example.rw", "fullName": "Project Manager", "locale": "en",
+                                "roles": ["REQUESTER"], "requesterCategory": "LONG_TERM",
+                                "requesterPosition": "PROJECT_MANAGER", "requesterAgency": "RDAP"})
+requester = onboard("requester", f"req.{RUN}@example.rw")
+contract = requester.call("POST", "/api/contracts", {
+    "contractRef": f"CT-{RUN}", "title": "Rehabilitation works", "procurementType": "WORKS",
     "currency": "RWF",
     "originalValue": "500000000.00", "originalCompletionDate": (date.today() + timedelta(days=200)).isoformat()})
 f = sec.call("POST", "/api/files", {"committeeId": cid, "itemType": "C", "contractId": contract["id"],
@@ -251,10 +257,7 @@ check(".docx downloaded and references the file number", f["fileNumber"] in plai
 check(".docx carries the dissent reason", "retendered as a separate lot" in plain)
 check(".docx contains no UUIDs", UUID_RE.search(plain) is None)
 
-# Requests from outside the committee: onboarded by the administrator, documents through nginx.
-admin.call("POST", "/api/users", {"email": f"req.{RUN}@example.rw", "fullName": "Site Engineer", "locale": "en",
-                                  "roles": ["REQUESTER"], "requesterCategory": "LONG_TERM"})
-requester = onboard("requester", f"req.{RUN}@example.rw")
+# Requests from the project consultant, documents through nginx.
 rq = requester.call("POST", "/api/requests", {"itemType": "H", "title": "Advice on site handover delay",
                                               "description": "The site was handed over six weeks late; advise on the way forward."})
 big = b"%PDF-1.4\n" + b"0" * (8 * 1024 * 1024)

@@ -8,6 +8,7 @@ import jakarta.persistence.Table;
 import jakarta.persistence.Version;
 import rw.gov.ptc.common.BaseEntity;
 import rw.gov.ptc.institution.enums.RequesterCategory;
+import rw.gov.ptc.institution.enums.RequesterPosition;
 import rw.gov.ptc.institution.enums.UserStatus;
 
 import java.time.Instant;
@@ -37,6 +38,11 @@ public class AppUser extends BaseEntity {
     public RequesterCategory requesterCategory;
     public LocalDate accessFrom;
     public LocalDate accessUntil;
+    /** For consultants and acting PMs registered by the CBM to send requests. */
+    @Enumerated(EnumType.STRING)
+    public RequesterPosition requesterPosition;
+    /** A consultant's financing agency (code in the CBM's register): the contracts they register and request on. */
+    public String financingAgency;
     @Column(updatable = false, insertable = false)
     @Enumerated(EnumType.STRING)
     public UserStatus status;

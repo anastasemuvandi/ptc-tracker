@@ -2,6 +2,9 @@ package rw.gov.ptc.institution.dto;
 
 import java.time.LocalDate;
 
-/** A requester's access: category, and the period from {@code accessFrom} to {@code accessUntil} (short term only). */
-public record RequesterAccess(String category, LocalDate accessFrom, LocalDate accessUntil) {
+/**
+ * A consultant's (requester's) access: category, the period from {@code accessFrom} to
+ * {@code accessUntil} (short term only), their position and financing agency (each kept when not given).
+ */
+public record RequesterAccess(String category, LocalDate accessFrom, LocalDate accessUntil, String position, String financingAgency) {
 }

@@ -68,7 +68,7 @@ What you see in the menu depends on your role. A person sits on one committee on
 | Secretary (procurement officer) | Registers files, schedules sessions, keeps attendance, records evaluation progress, drafts minutes; may also do everything the Chairperson does | Mandatory |
 | Member | Declares interests, votes, records dissent, acknowledges minutes, asks for files to be tabled | Set by institution |
 | Read-only (internal audit) | Reads everything in the institution, including the audit log; cannot change anything | Optional |
-| Requester | An employee outside the committee, registered by the CBM or the institution administrator for an access period, who submits requests (ToR / tender document review, contract amendment, extension, request for a recommendation), with supporting documents where needed, and follows their progress; sees nothing else | Optional |
+| Consultant (requester) | A project consultant (Project Manager, Procurement Specialist, Procurement Officer) or, where no PM consultant is available, an employee acting as PM, registered by the CBM with their financing agency and an access period, who registers that agency's contracts and submits requests (ToR / tender document review, contract amendment, extension, request for a recommendation), with supporting documents where needed, and follows their progress; sees nothing else | Optional |
 
 ## Administrators
 
@@ -81,7 +81,7 @@ If an institution administrator loses both their authenticator and their recover
 ### Institution administrator
 
 - **Users:** invite people by email, giving their name, job title and language. Tick *procurement officer* where it applies, and record any office they hold (head of institution, head of finance, internal auditor, legal advisor, logistics officer, lowest job category) so committee appointments can be checked against the exclusion rules. Assign the institution roles *CBM*, *Institution administrator* or *Read-only*. Committee roles are given by the CBM, not here. From the same list you can resend an invitation, disable an account, or **reset two-step verification** for someone who lost their phone.
-- **Requesters (onboarding and offboarding):** the CBM and the institution administrator both register requesters, under **Requesters** (see [Registering requesters](#registering-requesters)). You can also invite someone with the role *Requester* from **Users**, giving the same access period.
+- **Consultants (onboarding and offboarding):** only the CBM registers the people who send requests, under **Consultants** (see [Registering consultants](#registering-consultants)). The administrator cannot give or remove this access from **Users**.
 - **Institution:** name, letterhead text and the font family and size used in minutes. Upload your own **minutes template** (.docx, under 5 MB): its headers, footers and styles are kept and the minutes are written into its body.
 - **Rules & thresholds:** every legal threshold, period and rule is a setting, not fixed in the software: committee sizes, quorum and voting fractions, notice periods, cure period, amendment ceilings, term length and so on. Each change needs an **effective date**, a reason and, ideally, the legal reference (for example the Ministerial Order article). Changes cannot be backdated, and the full history is kept. Past decisions are always shown with the rules that applied when they were taken.
 - **Holidays:** the national public holiday calendar is shared by all institutions. Islamic holidays are entered as provisional and should be confirmed when government announces them. If your institution observes a different calendar, switch on *holiday override* under **Institution**, save, and choose **Manage holidays** there to add or remove days. Working-day deadlines (cure period, notice period, target dates) use this calendar.
@@ -125,18 +125,18 @@ It **warns** without blocking when the committee is below its size, has no procu
 
 Use *Replace members* to replace one member or the whole committee (all members except the Secretary). A written reason is mandatory, because replacement requires sound reasons. When **all** members are replaced, remember to notify the regulator within the required period (7 days by default); the system does not track this letter.
 
-### Registering requesters
+### Registering consultants
 
-Anyone who will submit a request to the committee (a contract manager, an engineer, a user department) needs request access. Open **Requesters** and choose *Register requester*. Give their email. For someone new, also give their name, job title and language: they receive an invitation email to set a password, and their username is their email. If the email belongs to someone who already has an account, they simply get request access.
+Requests reach the committee from the project's consultants: the **Project Manager**, the **Procurement Specialist** and the **Procurement Officer**, or, where no PM consultant is available, an **employee acting as PM** (Ag. PM). Open **Consultants** and choose *Register consultant*. Give their email, **position** and **financing agency** (from the CBM's register): the consultant registers the contracts that agency finances, and sees only those. For someone new, also give their name, job title and language: they receive an invitation email to set a password, and their username is their email. If the email belongs to someone who already has an account, they simply get request access.
 
 Set the **access period**:
 
 - **Short term**: from a start date to an end date. Access ends automatically after the last day.
 - **Long term**: from a start date, with no end date. Access lasts until you end it.
 
-Before the start date the person can sign in but cannot submit anything. The list shows each requester's period and whether access has not started, is active or has ended. Use *Manage* to change the period, resend an invitation that has not been accepted, or *End access now*. Requests already submitted continue. Ending access also disables the account when the person had no other role and no committee seat. To give access again, open *Manage* on an ended requester and set a new period.
+Before the start date the person can sign in but cannot submit anything. The list shows each consultant's position, period and whether access has not started, is active or has ended. Use *Manage* to change the period, resend an invitation that has not been accepted, or *End access now*. Requests already submitted continue. Ending access also disables the account when the person had no other role and no committee seat. To give access again, open *Manage* on an ended consultant and set a new period. *Manage* also changes the position or the financing agency.
 
-As CBM you register requesters only. Other roles are given by the institution administrator.
+As CBM you register consultants only. Other roles are given by the institution administrator.
 
 ### Assigning files
 
@@ -152,9 +152,11 @@ You can register files for a committee, move a file to another committee (with a
 
 Your response is a separate, logged act. It never changes the committee's own decision record.
 
-## Requesters
+## Consultants (requesters)
 
-Under **My requests**, choose *New request*: the **tender committee** that will examine and respond to it (chosen for you when the institution has only one), the type (ToR / tender document review, contract amendment, contract extension, or request for a recommendation), a title, a description of what is requested and why, and, only if the request concerns a signed contract, its reference as in Umucyo. *Save draft*, then attach the **supporting documents** (PDF, Word, Excel or images, up to 10 MB each). Attach internal documents only, such as memos, justifications and site reports: never bid documents, bidders' submissions or prices, which stay in Umucyo. Tick the declaration and *Submit to the committee*. A ToR / tender document review needs no supporting document; without attachments there is nothing to declare.
+Before an amendment or extension request, the contract must be registered: under **Contracts**, choose *New contract* and give its Umucyo reference, title, procurement type, value and currency, completion date and, if any, the performance security. It is recorded under your financing agency, set by the CBM; until the CBM sets it you cannot register contracts.
+
+Under **My requests**, choose *New request*: the **tender committee** that will examine and respond to it (chosen for you when the institution has only one), the type (ToR / tender document review, contract amendment, contract extension, or request for a recommendation), a title, a description of what is requested and why, and the **contract** it concerns, chosen from your financing agency's contracts (required for an amendment or extension, optional otherwise). *Save draft*, then attach the **supporting documents** (PDF, Word, Excel or images, up to 10 MB each). Attach internal documents only, such as memos, justifications and site reports: never bid documents, bidders' submissions or prices, which stay in Umucyo. Tick the declaration and *Submit to the committee*. A ToR / tender document review needs no supporting document; without attachments there is nothing to declare.
 
 The Chairperson, Vice-Chairperson or Secretary either accepts the request, which registers it as a file, or returns it with a reason. If it is returned, correct it and submit it again. Once accepted, the request shows the file number, its progress (received, scheduled, under review, recommendation issued, outcome sent to you, closed) and the session it is on. You receive a notification at each decision. You can withdraw a request until it is accepted.
 
@@ -170,7 +172,7 @@ When you sign in, your home page shows your requests: how many need your action 
 
 ### Requests from outside the committee
 
-**Requests** lists what requesters have addressed to your committee, newest first; requests addressed to another committee go to its officers only. Open one to read it and download its documents. *Accept as a file* registers it in the committee the requester chose. You don't choose a contract: for an amendment or extension, the file is linked to the registered contract matching the reference the requester gave, and has none if the requester gave none or the contract isn't registered. The file can then go on a session agenda like any other. *Return to the requester* sends it back with your reason. A file that came from a request shows the request and its documents on the file page.
+**Requests** lists what requesters have addressed to your committee, newest first; requests addressed to another committee go to its officers only. Open one to read it and download its documents. *Accept as a file* registers it in the committee the requester chose. You don't choose a contract: for an amendment or extension, the file is linked to the contract the requester chose. The file can then go on a session agenda like any other. *Return to the requester* sends it back with your reason. A file that came from a request shows the request and its documents on the file page.
 
 A file from a request is answered to the requester, not to the CBM. Under **Committee and requester** on the request page, any of the three officers can:
 
@@ -186,7 +188,7 @@ Only the three officers can create or change sessions. Ordinary members can read
 
 ![The files register with its filters; overdue files are flagged in red](/guide/04-files.png)
 
-To register a file choose *New file*. The file goes to your own committee (a person sits on one committee only), so you give the item type (A–H), title, tender reference, procurement type and method, procurement officer and date received. Contract amendments (C), extensions (D) and framework evaluations (G) must point to a contract, so the CBM must first register it under **Contracts** with its Umucyo reference, financing agency (RDAP, AFD, KfW, EU…), value and currency, completion date and performance security. Referred matters (H) need the referral reference and reason. The target date is filled in from the configured working days for the type; you can change it.
+To register a file choose *New file*. The file goes to your own committee (a person sits on one committee only), so you give the item type (A–H), title, tender reference, procurement type and method, procurement officer and date received. Contract amendments (C), extensions (D) and framework evaluations (G) must point to a contract, so the consultant of its financing agency must first register it under **Contracts** with its Umucyo reference, value and currency, completion date and performance security. Referred matters (H) need the referral reference and reason. The target date is filled in from the configured working days for the type; you can change it.
 
 On the file's page, **Review documents** holds the documents the committee examines, such as terms of reference, specifications or a draft tender document before publication. Officers attach them (PDF, Word, Excel or images, up to 10 MB each) after ticking that they hold no bid documents, bidder submissions or prices; members can download them, and they are listed under the item on every session agenda where the file appears.
 
@@ -321,7 +323,7 @@ Record the requested completion date, the ground (force majeure, act of governme
 
 ### Contract timeline
 
-Under **Contracts**, contracts are grouped by financing agency, with those whose agency is not yet recorded last; the CBM sets or changes a contract's agency from its summary (*Change*). Open a contract to see every amendment and extension filed against it, with the running cumulative value and percentage, the current completion date and the performance security status (valid, expiring or expired).
+**Contracts** first shows the financing agencies, each with its number of contracts (and, last, those whose agency is not yet recorded); choose one to list its contracts, and *All financing agencies* to go back. The CBM keeps the register under **Contracts → Financing agencies**: *Register* an agency with a short code (e.g. AFD) and its name, *Rename* it, or *Deactivate* one that no longer finances new contracts (its contracts keep it; *Reactivate* to offer it again). Codes never change and agencies are never deleted. Contracts are registered by the **consultants**, each under their own financing agency: a consultant's **Contracts** menu goes straight to their agency's contracts, with *New contract*. The CBM no longer registers contracts. Open a contract to see every amendment and extension filed against it, with the running cumulative value and percentage, the current completion date and the performance security status (valid, expiring or expired).
 
 ### Types B, E, F and G
 

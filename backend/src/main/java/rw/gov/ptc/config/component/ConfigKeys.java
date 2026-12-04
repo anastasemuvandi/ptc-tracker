@@ -41,8 +41,6 @@ public final class ConfigKeys {
 
     // Requests from outside the committee
     public static final String REQUEST_TYPES = "request.types";
-    /** Agencies a contract may be financed by (codes, e.g. RDAP, AFD, KFW, EU). */
-    public static final String CONTRACT_FINANCING_AGENCIES = "contract.financingAgencies";
     public static final String REQUEST_MIN_DOCUMENTS = "request.minDocuments";
     public static final String REQUEST_DOCUMENTS_OPTIONAL_TYPES = "request.documentsOptionalTypes";
     public static final String REQUEST_MAX_DOCUMENTS = "request.maxDocuments";

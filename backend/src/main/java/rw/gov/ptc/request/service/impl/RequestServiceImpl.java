@@ -4,7 +4,6 @@ import org.springframework.jdbc.core.JdbcTemplate;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
 import rw.gov.ptc.audit.service.AuditService;
-import rw.gov.ptc.auth.api.InstitutionRole;
 import rw.gov.ptc.common.ApiException;
 import rw.gov.ptc.common.Enums;
 import rw.gov.ptc.common.Rows;
@@ -22,6 +21,7 @@ import rw.gov.ptc.file.repository.ProcFileRepository;
 import rw.gov.ptc.file.service.FileService;
 import rw.gov.ptc.institution.entity.AppUser;
 import rw.gov.ptc.institution.repository.AppUserRepository;
+import rw.gov.ptc.institution.service.RequesterAccessService;
 import rw.gov.ptc.notification.service.NotificationService;
 import rw.gov.ptc.request.component.DocumentSignatures;
 import rw.gov.ptc.request.dto.AcceptRequest;
@@ -72,12 +72,14 @@ public class RequestServiceImpl implements RequestService {
     private final RequestMessageRepository messages;
     private final ProcFileRepository procFiles;
     private final FileStages stages;
+    private final RequesterAccessService consultants;
 
     public RequestServiceImpl(PtcRequestRepository requests, RequestDocumentRepository documents, AppUserRepository users,
                               FileService files, FileAccess fileAccess, Numbering numbering, ConfigService config,
                               NotificationService notifications, AuditService audit, Access access, JdbcTemplate jdbc,
                               AgendaService agenda, RequestMessageRepository messages, ProcFileRepository procFiles,
-                              FileStages stages) {
+                              FileStages stages, RequesterAccessService consultants) {
+        this.consultants = consultants;
         this.agenda = agenda;
         this.messages = messages;
         this.procFiles = procFiles;
@@ -98,15 +100,8 @@ public class RequestServiceImpl implements RequestService {
     // ---------------------------------------------------------------- access
 
     /** A requester within their access period: started, and not ended. */
-    private void requireRequester() {
-        access.requireAny(InstitutionRole.REQUESTER);
-        AppUser me = users.findById(access.userId()).orElseThrow(() -> ApiException.notFound("User"));
-        if (me.accessFrom != null && me.accessFrom.isAfter(Time.today())) {
-            throw ApiException.forbidden("request.access_not_started", "Your access as a requester has not started yet");
-        }
-        if (me.accessUntil != null && me.accessUntil.isBefore(Time.today())) {
-            throw ApiException.forbidden("request.access_ended", "Your access as a requester has ended");
-        }
+    private AppUser requireRequester() {
+        return consultants.requireActiveConsultant();
     }
 
     private boolean canReview() {
@@ -166,7 +161,7 @@ public class RequestServiceImpl implements RequestService {
     // ----------------------------------------------------------------- views
 
     private static final String LIST_SQL = """
-            SELECT r.id, r.request_number, r.item_type, r.title, r.status, r.contract_ref, r.tender_ref,
+            SELECT r.id, r.request_number, r.item_type, r.title, r.status, r.contract_ref, r.contract_id, r.tender_ref,
                    r.submitted_at, r.decided_at, r.created_at, u.full_name AS requester_name,
                    r.committee_id, c.code AS committee_code, c.name AS committee_name,
                    (SELECT count(*) FROM request_document d WHERE d.request_id = r.id) AS document_count,
@@ -212,7 +207,7 @@ public class RequestServiceImpl implements RequestService {
     public Map<String, Object> detail(UUID id) {
         PtcRequest r = readable(id);
         Map<String, Object> out = new LinkedHashMap<>(Rows.camel(jdbc.queryForMap("""
-                SELECT r.id, r.request_number, r.item_type, r.title, r.description, r.contract_ref, r.tender_ref,
+                SELECT r.id, r.request_number, r.item_type, r.title, r.description, r.contract_ref, r.contract_id, r.tender_ref,
                        r.status, r.declared_at, r.submitted_at, r.decided_at, r.decision_note, r.created_at, r.version,
                        u.full_name AS requester_name, u.email AS requester_email, u.job_title AS requester_job_title,
                        d.full_name AS decided_by_name,
@@ -334,7 +329,18 @@ public class RequestServiceImpl implements RequestService {
         r.itemType = in.itemType();
         r.title = in.title().trim();
         r.description = in.description().trim();
-        r.contractRef = blank(in.contractRef()) ? null : in.contractRef().trim();
+        if (in.contractId() == null) {
+            r.contractId = null;
+            r.contractRef = null;
+        } else if (!in.contractId().equals(r.contractId)) {
+            // Only a contract of the consultant's own financing agency.
+            String agency = users.findById(access.userId()).map(u -> u.financingAgency).orElse(null);
+            r.contractRef = jdbc.queryForList("SELECT contract_ref FROM contract WHERE id = ? AND financing_agency = ?",
+                    String.class, in.contractId(), agency).stream().findFirst()
+                    .orElseThrow(() -> ApiException.badRequest("request.invalid_contract",
+                            "Choose one of the contracts of your financing agency"));
+            r.contractId = in.contractId();
+        }
         r.tenderRef = blank(in.tenderRef()) ? null : in.tenderRef().trim();
         if (in.committeeId() != null && !in.committeeId().equals(r.committeeId) && !activeCommittee(in.committeeId())) {
             throw ApiException.badRequest("request.invalid_committee", "Choose one of the institution's active tender committees");
@@ -400,6 +406,10 @@ public class RequestServiceImpl implements RequestService {
         if (attached < min) {
             throw ApiException.rule("request.documents_required", "Attach the supporting documents before submitting",
                     Map.of("min", min));
+        }
+        if (NEEDS_CONTRACT.contains(r.itemType) && r.contractId == null) {
+            throw ApiException.badRequest("request.contract_required",
+                    "Choose the contract the amendment or extension is about");
         }
         if (r.committeeId == null) {
             throw ApiException.badRequest("request.committee_required", "Choose the tender committee to address the request to");
@@ -539,12 +549,18 @@ public class RequestServiceImpl implements RequestService {
     }
 
     /**
-     * The registered contract the requester referred to: only amendments and extensions
-     * concern a contract, and only when the requester gave a reference that is in the
-     * contract register. Otherwise the file has none (it can be linked later).
+     * The contract the requester chose: only amendments and extensions concern a contract.
+     * Older requests typed a reference, matched against the register; without a match
+     * the file has none (it can be linked later).
      */
     private UUID contractOf(PtcRequest r) {
-        if (!NEEDS_CONTRACT.contains(r.itemType) || blank(r.contractRef)) {
+        if (!NEEDS_CONTRACT.contains(r.itemType)) {
+            return null;
+        }
+        if (r.contractId != null) {
+            return r.contractId;
+        }
+        if (blank(r.contractRef)) {
             return null;
         }
         return jdbc.queryForList("""

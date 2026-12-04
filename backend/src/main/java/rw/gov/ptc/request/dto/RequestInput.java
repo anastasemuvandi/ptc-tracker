@@ -2,7 +2,10 @@ package rw.gov.ptc.request.dto;
 
 import java.util.UUID;
 
-/** A requester's request; {@code committeeId} is the tender committee they address it to (needed to submit). */
-public record RequestInput(String itemType, String title, String description, String contractRef, String tenderRef,
+/**
+ * A consultant's request; {@code committeeId} is the tender committee they address it to (needed to submit),
+ * {@code contractId} one of the contracts of their financing agency (needed for an amendment or extension).
+ */
+public record RequestInput(String itemType, String title, String description, UUID contractId, String tenderRef,
                            UUID committeeId, Long version) {
 }

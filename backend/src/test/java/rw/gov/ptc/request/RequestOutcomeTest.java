@@ -101,12 +101,17 @@ class RequestOutcomeTest extends IntegrationTest {
         actors.login(sec);
         actors.login(member);
         Actor requester = actors.user(inst, Set.of(InstitutionRole.REQUESTER), false, null);
-        call(actors.put_(admin, Map.of("category", "LONG_TERM"), "/api/users/{id}/requester-access", requester.userId));
+        call(actors.post_(cbm, Map.of("code", "AFD", "name", "Agence Française de Développement"), "/api/financing-agencies"));
+        call(actors.put_(cbm, Map.of("category", "LONG_TERM", "position", "PROJECT_MANAGER", "financingAgency", "AFD"),
+                "/api/users/{id}/requester-access", requester.userId));
         actors.login(requester);
+        String contract = call(actors.post_(requester, Map.of("contractRef", "CT-2026-045", "title", "Earthworks",
+                "procurementType", "WORKS", "currency", "RWF", "originalValue", "250000000.00",
+                "originalCompletionDate", "2027-03-31"), "/api/contracts")).get("id").asText();
 
         // An extension request, accepted onto a session's agenda.
         String id = call(actors.post_(requester, Map.of("itemType", "D", "title", "Extension of 45 days",
-                "description", "Rains delayed the earthworks", "committeeId", committee), "/api/requests")).get("id").asText();
+                "description", "Rains delayed the earthworks", "contractId", contract, "committeeId", committee), "/api/requests")).get("id").asText();
         mvc.perform(upload(requester, id)).andExpect(status().isOk());
         call(actors.post_(requester, Map.of("declarationConfirmed", true), "/api/requests/{id}/submit", id));
         // Before acceptance there is nothing to exchange.

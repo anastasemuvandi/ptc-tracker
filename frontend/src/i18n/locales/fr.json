@@ -73,7 +73,7 @@
     "guide": "Guide de l'utilisateur",
     "requestInbox": "Demandes",
     "myRequests": "Mes demandes",
-    "requesters": "Demandeurs"
+    "consultants": "Consultants"
   },
   "auth": {
     "acceptInviteHelp": "Choisissez un mot de passe pour activer votre compte.",
@@ -214,7 +214,7 @@
     "INSTITUTION_ADMIN": "Administrateur de l'institution",
     "CBM": "Chief Budget Manager",
     "READ_ONLY": "Lecture seule (audit interne)",
-    "REQUESTER": "Demandeur"
+    "REQUESTER": "Consultant (envoie des demandes)"
   },
   "recommendation": {
     "AWARD": "Attribuer au soumissionnaire recommandé",
@@ -1054,12 +1054,28 @@
     "backToList": "Retour à la liste",
     "financingAgency": "Bailleur de fonds",
     "noFinancingAgency": "Bailleur non précisé",
-    "agency": {
-      "RDAP": "RDAP",
-      "AFD": "AFD",
-      "KFW": "KfW",
-      "EU": "UE"
-    }
+    "chooseAgency": "Choisissez un bailleur de fonds pour voir ses contrats.",
+    "allAgencies": "Tous les bailleurs de fonds",
+    "contractCount_one": "{{count}} contrat",
+    "contractCount_other": "{{count}} contrats",
+    "agencies": {
+      "title": "Bailleurs de fonds",
+      "help": "Enregistrez les bailleurs qui financent les contrats. Le code (p. ex. AFD) ne change plus une fois enregistré ; désactivez un bailleur qui ne finance plus de nouveaux contrats — ses contrats le conservent.",
+      "code": "Code",
+      "codeHint": "Lettres et chiffres, p. ex. AFD",
+      "name": "Nom",
+      "register": "Enregistrer",
+      "contracts": "Contrats",
+      "inactive": "Inactif",
+      "rename": "Renommer",
+      "deactivate": "Désactiver",
+      "reactivate": "Réactiver",
+      "none": "Aucun bailleur de fonds n'est encore enregistré. Le CBM les enregistre.",
+      "noneCbm": "Aucun bailleur de fonds n'est encore enregistré : enregistrez-les sous Bailleurs de fonds avant de saisir des contrats.",
+      "registerFirst": "Enregistrez d'abord un bailleur de fonds (Bailleurs de fonds)."
+    },
+    "noAgencyYet": "Le CBM n'a pas encore défini votre bailleur de fonds. Demandez-lui de le faire sous Consultants ; vous pourrez alors enregistrer les contrats qu'il finance.",
+    "yourAgency": "Votre bailleur de fonds, défini par le CBM."
   },
   "minutes": {
     "ackExplain": "Confirmez avoir lu ce procès-verbal et qu'il reflète la séance.",
@@ -1257,16 +1273,15 @@
       "SHORT_TERM": "Court terme",
       "LONG_TERM": "Long terme"
     },
-    "requesterCategory": "Accès du demandeur",
+    "requesterCategory": "Accès",
     "accessUntil": "Fin de l'accès",
     "accessUntilHint": "Le compte est désactivé automatiquement après ce jour.",
-    "requesterHelp": "Un demandeur soumet des demandes au comité (revue de TdR, avenants, prorogations, demandes de recommandation) et en suit l'avancement, uniquement pendant sa période d'accès. Il ne voit rien d'autre des travaux du comité.",
-    "requesterAccess": "Accès du demandeur",
-    "saveAccess": "Enregistrer l'accès",
+    "requesterHelp": "Un consultant envoie des demandes au comité (revue de TDR, avenants, prolongations, demandes de recommandation) et en suit l'avancement, uniquement pendant sa période d'accès. Il ne voit rien d'autre des travaux du comité.",
     "accessFrom": "L'accès commence le",
     "accessFromHint": "Les demandes peuvent être soumises à partir de ce jour.",
     "period": "{{from}} – {{until}}",
-    "longTermFrom": "Long terme, à partir du {{date}}"
+    "longTermFrom": "Long terme, à partir du {{date}}",
+    "consultantNote": "Cette personne envoie des demandes au comité. Son poste et sa période d'accès sont gérés par le CBM sous Consultants."
   },
   "institution": {
     "calendar": "Calendrier des jours fériés",
@@ -1387,8 +1402,7 @@
       "request.documentTypes": "Formats de documents acceptés",
       "term.consecutiveShareBlocks": "Bloquer la reconduction au-delà de cette part",
       "request.documentsOptionalTypes": "Types sans document justificatif requis",
-      "file.maxDocuments": "Documents examinés autorisés par dossier",
-      "contract.financingAgencies": "Bailleurs de fonds des contrats"
+      "file.maxDocuments": "Documents examinés autorisés par dossier"
     }
   },
   "audit": {
@@ -1551,7 +1565,10 @@
       "access_until_before_from": "L'accès ne peut pas se terminer avant de commencer.",
       "cbm_requesters_only": "Le Chief Budget Manager ne peut enregistrer que des demandeurs.",
       "not_requester": "Cette personne n'a pas d'accès demandeur.",
-      "disabled": "Ce compte est désactivé ; l'administrateur de l'institution doit le réactiver."
+      "disabled": "Ce compte est désactivé ; l'administrateur de l'institution doit le réactiver.",
+      "requester_position_required": "Choisissez le poste : chef de projet, spécialiste ou chargé de passation des marchés, ou employé faisant fonction de chef de projet.",
+      "requesters_cbm_only": "Seul le Chief Budget Manager enregistre les consultants qui envoient des demandes au comité.",
+      "requester_agency_required": "Choisissez le bailleur de fonds du consultant."
     },
     "institution": {
       "font_size": "La taille de police doit être comprise entre 8 et 16.",
@@ -1717,7 +1734,8 @@
       "invalid_value": "Saisissez un montant positif.",
       "required": "Ce dossier n'est lié à aucun marché enregistré : les contrôles du marché ne peuvent pas être faits.",
       "financing_agency_required": "Choisissez le bailleur de fonds.",
-      "invalid_financing_agency": "Choisissez l'un des bailleurs de fonds."
+      "invalid_financing_agency": "Choisissez un des bailleurs de fonds enregistrés par le CBM.",
+      "no_financing_agency": "Le CBM n'a pas encore défini votre bailleur de fonds ; demandez-lui de le faire sous Consultants."
     },
     "checklist": {
       "invalid_answer": "Réponse inconnue.",
@@ -1913,7 +1931,9 @@
       "recommendation_not_issued": "Le comité doit voter et émettre sa recommandation avant que la décision soit transmise.",
       "message_required": "Rédigez le message.",
       "message_kind": "Choisissez quoi transmettre.",
-      "not_your_turn": "Cet envoi n’est pas possible maintenant. Rechargez la page."
+      "not_your_turn": "Cet envoi n’est pas possible maintenant. Rechargez la page.",
+      "invalid_contract": "Choisissez l'un des contrats de votre bailleur de fonds.",
+      "contract_required": "Choisissez le contrat concerné par l'avenant ou la prolongation."
     },
     "platform": {
       "not_institution_admin": "Seule la vérification en deux étapes d'un administrateur d'institution peut être réinitialisée ici."
@@ -1929,6 +1949,12 @@
     "file_document": {
       "declaration_required": "Confirmez que le document ne contient ni offres, ni soumissions, ni prix.",
       "too_many": "Un dossier compte au plus {{max}} documents."
+    },
+    "financing_agency": {
+      "invalid_code": "Donnez un code court : lettres, chiffres, - ou _, 20 caractères au plus.",
+      "duplicate": "Ce bailleur de fonds est déjà enregistré.",
+      "name_required": "Donnez le nom du bailleur.",
+      "code_fixed": "Le code d'un bailleur enregistré ne peut pas changer."
     }
   },
   "guide": {
@@ -2006,7 +2032,7 @@
     "description": "Description",
     "descriptionHint": "Ce qui est demandé et pourquoi. Ne collez pas de prix ni de contenu d'offres.",
     "contractRef": "Référence du marché",
-    "contractRefHint": "Seulement si la demande concerne un marché signé : sa référence comme dans Umucyo, p. ex. CT-2026-009.",
+    "contractRefHint": "Seulement si la demande concerne un contrat : l'un des contrats de votre bailleur de fonds.",
     "draftSaved": "Brouillon enregistré : joignez maintenant les pièces justificatives",
     "newHelp": "Enregistrez la demande comme brouillon, joignez les pièces justificatives, puis soumettez-la.",
     "scopeNotice": "Umucyo reste le système de référence : ne joignez jamais d'offres, de soumissions ni de prix.",
@@ -2039,7 +2065,7 @@
     "attachFirst": "Joignez d'abord au moins une pièce justificative.",
     "acceptHelp": "La demande devient un dossier du comité choisi. Vous pourrez ensuite l'inscrire à l'ordre du jour d'une séance.",
     "contractMatchHint": "Le demandeur a indiqué {{ref}}.",
-    "registerContract": "Marché absent de la liste ? Le CBM enregistre les marchés sous Marchés.",
+    "registerContract": "Enregistrer un contrat",
     "noOfficer": "Non attribué",
     "targetHint": "Laissez vide pour appliquer les jours ouvrables configurés.",
     "acceptedToast": "Demande acceptée et enregistrée comme dossier",
@@ -2112,7 +2138,10 @@
       "sendToRequester": "Transmettre au demandeur",
       "answer": "Réponse",
       "sendAnswer": "Envoyer la réponse"
-    }
+    },
+    "contractRequiredHint": "Un avenant ou une prolongation concerne l'un des contrats de votre bailleur de fonds : choisissez-le.",
+    "noContractsYet": "Votre bailleur de fonds n'a encore aucun contrat enregistré.",
+    "noContractChosen": "Aucun contrat"
   },
   "fileDocuments": {
     "title": "Documents examinés",
@@ -2123,14 +2152,14 @@
     "declaration": "Je confirme que ce document ne contient ni offres, ni soumissions, ni prix, qui restent dans Umucyo."
   },
   "requesters": {
-    "title": "Demandeurs",
-    "subtitle": "Les personnes qui soumettent des demandes au comité, et la période pendant laquelle elles peuvent le faire.",
-    "register": "Enregistrer un demandeur",
-    "registerHelp": "Toute personne qui soumettra une demande au comité. Une nouvelle personne reçoit une invitation par e-mail pour définir son mot de passe.",
-    "existingAccount": "{{name}} a déjà un compte. Il recevra l'accès demandeur pour la période ci-dessous.",
-    "alreadyRequester": "{{name}} a déjà un accès demandeur. Utilisez Gérer dans la liste pour changer la période.",
-    "giveAccess": "Donner l'accès demandeur",
-    "granted": "Accès demandeur accordé.",
+    "title": "Consultants",
+    "subtitle": "Les personnes qui envoient des demandes au comité : les consultants du projet (chef de projet, spécialiste en passation des marchés, chargé de passation des marchés) ou, à défaut de chef de projet consultant, un employé faisant fonction de chef de projet. Chacune a une période d'accès.",
+    "register": "Enregistrer un consultant",
+    "registerHelp": "Un consultant, ou un employé faisant fonction de chef de projet lorsqu'aucun chef de projet consultant n'est disponible. Une nouvelle personne reçoit une invitation par e-mail pour définir son mot de passe.",
+    "existingAccount": "{{name}} a déjà un compte. Cette personne pourra envoyer des demandes pendant la période ci-dessous.",
+    "alreadyRequester": "{{name}} peut déjà envoyer des demandes. Utilisez Gérer dans la liste pour changer le poste ou la période.",
+    "giveAccess": "Donner l'accès",
+    "granted": "Accès donné.",
     "period": "Période d'accès",
     "access": "Accès",
     "state": {
@@ -2138,10 +2167,20 @@
       "ACTIVE": "Actif",
       "ENDED": "Terminé"
     },
-    "savePeriod": "Enregistrer la période",
+    "savePeriod": "Enregistrer",
     "end": "Mettre fin à l'accès",
-    "endConfirm": "Mettre fin maintenant à l'accès demandeur de {{name}} ? Les demandes déjà soumises se poursuivent.",
-    "ended": "Accès demandeur terminé.",
-    "endedNote": "L'accès demandeur de cette personne a pris fin. Fixez une nouvelle période pour le redonner."
+    "endConfirm": "Mettre fin à l'accès de {{name}} maintenant ? Les demandes déjà soumises continuent.",
+    "ended": "Accès terminé.",
+    "endedNote": "L'accès de cette personne a pris fin. Définissez une nouvelle période pour le rétablir.",
+    "position": "Poste",
+    "noPosition": "Poste non précisé",
+    "positions": {
+      "PROJECT_MANAGER": "Chef de projet",
+      "PROCUREMENT_SPECIALIST": "Spécialiste en passation des marchés",
+      "PROCUREMENT_OFFICER": "Chargé de passation des marchés",
+      "ACTING_PM": "Employé faisant fonction de chef de projet (a.i.)"
+    },
+    "agencyHint": "Le consultant enregistre les contrats financés par ce bailleur et demande les avenants ou prolongations les concernant.",
+    "noAgency": "Bailleur non précisé"
   }
 }

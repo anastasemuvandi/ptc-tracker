@@ -77,6 +77,8 @@ export const identity = {
     email: string; fullName: string; jobTitle?: string; officeHolderCode?: string;
     procurementOfficer: boolean; locale: T.Locale; roles: T.InstitutionRole[];
     requesterCategory?: T.RequesterCategory; accessFrom?: string; accessUntil?: string;
+    requesterPosition?: T.RequesterPosition;
+    requesterAgency?: string;
   }) => api.post<{ id: T.Uuid }>('/api/users', body),
   setRequesterAccess: (id: T.Uuid, body: T.RequesterAccessInput) =>
     api.put<unknown>(`/api/users/${id}/requester-access`, body),
@@ -224,6 +226,14 @@ export const contracts = {
   get: (id: T.Uuid) => api.get<T.Contract>(`/api/contracts/${id}`),
   update: (id: T.Uuid, body: Partial<T.Contract>) => api.put<T.Contract>(`/api/contracts/${id}`, body),
   timeline: (id: T.Uuid) => api.get<T.ContractTimeline>(`/api/contracts/${id}/timeline`),
+};
+
+/** The CBM's register of agencies financing contracts. */
+export const financingAgencies = {
+  list: () => api.get<T.FinancingAgency[]>('/api/financing-agencies'),
+  create: (body: { code: string; name: string }) => api.post<T.FinancingAgency>('/api/financing-agencies', body),
+  update: (id: T.Uuid, body: { name?: string; active?: boolean; version?: number }) =>
+    api.put<T.FinancingAgency>(`/api/financing-agencies/${id}`, body),
 };
 
 // -------------------------------------------------------------- sessions

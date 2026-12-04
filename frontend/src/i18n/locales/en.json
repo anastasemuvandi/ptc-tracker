@@ -73,7 +73,7 @@
     "guide": "User guide",
     "requestInbox": "Requests",
     "myRequests": "My requests",
-    "requesters": "Requesters"
+    "consultants": "Consultants"
   },
   "auth": {
     "acceptInviteHelp": "Choose a password to activate your account.",
@@ -214,7 +214,7 @@
     "INSTITUTION_ADMIN": "Institution administrator",
     "CBM": "Chief Budget Manager",
     "READ_ONLY": "Read-only (internal audit)",
-    "REQUESTER": "Requester"
+    "REQUESTER": "Consultant (sends requests)"
   },
   "recommendation": {
     "AWARD": "Award to the recommended bidder",
@@ -1054,12 +1054,28 @@
     "backToList": "Back to the list",
     "financingAgency": "Financing agency",
     "noFinancingAgency": "Financing agency not specified",
-    "agency": {
-      "RDAP": "RDAP",
-      "AFD": "AFD",
-      "KFW": "KfW",
-      "EU": "EU"
-    }
+    "chooseAgency": "Choose a financing agency to see its contracts.",
+    "allAgencies": "All financing agencies",
+    "contractCount_one": "{{count}} contract",
+    "contractCount_other": "{{count}} contracts",
+    "agencies": {
+      "title": "Financing agencies",
+      "help": "Register the agencies that finance contracts. A code (e.g. AFD) cannot change once registered; deactivate an agency that no longer finances new contracts — its contracts keep it.",
+      "code": "Code",
+      "codeHint": "Letters and digits, e.g. AFD",
+      "name": "Name",
+      "register": "Register",
+      "contracts": "Contracts",
+      "inactive": "Inactive",
+      "rename": "Rename",
+      "deactivate": "Deactivate",
+      "reactivate": "Reactivate",
+      "none": "No financing agency is registered yet. The CBM registers them.",
+      "noneCbm": "No financing agency is registered yet: register them under Financing agencies before recording contracts.",
+      "registerFirst": "Register a financing agency first (Financing agencies)."
+    },
+    "noAgencyYet": "The CBM has not set your financing agency yet. Ask them to set it under Consultants; you can then register the contracts it finances.",
+    "yourAgency": "Your financing agency, set by the CBM."
   },
   "minutes": {
     "ackExplain": "Confirm that you have read these minutes and that they reflect the session.",
@@ -1257,16 +1273,15 @@
       "SHORT_TERM": "Short term",
       "LONG_TERM": "Long term"
     },
-    "requesterCategory": "Requester access",
+    "requesterCategory": "Access",
     "accessUntil": "Access ends on",
     "accessUntilHint": "The account is disabled automatically after this day.",
-    "requesterHelp": "A requester submits requests to the committee (ToR reviews, amendments, extensions, requests for a recommendation) and follows their progress, only within the access period. They see nothing else of the committee's work.",
-    "requesterAccess": "Requester access",
-    "saveAccess": "Save access",
+    "requesterHelp": "A consultant sends requests to the PTC (ToR reviews, amendments, extensions, requests for a recommendation) and follows their progress, only within the access period. They see nothing else of the committee's work.",
     "accessFrom": "Access starts on",
     "accessFromHint": "Requests can be submitted from this day.",
     "period": "{{from}} – {{until}}",
-    "longTermFrom": "Long term, from {{date}}"
+    "longTermFrom": "Long term, from {{date}}",
+    "consultantNote": "This person sends requests to the PTC. Their position and access period are managed by the CBM under Consultants."
   },
   "institution": {
     "calendar": "Holiday calendar",
@@ -1387,8 +1402,7 @@
       "request.documentTypes": "Accepted document formats",
       "term.consecutiveShareBlocks": "Block carrying over more than that share",
       "request.documentsOptionalTypes": "Types that need no supporting document",
-      "file.maxDocuments": "Review documents allowed per file",
-      "contract.financingAgencies": "Financing agencies of contracts"
+      "file.maxDocuments": "Review documents allowed per file"
     }
   },
   "audit": {
@@ -1551,7 +1565,10 @@
       "access_until_before_from": "Access cannot end before it starts.",
       "cbm_requesters_only": "The Chief Budget Manager may register requesters only.",
       "not_requester": "This person has no request access.",
-      "disabled": "This account is disabled; the institution administrator must reactivate it."
+      "disabled": "This account is disabled; the institution administrator must reactivate it.",
+      "requester_position_required": "Choose the position: Project Manager, Procurement Specialist, Procurement Officer or employee acting as PM.",
+      "requesters_cbm_only": "Only the Chief Budget Manager registers the consultants who send requests to the PTC.",
+      "requester_agency_required": "Choose the consultant's financing agency."
     },
     "institution": {
       "font_size": "Font size must be between 8 and 16.",
@@ -1717,7 +1734,8 @@
       "invalid_value": "Enter a positive value.",
       "required": "This file is not linked to a registered contract, so the contract checks cannot run.",
       "financing_agency_required": "Choose the financing agency.",
-      "invalid_financing_agency": "Choose one of the financing agencies."
+      "invalid_financing_agency": "Choose one of the financing agencies registered by the CBM.",
+      "no_financing_agency": "The CBM has not set your financing agency yet; ask them to set it under Consultants."
     },
     "checklist": {
       "invalid_answer": "Unknown answer.",
@@ -1913,7 +1931,9 @@
       "recommendation_not_issued": "The committee must vote and issue its recommendation before the outcome is sent.",
       "message_required": "Write the message.",
       "message_kind": "Choose what to send.",
-      "not_your_turn": "This cannot be sent now. Reload the page."
+      "not_your_turn": "This cannot be sent now. Reload the page.",
+      "invalid_contract": "Choose one of the contracts of your financing agency.",
+      "contract_required": "Choose the contract the amendment or extension is about."
     },
     "platform": {
       "not_institution_admin": "Only an institution administrator's two-step verification can be reset here."
@@ -1929,6 +1949,12 @@
     "file_document": {
       "declaration_required": "Confirm that the document holds no bid documents, bidder submissions or prices.",
       "too_many": "A file takes at most {{max}} documents."
+    },
+    "financing_agency": {
+      "invalid_code": "Give a short code: letters, digits, - or _, at most 20 characters.",
+      "duplicate": "This financing agency is already registered.",
+      "name_required": "Give the agency's name.",
+      "code_fixed": "The code of a registered agency cannot change."
     }
   },
   "guide": {
@@ -2006,7 +2032,7 @@
     "description": "Description",
     "descriptionHint": "What is requested and why. Do not paste bidders' prices or bid content.",
     "contractRef": "Contract reference",
-    "contractRefHint": "Only if the request concerns a signed contract: its reference as in Umucyo, e.g. CT-2026-009.",
+    "contractRefHint": "Only if the request concerns a contract: one of your financing agency's contracts.",
     "draftSaved": "Draft saved: now attach the supporting documents",
     "newHelp": "Save the request as a draft, attach the supporting documents, then submit it.",
     "scopeNotice": "Umucyo remains the system of record: never attach bid documents, bidder submissions or prices.",
@@ -2039,7 +2065,7 @@
     "attachFirst": "Attach at least one supporting document first.",
     "acceptHelp": "The request becomes a file of the chosen committee. You can then put it on a session agenda.",
     "contractMatchHint": "The requester gave {{ref}}.",
-    "registerContract": "Contract not listed? The CBM registers contracts under Contracts.",
+    "registerContract": "Register a contract",
     "noOfficer": "Not assigned",
     "targetHint": "Leave empty to use the configured working days.",
     "acceptedToast": "Request accepted and registered as a file",
@@ -2112,7 +2138,10 @@
       "sendToRequester": "Send to the requester",
       "answer": "Answer",
       "sendAnswer": "Send the answer"
-    }
+    },
+    "contractRequiredHint": "An amendment or extension is about one of your financing agency's contracts: choose it.",
+    "noContractsYet": "Your financing agency has no registered contract yet.",
+    "noContractChosen": "No contract"
   },
   "fileDocuments": {
     "title": "Review documents",
@@ -2123,14 +2152,14 @@
     "declaration": "I confirm that this document holds no bid documents, bidder submissions or prices, which remain in Umucyo."
   },
   "requesters": {
-    "title": "Requesters",
-    "subtitle": "People who submit requests to the committee, and the period in which they may do so.",
-    "register": "Register requester",
-    "registerHelp": "Anyone who will submit a request to the committee. A new person receives an invitation by email to set a password.",
-    "existingAccount": "{{name}} already has an account. They will get request access for the period below.",
-    "alreadyRequester": "{{name}} already has request access. Use Manage in the list to change the period.",
-    "giveAccess": "Give request access",
-    "granted": "Request access given.",
+    "title": "Consultants",
+    "subtitle": "The people who send requests to the PTC: the project's consultants (Project Manager, Procurement Specialist, Procurement Officer) or, where no PM consultant is available, an employee acting as PM. Each has an access period.",
+    "register": "Register consultant",
+    "registerHelp": "A consultant, or an employee acting as Project Manager where no PM consultant is available. A new person receives an invitation by email to set a password.",
+    "existingAccount": "{{name}} already has an account. They will be able to send requests for the period below.",
+    "alreadyRequester": "{{name}} can already send requests. Use Manage in the list to change the position or period.",
+    "giveAccess": "Give access",
+    "granted": "Access given.",
     "period": "Access period",
     "access": "Access",
     "state": {
@@ -2138,10 +2167,20 @@
       "ACTIVE": "Active",
       "ENDED": "Ended"
     },
-    "savePeriod": "Save period",
+    "savePeriod": "Save",
     "end": "End access now",
-    "endConfirm": "End request access for {{name}} now? Requests already submitted continue.",
-    "ended": "Request access ended.",
-    "endedNote": "This person's request access has ended. Set a new period to give it again."
+    "endConfirm": "End access for {{name}} now? Requests already submitted continue.",
+    "ended": "Access ended.",
+    "endedNote": "This person's access has ended. Set a new period to give it again.",
+    "position": "Position",
+    "noPosition": "Position not set",
+    "positions": {
+      "PROJECT_MANAGER": "Project Manager",
+      "PROCUREMENT_SPECIALIST": "Procurement Specialist",
+      "PROCUREMENT_OFFICER": "Procurement Officer",
+      "ACTING_PM": "Employee acting as PM (Ag. PM)"
+    },
+    "agencyHint": "The consultant registers the contracts this agency finances, and requests amendments or extensions on them.",
+    "noAgency": "Agency not set"
   }
 }

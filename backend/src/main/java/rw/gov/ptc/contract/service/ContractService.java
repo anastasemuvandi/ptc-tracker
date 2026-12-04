@@ -8,7 +8,9 @@ import java.util.UUID;
 
 /**
  * Contract references (the signed contract itself lives in Umucyo). Changes
- * to value or completion date happen only through type C/D files.
+ * to value or completion date happen only through type C/D files. Consultants
+ * register and maintain the contracts of their own financing agency, and see only
+ * those; everyone else reads the whole register.
  */
 public interface ContractService {
 
