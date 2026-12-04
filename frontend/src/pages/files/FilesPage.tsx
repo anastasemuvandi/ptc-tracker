@@ -2,7 +2,9 @@ import { Link, useSearchParams } from 'react-router-dom';
 import { useQuery } from '@tanstack/react-query';
 import { useTranslation } from 'react-i18next';
 import { Plus } from 'lucide-react';
-import { files, committees, identity, contracts } from '@/api/endpoints';
+import { files, committees, identity, contracts, requests } from '@/api/endpoints';
+import { RequestInbox } from '@/pages/requests/RequestPages';
+import { cn } from '@/lib/utils';
 import type { ItemType } from '@/api/types';
 import { useSession } from '@/hooks/useSession';
 import { ItemTypeBadge, PageHeader, QueryState } from '@/components/app/common';
@@ -22,8 +24,12 @@ const PROC = ['WORKS', 'GOODS', 'CONSULTANCY', 'NON_CONSULTANCY'];
 
 export function FilesPage() {
   const { t, i18n } = useTranslation();
-  const { isOfficerAnywhere } = useSession();
+  const { isOfficerAnywhere, hasRole } = useSession();
   const [params, setParams] = useSearchParams();
+  // Officers and read-all roles also see the requests addressed to the committee, in their own tab.
+  const seesRequests = isOfficerAnywhere || hasRole('CBM', 'READ_ONLY');
+  const view = seesRequests && params.get('view') === 'requests' ? 'requests' : 'files';
+  const waiting = useQuery({ queryKey: ['requests', 'inbox', 'SUBMITTED'], queryFn: () => requests.inbox('SUBMITTED'), enabled: seesRequests });
   const f = {
     committeeId: params.get('committeeId') ?? '',
     type: params.get('type') ?? '',
@@ -39,7 +45,7 @@ export function FilesPage() {
     else next.set(k, String(v));
     setParams(next, { replace: true });
   };
-  const q = useQuery({ queryKey: ['files', f], queryFn: () => files.list({ ...f, overdue: f.overdue || undefined }) });
+  const q = useQuery({ queryKey: ['files', f], queryFn: () => files.list({ ...f, overdue: f.overdue || undefined }), enabled: view === 'files' });
   const cs = useQuery({ queryKey: ['committees'], queryFn: committees.list });
   const users = useQuery({ queryKey: ['users'], queryFn: identity.users });
   const cts = useQuery({ queryKey: ['contracts'], queryFn: contracts.list });
@@ -54,6 +60,21 @@ export function FilesPage() {
           <Button asChild><Link to="/files/new"><Plus className="h-4 w-4" aria-hidden />{t('files.new')}</Link></Button>
         )}
       />
+      {seesRequests && (
+        <div role="tablist" aria-label={t('files.title')} className="mb-4 inline-flex rounded-md border p-1">
+          {(['files', 'requests'] as const).map((v) => (
+            <button key={v} type="button" role="tab" aria-selected={view === v}
+              className={cn('flex items-center gap-2 rounded px-3 py-1.5 text-sm font-medium', view === v ? 'bg-primary text-primary-foreground' : 'hover:bg-muted')}
+              onClick={() => { const next = new URLSearchParams(params); if (v === 'files') next.delete('view'); else next.set('view', v); setParams(next); }}>
+              {v === 'files' ? t('files.tabFiles') : t('files.tabRequests')}
+              {v === 'requests' && (waiting.data?.length ?? 0) > 0 && (
+                <Badge variant={view === v ? 'secondary' : 'warning'}>{waiting.data?.length}</Badge>
+              )}
+            </button>
+          ))}
+        </div>
+      )}
+      {view === 'requests' ? <RequestInbox /> : (<>
       <Card className="mb-4">
         <CardContent className="grid gap-3 pt-4 sm:grid-cols-2 lg:grid-cols-4">
           <SimpleSelect value={f.committeeId} onChange={(v) => set('committeeId', v)} allowEmpty emptyLabel={t('common.allCommittees')}
@@ -110,6 +131,7 @@ export function FilesPage() {
           </Card>
         )}
       </QueryState>
+      </>)}
     </div>
   );
 }

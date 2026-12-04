@@ -172,7 +172,7 @@ When you sign in, your home page shows your requests: how many need your action 
 
 ### Requests from outside the committee
 
-**Requests** lists what requesters have addressed to your committee, newest first; requests addressed to another committee go to its officers only. Open one to read it and download its documents. *Accept as a file* registers it in the committee the requester chose. You don't choose a contract: for an amendment or extension, the file is linked to the contract the requester chose. The file can then go on a session agenda like any other. *Return to the requester* sends it back with your reason. A file that came from a request shows the request and its documents on the file page.
+The **Requests** tab of the **Files register** (officers, the CBM and read-only users) lists what project staff have addressed to your committee; the tab shows how many are waiting. It opens on the submitted requests, and the status list shows accepted, returned or withdrawn ones; requests addressed to another committee go to its officers only. Open one to read it and download its documents. *Accept as a file* registers it in the committee the requester chose. You don't choose a contract: for an amendment or extension, the file is linked to the contract the requester chose. The file can then go on a session agenda like any other. *Return to the requester* sends it back with your reason. A file that came from a request shows the request and its documents on the file page.
 
 A file from a request is answered to the requester, not to the CBM. Under **Committee and requester** on the request page, any of the three officers can:
 

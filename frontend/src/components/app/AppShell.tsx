@@ -4,7 +4,7 @@ import { useTranslation } from 'react-i18next';
 import { useQuery } from '@tanstack/react-query';
 import {
   Bell, Building2, CalendarDays, ClipboardList, FileStack, Gauge, LayoutDashboard, LogOut, Menu, ScrollText,
-  Settings, ShieldCheck, SlidersHorizontal, Users, Landmark, BarChart3, FileSignature, BookOpen, Inbox, Send, UserCheck } from 'lucide-react';
+  Settings, ShieldCheck, SlidersHorizontal, Users, Landmark, BarChart3, FileSignature, BookOpen, Send, UserCheck } from 'lucide-react';
 import { useSession } from '@/hooks/useSession';
 import { notifications } from '@/api/endpoints';
 import { Sheet, SheetContent, SheetTitle } from '@/components/ui/sheet';
@@ -44,7 +44,7 @@ function useNav(): NavItem[] {
     items.push({ to: '/contracts', label: t('nav.contracts'), icon: FileSignature });
     items.push({ to: '/committees', label: t('nav.committees'), icon: Users });
   }
-  if (isOfficerAnywhere || readsAll) items.push({ to: '/requests/inbox', label: t('nav.requestInbox'), icon: Inbox });
+  // Requests addressed to the committee are a tab of the Files register.
   if (hasRole('REQUESTER')) {
     items.push({ to: '/requests', label: t('nav.myRequests'), icon: Send });
     // Project staff register the contracts of their financing agency.

@@ -71,7 +71,6 @@
     "skipToContent": "Skip to content",
     "users": "Users",
     "guide": "User guide",
-    "requestInbox": "Requests",
     "myRequests": "My requests",
     "projectStaff": "Project staff"
   },
@@ -497,7 +496,9 @@
     "titleCol": "Title",
     "toCommittee": "New committee",
     "type": "Item type",
-    "onlyOfficers": "Only the Chairperson, Vice-Chairperson or Secretary of a committee can register files."
+    "onlyOfficers": "Only the Chairperson, Vice-Chairperson or Secretary of a committee can register files.",
+    "tabFiles": "Files",
+    "tabRequests": "Requests"
   },
   "committee": {
     "accept": "Accept",

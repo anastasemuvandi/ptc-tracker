@@ -71,7 +71,6 @@
     "skipToContent": "Aller au contenu",
     "users": "Utilisateurs",
     "guide": "Guide de l'utilisateur",
-    "requestInbox": "Demandes",
     "myRequests": "Mes demandes",
     "projectStaff": "Personnel de projet"
   },
@@ -497,7 +496,9 @@
     "titleCol": "Intitulé",
     "toCommittee": "Nouveau comité",
     "type": "Type de point",
-    "onlyOfficers": "Seuls le Président, le Vice-Président ou le Secrétaire d'un comité peuvent enregistrer des dossiers."
+    "onlyOfficers": "Seuls le Président, le Vice-Président ou le Secrétaire d'un comité peuvent enregistrer des dossiers.",
+    "tabFiles": "Dossiers",
+    "tabRequests": "Demandes"
   },
   "committee": {
     "accept": "Accepter",

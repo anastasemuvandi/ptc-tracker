@@ -71,7 +71,6 @@
     "skipToContent": "Jya ku bikubiyemo",
     "users": "Abakoresha",
     "guide": "Igitabo cy’imikoreshereze",
-    "requestInbox": "Ubusabe",
     "myRequests": "Ubusabe bwanjye",
     "projectStaff": "Abakozi b'imishinga"
   },
@@ -497,7 +496,9 @@
     "titleCol": "Umutwe",
     "toCommittee": "Komite nshya",
     "type": "Ubwoko bw'ingingo",
-    "onlyOfficers": "Perezida, Visi-Perezida cyangwa Umunyamabanga wa komite ni bo bonyine bandika amadosiye."
+    "onlyOfficers": "Perezida, Visi-Perezida cyangwa Umunyamabanga wa komite ni bo bonyine bandika amadosiye.",
+    "tabFiles": "Amadosiye",
+    "tabRequests": "Ubusabe"
   },
   "committee": {
     "accept": "Emera",

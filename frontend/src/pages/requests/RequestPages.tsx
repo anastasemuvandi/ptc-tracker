@@ -83,15 +83,20 @@ export function MyRequestsPage() {
   );
 }
 
-export function RequestInboxPage() {
+/** Requests addressed to the committee, shown in the Files register: those waiting first, any status on demand. */
+export function RequestInbox() {
   const { t } = useTranslation();
   const [status, setStatus] = React.useState('SUBMITTED');
   const q = useQuery({ queryKey: ['requests', 'inbox', status], queryFn: () => requests.inbox(status || undefined) });
   return (
-    <div>
-      <PageHeader title={t('requests.inboxTitle')} subtitle={t('requests.inboxSubtitle')}
-        actions={<SimpleSelect id="rq-status" value={status} onChange={setStatus} allowEmpty emptyLabel={t('requests.allStatuses')}
-          options={['SUBMITTED', 'ACCEPTED', 'RETURNED', 'WITHDRAWN'].map((s) => ({ value: s, label: t(`requests.status.${s}`) }))} />} />
+    <div className="grid gap-3">
+      <div className="flex flex-wrap items-center gap-3">
+        <p className="flex-1 text-sm text-muted-foreground">{t('requests.inboxSubtitle')}</p>
+        <div className="w-56">
+          <SimpleSelect id="rq-status" value={status} onChange={setStatus} allowEmpty emptyLabel={t('requests.allStatuses')}
+            options={['SUBMITTED', 'ACCEPTED', 'RETURNED', 'WITHDRAWN'].map((s) => ({ value: s, label: t(`requests.status.${s}`) }))} />
+        </div>
+      </div>
       <QueryState query={q} empty={(d) => d.length === 0}>{(list) => <RequestTable list={list} showRequester />}</QueryState>
     </div>
   );
