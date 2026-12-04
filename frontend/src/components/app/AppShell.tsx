@@ -45,7 +45,7 @@ function useNav(): NavItem[] {
   if (isOfficerAnywhere || readsAll) items.push({ to: '/requests/inbox', label: t('nav.requestInbox'), icon: Inbox });
   if (hasRole('REQUESTER')) {
     items.push({ to: '/requests', label: t('nav.myRequests'), icon: Send });
-    // Consultants register the contracts of their financing agency.
+    // Project staff register the contracts of their financing agency.
     if (!inCommittee && !readsAll) items.push({ to: '/contracts', label: t('nav.contracts'), icon: FileSignature });
   }
   if (hasRole('CBM')) {
@@ -56,8 +56,8 @@ function useNav(): NavItem[] {
     items.push({ to: '/dashboard/chair', label: t('nav.chairDashboard'), icon: Gauge });
   }
   if (readsAll || isOfficerAnywhere) items.push({ to: '/reports', label: t('nav.reports'), icon: BarChart3 });
-  // The CBM alone registers the consultants who send requests to the PTC.
-  if (hasRole('CBM')) items.push({ to: '/consultants', label: t('nav.consultants'), icon: UserCheck });
+  // The CBM alone registers the project staff (consultants or Government of Rwanda employees) who send requests.
+  if (hasRole('CBM')) items.push({ to: '/project-staff', label: t('nav.projectStaff'), icon: UserCheck });
   if (hasRole('INSTITUTION_ADMIN')) {
     items.push({ to: '/admin/users', label: t('nav.users'), icon: Users });
     items.push({ to: '/admin/institution', label: t('nav.institution'), icon: Building2 });

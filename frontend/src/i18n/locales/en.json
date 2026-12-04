@@ -73,7 +73,7 @@
     "guide": "User guide",
     "requestInbox": "Requests",
     "myRequests": "My requests",
-    "consultants": "Consultants"
+    "projectStaff": "Project staff"
   },
   "auth": {
     "acceptInviteHelp": "Choose a password to activate your account.",
@@ -214,7 +214,7 @@
     "INSTITUTION_ADMIN": "Institution administrator",
     "CBM": "Chief Budget Manager",
     "READ_ONLY": "Read-only (internal audit)",
-    "REQUESTER": "Consultant (sends requests)"
+    "REQUESTER": "Project staff (sends requests)"
   },
   "recommendation": {
     "AWARD": "Award to the recommended bidder",
@@ -1078,7 +1078,7 @@
       "markEmployeesOnly": "Employees only",
       "allowConsultants": "Allow consultants"
     },
-    "noAgencyYet": "The CBM has not set your financing agency yet. Ask them to set it under Consultants; you can then register the contracts it finances.",
+    "noAgencyYet": "The CBM has not set your financing agency yet. Ask them to set it under Project staff; you can then register the contracts it finances.",
     "yourAgency": "Your financing agency, set by the CBM."
   },
   "minutes": {
@@ -1285,7 +1285,7 @@
     "accessFromHint": "Requests can be submitted from this day.",
     "period": "{{from}} – {{until}}",
     "longTermFrom": "Long term, from {{date}}",
-    "consultantNote": "This person sends requests to the PTC. Their position and access period are managed by the CBM under Consultants."
+    "consultantNote": "This person sends requests to the PTC. Their position and access period are managed by the CBM under Project staff."
   },
   "institution": {
     "calendar": "Holiday calendar",
@@ -1740,7 +1740,7 @@
       "required": "This file is not linked to a registered contract, so the contract checks cannot run.",
       "financing_agency_required": "Choose the financing agency.",
       "invalid_financing_agency": "Choose one of the financing agencies registered by the CBM.",
-      "no_financing_agency": "The CBM has not set your financing agency yet; ask them to set it under Consultants."
+      "no_financing_agency": "The CBM has not set your financing agency yet; ask them to set it under Project staff."
     },
     "checklist": {
       "invalid_answer": "Unknown answer.",
@@ -2156,10 +2156,10 @@
     "declaration": "I confirm that this document holds no bid documents, bidder submissions or prices, which remain in Umucyo."
   },
   "requesters": {
-    "title": "Consultants",
-    "subtitle": "The people who send requests to the PTC: the project's consultants (Project Manager, Procurement Specialist, Procurement Officer) or, where no PM consultant is available, an employee acting as PM. Each has an access period.",
-    "register": "Register consultant",
-    "registerHelp": "A consultant, or an employee acting as Project Manager where no PM consultant is available. A new person receives an invitation by email to set a password.",
+    "title": "Project staff",
+    "subtitle": "The people who send requests to the PTC: a project's consultants (Project Manager, Procurement Specialist, Procurement Officer), an employee acting as PM where no PM consultant is available, or, for Government of Rwanda projects, the institution's Procurement Officers and Specialists. Each has a financing agency and an access period.",
+    "register": "Register project staff",
+    "registerHelp": "A consultant, an employee acting as Project Manager, or a Government of Rwanda employee (Procurement Officer or Specialist). A new person receives an invitation by email to set a password.",
     "existingAccount": "{{name}} already has an account. They will be able to send requests for the period below.",
     "alreadyRequester": "{{name}} can already send requests. Use Manage in the list to change the position or period.",
     "giveAccess": "Give access",

@@ -68,7 +68,7 @@ What you see in the menu depends on your role. A person sits on one committee on
 | Secretary (procurement officer) | Registers files, schedules sessions, keeps attendance, records evaluation progress, drafts minutes; may also do everything the Chairperson does | Mandatory |
 | Member | Declares interests, votes, records dissent, acknowledges minutes, asks for files to be tabled | Set by institution |
 | Read-only (internal audit) | Reads everything in the institution, including the audit log; cannot change anything | Optional |
-| Consultant (requester) | A project consultant (Project Manager, Procurement Specialist, Procurement Officer) or, where no PM consultant is available, an employee acting as PM, registered by the CBM with their financing agency and an access period, who registers that agency's contracts and submits requests (ToR / tender document review, contract amendment, extension, request for a recommendation), with supporting documents where needed, and follows their progress; sees nothing else | Optional |
+| Project staff (requester) | A project consultant (Project Manager, Procurement Specialist, Procurement Officer) or, where no PM consultant is available, an employee acting as PM, registered by the CBM under **Project staff** with their financing agency and an access period, who registers that agency's contracts and submits requests (ToR / tender document review, contract amendment, extension, request for a recommendation), with supporting documents where needed, and follows their progress; sees nothing else | Optional |
 
 ## Administrators
 
@@ -81,7 +81,7 @@ If an institution administrator loses both their authenticator and their recover
 ### Institution administrator
 
 - **Users:** invite people by email, giving their name, job title and language. Tick *procurement officer* where it applies, and record any office they hold (head of institution, head of finance, internal auditor, legal advisor, logistics officer, lowest job category) so committee appointments can be checked against the exclusion rules. Assign the institution roles *CBM*, *Institution administrator* or *Read-only*. Committee roles are given by the CBM, not here. From the same list you can resend an invitation, disable an account, or **reset two-step verification** for someone who lost their phone.
-- **Consultants (onboarding and offboarding):** only the CBM registers the people who send requests, under **Consultants** (see [Registering consultants](#registering-consultants)). The administrator cannot give or remove this access from **Users**.
+- **Project staff (onboarding and offboarding):** only the CBM registers the people who send requests, under **Project staff** (see [Registering project staff](#registering-project-staff)). The administrator cannot give or remove this access from **Users**.
 - **Institution:** name, letterhead text and the font family and size used in minutes. Upload your own **minutes template** (.docx, under 5 MB): its headers, footers and styles are kept and the minutes are written into its body.
 - **Rules & thresholds:** every legal threshold, period and rule is a setting, not fixed in the software: committee sizes, quorum and voting fractions, notice periods, cure period, amendment ceilings, term length and so on. Each change needs an **effective date**, a reason and, ideally, the legal reference (for example the Ministerial Order article). Changes cannot be backdated, and the full history is kept. Past decisions are always shown with the rules that applied when they were taken.
 - **Holidays:** the national public holiday calendar is shared by all institutions. Islamic holidays are entered as provisional and should be confirmed when government announces them. If your institution observes a different calendar, switch on *holiday override* under **Institution**, save, and choose **Manage holidays** there to add or remove days. Working-day deadlines (cure period, notice period, target dates) use this calendar.
@@ -125,9 +125,9 @@ It **warns** without blocking when the committee is below its size, has no procu
 
 Use *Replace members* to replace one member or the whole committee (all members except the Secretary). A written reason is mandatory, because replacement requires sound reasons. When **all** members are replaced, remember to notify the regulator within the required period (7 days by default); the system does not track this letter.
 
-### Registering consultants
+### Registering project staff
 
-Requests reach the committee from the project's consultants: the **Project Manager**, the **Procurement Specialist** and the **Procurement Officer**, or, where no PM consultant is available, an **employee acting as PM** (Ag. PM). Open **Consultants** and choose *Register consultant*. Give their email, **position** and **financing agency** (from the CBM's register): the consultant registers the contracts that agency finances, and sees only those. Projects financed by the **Government of Rwanda** are run by the institution's own staff: under that agency you register **employees**, as Procurement Officer or Procurement Specialist only (no consultants, no acting PM). For someone new, also give their name, job title and language: they receive an invitation email to set a password, and their username is their email. If the email belongs to someone who already has an account, they simply get request access.
+Requests reach the committee from the project's consultants: the **Project Manager**, the **Procurement Specialist** and the **Procurement Officer**, or, where no PM consultant is available, an **employee acting as PM** (Ag. PM). Open **Project staff** and choose *Register project staff*. Give their email, **position** and **financing agency** (from the CBM's register): the consultant registers the contracts that agency finances, and sees only those. Projects financed by the **Government of Rwanda** are run by the institution's own staff: under that agency you register **employees**, as Procurement Officer or Procurement Specialist only (no consultants, no acting PM). For someone new, also give their name, job title and language: they receive an invitation email to set a password, and their username is their email. If the email belongs to someone who already has an account, they simply get request access.
 
 Set the **access period**:
 
@@ -152,7 +152,7 @@ You can register files for a committee, move a file to another committee (with a
 
 Your response is a separate, logged act. It never changes the committee's own decision record.
 
-## Consultants (requesters)
+## Project staff (requesters)
 
 Before an amendment or extension request, the contract must be registered: under **Contracts**, choose *New contract* and give its Umucyo reference, title, procurement type, value and currency, completion date and, if any, the performance security. It is recorded under your financing agency, set by the CBM; until the CBM sets it you cannot register contracts.
 

@@ -73,7 +73,7 @@
     "guide": "Guide de l'utilisateur",
     "requestInbox": "Demandes",
     "myRequests": "Mes demandes",
-    "consultants": "Consultants"
+    "projectStaff": "Personnel de projet"
   },
   "auth": {
     "acceptInviteHelp": "Choisissez un mot de passe pour activer votre compte.",
@@ -214,7 +214,7 @@
     "INSTITUTION_ADMIN": "Administrateur de l'institution",
     "CBM": "Chief Budget Manager",
     "READ_ONLY": "Lecture seule (audit interne)",
-    "REQUESTER": "Consultant (envoie des demandes)"
+    "REQUESTER": "Personnel de projet (envoie des demandes)"
   },
   "recommendation": {
     "AWARD": "Attribuer au soumissionnaire recommandé",
@@ -1078,7 +1078,7 @@
       "markEmployeesOnly": "Employés uniquement",
       "allowConsultants": "Autoriser les consultants"
     },
-    "noAgencyYet": "Le CBM n'a pas encore défini votre bailleur de fonds. Demandez-lui de le faire sous Consultants ; vous pourrez alors enregistrer les contrats qu'il finance.",
+    "noAgencyYet": "Le CBM n'a pas encore défini votre bailleur de fonds. Demandez-lui de le faire sous Personnel de projet ; vous pourrez alors enregistrer les contrats qu'il finance.",
     "yourAgency": "Votre bailleur de fonds, défini par le CBM."
   },
   "minutes": {
@@ -1285,7 +1285,7 @@
     "accessFromHint": "Les demandes peuvent être soumises à partir de ce jour.",
     "period": "{{from}} – {{until}}",
     "longTermFrom": "Long terme, à partir du {{date}}",
-    "consultantNote": "Cette personne envoie des demandes au comité. Son poste et sa période d'accès sont gérés par le CBM sous Consultants."
+    "consultantNote": "Cette personne envoie des demandes au comité. Son poste et sa période d'accès sont gérés par le CBM sous Personnel de projet."
   },
   "institution": {
     "calendar": "Calendrier des jours fériés",
@@ -1740,7 +1740,7 @@
       "required": "Ce dossier n'est lié à aucun marché enregistré : les contrôles du marché ne peuvent pas être faits.",
       "financing_agency_required": "Choisissez le bailleur de fonds.",
       "invalid_financing_agency": "Choisissez un des bailleurs de fonds enregistrés par le CBM.",
-      "no_financing_agency": "Le CBM n'a pas encore défini votre bailleur de fonds ; demandez-lui de le faire sous Consultants."
+      "no_financing_agency": "Le CBM n'a pas encore défini votre bailleur de fonds ; demandez-lui de le faire sous Personnel de projet."
     },
     "checklist": {
       "invalid_answer": "Réponse inconnue.",
@@ -2156,10 +2156,10 @@
     "declaration": "Je confirme que ce document ne contient ni offres, ni soumissions, ni prix, qui restent dans Umucyo."
   },
   "requesters": {
-    "title": "Consultants",
-    "subtitle": "Les personnes qui envoient des demandes au comité : les consultants du projet (chef de projet, spécialiste en passation des marchés, chargé de passation des marchés) ou, à défaut de chef de projet consultant, un employé faisant fonction de chef de projet. Chacune a une période d'accès.",
-    "register": "Enregistrer un consultant",
-    "registerHelp": "Un consultant, ou un employé faisant fonction de chef de projet lorsqu'aucun chef de projet consultant n'est disponible. Une nouvelle personne reçoit une invitation par e-mail pour définir son mot de passe.",
+    "title": "Personnel de projet",
+    "subtitle": "Les personnes qui envoient des demandes au comité : les consultants d'un projet (chef de projet, spécialiste ou chargé de passation des marchés), un employé faisant fonction de chef de projet à défaut de consultant, ou, pour les projets du Gouvernement du Rwanda, les chargés et spécialistes en passation des marchés de l'institution. Chacune a un bailleur de fonds et une période d'accès.",
+    "register": "Enregistrer un membre du personnel de projet",
+    "registerHelp": "Un consultant, un employé faisant fonction de chef de projet, ou un employé du Gouvernement du Rwanda (chargé ou spécialiste en passation des marchés). Une nouvelle personne reçoit une invitation par e-mail pour définir son mot de passe.",
     "existingAccount": "{{name}} a déjà un compte. Cette personne pourra envoyer des demandes pendant la période ci-dessous.",
     "alreadyRequester": "{{name}} peut déjà envoyer des demandes. Utilisez Gérer dans la liste pour changer le poste ou la période.",
     "giveAccess": "Donner l'accès",

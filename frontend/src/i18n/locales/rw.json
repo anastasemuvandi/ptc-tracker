@@ -73,7 +73,7 @@
     "guide": "Igitabo cy’imikoreshereze",
     "requestInbox": "Ubusabe",
     "myRequests": "Ubusabe bwanjye",
-    "consultants": "Abajyanama"
+    "projectStaff": "Abakozi b'imishinga"
   },
   "auth": {
     "acceptInviteHelp": "Hitamo ijambobanga kugira ngo konti yawe ikore.",
@@ -214,7 +214,7 @@
     "INSTITUTION_ADMIN": "Umuyobozi wa sisitemu mu kigo",
     "CBM": "Chief Budget Manager",
     "READ_ONLY": "Gusoma gusa (igenzura ry'imbere)",
-    "REQUESTER": "Umujyanama (yohereza ubusabe)"
+    "REQUESTER": "Umukozi w'umushinga (yohereza ubusabe)"
   },
   "recommendation": {
     "AWARD": "Guha isoko upiganwa watoranyijwe",
@@ -1078,7 +1078,7 @@
       "markEmployeesOnly": "Abakozi gusa",
       "allowConsultants": "Emerera abajyanama"
     },
-    "noAgencyYet": "CBM ntarashyiraho umuterankunga wawe. Musabe abishyireho muri Abajyanama; nyuma uzashobora kwandika amasezerano atera inkunga.",
+    "noAgencyYet": "CBM ntarashyiraho umuterankunga wawe. Musabe abishyireho muri Abakozi b'imishinga; nyuma uzashobora kwandika amasezerano atera inkunga.",
     "yourAgency": "Umuterankunga wawe, washyizweho na CBM."
   },
   "minutes": {
@@ -1285,7 +1285,7 @@
     "accessFromHint": "Ubusabe bushobora gutangwa guhera kuri uyu munsi.",
     "period": "{{from}} – {{until}}",
     "longTermFrom": "Igihe kirekire, guhera {{date}}",
-    "consultantNote": "Uyu muntu yohereza ubusabe kuri komite. Umwanya we n’igihe yemerewe bicungwa na CBM muri Abajyanama."
+    "consultantNote": "Uyu muntu yohereza ubusabe kuri komite. Umwanya we n’igihe yemerewe bicungwa na CBM muri Abakozi b'imishinga."
   },
   "institution": {
     "calendar": "Ingengabihe y'iminsi y'ikiruhuko",
@@ -1740,7 +1740,7 @@
       "required": "Iyi dosiye ntihujwe n'amasezerano yanditswe, bityo igenzura ry'amasezerano ntirishoboka.",
       "financing_agency_required": "Hitamo umuterankunga.",
       "invalid_financing_agency": "Hitamo umwe mu baterankunga banditswe na CBM.",
-      "no_financing_agency": "CBM ntarashyiraho umuterankunga wawe; musabe abishyireho muri Abajyanama."
+      "no_financing_agency": "CBM ntarashyiraho umuterankunga wawe; musabe abishyireho muri Abakozi b'imishinga."
     },
     "checklist": {
       "invalid_answer": "Igisubizo kitazwi.",
@@ -2156,10 +2156,10 @@
     "declaration": "Ndemeza ko iyi nyandiko idafite ipiganwa, inyandiko z'abapiganwa cyangwa ibiciro, biguma muri Umucyo."
   },
   "requesters": {
-    "title": "Abajyanama",
-    "subtitle": "Abohereza ubusabe kuri komite: abajyanama b’umushinga (Umuyobozi w’umushinga, Inzobere mu masoko, Ushinzwe amasoko) cyangwa, aho nta mujyanama uyobora umushinga uhari, umukozi uyobora umushinga by’agateganyo. Buri wese afite igihe cyo kugera kuri sisitemu.",
-    "register": "Andika umujyanama",
-    "registerHelp": "Umujyanama, cyangwa umukozi uyobora umushinga by’agateganyo aho nta mujyanama uyobora umushinga uhari. Umuntu mushya yakira ubutumire kuri imeri bwo gushyiraho ijambobanga.",
+    "title": "Abakozi b'imishinga",
+    "subtitle": "Abohereza ubusabe kuri komite: abajyanama b’umushinga (Umuyobozi w’umushinga, Inzobere mu masoko, Ushinzwe amasoko), umukozi uyobora umushinga by’agateganyo aho nta mujyanama uhari, cyangwa, ku mishinga ya Leta y’u Rwanda, Abashinzwe amasoko n’Inzobere mu masoko b’ikigo. Buri wese afite umuterankunga n’igihe yemerewe.",
+    "register": "Andika umukozi w'umushinga",
+    "registerHelp": "Umujyanama, umukozi uyobora umushinga by’agateganyo, cyangwa umukozi wa Leta y’u Rwanda (Ushinzwe amasoko cyangwa Inzobere mu masoko). Umuntu mushya yakira ubutumire kuri imeri bwo gushyiraho ijambobanga.",
     "existingAccount": "{{name}} asanzwe afite konti. Azashobora kohereza ubusabe mu gihe kiri hepfo.",
     "alreadyRequester": "{{name}} asanzwe ashobora kohereza ubusabe. Koresha Gucunga ku rutonde uhindure umwanya cyangwa igihe.",
     "giveAccess": "Mwemerere kugera kuri sisitemu",

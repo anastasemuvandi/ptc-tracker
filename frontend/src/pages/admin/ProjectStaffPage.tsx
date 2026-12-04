@@ -25,12 +25,12 @@ const isRequester = (u: UserRow) => u.roles.includes('REQUESTER') || u.requester
 const hasAccess = (u: UserRow) => u.roles.includes('REQUESTER') && u.status !== 'DISABLED';
 
 /**
- * The consultants (Project Manager, Procurement Specialist, Procurement Officer)
+ * Project staff: the consultants (Project Manager, Procurement Specialist, Procurement Officer)
  * and, where no PM consultant is available, employees acting as PM, who send
  * requests to the PTC. The Chief Budget Manager alone registers them, with their
  * position and an access period.
  */
-export function ConsultantsPage() {
+export function ProjectStaffPage() {
   const { t } = useTranslation();
   const q = useQuery({ queryKey: ['users'], queryFn: identity.users });
   const fa = useFinancingAgencies();
