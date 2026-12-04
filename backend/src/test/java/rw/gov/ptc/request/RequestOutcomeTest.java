@@ -1,0 +1,196 @@
+package rw.gov.ptc.request;
+
+import com.fasterxml.jackson.databind.JsonNode;
+import com.fasterxml.jackson.databind.ObjectMapper;
+import org.junit.jupiter.api.Test;
+import org.springframework.beans.factory.annotation.Autowired;
+import org.springframework.boot.test.autoconfigure.web.servlet.AutoConfigureMockMvc;
+import org.springframework.mock.web.MockMultipartFile;
+import org.springframework.test.web.servlet.MockMvc;
+import org.springframework.test.web.servlet.MvcResult;
+import org.springframework.test.web.servlet.RequestBuilder;
+import org.springframework.test.web.servlet.ResultActions;
+import rw.gov.ptc.auth.api.IdentityAdmin;
+import rw.gov.ptc.auth.api.InstitutionRole;
+import rw.gov.ptc.auth.internal.TestActors;
+import rw.gov.ptc.auth.internal.TestActors.Actor;
+import rw.gov.ptc.common.Ids;
+import rw.gov.ptc.common.Time;
+import rw.gov.ptc.support.IntegrationTest;
+import rw.gov.ptc.support.Owner;
+import rw.gov.ptc.support.TestBeans;
+
+import java.nio.charset.StandardCharsets;
+import java.time.Instant;
+import java.time.temporal.ChronoUnit;
+import java.util.HashMap;
+import java.util.List;
+import java.util.Map;
+import java.util.Set;
+import java.util.UUID;
+
+import static org.assertj.core.api.Assertions.assertThat;
+import static org.springframework.test.web.servlet.request.MockMvcRequestBuilders.multipart;
+import static org.springframework.test.web.servlet.result.MockMvcResultMatchers.jsonPath;
+import static org.springframework.test.web.servlet.result.MockMvcResultMatchers.status;
+
+/**
+ * A file from a request is answered to the requester, not the CBM: officers ask for a
+ * clarification or documents, or send the issued recommendation's outcome; the requester
+ * answers, asks about the outcome, and accepts it, which closes the file.
+ */
+@AutoConfigureMockMvc
+class RequestOutcomeTest extends IntegrationTest {
+
+    private static final byte[] PDF = "%PDF-1.4\n% supporting memo\n".getBytes(StandardCharsets.US_ASCII);
+
+    @Autowired
+    MockMvc mvc;
+    @Autowired
+    ObjectMapper json;
+    @Autowired
+    IdentityAdmin identity;
+    @Autowired
+    TestBeans.CapturingMailer mailer;
+
+    TestActors actors;
+
+    private JsonNode call(RequestBuilder b) throws Exception {
+        MvcResult r = mvc.perform(b).andReturn();
+        assertThat(r.getResponse().getStatus()).as(r.getResponse().getContentAsString()).isEqualTo(200);
+        return actors.body(r);
+    }
+
+    private RequestBuilder upload(Actor a, String requestId) {
+        return multipart("/api/requests/{id}/documents", requestId)
+                .file(new MockMultipartFile("file", "memo.pdf", "application/pdf", PDF))
+                .header("Authorization", "Bearer " + a.token).header("Idempotency-Key", Ids.newId().toString());
+    }
+
+    private ResultActions send(Actor a, String requestId, String kind, String message, Boolean declared) throws Exception {
+        Map<String, Object> body = new HashMap<>();
+        body.put("kind", kind);
+        if (message != null) body.put("message", message);
+        if (declared != null) body.put("declarationConfirmed", declared);
+        return mvc.perform(actors.post_(a, body, "/api/requests/{id}/messages", requestId));
+    }
+
+    private String stage(Actor requester, String id) throws Exception {
+        return call(actors.get_(requester, "/api/requests/{id}", id)).get("file").get("stage").asText();
+    }
+
+    private String turn(Actor a, String id) throws Exception {
+        return call(actors.get_(a, "/api/requests/{id}", id)).get("exchange").get("state").asText();
+    }
+
+    @Test
+    void committeeAnswersTheRequester() throws Exception {
+        actors = new TestActors(mvc, json, identity, mailer);
+        UUID inst = TestActors.newInstitution("RO");
+        Actor admin = actors.login(actors.user(inst, Set.of(InstitutionRole.INSTITUTION_ADMIN), false, null));
+        Actor cbm = actors.login(actors.user(inst, Set.of(InstitutionRole.CBM), false, null));
+        UUID committee = UUID.fromString(call(actors.post_(cbm, Map.of("name", "PTC A", "periodStart", Time.today().toString()),
+                "/api/committees")).get("id").asText());
+        Actor chair = actors.user(inst, Set.of(), false, null);
+        Actor sec = actors.user(inst, Set.of(), true, null);
+        Actor member = actors.user(inst, Set.of(), false, null);
+        call(actors.post_(cbm, Map.of("userId", chair.userId, "role", "CHAIRPERSON"), "/api/committees/{id}/members", committee));
+        call(actors.post_(cbm, Map.of("userId", sec.userId, "role", "SECRETARY"), "/api/committees/{id}/members", committee));
+        call(actors.post_(cbm, Map.of("userId", member.userId, "role", "MEMBER"), "/api/committees/{id}/members", committee));
+        actors.login(chair);
+        actors.login(sec);
+        actors.login(member);
+        Actor requester = actors.user(inst, Set.of(InstitutionRole.REQUESTER), false, null);
+        call(actors.put_(admin, Map.of("category", "LONG_TERM"), "/api/users/{id}/requester-access", requester.userId));
+        actors.login(requester);
+
+        // An extension request, accepted onto a session's agenda.
+        String id = call(actors.post_(requester, Map.of("itemType", "D", "title", "Extension of 45 days",
+                "description", "Rains delayed the earthworks", "committeeId", committee), "/api/requests")).get("id").asText();
+        mvc.perform(upload(requester, id)).andExpect(status().isOk());
+        call(actors.post_(requester, Map.of("declarationConfirmed", true), "/api/requests/{id}/submit", id));
+        // Before acceptance there is nothing to exchange.
+        send(sec, id, "CLARIFICATION_NEEDED", "Which months?", null).andExpect(status().isNotFound());
+        String session = call(actors.post_(chair, Map.of("committeeId", committee, "kind", "ORDINARY",
+                "scheduledAt", Instant.now().plus(2, ChronoUnit.HOURS).toString(),
+                "shortNoticeReason", "The contractor is waiting"), "/api/sessions")).get("id").asText();
+        JsonNode accepted = call(actors.post_(sec, Map.of("sessionId", session, "activities", List.of("EXTENSION_REVIEW")),
+                "/api/requests/{id}/schedule", id));
+        String fileId = accepted.get("fileId").asText();
+        assertThat(turn(requester, id)).isEqualTo("COMMITTEE");
+
+        // ---- no outcome before the committee has voted and issued its recommendation
+        send(sec, id, "APPROVED", null, null)
+                .andExpect(status().isUnprocessableEntity()).andExpect(jsonPath("$.code").value("request.recommendation_not_issued"));
+        // A member is not an officer; the requester cannot speak for the committee.
+        send(member, id, "DOCUMENTS_NEEDED", null, null).andExpect(status().isForbidden());
+        send(requester, id, "DOCUMENTS_NEEDED", null, null).andExpect(status().isForbidden());
+        send(sec, id, "WHATEVER", null, null)
+                .andExpect(status().isBadRequest()).andExpect(jsonPath("$.code").value("request.message_kind"));
+
+        // ---- more documents, without a vote
+        call(actors.post_(chair, Map.of("kind", "DOCUMENTS_NEEDED", "message", "Attach the site rain log"),
+                "/api/requests/{id}/messages", id));
+        assertThat(stage(requester, id)).isEqualTo("AWAITING_REQUESTER");
+        assertThat(turn(requester, id)).isEqualTo("REQUESTER_REPLY");
+        send(sec, id, "CLARIFICATION_NEEDED", "And?", null).andExpect(status().isConflict());
+        send(requester, id, "REPLY", "Here it is", true)
+                .andExpect(status().isUnprocessableEntity()).andExpect(jsonPath("$.code").value("request.documents_required"));
+        String added = actors.body(mvc.perform(upload(requester, id)).andExpect(status().isOk()).andReturn()).get("id").asText();
+        send(requester, id, "REPLY", "Rain log attached", false)
+                .andExpect(status().isBadRequest()).andExpect(jsonPath("$.code").value("request.declaration_required"));
+        send(requester, id, "REPLY", "Rain log attached", true).andExpect(status().isOk());
+        assertThat(stage(requester, id)).isEqualTo("UNDER_REVIEW");
+        // Once sent, the added document stays with the file.
+        mvc.perform(actors.delete_(requester, "/api/requests/{id}/documents/{d}", id, added))
+                .andExpect(status().isUnprocessableEntity()).andExpect(jsonPath("$.code").value("request.not_editable"));
+        assertThat(call(actors.get_(sec, "/api/files/{id}/request", fileId)).get("documents")).hasSize(2);
+
+        // ---- a clarification in writing
+        send(sec, id, "CLARIFICATION_NEEDED", null, null)
+                .andExpect(status().isBadRequest()).andExpect(jsonPath("$.code").value("request.message_required"));
+        send(sec, id, "CLARIFICATION_NEEDED", "Were the works stopped by the supervising engineer?", null).andExpect(status().isOk());
+        send(requester, id, "REPLY", null, null)
+                .andExpect(status().isBadRequest()).andExpect(jsonPath("$.code").value("request.message_required"));
+        send(requester, id, "REPLY", "Yes, by site instruction 14", null).andExpect(status().isOk());
+
+        // ---- the committee votes and issues its recommendation (written directly here)
+        UUID item = Owner.jdbc().queryForObject("SELECT id FROM agenda_item WHERE file_id = ?", UUID.class, UUID.fromString(fileId));
+        UUID decision = Ids.newId();
+        Owner.jdbc().update("""
+                INSERT INTO decision (id, institution_id, session_id, agenda_item_id, file_id, item_type, recommendation_code,
+                                      recommendation_text, status, config_snapshot, issued_at, issued_by)
+                VALUES (?, ?, ?, ?, ?, 'D', 'GRANT_EXTENSION', 'Grant 45 days', 'ISSUED', '{}', now(), ?)
+                """, decision, inst, UUID.fromString(session), item, UUID.fromString(fileId), chair.userId);
+        assertThat(call(actors.get_(sec, "/api/requests/{id}", id)).get("exchange").get("recommendationIssued").asBoolean()).isTrue();
+        // Not the CBM's: the file goes back to the requester.
+        mvc.perform(actors.post_(sec, Map.of(), "/api/decisions/{id}/submit-to-cbm", decision))
+                .andExpect(status().isUnprocessableEntity()).andExpect(jsonPath("$.code").value("decision.answer_requester"));
+        assertThat(call(actors.get_(cbm, "/api/cbm/pending")).toString()).doesNotContain(decision.toString());
+        mvc.perform(actors.post_(cbm, Map.of("response", "APPROVED"), "/api/decisions/{id}/cbm-response", decision))
+                .andExpect(status().isUnprocessableEntity()).andExpect(jsonPath("$.code").value("decision.answer_requester"));
+
+        send(sec, id, "NOT_APPROVED", " ", null)
+                .andExpect(status().isBadRequest()).andExpect(jsonPath("$.code").value("request.reason_required"));
+        send(sec, id, "APPROVED", "Extension of 45 days granted", null).andExpect(status().isOk());
+        assertThat(stage(requester, id)).isEqualTo("SENT_TO_REQUESTER");
+        assertThat(Owner.jdbc().queryForObject("SELECT count(*) FROM notification WHERE user_id = ? AND kind = 'REQUEST_OUTCOME_APPROVED'",
+                Integer.class, requester.userId)).isEqualTo(1);
+
+        // ---- the requester asks, an officer answers, the requester accepts
+        send(sec, id, "ANSWER", "Nothing was asked", null).andExpect(status().isConflict());
+        send(requester, id, "QUESTION", "Does the new date include the rainy weeks?", null).andExpect(status().isOk());
+        assertThat(turn(sec, id)).isEqualTo("OFFICER_ANSWER");
+        send(requester, id, "ACCEPTED", null, null).andExpect(status().isConflict());
+        send(sec, id, "ANSWER", "Yes: completion moves to the end of March", null).andExpect(status().isOk());
+        send(requester, id, "ACCEPTED", null, null).andExpect(status().isOk());
+        JsonNode done = call(actors.get_(requester, "/api/requests/{id}", id));
+        assertThat(done.get("file").get("stage").asText()).isEqualTo("CLOSED");
+        assertThat(done.get("exchange").get("state").asText()).isEqualTo("DONE");
+        assertThat(done.get("messages")).hasSize(8);
+        assertThat(done.get("messages").get(0).get("fromRequester").asBoolean()).isFalse();
+        send(requester, id, "QUESTION", "One more", null).andExpect(status().isConflict());
+        JsonNode row = call(actors.get_(requester, "/api/requests/mine")).get(0);
+        assertThat(row.get("lastMessageKind").asText()).isEqualTo("ACCEPTED");
+    }
+}

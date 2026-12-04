@@ -141,6 +141,7 @@ public class SessionServiceImpl implements SessionService {
         s.location = req.location();
         s.convenedAt = Instant.now();
         applyNotice(s, req.shortNoticeReason(), cfg);
+        requireFreeDay(c.id, s.scheduledAt, null);
         int year = Time.localDate(s.scheduledAt).getYear();
         s.sessionNumber = "%s %d/%03d".formatted(c.code, year, numbering.next("SESSION:" + c.id + ":" + year));
         s.committeeSize = c.size;
@@ -149,6 +150,36 @@ public class SessionServiceImpl implements SessionService {
         sessions.saveAndFlush(s);
         audit.created("committee_session", s.id, s);
         return s;
+    }
+
+    /**
+     * A committee holds at most one session a day (Africa/Kigali), whatever its kind;
+     * cancelled sessions do not count. Creations for one committee are serialised by a
+     * transaction-scoped advisory lock so that two officers cannot both take the same day.
+     */
+    private void requireFreeDay(UUID committeeId, Instant at, UUID exceptSessionId) {
+        jdbc.queryForList("SELECT pg_advisory_xact_lock(hashtext('session-day:' || ?))", committeeId.toString());
+        LocalDate day = Time.localDate(at);
+        List<String> taken = jdbc.queryForList("""
+                SELECT session_number FROM committee_session
+                 WHERE committee_id = ? AND status <> 'CANCELLED'
+                   AND (scheduled_at AT TIME ZONE 'Africa/Kigali')::date = ?
+                   AND id IS DISTINCT FROM ?
+                 ORDER BY scheduled_at LIMIT 1
+                """, String.class, committeeId, day, exceptSessionId);
+        if (!taken.isEmpty()) {
+            throw ApiException.rule("session.same_day", "The committee already has a session on that day",
+                    Map.of("sessionNumber", taken.get(0), "date", day.toString()));
+        }
+    }
+
+    @Override
+    public java.util.Set<LocalDate> busyDays(UUID committeeId, LocalDate from, LocalDate to) {
+        return new java.util.HashSet<>(jdbc.queryForList("""
+                SELECT DISTINCT (scheduled_at AT TIME ZONE 'Africa/Kigali')::date FROM committee_session
+                 WHERE committee_id = ? AND status <> 'CANCELLED'
+                   AND (scheduled_at AT TIME ZONE 'Africa/Kigali')::date BETWEEN ? AND ?
+                """, LocalDate.class, committeeId, from, to));
     }
 
     @Override
@@ -172,6 +203,7 @@ public class SessionServiceImpl implements SessionService {
             s.kind = kind;
         }
         if (req.scheduledAt() != null && !req.scheduledAt().equals(s.scheduledAt)) {
+            requireFreeDay(s.committeeId, req.scheduledAt(), s.id);
             s.scheduledAt = req.scheduledAt();
             reschedule = true;
         }

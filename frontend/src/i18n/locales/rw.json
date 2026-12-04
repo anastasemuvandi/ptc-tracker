@@ -204,7 +204,9 @@
     "RECOMMENDATION_ISSUED": "Icyifuzo cyatanzwe",
     "SUBMITTED_TO_CBM": "Yashyikirijwe CBM",
     "CLOSED": "Yasojwe",
-    "RETURNED_FOR_CORRECTION": "Yasubijwe ngo ikosorwe"
+    "RETURNED_FOR_CORRECTION": "Yasubijwe ngo ikosorwe",
+    "AWAITING_REQUESTER": "Bitegereje usaba",
+    "SENT_TO_REQUESTER": "Icyemezo cyoherejwe usaba"
   },
   "roles": {
     "PLATFORM_ADMIN": "Umuyobozi w'urubuga",
@@ -316,7 +318,7 @@
       "to": "Gusubiramo kugeza",
       "submit": "Gutegura uruhererekane rw'inama",
       "previewTitle": "Inama zizategurwa",
-      "previewHelp": "Buri munsi wahiswemo muri icyo gihe uba inama isanzwe iteganyijwe. Iminsi y'ikiruhuko rusange n'iy'ikigo irasimbukwa. Ingingo z'inama zongerwa nyuma ku rupapuro rwa buri nama.",
+      "previewHelp": "Buri munsi wahiswemo muri icyo gihe uba inama isanzwe iteganyijwe. Iminsi y'ikiruhuko rusange n'iy'ikigo irasimbukwa. Ingingo z'inama zongerwa nyuma ku rupapuro rwa buri nama. Iminsi komite isanganywemo inama nayo irasimbukwa.",
       "fillIn": "Hitamo iminsi, isaha n'igihe kugira ngo urebe inama.",
       "count_one": "Inama {{count}} izategurwa:",
       "count_other": "Inama {{count}} zizategurwa:",
@@ -328,7 +330,9 @@
         "WEDNESDAY": "Kuwa gatatu",
         "THURSDAY": "Kuwa kane",
         "FRIDAY": "Kuwa gatanu"
-      }
+      },
+      "takenTitle_one": "Itariki {{count}} yasimbutswe (hari inama isanzwe iteganyijwe uwo munsi)",
+      "takenTitle_other": "Amatariki {{count}} yasimbutswe (hari inama isanzwe iteganyijwe kuri buri yose)"
     }
   },
   "agenda": {
@@ -407,7 +411,8 @@
       "ADOPTED": "Cyemejwe",
       "NOT_ADOPTED": "Nticyemejwe",
       "ISSUED": "Cyatanzwe"
-    }
+    },
+    "answerRequester": "Oherereza usaba icyemezo"
   },
   "voting": {
     "cannotPass": "Umubare ukenewe ntukishoboka kugerwaho.",
@@ -1610,7 +1615,8 @@
       "invalid_transition": "Inama iri \"{{from}}\" ntishobora guhinduka \"{{to}}\".",
       "not_planned": "Inama iteganyijwe ni yo yonyine ishobora guhindurwa.",
       "short_notice_reason_required": "Iyi tariki iri mu gihe cyo gutumiza: tanga impamvu yo gutumiza mu gihe gito.",
-      "activities_unrecorded": "Andika buri gikorwa ko cyakozwe cyangwa kitakozwe mbere yo gusoza inama."
+      "activities_unrecorded": "Andika buri gikorwa ko cyakozwe cyangwa kitakozwe mbere yo gusoza inama.",
+      "same_day": "Komite isanganywe inama {{sessionNumber}} uwo munsi. Komite ikora inama imwe ku munsi: hitamo indi tariki cyangwa wongere ingingo ku murongo w’ibyigwa by’iyo nama."
     },
     "agenda": {
       "duplicate": "Iyi dosiye isanzwe iri ku murongo w'ibyigwa.",
@@ -1656,7 +1662,8 @@
       "not_draft": "Umushinga ni wo wonyine ushobora guhindurwa.",
       "not_issued": "Icyifuzo nticyatanzwe.",
       "session_not_in_progress": "Inama igomba kuba irimo kuba.",
-      "text_required": "Andika icyifuzo n'impamvu zacyo."
+      "text_required": "Andika icyifuzo n'impamvu zacyo.",
+      "answer_requester": "Dosiye ituruka ku busabe isubizwa usaba, si CBM."
     },
     "vote": {
       "already_cast": "Wamaze gutora.",
@@ -1882,12 +1889,16 @@
       "document_type": "Omekaho inyandiko za PDF, Word, Excel cyangwa amafoto gusa.",
       "committee_required": "Hitamo komite y'amasoko izasuzuma ubusabe.",
       "decided": "Ubu busabe bwafashweho icyemezo.",
-      "reason_required": "Sobanura impamvu ubusabe busubijwe.",
+      "reason_required": "Tanga impamvu.",
       "session_required": "Hitamo inama.",
       "access_not_started": "Uburenganzira bwawe bwo gusaba ntiburatangira.",
       "invalid_committee": "Hitamo imwe muri komite z'amasoko z'ikigo zikora.",
       "committee_inactive": "Iyi komite ntigikora; hitamo indi.",
-      "other_committee": "Ubu busabe bugenewe indi komite."
+      "other_committee": "Ubu busabe bugenewe indi komite.",
+      "recommendation_not_issued": "Komite igomba gutora no gutanga inama yayo mbere yo kohereza icyemezo.",
+      "message_required": "Andika ubutumwa.",
+      "message_kind": "Hitamo icyo wohereza.",
+      "not_your_turn": "Ntibishoboka kohereza ubu. Ongera ufungure urupapuro."
     },
     "platform": {
       "not_institution_admin": "Hano hashobora gusubirwamo gusa kwemeza mu byiciro bibiri k'umuyobozi w'ikigo."
@@ -2031,7 +2042,14 @@
       "none": "Nta busabe ufite burimo gukorwa.",
       "returnedHint": "Bwagusubijwe: bufungure, ubukosore hanyuma wongere ubwohereze.",
       "draftHint": "Umushinga: omekaho inyandiko hanyuma ubwohereze.",
-      "awaitingCommittee": "Bitegereje ko komite ibwemera"
+      "awaitingCommittee": "Bitegereje ko komite ibwemera",
+      "answerHint": {
+        "CLARIFICATION_NEEDED": "Komite irabaza: fungura usubize.",
+        "DOCUMENTS_NEEDED": "Komite ikeneye izindi nyandiko: fungura uzongere.",
+        "APPROVED": "Byemejwe: fungura wemere icyemezo cyangwa ubaze.",
+        "NOT_APPROVED": "Ntibyemejwe: fungura usome impamvu, hanyuma wemere cyangwa ubaze.",
+        "ANSWER": "Komite yasubije ikibazo cyawe: emera icyemezo cyangwa wongere ubaze."
+      }
     },
     "documentsOptional": "Ubu bwoko bw'ubusabe ntibusaba inyandiko zishyigikira; ushobora ariko kongeraho inyandiko z'imbere mu kigo.",
     "committee": "Komite y'amasoko",
@@ -2039,7 +2057,47 @@
     "chairedBy": "Iyobowe na {{name}}",
     "noCommittee": "Ikigo nta komite y'amasoko ikora gifite, bityo ubusabe ntibushobora kugenerwa komite. Vugana na Chief Budget Manager.",
     "contractGiven": "{{ref}} (yatanzwe n'usaba; ihuzwa n'amasezerano yanditswe afite iyo nimero, niba ahari)",
-    "noContract": "nta yo usaba yatanze"
+    "noContract": "nta yo usaba yatanze",
+    "exchange": {
+      "title": "Komite n’usaba",
+      "sent": "Byoherejwe",
+      "state": {
+        "COMMITTEE": "Biri kuri komite.",
+        "REQUESTER_REPLY": "Bitegereje igisubizo cy’usaba.",
+        "REQUESTER_DECISION": "Bitegereje ko usaba yemera icyemezo cyangwa akabaza.",
+        "OFFICER_ANSWER": "Bitegereje ko komite isubiza ikibazo cy’usaba.",
+        "DONE": "Usaba yemeye icyemezo. Dosiye irafunzwe."
+      },
+      "kind": {
+        "APPROVED": "Byemejwe",
+        "NOT_APPROVED": "Ntibyemejwe",
+        "CLARIFICATION_NEEDED": "Hakenewe ibisobanuro",
+        "DOCUMENTS_NEEDED": "Hakenewe izindi nyandiko",
+        "ANSWER": "Igisubizo cya komite",
+        "REPLY": "Igisubizo cy’usaba",
+        "QUESTION": "Ikibazo ku cyemezo",
+        "ACCEPTED": "Icyemezo cyemewe"
+      },
+      "yourAnswer": "Igisubizo cyawe",
+      "addedDocuments": "Inyandiko z’iki gisubizo",
+      "sendReply": "Ohereza igisubizo cyanjye",
+      "accept": "Emera icyemezo",
+      "acceptConfirm": "Wemera icyemezo? Dosiye irafungwa.",
+      "question": "Saba ibisobanuro",
+      "questionHint": "Baza mbere yo kwemera niba icyemezo kidasobanutse. Komite isubiza mu nyandiko.",
+      "askClarification": "Ohereza ikibazo cyanjye",
+      "outcomeAfterVote": "Byemejwe cyangwa ntibyemejwe byoherezwa komite imaze gutora no gutanga inama yayo.",
+      "send": "Icyo wohereza",
+      "messageLabel": {
+        "CLARIFICATION_NEEDED": "Ikibazo ku usaba",
+        "DOCUMENTS_NEEDED": "Inyandiko zikenewe (icyitonderwa si ngombwa)",
+        "APPROVED": "Ubutumwa (si ngombwa)",
+        "NOT_APPROVED": "Impamvu"
+      },
+      "sendToRequester": "Oherereza usaba",
+      "answer": "Igisubizo",
+      "sendAnswer": "Ohereza igisubizo"
+    }
   },
   "fileDocuments": {
     "title": "Inyandiko zasuzumwe",

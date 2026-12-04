@@ -16,7 +16,8 @@ import { Label } from '@/components/ui/label';
 import { formatDate } from '@/lib/time';
 
 const TYPES: ItemType[] = ['A', 'B', 'C', 'D', 'E', 'F', 'G', 'H', 'I'];
-const STAGES = ['RECEIVED', 'SCHEDULED', 'UNDER_REVIEW', 'RECOMMENDATION_ISSUED', 'SUBMITTED_TO_CBM', 'CLOSED', 'RETURNED_FOR_CORRECTION'];
+const STAGES = ['RECEIVED', 'SCHEDULED', 'UNDER_REVIEW', 'AWAITING_REQUESTER', 'RECOMMENDATION_ISSUED', 'SUBMITTED_TO_CBM',
+  'SENT_TO_REQUESTER', 'CLOSED', 'RETURNED_FOR_CORRECTION'];
 const PROC = ['WORKS', 'GOODS', 'CONSULTANCY', 'NON_CONSULTANCY'];
 
 export function FilesPage() {

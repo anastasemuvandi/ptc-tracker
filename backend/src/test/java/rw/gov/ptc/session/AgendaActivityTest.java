@@ -48,9 +48,10 @@ class AgendaActivityTest extends IntegrationTest {
         return actors.body(r);
     }
 
-    private String session(Actor chair, UUID committee) throws Exception {
+    /** A committee holds one session a day, so each session is on its own day. */
+    private String session(Actor chair, UUID committee, int day) throws Exception {
         return call(actors.post_(chair, Map.of("committeeId", committee, "kind", "ORDINARY",
-                "scheduledAt", Instant.now().plus(2, ChronoUnit.HOURS).toString(),
+                "scheduledAt", Instant.now().plus(day, ChronoUnit.DAYS).toString(),
                 "shortNoticeReason", "Bid validity expires next week"), "/api/sessions")).get("id").asText();
     }
 
@@ -85,7 +86,7 @@ class AgendaActivityTest extends IntegrationTest {
                 "title", "Evaluation of school construction bids", "tenderRef", "T-2026-77"), "/api/files")).get("id").asText();
 
         // ---- scheduling: activities are named per file and must suit its type
-        String first = session(chair, committee);
+        String first = session(chair, committee, 1);
         mvc.perform(actors.post_(sec, Map.of("itemType", "B", "fileId", fileB, "activities", List.of()), "/api/sessions/{id}/agenda", first))
                 .andExpect(status().isUnprocessableEntity()).andExpect(jsonPath("$.code").value("agenda.activity_required"));
         mvc.perform(actors.post_(sec, Map.of("itemType", "B", "fileId", fileB, "activities", List.of("AMENDMENT_REVIEW")),
@@ -128,7 +129,19 @@ class AgendaActivityTest extends IntegrationTest {
         call(actors.post_(sec, Map.of("status", "HELD"), "/api/sessions/{id}/status", first));
 
         // ---- carry-over to the next session, once
-        String second = session(chair, committee);
+        String second = session(chair, committee, 2);
+        // ---- one session a day: a held session keeps its day; a cancelled one frees it
+        String dayOne = Instant.now().plus(1, ChronoUnit.DAYS).toString();
+        mvc.perform(actors.post_(chair, Map.of("committeeId", committee, "kind", "EXTRAORDINARY", "scheduledAt", dayOne,
+                        "shortNoticeReason", "Urgent"), "/api/sessions"))
+                .andExpect(status().isUnprocessableEntity()).andExpect(jsonPath("$.code").value("session.same_day"));
+        String third = session(chair, committee, 3);
+        long version = call(actors.get_(sec, "/api/sessions/{id}", third)).get("session").get("version").asLong();
+        mvc.perform(actors.put_(sec, Map.of("scheduledAt", Instant.now().plus(2, ChronoUnit.DAYS).plus(1, ChronoUnit.HOURS).toString(),
+                        "version", version, "shortNoticeReason", "Moved"), "/api/sessions/{id}", third))
+                .andExpect(status().isUnprocessableEntity()).andExpect(jsonPath("$.code").value("session.same_day"));
+        call(actors.post_(sec, Map.of("status", "CANCELLED"), "/api/sessions/{id}/status", third));
+        session(chair, committee, 3);
         JsonNode pending = call(actors.get_(sec, "/api/sessions/{id}/carry-over", second));
         assertThat(pending).hasSize(2);
         mvc.perform(actors.post_(sec, Map.of("itemType", "A", "fileId", fileA, "activities", List.of("A1")), "/api/sessions/{id}/agenda", second))

@@ -14,22 +14,28 @@ import rw.gov.ptc.config.component.ConfigKeys;
 import rw.gov.ptc.config.dto.ConfigSnapshot;
 import rw.gov.ptc.config.service.ConfigService;
 import rw.gov.ptc.evaluation.component.FileAccess;
+import rw.gov.ptc.file.component.FileStages;
 import rw.gov.ptc.file.component.Numbering;
 import rw.gov.ptc.file.dto.FileRequest;
 import rw.gov.ptc.file.entity.ProcFile;
+import rw.gov.ptc.file.repository.ProcFileRepository;
 import rw.gov.ptc.file.service.FileService;
 import rw.gov.ptc.institution.entity.AppUser;
 import rw.gov.ptc.institution.repository.AppUserRepository;
 import rw.gov.ptc.notification.service.NotificationService;
 import rw.gov.ptc.request.component.DocumentSignatures;
 import rw.gov.ptc.request.dto.AcceptRequest;
+import rw.gov.ptc.request.dto.MessageInput;
 import rw.gov.ptc.request.dto.RequestInput;
 import rw.gov.ptc.request.dto.ScheduleRequest;
 import rw.gov.ptc.request.entity.PtcRequest;
+import rw.gov.ptc.request.entity.RequestMessage;
 import rw.gov.ptc.request.entity.RequestDocument;
+import rw.gov.ptc.request.enums.RequestMessageKind;
 import rw.gov.ptc.request.enums.RequestStatus;
 import rw.gov.ptc.request.repository.PtcRequestRepository;
 import rw.gov.ptc.request.repository.RequestDocumentRepository;
+import rw.gov.ptc.request.repository.RequestMessageRepository;
 import rw.gov.ptc.request.service.RequestService;
 import rw.gov.ptc.security.Access;
 import rw.gov.ptc.session.dto.AddItem;
@@ -40,6 +46,7 @@ import java.util.ArrayList;
 import java.util.LinkedHashMap;
 import java.util.List;
 import java.util.Map;
+import java.util.Optional;
 import java.util.Set;
 import java.util.UUID;
 
@@ -62,12 +69,19 @@ public class RequestServiceImpl implements RequestService {
     private final Access access;
     private final JdbcTemplate jdbc;
     private final AgendaService agenda;
+    private final RequestMessageRepository messages;
+    private final ProcFileRepository procFiles;
+    private final FileStages stages;
 
     public RequestServiceImpl(PtcRequestRepository requests, RequestDocumentRepository documents, AppUserRepository users,
                               FileService files, FileAccess fileAccess, Numbering numbering, ConfigService config,
                               NotificationService notifications, AuditService audit, Access access, JdbcTemplate jdbc,
-                              AgendaService agenda) {
+                              AgendaService agenda, RequestMessageRepository messages, ProcFileRepository procFiles,
+                              FileStages stages) {
         this.agenda = agenda;
+        this.messages = messages;
+        this.procFiles = procFiles;
+        this.stages = stages;
         this.requests = requests;
         this.documents = documents;
         this.users = users;
@@ -157,6 +171,8 @@ public class RequestServiceImpl implements RequestService {
                    r.committee_id, c.code AS committee_code, c.name AS committee_name,
                    (SELECT count(*) FROM request_document d WHERE d.request_id = r.id) AS document_count,
                    p.file_number, p.stage AS file_stage,
+                   (SELECT m.kind FROM request_message m WHERE m.request_id = r.id
+                     ORDER BY m.created_at DESC, m.id DESC LIMIT 1) AS last_message_kind,
                    (SELECT s.session_number FROM agenda_item a JOIN committee_session s ON s.id = a.session_id
                      WHERE a.file_id = r.file_id AND s.status IN ('PLANNED', 'IN_PROGRESS')
                      ORDER BY s.scheduled_at LIMIT 1) AS next_session_number,
@@ -211,7 +227,62 @@ public class RequestServiceImpl implements RequestService {
         out.put("documentsRequired", documentsRequired(r.itemType));
         out.put("documents", documentRows(id));
         out.put("file", fileProgress(r));
+        out.put("messages", messageRows(id));
+        out.put("exchange", exchange(r));
         return out;
+    }
+
+    private List<Map<String, Object>> messageRows(UUID requestId) {
+        return Rows.camel(jdbc.queryForList("""
+                SELECT m.id, m.kind, m.message, m.created_at, u.full_name AS author_name,
+                       (m.author_id = r.requester_id) AS from_requester
+                  FROM request_message m JOIN app_user u ON u.id = m.author_id
+                  JOIN ptc_request r ON r.id = m.request_id
+                 WHERE m.request_id = ? ORDER BY m.created_at, m.id
+                """, requestId));
+    }
+
+    /**
+     * Whose turn it is: COMMITTEE (reviewing; officers may ask or, once a
+     * recommendation is issued, send the outcome), REQUESTER_REPLY (answer
+     * the committee's ask), REQUESTER_DECISION (accept the outcome or ask
+     * about it), OFFICER_ANSWER (answer the requester's question), DONE.
+     */
+    private Map<String, Object> exchange(PtcRequest r) {
+        if (r.fileId == null) {
+            return null;
+        }
+        RequestMessage last = messages.findFirstByRequestIdOrderByCreatedAtDescIdDesc(r.id).orElse(null);
+        Map<String, Object> out = new LinkedHashMap<>();
+        out.put("state", turn(r, last));
+        out.put("lastKind", last == null ? null : last.kind);
+        out.put("openAskId", last != null && RequestMessageKind.ASKS.contains(last.kind) ? last.id : null);
+        out.put("recommendationIssued", issuedDecision(r.fileId).isPresent());
+        return out;
+    }
+
+    private String turn(PtcRequest r, RequestMessage last) {
+        String stage = procFiles.findById(r.fileId).map(f -> f.stage).orElse(null);
+        if (last != null && last.kind == RequestMessageKind.ACCEPTED || FileStages.CLOSED.equals(stage)) {
+            return "DONE";
+        }
+        if (last == null || last.kind == RequestMessageKind.REPLY) {
+            return "COMMITTEE";
+        }
+        if (RequestMessageKind.ASKS.contains(last.kind)) {
+            return "REQUESTER_REPLY";
+        }
+        if (last.kind == RequestMessageKind.QUESTION) {
+            return "OFFICER_ANSWER";
+        }
+        return "REQUESTER_DECISION";
+    }
+
+    /** The file's latest issued recommendation, the one an outcome reports. */
+    private Optional<UUID> issuedDecision(UUID fileId) {
+        return jdbc.queryForList("""
+                SELECT id FROM decision WHERE file_id = ? AND status = 'ISSUED' ORDER BY issued_at DESC LIMIT 1
+                """, UUID.class, fileId).stream().findFirst();
     }
 
     /** False for types (e.g. ToR review) that may be submitted without supporting documents. */
@@ -225,7 +296,7 @@ public class RequestServiceImpl implements RequestService {
 
     private List<Map<String, Object>> documentRows(UUID requestId) {
         return Rows.camel(jdbc.queryForList("""
-                SELECT id, file_name, content_type, size_bytes, uploaded_at
+                SELECT id, file_name, content_type, size_bytes, uploaded_at, message_id
                   FROM request_document WHERE request_id = ? ORDER BY uploaded_at
                 """, requestId));
     }
@@ -371,7 +442,10 @@ public class RequestServiceImpl implements RequestService {
     @Override
     @Transactional
     public RequestDocument upload(UUID id, String fileName, String contentType, byte[] content) {
-        PtcRequest r = editable(id);
+        PtcRequest r = own(id);
+        // Before submission the request's own documents; once it is a file, only in answer to the committee's ask.
+        UUID askId = EDITABLE.contains(r.status) ? null : openAsk(r)
+                .orElseThrow(() -> ApiException.rule("request.not_editable", "Only a draft or returned request can be changed"));
         ConfigSnapshot cfg = config.snapshot();
         int max = cfg.getInt(ConfigKeys.REQUEST_MAX_DOCUMENTS);
         if (documents.countByRequestId(r.id) >= max) {
@@ -398,6 +472,7 @@ public class RequestServiceImpl implements RequestService {
         d.sha256 = sha256(content);
         d.content = content;
         d.uploadedBy = access.userId();
+        d.messageId = askId;
         documents.saveAndFlush(d);
         audit.record("UPLOAD_DOCUMENT", "request_document", d.id, null,
                 Map.of("requestId", r.id, "fileName", d.fileName, "sizeBytes", d.sizeBytes, "sha256", d.sha256));
@@ -407,8 +482,12 @@ public class RequestServiceImpl implements RequestService {
     @Override
     @Transactional
     public void deleteDocument(UUID id, UUID documentId) {
-        PtcRequest r = editable(id);
-        RequestDocument d = documents.findById(documentId).filter(x -> x.requestId.equals(r.id))
+        PtcRequest r = own(id);
+        UUID askId = EDITABLE.contains(r.status) ? null : openAsk(r)
+                .orElseThrow(() -> ApiException.rule("request.not_editable", "Only a draft or returned request can be changed"));
+        // Only what has not been sent yet: the draft's documents, or those added for the open ask.
+        RequestDocument d = documents.findById(documentId)
+                .filter(x -> x.requestId.equals(r.id) && java.util.Objects.equals(x.messageId, askId))
                 .orElseThrow(() -> ApiException.notFound("Document"));
         documents.delete(d);
         audit.record("DELETE", "request_document", d.id,
@@ -527,6 +606,135 @@ public class RequestServiceImpl implements RequestService {
             out.put("documents", documentRows(r.id));
             return out;
         }).orElse(null);
+    }
+
+    // -------------------------------------------- exchange with the requester
+
+    /** The committee's ask the requester has not answered yet, if that is the latest message. */
+    private Optional<UUID> openAsk(PtcRequest r) {
+        if (r.status != RequestStatus.ACCEPTED || r.fileId == null) {
+            return Optional.empty();
+        }
+        return messages.findFirstByRequestIdOrderByCreatedAtDescIdDesc(r.id)
+                .filter(m -> RequestMessageKind.ASKS.contains(m.kind)).map(m -> m.id);
+    }
+
+    @Override
+    @Transactional
+    public RequestMessage send(UUID id, MessageInput in) {
+        RequestMessageKind kind = Enums.parse(RequestMessageKind.class, in.kind());
+        if (kind == null) {
+            throw ApiException.badRequest("request.message_kind", "Choose what to send");
+        }
+        PtcRequest r = requests.findById(id).filter(x -> x.status == RequestStatus.ACCEPTED && x.fileId != null)
+                .orElseThrow(() -> ApiException.notFound("Request"));
+        boolean fromRequester = Set.of(RequestMessageKind.REPLY, RequestMessageKind.QUESTION, RequestMessageKind.ACCEPTED)
+                .contains(kind);
+        if (fromRequester) {
+            own(id);
+        } else {
+            access.requireOfficer(r.committeeId);
+        }
+        ProcFile f = procFiles.findById(r.fileId).orElseThrow(() -> ApiException.notFound("File"));
+        RequestMessage last = messages.findFirstByRequestIdOrderByCreatedAtDescIdDesc(r.id).orElse(null);
+        String turn = turn(r, last);
+        String text = blank(in.message()) ? null : in.message().trim();
+        RequestMessage m = new RequestMessage();
+        m.requestId = r.id;
+        m.fileId = f.id;
+        m.kind = kind;
+        m.message = text;
+        m.authorId = access.userId();
+        switch (kind) {
+            case APPROVED, NOT_APPROVED -> {
+                requireTurn(turn, "COMMITTEE");
+                m.decisionId = issuedDecision(f.id).orElseThrow(() -> ApiException.rule("request.recommendation_not_issued",
+                        "The committee's recommendation must be voted and issued before the outcome is sent"));
+                if (kind == RequestMessageKind.NOT_APPROVED) {
+                    requireText(text, "request.reason_required", "Give the reasons");
+                }
+            }
+            case CLARIFICATION_NEEDED, DOCUMENTS_NEEDED -> {
+                requireTurn(turn, "COMMITTEE");
+                if (kind == RequestMessageKind.CLARIFICATION_NEEDED) {
+                    requireText(text, "request.message_required", "Write the question");
+                }
+            }
+            case ANSWER -> {
+                requireTurn(turn, "OFFICER_ANSWER");
+                requireText(text, "request.message_required", "Write the answer");
+            }
+            case REPLY -> {
+                requireTurn(turn, "REQUESTER_REPLY");
+                long added = documents.countByMessageId(last.id);
+                if (last.kind == RequestMessageKind.DOCUMENTS_NEEDED && added == 0) {
+                    throw ApiException.rule("request.documents_required", "Attach the supporting documents before submitting",
+                            Map.of("min", 1));
+                }
+                if (last.kind == RequestMessageKind.CLARIFICATION_NEEDED && text == null && added == 0) {
+                    throw ApiException.badRequest("request.message_required", "Write the answer");
+                }
+                if (added > 0 && !Boolean.TRUE.equals(in.declarationConfirmed())) {
+                    throw ApiException.badRequest("request.declaration_required",
+                            "Confirm that the documents contain no bid documents, bidder submissions or prices");
+                }
+            }
+            case QUESTION -> {
+                requireTurn(turn, "REQUESTER_DECISION");
+                requireText(text, "request.message_required", "Write the question");
+            }
+            case ACCEPTED -> requireTurn(turn, "REQUESTER_DECISION");
+        }
+        messages.saveAndFlush(m);
+        audit.record("REQUEST_" + kind.name(), "request_message", m.id, null, m);
+        switch (kind) {
+            case APPROVED, NOT_APPROVED -> stages.move(f, FileStages.SENT_TO_REQUESTER, "Outcome sent to the requester");
+            case CLARIFICATION_NEEDED, DOCUMENTS_NEEDED -> stages.move(f, FileStages.AWAITING_REQUESTER,
+                    kind == RequestMessageKind.CLARIFICATION_NEEDED ? "Clarification asked of the requester"
+                            : "More documents asked of the requester");
+            case REPLY -> stages.move(f, FileStages.UNDER_REVIEW, "The requester answered");
+            case ACCEPTED -> stages.move(f, FileStages.CLOSED, "Outcome accepted by the requester");
+            default -> {
+            }
+        }
+        notifyAbout(r, f, m);
+        return m;
+    }
+
+    private void notifyAbout(PtcRequest r, ProcFile f, RequestMessage m) {
+        String link = "/requests/" + r.id;
+        String dedupe = m.kind.name() + ":" + m.id;
+        String text = m.message == null ? "" : m.message;
+        switch (m.kind) {
+            case APPROVED, NOT_APPROVED -> notifications.notify(r.requesterId, "REQUEST_OUTCOME_" + m.kind.name(),
+                    List.of(r.requestNumber, r.title, text), link, "ptc_request", r.id, dedupe);
+            case CLARIFICATION_NEEDED, DOCUMENTS_NEEDED -> notifications.notify(r.requesterId, "REQUEST_" + m.kind.name(),
+                    List.of(r.requestNumber, r.title, text), link, "ptc_request", r.id, dedupe);
+            case ANSWER -> notifications.notify(r.requesterId, "REQUEST_ANSWERED",
+                    List.of(r.requestNumber, r.title, text), link, "ptc_request", r.id, dedupe);
+            case REPLY, QUESTION, ACCEPTED -> {
+                String requester = users.findById(r.requesterId).map(u -> u.fullName).orElse("");
+                for (UUID officer : jdbc.queryForList("""
+                        SELECT DISTINCT m.user_id FROM committee_membership m
+                         WHERE m.committee_id = ? AND m.status = 'ACTIVE' AND m.role <> 'MEMBER'
+                        """, UUID.class, f.committeeId)) {
+                    notifications.notify(officer, "REQUEST_REQUESTER_" + m.kind.name(),
+                            List.of(r.requestNumber, r.title, requester, f.fileNumber, text), link, "ptc_request", r.id, dedupe);
+                }
+            }
+        }
+    }
+
+    private static void requireTurn(String turn, String expected) {
+        if (!expected.equals(turn)) {
+            throw ApiException.conflict("request.not_your_turn", "This cannot be sent now");
+        }
+    }
+
+    private static void requireText(String text, String code, String message) {
+        if (text == null) {
+            throw ApiException.badRequest(code, message);
+        }
     }
 
     // --------------------------------------------------------------- helpers

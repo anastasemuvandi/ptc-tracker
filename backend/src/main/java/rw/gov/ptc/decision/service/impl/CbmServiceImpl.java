@@ -57,6 +57,7 @@ public class CbmServiceImpl implements CbmService {
                   FROM decision d JOIN proc_file p ON p.id = d.file_id
                   JOIN committee_session s ON s.id = d.session_id JOIN committee c ON c.id = s.committee_id
                  WHERE d.status = 'ISSUED' AND NOT EXISTS (SELECT 1 FROM cbm_response r WHERE r.decision_id = d.id)
+                   AND NOT EXISTS (SELECT 1 FROM ptc_request q WHERE q.file_id = d.file_id)
                  ORDER BY d.issued_at
                 """));
     }
@@ -68,6 +69,10 @@ public class CbmServiceImpl implements CbmService {
         Decision d = decisions.findById(decisionId).orElseThrow(() -> ApiException.notFound("Decision"));
         if (d.status != DecisionStatus.ISSUED) {
             throw ApiException.rule("decision.not_issued", "Only an issued recommendation can be answered");
+        }
+        if (Boolean.TRUE.equals(jdbc.queryForObject(
+                "SELECT EXISTS (SELECT 1 FROM ptc_request WHERE file_id = ?)", Boolean.class, d.fileId))) {
+            throw ApiException.rule("decision.answer_requester", "A file from a request is answered to the requester, not the CBM");
         }
         if (!responses.findByDecisionIdOrderByRespondedAtAsc(d.id).isEmpty()) {
             throw ApiException.conflict("cbm.already_responded", "This recommendation has already been answered");

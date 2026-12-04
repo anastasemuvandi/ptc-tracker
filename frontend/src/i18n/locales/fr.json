@@ -204,7 +204,9 @@
     "RECOMMENDATION_ISSUED": "Recommandation émise",
     "SUBMITTED_TO_CBM": "Transmis au CBM",
     "CLOSED": "Clôturé",
-    "RETURNED_FOR_CORRECTION": "Renvoyé pour correction"
+    "RETURNED_FOR_CORRECTION": "Renvoyé pour correction",
+    "AWAITING_REQUESTER": "En attente du demandeur",
+    "SENT_TO_REQUESTER": "Décision transmise au demandeur"
   },
   "roles": {
     "PLATFORM_ADMIN": "Administrateur de la plateforme",
@@ -316,7 +318,7 @@
       "to": "Répéter jusqu'au",
       "submit": "Programmer la série",
       "previewTitle": "Séances à créer",
-      "previewHelp": "Chaque jour choisi de la période devient une séance ordinaire planifiée. Les jours fériés nationaux et de l'institution sont ignorés. Les ordres du jour s'ajoutent ensuite sur la page de chaque séance.",
+      "previewHelp": "Chaque jour choisi de la période devient une séance ordinaire planifiée. Les jours fériés nationaux et de l'institution sont ignorés. Les ordres du jour s'ajoutent ensuite sur la page de chaque séance. Les jours où le comité a déjà une séance sont également ignorés.",
       "fillIn": "Choisissez les jours, l'heure et la période pour voir les séances.",
       "count_one": "{{count}} séance sera programmée :",
       "count_other": "{{count}} séances seront programmées :",
@@ -328,7 +330,9 @@
         "WEDNESDAY": "Mercredi",
         "THURSDAY": "Jeudi",
         "FRIDAY": "Vendredi"
-      }
+      },
+      "takenTitle_one": "{{count}} date ignorée (une séance est déjà prévue ce jour-là)",
+      "takenTitle_other": "{{count}} dates ignorées (une séance est déjà prévue à chacune)"
     }
   },
   "agenda": {
@@ -407,7 +411,8 @@
       "ADOPTED": "Adoptée",
       "NOT_ADOPTED": "Non adoptée",
       "ISSUED": "Émise"
-    }
+    },
+    "answerRequester": "Transmettre la décision au demandeur"
   },
   "voting": {
     "cannotPass": "Le nombre requis ne peut plus être atteint.",
@@ -1610,7 +1615,8 @@
       "invalid_transition": "Une séance « {{from}} » ne peut devenir « {{to}} ».",
       "not_planned": "Seule une séance planifiée peut être modifiée.",
       "short_notice_reason_required": "Cette date est dans le délai de convocation : indiquez le motif du préavis court.",
-      "activities_unrecorded": "Enregistrez chaque activité comme réalisée ou non avant de clore la séance."
+      "activities_unrecorded": "Enregistrez chaque activité comme réalisée ou non avant de clore la séance.",
+      "same_day": "Le comité a déjà la séance {{sessionNumber}} ce jour-là. Un comité tient une seule séance par jour : choisissez une autre date ou ajoutez les points à l'ordre du jour de cette séance."
     },
     "agenda": {
       "duplicate": "Ce dossier est déjà à l'ordre du jour.",
@@ -1656,7 +1662,8 @@
       "not_draft": "Seul un projet peut être modifié.",
       "not_issued": "La recommandation n'a pas été émise.",
       "session_not_in_progress": "La séance doit être en cours.",
-      "text_required": "Indiquez la recommandation et ses motifs."
+      "text_required": "Indiquez la recommandation et ses motifs.",
+      "answer_requester": "Un dossier issu d'une demande est répondu au demandeur, pas au CBM."
     },
     "vote": {
       "already_cast": "Vous avez déjà voté.",
@@ -1882,12 +1889,16 @@
       "document_type": "Joignez uniquement des documents PDF, Word, Excel ou des images.",
       "committee_required": "Choisissez le comité des marchés qui examinera la demande.",
       "decided": "Il a déjà été statué sur cette demande.",
-      "reason_required": "Indiquez pourquoi la demande est renvoyée.",
+      "reason_required": "Indiquez les motifs.",
       "session_required": "Choisissez la séance.",
       "access_not_started": "Votre accès de demandeur n'a pas encore commencé.",
       "invalid_committee": "Choisissez l'un des comités des marchés actifs de l'institution.",
       "committee_inactive": "Ce comité n'est plus actif ; choisissez-en un autre.",
-      "other_committee": "Cette demande est adressée à un autre comité."
+      "other_committee": "Cette demande est adressée à un autre comité.",
+      "recommendation_not_issued": "Le comité doit voter et émettre sa recommandation avant que la décision soit transmise.",
+      "message_required": "Rédigez le message.",
+      "message_kind": "Choisissez quoi transmettre.",
+      "not_your_turn": "Cet envoi n’est pas possible maintenant. Rechargez la page."
     },
     "platform": {
       "not_institution_admin": "Seule la vérification en deux étapes d'un administrateur d'institution peut être réinitialisée ici."
@@ -2031,7 +2042,14 @@
       "none": "Vous n'avez aucune demande en cours.",
       "returnedHint": "Renvoyée : ouvrez-la, corrigez-la et soumettez-la de nouveau.",
       "draftHint": "Brouillon : joignez les documents et soumettez-la.",
-      "awaitingCommittee": "En attente d'acceptation par le comité"
+      "awaitingCommittee": "En attente d'acceptation par le comité",
+      "answerHint": {
+        "CLARIFICATION_NEEDED": "Le comité pose une question : ouvrez la demande et répondez.",
+        "DOCUMENTS_NEEDED": "Le comité demande d'autres documents : ouvrez la demande et ajoutez-les.",
+        "APPROVED": "Approuvée : ouvrez-la pour accepter la décision ou poser une question.",
+        "NOT_APPROVED": "Non approuvée : ouvrez-la pour lire les motifs, puis acceptez ou posez une question.",
+        "ANSWER": "Le comité a répondu à votre question : acceptez la décision ou posez une autre question."
+      }
     },
     "documentsOptional": "Aucun document justificatif n'est requis pour ce type de demande ; vous pouvez tout de même joindre des documents internes.",
     "committee": "Comité des marchés",
@@ -2039,7 +2057,47 @@
     "chairedBy": "Présidé par {{name}}",
     "noCommittee": "L'institution n'a pas encore de comité des marchés actif ; la demande ne peut pas être adressée. Contactez le Chief Budget Manager.",
     "contractGiven": "{{ref}} (indiquée par le demandeur ; liée au marché enregistré sous cette référence, s'il existe)",
-    "noContract": "aucune indiquée par le demandeur"
+    "noContract": "aucune indiquée par le demandeur",
+    "exchange": {
+      "title": "Comité et demandeur",
+      "sent": "Envoyé",
+      "state": {
+        "COMMITTEE": "Auprès du comité.",
+        "REQUESTER_REPLY": "En attente de la réponse du demandeur.",
+        "REQUESTER_DECISION": "En attente de l'acceptation de la décision par le demandeur ou de sa question.",
+        "OFFICER_ANSWER": "En attente de la réponse du comité à la question du demandeur.",
+        "DONE": "Le demandeur a accepté la décision. Le dossier est clôturé."
+      },
+      "kind": {
+        "APPROVED": "Approuvée",
+        "NOT_APPROVED": "Non approuvée",
+        "CLARIFICATION_NEEDED": "Clarification demandée",
+        "DOCUMENTS_NEEDED": "Documents supplémentaires demandés",
+        "ANSWER": "Réponse du comité",
+        "REPLY": "Réponse du demandeur",
+        "QUESTION": "Question sur la décision",
+        "ACCEPTED": "Décision acceptée"
+      },
+      "yourAnswer": "Votre réponse",
+      "addedDocuments": "Documents de cette réponse",
+      "sendReply": "Envoyer ma réponse",
+      "accept": "Accepter la décision",
+      "acceptConfirm": "Accepter la décision ? Le dossier sera clôturé.",
+      "question": "Demander une clarification",
+      "questionHint": "Posez votre question avant d'accepter si la décision n'est pas claire. Le comité répond par écrit.",
+      "askClarification": "Envoyer ma question",
+      "outcomeAfterVote": "Approuvée ou non approuvée peut être transmise une fois que le comité a voté et émis sa recommandation.",
+      "send": "Que transmettre",
+      "messageLabel": {
+        "CLARIFICATION_NEEDED": "Question au demandeur",
+        "DOCUMENTS_NEEDED": "Documents demandés (note facultative)",
+        "APPROVED": "Message (facultatif)",
+        "NOT_APPROVED": "Motifs"
+      },
+      "sendToRequester": "Transmettre au demandeur",
+      "answer": "Réponse",
+      "sendAnswer": "Envoyer la réponse"
+    }
   },
   "fileDocuments": {
     "title": "Documents examinés",

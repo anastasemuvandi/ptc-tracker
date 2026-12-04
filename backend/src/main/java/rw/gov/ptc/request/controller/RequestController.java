@@ -15,12 +15,14 @@ import org.springframework.web.bind.annotation.RequestParam;
 import org.springframework.web.bind.annotation.RestController;
 import org.springframework.web.multipart.MultipartFile;
 import rw.gov.ptc.request.dto.AcceptRequest;
+import rw.gov.ptc.request.dto.MessageInput;
 import rw.gov.ptc.request.dto.RequestInput;
 import rw.gov.ptc.request.dto.ReturnRequest;
 import rw.gov.ptc.request.dto.ScheduleRequest;
 import rw.gov.ptc.request.dto.SubmitRequest;
 import rw.gov.ptc.request.entity.PtcRequest;
 import rw.gov.ptc.request.entity.RequestDocument;
+import rw.gov.ptc.request.entity.RequestMessage;
 import rw.gov.ptc.request.service.RequestService;
 
 import java.io.IOException;
@@ -115,6 +117,11 @@ public class RequestController {
     @PostMapping("/requests/{id}/return")
     public PtcRequest returnToRequester(@PathVariable UUID id, @RequestBody ReturnRequest req) {
         return service.returnToRequester(id, req.reason());
+    }
+
+    @PostMapping("/requests/{id}/messages")
+    public RequestMessage send(@PathVariable UUID id, @RequestBody MessageInput req) {
+        return service.send(id, req);
     }
 
     @GetMapping("/files/{fileId}/request")

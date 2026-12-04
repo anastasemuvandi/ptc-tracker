@@ -272,6 +272,12 @@ function SeriesPreview({ body }: { body: SeriesBody | null }) {
                 <AlertDescription>{q.data.skipped.map((d) => formatDate(d, i18n.language)).join(', ')}</AlertDescription>
               </Alert>
             )}
+            {q.data.taken.length > 0 && (
+              <Alert variant="warning">
+                <AlertTitle>{t('sessions.series.takenTitle', { count: q.data.taken.length })}</AlertTitle>
+                <AlertDescription>{q.data.taken.map((d) => formatDate(d, i18n.language)).join(', ')}</AlertDescription>
+              </Alert>
+            )}
           </>
         )}
       </CardContent>

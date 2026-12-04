@@ -272,8 +272,14 @@ class RequestFlowTest extends IntegrationTest {
         call(actors.post_(requester, Map.of("declarationConfirmed", true), "/api/requests/{id}/submit", d));
         JsonNode options = call(actors.get_(sec, "/api/sessions/activity-options?fileId={f}", fileId));
         assertThat(options.get("allowed").toString()).contains("AMENDMENT_REVIEW");
+        // One session a day per committee, whatever its kind: the same day is refused, even with an agenda.
+        mvc.perform(actors.post_(sec, Map.of("committeeId", committee, "kind", "EXTRAORDINARY",
+                        "scheduledAt", java.time.Instant.now().plus(3, java.time.temporal.ChronoUnit.HOURS).toString(),
+                        "shortNoticeReason", "Urgent"), "/api/sessions"))
+                .andExpect(status().isUnprocessableEntity()).andExpect(jsonPath("$.code").value("session.same_day"))
+                .andExpect(jsonPath("$.params.sessionNumber").exists());
         Map<String, Object> base = Map.of("committeeId", committee, "kind", "ORDINARY",
-                "scheduledAt", java.time.Instant.now().plus(3, java.time.temporal.ChronoUnit.HOURS).toString(),
+                "scheduledAt", java.time.Instant.now().plus(1, java.time.temporal.ChronoUnit.DAYS).toString(),
                 "shortNoticeReason", "Two contract matters need a decision this week");
         var failing = new java.util.HashMap<String, Object>(base);
         failing.put("items", List.of(Map.of("fileId", fileId, "activities", List.of("AMENDMENT_REVIEW"))));

@@ -23,8 +23,12 @@ public class FileStages {
     public static final String RECEIVED = "RECEIVED";
     public static final String SCHEDULED = "SCHEDULED";
     public static final String UNDER_REVIEW = "UNDER_REVIEW";
+    /** A file from a request: the committee asked the requester for a clarification or documents. */
+    public static final String AWAITING_REQUESTER = "AWAITING_REQUESTER";
     public static final String RECOMMENDATION_ISSUED = "RECOMMENDATION_ISSUED";
     public static final String SUBMITTED_TO_CBM = "SUBMITTED_TO_CBM";
+    /** A file from a request: the outcome went to the requester, who accepts it or asks about it. */
+    public static final String SENT_TO_REQUESTER = "SENT_TO_REQUESTER";
     public static final String CLOSED = "CLOSED";
     public static final String RETURNED_FOR_CORRECTION = "RETURNED_FOR_CORRECTION";
 

@@ -4,7 +4,7 @@ import { useQuery } from '@tanstack/react-query';
 import { useTranslation } from 'react-i18next';
 import { Download, FilePlus2, Paperclip, Trash2, Upload } from 'lucide-react';
 import { committees, identity, requests } from '@/api/endpoints';
-import type { ItemType, RequestDetail, RequestDocumentRow, RequestInput, RequestRow } from '@/api/types';
+import type { ItemType, RequestDetail, RequestDocumentRow, RequestInput, RequestMessageKind, RequestRow } from '@/api/types';
 import { useSession } from '@/hooks/useSession';
 import { useMutate } from '@/hooks/useMutate';
 import { useErrorText } from '@/hooks/useErrorText';
@@ -25,8 +25,12 @@ import { Table, TableBody, TableCell, TableHead, TableHeader, TableRow } from '@
 import { toast } from '@/components/ui/toast';
 
 const EDITABLE = ['DRAFT', 'RETURNED'];
-/** What a requester follows once the request is a file. */
-const PROGRESS = ['RECEIVED', 'SCHEDULED', 'UNDER_REVIEW', 'RECOMMENDATION_ISSUED', 'SUBMITTED_TO_CBM', 'CLOSED'];
+/** What a requester follows once the request is a file: the committee answers the requester, not the CBM. */
+const PROGRESS = ['RECEIVED', 'SCHEDULED', 'UNDER_REVIEW', 'RECOMMENDATION_ISSUED', 'SENT_TO_REQUESTER', 'CLOSED'];
+/** Stages outside the requester's path, shown at the step they belong to. */
+const STEP_OF: Record<string, string> = { AWAITING_REQUESTER: 'UNDER_REVIEW', SUBMITTED_TO_CBM: 'RECOMMENDATION_ISSUED' };
+/** The latest message leaves the requester something to do. */
+const REQUESTER_TURN: RequestMessageKind[] = ['CLARIFICATION_NEEDED', 'DOCUMENTS_NEEDED', 'APPROVED', 'NOT_APPROVED', 'ANSWER'];
 
 function formatSize(bytes: number): string {
   return bytes >= 1024 * 1024 ? `${(bytes / (1024 * 1024)).toFixed(1)} MB` : `${Math.max(1, Math.round(bytes / 1024))} KB`;
@@ -230,6 +234,10 @@ function RequestView({ r }: { r: RequestDetail }) {
         </CardContent>
       </Card>
 
+      {r.exchange && (r.messages.length > 0 || ((decides || r.mine) && r.exchange.state !== 'DONE')) && (
+        <ExchangeCard r={r} decides={decides && !r.mine} />
+      )}
+
       <DocumentsCard requestId={r.id} documents={r.documents} editable={editable} />
 
       {editable && <SubmitCard r={r} />}
@@ -260,7 +268,7 @@ function ProgressCard({ r }: { r: RequestDetail }) {
   const { t, i18n } = useTranslation();
   const file = r.file!;
   const returned = file.stage === 'RETURNED_FOR_CORRECTION';
-  const at = PROGRESS.indexOf(file.stage);
+  const at = PROGRESS.indexOf(STEP_OF[file.stage] ?? file.stage);
   return (
     <Card>
       <CardHeader>
@@ -277,6 +285,7 @@ function ProgressCard({ r }: { r: RequestDetail }) {
           ))}
         </ol>
         {returned && <Alert variant="warning"><AlertDescription>{t('stage.RETURNED_FOR_CORRECTION')}</AlertDescription></Alert>}
+        {file.stage === 'AWAITING_REQUESTER' && <Alert variant="warning"><AlertDescription>{t('stage.AWAITING_REQUESTER')}</AlertDescription></Alert>}
         {file.nextSession && (
           <p className="text-sm">{t('requests.nextSession', { session: file.nextSession.sessionNumber, date: formatInstant(file.nextSession.scheduledAt, i18n.language) })}</p>
         )}
@@ -285,7 +294,9 @@ function ProgressCard({ r }: { r: RequestDetail }) {
   );
 }
 
-function DocumentsCard({ requestId, documents, editable }: { requestId: string; documents: RequestDocumentRow[]; editable: boolean }) {
+function DocumentsCard({ requestId, documents, editable, title }: {
+  requestId: string; documents: RequestDocumentRow[]; editable: boolean; title?: string;
+}) {
   const { t, i18n } = useTranslation();
   const errorText = useErrorText();
   const inputRef = React.useRef<HTMLInputElement>(null);
@@ -297,7 +308,7 @@ function DocumentsCard({ requestId, documents, editable }: { requestId: string; 
   return (
     <Card>
       <CardHeader className="flex-row items-center justify-between space-y-0">
-        <CardTitle>{t('requests.documents')}</CardTitle>
+        <CardTitle>{title ?? t('requests.documents')}</CardTitle>
         {editable && (
           <>
             <input ref={inputRef} type="file" className="sr-only" aria-label={t('requests.addDocument')}
@@ -436,6 +447,129 @@ function ReturnDialog({ r, open, onClose }: { r: RequestDetail; open: boolean; o
   );
 }
 
+/**
+ * The exchange between the committee and the requester once the request is a file.
+ * Officers ask for a clarification or documents, or send the outcome of the issued
+ * recommendation; the requester answers, asks about the outcome, or accepts it.
+ */
+function ExchangeCard({ r, decides }: { r: RequestDetail; decides: boolean }) {
+  const { t, i18n } = useTranslation();
+  const ex = r.exchange!;
+  const inv = [['request', r.id], ['requests']];
+  const [text, setText] = React.useState('');
+  const [declared, setDeclared] = React.useState(false);
+  const [kind, setKind] = React.useState<RequestMessageKind>('CLARIFICATION_NEEDED');
+  const send = useMutate((v: { kind: RequestMessageKind; message?: string; declarationConfirmed?: boolean }) => requests.send(r.id, v), {
+    invalidate: inv, success: t('requests.exchange.sent'), onSuccess: () => { setText(''); setDeclared(false); },
+  });
+  const added = r.documents.filter((d) => ex.openAskId && d.messageId === ex.openAskId);
+  const lastAsk = [...r.messages].reverse().find((m) => m.kind === 'CLARIFICATION_NEEDED' || m.kind === 'DOCUMENTS_NEEDED');
+  const officerKinds: RequestMessageKind[] = ['CLARIFICATION_NEEDED', 'DOCUMENTS_NEEDED',
+    ...(ex.recommendationIssued ? ['APPROVED', 'NOT_APPROVED'] as RequestMessageKind[] : [])];
+  const needsText = kind === 'CLARIFICATION_NEEDED' || kind === 'NOT_APPROVED';
+  return (
+    <Card className={(r.mine && ['REQUESTER_REPLY', 'REQUESTER_DECISION'].includes(ex.state))
+      || (decides && ['COMMITTEE', 'OFFICER_ANSWER'].includes(ex.state)) ? 'border-primary' : undefined}>
+      <CardHeader>
+        <CardTitle>{t('requests.exchange.title')}</CardTitle>
+        <p className="text-sm text-muted-foreground">{t(`requests.exchange.state.${ex.state}`)}</p>
+      </CardHeader>
+      <CardContent className="grid gap-4">
+        {r.messages.length > 0 && (
+          <ol className="grid gap-2">
+            {r.messages.map((m) => (
+              <li key={m.id} className={`rounded-md border p-3 text-sm ${m.fromRequester ? 'ml-6 bg-muted/40' : 'mr-6'}`}>
+                <p className="flex flex-wrap items-center gap-2">
+                  <span className="font-medium">{t(`requests.exchange.kind.${m.kind}`)}</span>
+                  <span className="text-xs text-muted-foreground">{m.authorName} · {formatInstant(m.createdAt, i18n.language)}</span>
+                </p>
+                {m.message && <p className="mt-1 whitespace-pre-wrap">{m.message}</p>}
+              </li>
+            ))}
+          </ol>
+        )}
+
+        {/* Requester: answer the committee's ask, with text and/or documents. */}
+        {r.mine && ex.state === 'REQUESTER_REPLY' && (
+          <div className="grid gap-3">
+            <Field id="ex-reply" label={t('requests.exchange.yourAnswer')} required={lastAsk?.kind === 'CLARIFICATION_NEEDED' && added.length === 0}>
+              <Textarea id="ex-reply" value={text} onChange={(e) => setText(e.target.value)} />
+            </Field>
+            <DocumentsCard requestId={r.id} documents={added} editable title={t('requests.exchange.addedDocuments')} />
+            {added.length > 0 && (
+              <div className="flex items-start gap-2">
+                <Checkbox id="ex-declare" checked={declared} onCheckedChange={(v) => setDeclared(v === true)} />
+                <Label htmlFor="ex-declare" className="font-normal leading-snug">{t('requests.declaration')}</Label>
+              </div>
+            )}
+            <div>
+              <Button disabled={send.isPending || (added.length > 0 && !declared)
+                || (lastAsk?.kind === 'DOCUMENTS_NEEDED' && added.length === 0)
+                || (lastAsk?.kind === 'CLARIFICATION_NEEDED' && added.length === 0 && !text.trim())}
+                onClick={() => send.mutate({ kind: 'REPLY', message: text.trim() || undefined, declarationConfirmed: declared })}>
+                {t('requests.exchange.sendReply')}
+              </Button>
+            </div>
+          </div>
+        )}
+
+        {/* Requester: accept the outcome, or ask about it first. */}
+        {r.mine && ex.state === 'REQUESTER_DECISION' && (
+          <div className="grid gap-3">
+            <div className="flex flex-wrap gap-2">
+              <Button disabled={send.isPending} onClick={() => window.confirm(t('requests.exchange.acceptConfirm')) && send.mutate({ kind: 'ACCEPTED' })}>
+                {t('requests.exchange.accept')}
+              </Button>
+            </div>
+            <Field id="ex-question" label={t('requests.exchange.question')} hint={t('requests.exchange.questionHint')}>
+              <Textarea id="ex-question" value={text} onChange={(e) => setText(e.target.value)} />
+            </Field>
+            <div>
+              <Button variant="outline" disabled={send.isPending || !text.trim()} onClick={() => send.mutate({ kind: 'QUESTION', message: text.trim() })}>
+                {t('requests.exchange.askClarification')}
+              </Button>
+            </div>
+          </div>
+        )}
+
+        {/* Officers: ask without a vote, or send the outcome of the issued recommendation. */}
+        {decides && ex.state === 'COMMITTEE' && (
+          <div className="grid gap-3">
+            {!ex.recommendationIssued && <p className="text-sm text-muted-foreground">{t('requests.exchange.outcomeAfterVote')}</p>}
+            <Field id="ex-kind" label={t('requests.exchange.send')}>
+              <SimpleSelect id="ex-kind" value={kind} onChange={(v) => setKind(v as RequestMessageKind)}
+                options={officerKinds.map((k) => ({ value: k, label: t(`requests.exchange.kind.${k}`) }))} />
+            </Field>
+            <Field id="ex-message" label={t(`requests.exchange.messageLabel.${kind}`)} required={needsText}>
+              <Textarea id="ex-message" value={text} onChange={(e) => setText(e.target.value)} />
+            </Field>
+            <div>
+              <Button disabled={send.isPending || (needsText && !text.trim())}
+                onClick={() => send.mutate({ kind, message: text.trim() || undefined })}>
+                {t('requests.exchange.sendToRequester')}
+              </Button>
+            </div>
+          </div>
+        )}
+
+        {/* Officers: answer the requester's question about the outcome. */}
+        {decides && ex.state === 'OFFICER_ANSWER' && (
+          <div className="grid gap-3">
+            <Field id="ex-answer" label={t('requests.exchange.answer')} required>
+              <Textarea id="ex-answer" value={text} onChange={(e) => setText(e.target.value)} />
+            </Field>
+            <div>
+              <Button disabled={send.isPending || !text.trim()} onClick={() => send.mutate({ kind: 'ANSWER', message: text.trim() })}>
+                {t('requests.exchange.sendAnswer')}
+              </Button>
+            </div>
+          </div>
+        )}
+      </CardContent>
+    </Card>
+  );
+}
+
 /** On a file registered from a request: who asked, and the supporting documents. */
 export function FileRequestCard({ fileId }: { fileId: string }) {
   const { t, i18n } = useTranslation();
@@ -469,12 +603,12 @@ export function FileRequestCard({ fileId }: { fileId: string }) {
 }
 
 /** Where a request stands, from submission to the file's closure. */
-const JOURNEY = ['SUBMITTED', 'RECEIVED', 'SCHEDULED', 'UNDER_REVIEW', 'RECOMMENDATION_ISSUED', 'SUBMITTED_TO_CBM', 'CLOSED'];
+const JOURNEY = ['SUBMITTED', 'RECEIVED', 'SCHEDULED', 'UNDER_REVIEW', 'RECOMMENDATION_ISSUED', 'SENT_TO_REQUESTER', 'CLOSED'];
 
 function journeyStep(r: RequestRow): number {
   if (r.status === 'SUBMITTED') return 0;
   if (r.status !== 'ACCEPTED' || !r.fileStage) return -1;
-  const i = JOURNEY.indexOf(r.fileStage);
+  const i = JOURNEY.indexOf(STEP_OF[r.fileStage] ?? r.fileStage);
   return i < 0 ? JOURNEY.indexOf('UNDER_REVIEW') : i;
 }
 
@@ -485,9 +619,11 @@ export function RequesterDashboard() {
   return (
     <QueryState query={q}>
       {(list) => {
-        const action = list.filter((r) => r.status === 'DRAFT' || r.status === 'RETURNED');
+        const answerDue = (r: RequestRow) => r.status === 'ACCEPTED' && r.fileStage !== 'CLOSED'
+          && !!r.lastMessageKind && REQUESTER_TURN.includes(r.lastMessageKind);
+        const action = list.filter((r) => r.status === 'DRAFT' || r.status === 'RETURNED' || answerDue(r));
         const withCommittee = list.filter((r) => r.status === 'SUBMITTED');
-        const inProgress = list.filter((r) => r.status === 'ACCEPTED' && r.fileStage !== 'CLOSED');
+        const inProgress = list.filter((r) => r.status === 'ACCEPTED' && r.fileStage !== 'CLOSED' && !answerDue(r));
         const closed = list.filter((r) => r.status === 'ACCEPTED' && r.fileStage === 'CLOSED');
         const active = [...action, ...withCommittee, ...inProgress];
         const tiles: [string, number][] = [
@@ -512,7 +648,7 @@ export function RequesterDashboard() {
             {active.map((r) => {
               const step = journeyStep(r);
               return (
-                <Card key={r.id} className={r.status === 'RETURNED' ? 'border-2 border-warning' : undefined}>
+                <Card key={r.id} className={r.status === 'RETURNED' || answerDue(r) ? 'border-2 border-warning' : undefined}>
                   <CardContent className="grid gap-2 pt-4">
                     <div className="flex flex-wrap items-center gap-2">
                       <Link className="font-medium text-primary underline-offset-4 hover:underline" to={`/requests/${r.id}`}>{r.requestNumber}</Link>
@@ -521,6 +657,7 @@ export function RequesterDashboard() {
                     </div>
                     {r.status === 'RETURNED' && <p className="text-sm text-warning-foreground">{t('requests.dash.returnedHint')}</p>}
                     {r.status === 'DRAFT' && <p className="text-sm text-muted-foreground">{t('requests.dash.draftHint')}</p>}
+                    {answerDue(r) && <p className="text-sm text-warning-foreground">{t(`requests.dash.answerHint.${r.lastMessageKind}`)}</p>}
                     {step >= 0 && (
                       <ol className="flex gap-1" aria-label={t('requests.progress')}>
                         {JOURNEY.map((s, i) => (

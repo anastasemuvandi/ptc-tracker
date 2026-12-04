@@ -27,5 +27,8 @@ public class RequestDocument extends TenantEntity {
     public byte[] content;
     @Column(columnDefinition = "uuid")
     public UUID uploadedBy;
+    /** Set when added in answer to the committee's ask (a clarification or documents request). */
+    @Column(columnDefinition = "uuid")
+    public UUID messageId;
     public Instant uploadedAt = Instant.now();
 }

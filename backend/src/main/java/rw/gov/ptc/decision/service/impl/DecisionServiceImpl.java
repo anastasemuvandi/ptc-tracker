@@ -109,6 +109,9 @@ public class DecisionServiceImpl implements DecisionService {
         out.put("myVote", mine);
         out.put("canVote", d != null && d.status == DecisionStatus.VOTING && mine == null && eligibleVoter(s, item, me));
         out.put("pendingDeclarations", declarations.pending(item));
+        // A file from a request goes back to the requester, not to the CBM.
+        out.put("requestId", item.fileId == null ? null : jdbc.queryForList(
+                "SELECT id FROM ptc_request WHERE file_id = ?", UUID.class, item.fileId).stream().findFirst().orElse(null));
         return out;
     }
 
@@ -390,8 +393,16 @@ public class DecisionServiceImpl implements DecisionService {
         if (d.status != DecisionStatus.ISSUED) {
             throw ApiException.rule("decision.not_issued", "Issue the recommendation first");
         }
+        if (fromRequest(d.fileId)) {
+            throw ApiException.rule("decision.answer_requester", "A file from a request is answered to the requester, not the CBM");
+        }
         stages.move(files.findById(d.fileId).orElseThrow(), FileStages.SUBMITTED_TO_CBM, "Submitted to the CBM");
         audit.record("SUBMIT_TO_CBM", "decision", d.id, null, Map.of("fileId", d.fileId));
         return d;
+    }
+
+    private boolean fromRequest(UUID fileId) {
+        return Boolean.TRUE.equals(jdbc.queryForObject(
+                "SELECT EXISTS (SELECT 1 FROM ptc_request WHERE file_id = ?)", Boolean.class, fileId));
     }
 }

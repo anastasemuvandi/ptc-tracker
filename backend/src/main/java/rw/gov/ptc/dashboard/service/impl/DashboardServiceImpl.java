@@ -263,6 +263,7 @@ public class DashboardServiceImpl implements DashboardService {
                  WHERE d.status = 'ISSUED'
                    AND NOT EXISTS (SELECT 1 FROM cbm_response r WHERE r.decision_id = d.id
                                     AND r.responded_at >= d.issued_at)
+                   AND NOT EXISTS (SELECT 1 FROM ptc_request q WHERE q.file_id = d.file_id)
                  ORDER BY d.issued_at
                 """));
         out.put("termExpiries", q("""

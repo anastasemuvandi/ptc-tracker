@@ -126,7 +126,13 @@ function DecisionBody({ state, isOfficer, isChair, itemType, onChange }: {
       {d.status === 'ISSUED' && (
         <>
           <Alert variant="success"><AlertDescription>{t('decision.issuedAt', { at: formatInstant(d.issuedAt ?? null, i18n.language) })}</AlertDescription></Alert>
-          {isOfficer && <Button variant="outline" className="justify-self-start" disabled={submit.isPending} onClick={() => submit.mutate(undefined)}>{t('decision.submitToCbm')}</Button>}
+          {/* A file from a request is answered to the requester; other files go to the CBM. */}
+          {isOfficer && state.requestId && (
+            <Button variant="outline" className="justify-self-start" asChild>
+              <Link to={`/requests/${state.requestId}`}>{t('decision.answerRequester')}</Link>
+            </Button>
+          )}
+          {isOfficer && !state.requestId && <Button variant="outline" className="justify-self-start" disabled={submit.isPending} onClick={() => submit.mutate(undefined)}>{t('decision.submitToCbm')}</Button>}
         </>
       )}
       {itemType && state.votes.length > 0 && (

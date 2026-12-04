@@ -8,4 +8,6 @@ import java.util.UUID;
 public interface RequestDocumentRepository extends JpaRepository<RequestDocument, UUID> {
 
     long countByRequestId(UUID requestId);
+
+    long countByMessageId(UUID messageId);
 }

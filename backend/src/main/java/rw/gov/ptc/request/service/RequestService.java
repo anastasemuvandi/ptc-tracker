@@ -1,10 +1,12 @@
 package rw.gov.ptc.request.service;
 
 import rw.gov.ptc.request.dto.AcceptRequest;
+import rw.gov.ptc.request.dto.MessageInput;
 import rw.gov.ptc.request.dto.RequestInput;
 import rw.gov.ptc.request.dto.ScheduleRequest;
 import rw.gov.ptc.request.entity.PtcRequest;
 import rw.gov.ptc.request.entity.RequestDocument;
+import rw.gov.ptc.request.entity.RequestMessage;
 
 import java.util.List;
 import java.util.Map;
@@ -53,6 +55,15 @@ public interface RequestService {
     PtcRequest schedule(UUID id, ScheduleRequest req);
 
     PtcRequest returnToRequester(UUID id, String reason);
+
+    /**
+     * The exchange about the file once accepted. Officers send the outcome of
+     * the issued recommendation (APPROVED, NOT_APPROVED), or ask, without a
+     * vote, for a clarification or documents; they answer the requester's
+     * questions. The requester replies to an ask, asks about an outcome, or
+     * accepts it, which closes the file.
+     */
+    RequestMessage send(UUID id, MessageInput in);
 
     /** The request behind a file, if any, for the file's page. */
     Map<String, Object> forFile(UUID fileId);

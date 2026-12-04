@@ -378,5 +378,8 @@ export const requests = {
   schedule: (id: T.Uuid, body: { sessionId: T.Uuid; activities: string[] }) =>
     api.post<{ fileId: T.Uuid }>(`/api/requests/${id}/schedule`, body),
   returnToRequester: (id: T.Uuid, reason: string) => api.post<unknown>(`/api/requests/${id}/return`, { reason }),
+  /** A message of the exchange between the committee and the requester. */
+  send: (id: T.Uuid, body: { kind: T.RequestMessageKind; message?: string; declarationConfirmed?: boolean }) =>
+    api.post<T.RequestMessageRow>(`/api/requests/${id}/messages`, body),
   forFile: (fileId: T.Uuid) => api.get<T.FileRequestSummary | null>(`/api/files/${fileId}/request`),
 };

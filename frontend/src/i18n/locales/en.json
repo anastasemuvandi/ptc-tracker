@@ -204,7 +204,9 @@
     "RECOMMENDATION_ISSUED": "Recommendation issued",
     "SUBMITTED_TO_CBM": "Submitted to CBM",
     "CLOSED": "Closed",
-    "RETURNED_FOR_CORRECTION": "Returned for correction"
+    "RETURNED_FOR_CORRECTION": "Returned for correction",
+    "AWAITING_REQUESTER": "Waiting for the requester",
+    "SENT_TO_REQUESTER": "Outcome sent to the requester"
   },
   "roles": {
     "PLATFORM_ADMIN": "Platform administrator",
@@ -316,7 +318,7 @@
       "to": "Repeat until",
       "submit": "Schedule the series",
       "previewTitle": "Sessions to be created",
-      "previewHelp": "Every chosen weekday in the period becomes a planned ordinary session. Public and institution holidays are skipped. Agendas are added later on each session's page.",
+      "previewHelp": "Every chosen weekday in the period becomes a planned ordinary session. Public and institution holidays are skipped. Agendas are added later on each session's page. Days on which the committee already has a session are skipped too.",
       "fillIn": "Choose the days, the time and the period to see the sessions.",
       "count_one": "{{count}} session will be scheduled:",
       "count_other": "{{count}} sessions will be scheduled:",
@@ -328,7 +330,9 @@
         "WEDNESDAY": "Wednesday",
         "THURSDAY": "Thursday",
         "FRIDAY": "Friday"
-      }
+      },
+      "takenTitle_one": "{{count}} date skipped (a session is already planned that day)",
+      "takenTitle_other": "{{count}} dates skipped (a session is already planned on each)"
     }
   },
   "agenda": {
@@ -407,7 +411,8 @@
       "ADOPTED": "Adopted",
       "NOT_ADOPTED": "Not adopted",
       "ISSUED": "Issued"
-    }
+    },
+    "answerRequester": "Send the outcome to the requester"
   },
   "voting": {
     "cannotPass": "The required number can no longer be reached.",
@@ -1610,7 +1615,8 @@
       "invalid_transition": "A {{from}} session cannot become {{to}}.",
       "not_planned": "Only a planned session can be changed.",
       "short_notice_reason_required": "This is inside the notice period: give the reason for short notice.",
-      "activities_unrecorded": "Record every activity as completed or not completed before closing the session."
+      "activities_unrecorded": "Record every activity as completed or not completed before closing the session.",
+      "same_day": "The committee already has session {{sessionNumber}} on that day. A committee holds one session a day: choose another date, or add the items to that session's agenda."
     },
     "agenda": {
       "duplicate": "This file is already on the agenda.",
@@ -1656,7 +1662,8 @@
       "not_draft": "Only a draft can be changed.",
       "not_issued": "The recommendation has not been issued.",
       "session_not_in_progress": "The session must be in progress.",
-      "text_required": "Give the recommendation and its grounds."
+      "text_required": "Give the recommendation and its grounds.",
+      "answer_requester": "A file from a request is answered to the requester, not the CBM."
     },
     "vote": {
       "already_cast": "You have already voted.",
@@ -1882,12 +1889,16 @@
       "document_type": "Attach PDF, Word, Excel or image documents only.",
       "committee_required": "Choose the tender committee that will examine the request.",
       "decided": "This request has already been decided.",
-      "reason_required": "Say why the request is returned.",
+      "reason_required": "Give the reasons.",
       "session_required": "Choose the session.",
       "access_not_started": "Your access as a requester has not started yet.",
       "invalid_committee": "Choose one of the institution's active tender committees.",
       "committee_inactive": "This committee is no longer active; choose another one.",
-      "other_committee": "This request is addressed to another committee."
+      "other_committee": "This request is addressed to another committee.",
+      "recommendation_not_issued": "The committee must vote and issue its recommendation before the outcome is sent.",
+      "message_required": "Write the message.",
+      "message_kind": "Choose what to send.",
+      "not_your_turn": "This cannot be sent now. Reload the page."
     },
     "platform": {
       "not_institution_admin": "Only an institution administrator's two-step verification can be reset here."
@@ -2031,7 +2042,14 @@
       "none": "You have no request in progress.",
       "returnedHint": "Returned to you: open it, correct it and submit it again.",
       "draftHint": "Draft: attach the documents and submit it.",
-      "awaitingCommittee": "Waiting for the committee to accept it"
+      "awaitingCommittee": "Waiting for the committee to accept it",
+      "answerHint": {
+        "CLARIFICATION_NEEDED": "The committee asks a question: open it and answer.",
+        "DOCUMENTS_NEEDED": "The committee needs more documents: open it and add them.",
+        "APPROVED": "Approved: open it to accept the outcome or ask about it.",
+        "NOT_APPROVED": "Not approved: open it to read the reasons, then accept or ask about it.",
+        "ANSWER": "The committee answered your question: accept the outcome or ask again."
+      }
     },
     "documentsOptional": "No supporting document is needed for this type of request; you may still attach internal documents.",
     "committee": "Tender committee",
@@ -2039,7 +2057,47 @@
     "chairedBy": "Chaired by {{name}}",
     "noCommittee": "The institution has no active tender committee yet, so the request cannot be addressed. Contact the Chief Budget Manager.",
     "contractGiven": "{{ref}} (given by the requester; linked to the registered contract with this reference, if there is one)",
-    "noContract": "none given by the requester"
+    "noContract": "none given by the requester",
+    "exchange": {
+      "title": "Committee and requester",
+      "sent": "Sent",
+      "state": {
+        "COMMITTEE": "With the committee.",
+        "REQUESTER_REPLY": "Waiting for the requester's answer.",
+        "REQUESTER_DECISION": "Waiting for the requester to accept the outcome or ask about it.",
+        "OFFICER_ANSWER": "Waiting for the committee to answer the requester's question.",
+        "DONE": "The requester accepted the outcome. The file is closed."
+      },
+      "kind": {
+        "APPROVED": "Approved",
+        "NOT_APPROVED": "Not approved",
+        "CLARIFICATION_NEEDED": "Clarification needed",
+        "DOCUMENTS_NEEDED": "More documents needed",
+        "ANSWER": "Committee's answer",
+        "REPLY": "Requester's answer",
+        "QUESTION": "Question about the outcome",
+        "ACCEPTED": "Outcome accepted"
+      },
+      "yourAnswer": "Your answer",
+      "addedDocuments": "Documents for this answer",
+      "sendReply": "Send my answer",
+      "accept": "Accept the outcome",
+      "acceptConfirm": "Accept the outcome? The file will be closed.",
+      "question": "Ask for a clarification",
+      "questionHint": "Ask before accepting if the outcome is unclear. The committee answers in writing.",
+      "askClarification": "Send my question",
+      "outcomeAfterVote": "Approved or not approved can be sent once the committee has voted and issued its recommendation.",
+      "send": "What to send",
+      "messageLabel": {
+        "CLARIFICATION_NEEDED": "Question to the requester",
+        "DOCUMENTS_NEEDED": "Documents needed (optional note)",
+        "APPROVED": "Message (optional)",
+        "NOT_APPROVED": "Reasons"
+      },
+      "sendToRequester": "Send to the requester",
+      "answer": "Answer",
+      "sendAnswer": "Send the answer"
+    }
   },
   "fileDocuments": {
     "title": "Review documents",

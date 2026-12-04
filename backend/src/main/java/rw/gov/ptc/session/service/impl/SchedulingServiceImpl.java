@@ -99,8 +99,9 @@ public class SchedulingServiceImpl implements SchedulingService {
         series.put("location", req.location());
         series.put("sessionNumbers", created.stream().map(c -> c.sessionNumber).toList());
         series.put("skipped", plan.skipped().stream().map(LocalDate::toString).toList());
+        series.put("taken", plan.taken().stream().map(LocalDate::toString).toList());
         audit.record("SCHEDULE_SERIES", "committee", req.committeeId(), null, series);
-        return new SeriesResult(created, plan.skipped());
+        return new SeriesResult(created, plan.skipped(), plan.taken());
     }
 
     /** Checks the request and lists the dates; holidays and other non-working days are skipped. */
@@ -137,6 +138,8 @@ public class SchedulingServiceImpl implements SchedulingService {
         Instant now = Instant.now();
         List<Instant> at = new ArrayList<>();
         List<LocalDate> skipped = new ArrayList<>();
+        List<LocalDate> taken = new ArrayList<>();
+        Set<LocalDate> busy = sessions.busyDays(req.committeeId(), req.from(), req.to());
         for (LocalDate d = req.from(); !d.isAfter(req.to()); d = d.plusDays(1)) {
             if (!days.contains(d.getDayOfWeek())) {
                 continue;
@@ -145,7 +148,9 @@ public class SchedulingServiceImpl implements SchedulingService {
             if (!start.isAfter(now)) {
                 continue;
             }
-            if (calendar.isWorkingDay(d)) {
+            if (busy.contains(d)) {
+                taken.add(d);
+            } else if (calendar.isWorkingDay(d)) {
                 at.add(start);
             } else {
                 skipped.add(d);
@@ -154,6 +159,6 @@ public class SchedulingServiceImpl implements SchedulingService {
         if (at.isEmpty()) {
             throw ApiException.rule("series.empty", "No working day matches the chosen days in this range");
         }
-        return new SeriesPlan(at, skipped);
+        return new SeriesPlan(at, skipped, taken);
     }
 }

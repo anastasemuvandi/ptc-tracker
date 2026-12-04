@@ -382,10 +382,13 @@ export interface SeriesPlan {
   sessions: IsoInstant[];
   /** Chosen dates that are not working days (holidays). */
   skipped: string[];
+  /** Chosen dates on which the committee already has a session (one session a day). */
+  taken: string[];
 }
 export interface SeriesResult {
   sessions: SessionRow[];
   skipped: string[];
+  taken: string[];
 }
 export interface AgendaItem {
   id: Uuid;
@@ -512,6 +515,8 @@ export interface DecisionState {
   threshold: Threshold;
   myVote: VoteRow | null;
   canVote: boolean;
+  /** Set when the file came from a request: its outcome goes to the requester, not the CBM. */
+  requestId?: Uuid | null;
 }
 export interface DecisionDraft {
   recommendationCode: string;
@@ -830,6 +835,8 @@ export interface RequestRow {
   fileStage: string | null;
   nextSessionNumber: string | null;
   nextSessionAt: IsoInstant | null;
+  /** The latest message between the committee and the requester, if any. */
+  lastMessageKind: RequestMessageKind | null;
 }
 /** A review document of a file (ToR, specifications …). */
 export interface FileDocumentRow {
@@ -846,6 +853,26 @@ export interface RequestDocumentRow {
   contentType: string;
   sizeBytes: number;
   uploadedAt: IsoInstant;
+  /** Set when added in answer to the committee's ask. */
+  messageId?: Uuid | null;
+}
+export type RequestMessageKind = 'APPROVED' | 'NOT_APPROVED' | 'CLARIFICATION_NEEDED' | 'DOCUMENTS_NEEDED' | 'ANSWER'
+  | 'REPLY' | 'QUESTION' | 'ACCEPTED';
+export interface RequestMessageRow {
+  id: Uuid;
+  kind: RequestMessageKind;
+  message: string | null;
+  createdAt: IsoInstant;
+  authorName: string;
+  fromRequester: boolean;
+}
+/** Whose turn it is once the request is a file. */
+export type RequestTurn = 'COMMITTEE' | 'REQUESTER_REPLY' | 'REQUESTER_DECISION' | 'OFFICER_ANSWER' | 'DONE';
+export interface RequestExchange {
+  state: RequestTurn;
+  lastKind: RequestMessageKind | null;
+  openAskId: Uuid | null;
+  recommendationIssued: boolean;
 }
 export interface RequestDetail {
   id: Uuid;
@@ -877,6 +904,8 @@ export interface RequestDetail {
     id: Uuid; fileNumber: string; stage: string; closedAt: IsoInstant | null; committeeCode: string;
     nextSession: { sessionNumber: string; scheduledAt: IsoInstant } | null;
   } | null;
+  messages: RequestMessageRow[];
+  exchange: RequestExchange | null;
 }
 export interface RequestInput {
   itemType: ItemType;

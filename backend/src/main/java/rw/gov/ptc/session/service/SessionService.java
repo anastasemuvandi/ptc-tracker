@@ -26,4 +26,7 @@ public interface SessionService {
 
     /** Members holding a seat on the session date, with attendance and apology. */
     List<Map<String, Object>> members(CommitteeSession s);
+
+    /** Days (Africa/Kigali) on which the committee already has a session that is not cancelled. */
+    java.util.Set<java.time.LocalDate> busyDays(UUID committeeId, java.time.LocalDate from, java.time.LocalDate to);
 }

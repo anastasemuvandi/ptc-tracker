@@ -142,7 +142,7 @@ You can register files for a committee, move a file to another committee (with a
 
 ### Responding to recommendations
 
-**Recommendations** lists every recommendation issued to you and awaiting your decision. Open one to read the analysis, votes and any dissent, then record your response:
+**Recommendations** lists every recommendation issued to you and awaiting your decision. Files that came from a request are not listed: the committee answers the requester directly. Open one to read the analysis, votes and any dissent, then record your response:
 
 - **Approved:** the file is closed.
 - **Returned for correction:** written reasons are required; the file goes back to the committee.
@@ -154,15 +154,27 @@ Your response is a separate, logged act. It never changes the committee's own de
 
 Under **My requests**, choose *New request*: the **tender committee** that will examine and respond to it (chosen for you when the institution has only one), the type (ToR / tender document review, contract amendment, contract extension, or request for a recommendation), a title, a description of what is requested and why, and, only if the request concerns a signed contract, its reference as in Umucyo. *Save draft*, then attach the **supporting documents** (PDF, Word, Excel or images, up to 10 MB each). Attach internal documents only, such as memos, justifications and site reports: never bid documents, bidders' submissions or prices, which stay in Umucyo. Tick the declaration and *Submit to the committee*. A ToR / tender document review needs no supporting document; without attachments there is nothing to declare.
 
-The Chairperson, Vice-Chairperson or Secretary either accepts the request, which registers it as a file, or returns it with a reason. If it is returned, correct it and submit it again. Once accepted, the request shows the file number, its progress (received, scheduled, under review, recommendation issued, submitted to CBM, closed) and the session it is on. You receive a notification at each decision. You can withdraw a request until it is accepted.
+The Chairperson, Vice-Chairperson or Secretary either accepts the request, which registers it as a file, or returns it with a reason. If it is returned, correct it and submit it again. Once accepted, the request shows the file number, its progress (received, scheduled, under review, recommendation issued, outcome sent to you, closed) and the session it is on. You receive a notification at each decision. You can withdraw a request until it is accepted.
 
-When you sign in, your home page shows your requests: how many need your action (drafts and returned requests), are with the committee, are in progress or are closed, and for each one a progress bar from submission to closure with the session it is on.
+While the committee works on it, the request page shows its exchange with you under **Committee and requester**:
+
+- **Clarification needed:** the committee asks a question. Write your answer and *Send my answer*. You may add documents too.
+- **More documents needed:** add the documents the committee asks for, tick the declaration (internal documents only, never bid content) and *Send my answer*. The file goes back to the committee.
+- **Approved** or **Not approved** (with the reasons): the committee's outcome. *Accept the outcome*, which closes the file, or first ask for a clarification in writing. The committee answers, and you then accept or ask again.
+
+When you sign in, your home page shows your requests: how many need your action (drafts, returned requests, and questions, document requests or outcomes from the committee), are with the committee, are in progress or are closed, and for each one a progress bar from submission to closure with the session it is on.
 
 ## Committee officers: Chairperson, Vice-Chairperson, Secretary
 
 ### Requests from outside the committee
 
 **Requests** lists what requesters have addressed to your committee, newest first; requests addressed to another committee go to its officers only. Open one to read it and download its documents. *Accept as a file* registers it in the committee the requester chose. You don't choose a contract: for an amendment or extension, the file is linked to the registered contract matching the reference the requester gave, and has none if the requester gave none or the contract isn't registered. The file can then go on a session agenda like any other. *Return to the requester* sends it back with your reason. A file that came from a request shows the request and its documents on the file page.
+
+A file from a request is answered to the requester, not to the CBM. Under **Committee and requester** on the request page, any of the three officers can:
+
+- ask for a **clarification** (a written question) or for **more documents**, at any point of the review and without a vote. The file waits for the requester, then comes back to the committee with the answer;
+- once the committee has voted and the recommendation is issued, send the outcome: **Approved**, or **Not approved** with the reasons;
+- answer the requester's questions about the outcome. The file closes when the requester accepts it.
 
 Only the three officers can create or change sessions. Ordinary members can read the schedule and ask for a file to be tabled.
 
@@ -176,7 +188,7 @@ To register a file choose *New file*. The file goes to your own committee (a per
 
 On the file's page, **Review documents** holds the documents the committee examines, such as terms of reference, specifications or a draft tender document before publication. Officers attach them (PDF, Word, Excel or images, up to 10 MB each) after ticking that they hold no bid documents, bidder submissions or prices; members can download them, and they are listed under the item on every session agenda where the file appears.
 
-A file moves through stages: received → scheduled → under review → recommendation issued → submitted to CBM → closed, or returned for correction. Adding it to a session agenda moves it to *scheduled*; issuing a recommendation and the CBM's response move it on automatically.
+A file moves through stages: received → scheduled → under review → recommendation issued → submitted to CBM → closed, or returned for correction. Adding it to a session agenda moves it to *scheduled*; issuing a recommendation and the CBM's response move it on automatically. A file from a request goes instead to *waiting for the requester* while a clarification or documents are asked for, then *outcome sent to the requester*, and closes when the requester accepts the outcome.
 
 ![A file's path: received, scheduled, under review, recommendation issued, submitted to CBM; the CBM approves (closed) or returns it to the committee](/guide/00-file-flow.png)
 
@@ -184,7 +196,7 @@ When a member asks for a file to be tabled, the Chairperson, Vice-Chairperson or
 
 ### Scheduling a session
 
-Under **Sessions** choose *New session*: ordinary or extraordinary, date and time, and place. Session numbers (e.g. PTCA 2026/014) are assigned automatically. If the date is inside the notice period (3 working days for ordinary, 24 hours for extraordinary sessions, by default), you are warned and must record why short notice was given.
+Under **Sessions** choose *New session*: ordinary or extraordinary, date and time, and place. Session numbers (e.g. PTCA 2026/014) are assigned automatically. If the date is inside the notice period (3 working days for ordinary, 24 hours for extraordinary sessions, by default), you are warned and must record why short notice was given. A committee holds **one session a day**, of whatever kind: a date on which it already has a planned, ongoing or held session is refused (a cancelled session does not count), so add the items to that session's agenda instead. Rescheduling follows the same rule, and a recurring series skips such days.
 
 The same page lets you choose the session's **agenda** straight away, with a toggle between **Normal activity** (the committee's open files) and **Submitted request** (requests waiting for the committee; the tab shows how many). Tick each item and its activities; for a request that concerns a contract, choose the contract. Scheduling then creates the session, accepts the chosen requests as files of the committee and puts everything on the agenda in one step; if anything is wrong, nothing is saved and you are told what to fix. You can still add items later from the session page.
 
@@ -220,7 +232,7 @@ Quorum is 3/5 of the committee's own size by default (3 of 5, or 5 of 7). Attend
 2. Draft the recommendation: choose the outcome from the list for that item type and write the recommendation text. For an award, add the recommended bidder reference and contract value.
 3. *Open voting.* This is only possible when quorum is met and every present member has declared. The required number of votes is shown: 3/5 of the members **present** by default, after removing members who declared an interest. For example, with 5 present and 1 interest declared, 4 may vote and 3 votes are required.
 4. Members vote. *Close voting*: the recommendation is **adopted** when the votes in favour reach the required number, otherwise **not adopted**.
-5. The Chairperson, Vice-Chairperson or Secretary **issues** the adopted recommendation, confirming with a code from the authenticator app. Then *submit to CBM*.
+5. The Chairperson, Vice-Chairperson or Secretary **issues** the adopted recommendation, confirming with a code from the authenticator app. Then *submit to CBM*, or, for a file from a request, *Send the outcome to the requester*.
 
 ### Minutes
 
