@@ -103,24 +103,51 @@ function CommitteeSessions() {
   );
 }
 
+/** Groups in this order; within a group, the most relevant first (sooner planned, latest held). */
+const GROUPS: { status: SessionRow['status']; order: 'asc' | 'desc' }[] = [
+  { status: 'IN_PROGRESS', order: 'asc' },
+  { status: 'HELD', order: 'desc' },
+  { status: 'PLANNED', order: 'asc' },
+  { status: 'CANCELLED', order: 'desc' },
+];
+
+/** Sessions grouped by status: in progress, held, planned (then cancelled). */
 function SessionList({ list }: { list: SessionRow[] }) {
+  const { t } = useTranslation();
+  return (
+    <div className="grid gap-6">
+      {GROUPS.map(({ status, order }) => {
+        const rows = list.filter((s) => s.status === status)
+          .sort((a, b) => (order === 'asc' ? 1 : -1) * a.scheduledAt.localeCompare(b.scheduledAt));
+        if (rows.length === 0) return null;
+        const id = `sessions-${status.toLowerCase()}`;
+        return (
+          <section key={status} aria-labelledby={id}>
+            <h2 id={id} className="mb-2 flex items-center gap-2 text-lg font-semibold">
+              {t(`sessions.status.${status}`)}
+              <span className="rounded-full bg-muted px-2 text-sm font-medium text-muted-foreground">{rows.length}</span>
+            </h2>
+            <ul className="grid gap-2">{rows.map((s) => <SessionItem key={s.id} s={s} />)}</ul>
+          </section>
+        );
+      })}
+    </div>
+  );
+}
+
+function SessionItem({ s }: { s: SessionRow }) {
   const { t, i18n } = useTranslation();
   return (
-    <ul className="grid gap-2">
-      {[...list].sort((a, b) => b.scheduledAt.localeCompare(a.scheduledAt)).map((s) => (
-        <li key={s.id}>
-          <Card className="hover:border-primary">
-            <Link to={`/sessions/${s.id}`} className="flex flex-wrap items-center gap-x-4 gap-y-1 p-4">
-              <span className="font-semibold">{s.sessionNumber}</span>
-              <span className="text-sm text-muted-foreground">{s.committeeCode}</span>
-              <span className="text-sm">{formatInstant(s.scheduledAt, i18n.language)}</span>
-              <span className="text-sm text-muted-foreground">{t(`sessions.kind.${s.kind}`)}</span>
-              {s.agendaCount !== undefined && <span className="text-sm">{t('sessions.agendaCount', { count: s.agendaCount })}</span>}
-              <span className="ml-auto"><StatusBadge ns="sessions.status" value={s.status} /></span>
-            </Link>
-          </Card>
-        </li>
-      ))}
-    </ul>
+    <li>
+      <Card className="hover:border-primary">
+        <Link to={`/sessions/${s.id}`} className="flex flex-wrap items-center gap-x-4 gap-y-1 p-4">
+          <span className="font-semibold">{s.sessionNumber}</span>
+          <span className="text-sm text-muted-foreground">{s.committeeCode}</span>
+          <span className="text-sm">{formatInstant(s.scheduledAt, i18n.language)}</span>
+          <span className="text-sm text-muted-foreground">{t(`sessions.kind.${s.kind}`)}</span>
+          {s.agendaCount !== undefined && <span className="text-sm">{t('sessions.agendaCount', { count: s.agendaCount })}</span>}
+        </Link>
+      </Card>
+    </li>
   );
 }
