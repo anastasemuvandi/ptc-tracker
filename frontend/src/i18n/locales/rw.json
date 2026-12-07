@@ -547,7 +547,7 @@
     "tableRequestsHelp": "Ubusabe bw'abanyamuryango bwo kwiga dosiye. Perezida arabwemera cyangwa akabwanga.",
     "term": "Manda",
     "eligibleTitle": "Abakozi bemerewe",
-    "eligibleHelp": "Abantu bose bashobora kujya muri iyi komite: atari Umucungamari Mukuru (CBM), badafite umwanya ubuzwa, kandi batari muri indi komite ikora. Hitamo abo ushyiraho (cyangwa bose), uhe buri wese inshingano n'indango y'ishyirwaho; bose batangirira ku itariki imwe.",
+    "eligibleHelp": "Abantu bose bashobora kujya muri iyi komite: atari Umucungamari Mukuru (CBM), atari abakozi b'umushinga, badafite umwanya ubuzwa, kandi batari muri indi komite ikora. Hitamo abo ushyiraho (cyangwa bose), uhe buri wese inshingano n'indango y'ishyirwaho; bose batangirira ku itariki imwe.",
     "noEligible": "Nta muntu wemerewe. Tumira abakozi muri Abakoresha, cyangwa usoze umwanya umuntu afite mu yindi komite.",
     "commonStart": "Itariki imwe yo gutangira ku bahiswemo bose.",
     "selectAll": "Hitamo bose",
@@ -1658,6 +1658,7 @@
       "term_limit_reached": "{{user}} yaba akora manda ya {{term}} ikurikiranye; manda yongerwa rimwe gusa (ingingo ya 5).",
       "unknown_user": "Umuntu utazwi.",
       "user_inactive": "Iyi konti ntikora.",
+      "project_staff": "{{user}} ni umukozi w'umushinga woherereza komite ubusabe, ntashobora kuba umwe mu bayigize.",
       "seat_limit": "{{user}} asanzwe ari muri komite {{committees}}. Umuntu ashobora kuba muri komite {{max}} gusa."
     },
     "session": {

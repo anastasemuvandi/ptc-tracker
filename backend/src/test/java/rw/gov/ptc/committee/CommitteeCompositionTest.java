@@ -195,6 +195,23 @@ class CommitteeCompositionTest extends IntegrationTest {
     }
 
     @Test
+    void projectStaffAreNotEligible() throws Exception {
+        UUID c = committee("PTC-A", Map.of());
+        Actor consultant = actors.user(inst, Set.of(InstitutionRole.REQUESTER), false, null);
+        MvcResult r = appoint(c, consultant, "MEMBER");
+        assertThat(r.getResponse().getStatus()).isEqualTo(422);
+        assertThat(actors.body(r).get("code").asText()).isEqualTo("composition.project_staff");
+
+        JsonNode candidates = actors.body(mvc.perform(actors.get_(cbm, "/api/committees/{id}/candidates", c)).andReturn());
+        for (JsonNode row : candidates) {
+            if (row.get("userId").asText().equals(consultant.userId.toString())) {
+                assertThat(row.get("eligible").asBoolean()).isFalse();
+                assertThat(row.get("ineligibleReason").asText()).isEqualTo("composition.project_staff");
+            }
+        }
+    }
+
+    @Test
     void severalPeopleAreAppointedAtOnceWithOneStart() throws Exception {
         LocalDate start = Time.today().plusDays(3);
         UUID c = committee("PTC-A", Map.of("periodStart", Time.today().toString()));

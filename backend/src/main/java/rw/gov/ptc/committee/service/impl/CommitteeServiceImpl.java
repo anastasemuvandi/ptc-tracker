@@ -557,7 +557,9 @@ public class CommitteeServiceImpl implements CommitteeService {
         List<Map<String, Object>> out = new ArrayList<>();
         jdbc.query("""
                 SELECT u.id, u.full_name, u.email, u.job_title, u.office_holder_code, u.is_procurement_officer, u.status,
-                       EXISTS (SELECT 1 FROM user_role r WHERE r.user_id = u.id AND r.role = 'CBM') AS cbm
+                       EXISTS (SELECT 1 FROM user_role r WHERE r.user_id = u.id AND r.role = 'CBM') AS cbm,
+                       (EXISTS (SELECT 1 FROM user_role r WHERE r.user_id = u.id AND r.role = 'REQUESTER')
+                        AND NOT EXISTS (SELECT 1 FROM user_role r WHERE r.user_id = u.id AND r.role <> 'REQUESTER')) AS project_staff
                   FROM app_user u WHERE u.status IN ('ACTIVE', 'INVITED') AND u.institution_id IS NOT NULL
                  ORDER BY u.full_name
                 """, rs -> {
@@ -566,6 +568,8 @@ public class CommitteeServiceImpl implements CommitteeService {
             String reason = null;
             if (rs.getBoolean("cbm") || "CBM".equals(office)) {
                 reason = "composition.cbm_cannot_be_member";
+            } else if (rs.getBoolean("project_staff")) {
+                reason = "composition.project_staff";
             } else if (office != null && excluded.contains(office)) {
                 reason = "composition.excluded_office";
             } else if (current.contains(id)) {

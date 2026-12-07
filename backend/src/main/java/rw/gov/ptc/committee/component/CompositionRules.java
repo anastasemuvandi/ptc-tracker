@@ -64,7 +64,7 @@ public class CompositionRules {
     }
 
     public record UserFacts(UUID id, String fullName, String officeHolderCode, boolean procurementOfficer,
-                            boolean cbm, String status) {
+                            boolean cbm, String status, boolean projectStaff) {
     }
 
     private final JdbcTemplate jdbc;
@@ -80,12 +80,14 @@ public class CompositionRules {
         }
         jdbc.query("""
                 SELECT u.id, u.full_name, u.office_holder_code, u.is_procurement_officer, u.status,
-                       EXISTS (SELECT 1 FROM user_role r WHERE r.user_id = u.id AND r.role = 'CBM') AS cbm
+                       EXISTS (SELECT 1 FROM user_role r WHERE r.user_id = u.id AND r.role = 'CBM') AS cbm,
+                       (EXISTS (SELECT 1 FROM user_role r WHERE r.user_id = u.id AND r.role = 'REQUESTER')
+                        AND NOT EXISTS (SELECT 1 FROM user_role r WHERE r.user_id = u.id AND r.role <> 'REQUESTER')) AS project_staff
                   FROM app_user u WHERE u.id = ANY(?)
                 """, rs -> {
             UUID id = rs.getObject(1, UUID.class);
             out.put(id, new UserFacts(id, rs.getString(2), rs.getString(3), rs.getBoolean(4), rs.getBoolean(6),
-                    rs.getString(5)));
+                    rs.getString(5), rs.getBoolean(7)));
         }, (Object) userIds.toArray(new UUID[0]));
         return out;
     }
@@ -116,6 +118,10 @@ public class CompositionRules {
                 if (u.cbm() || "CBM".equals(u.officeHolderCode())) {
                     issues.add(error("composition.cbm_cannot_be_member",
                             "The Chief Budget Manager constitutes committees and cannot be a member of one",
+                            Map.of("user", name)));
+                } else if (u.projectStaff()) {
+                    issues.add(error("composition.project_staff",
+                            name + " is project staff (sends requests to the committee) and cannot be a member",
                             Map.of("user", name)));
                 } else if (u.officeHolderCode() != null && excluded.contains(u.officeHolderCode())) {
                     issues.add(error("composition.excluded_office",

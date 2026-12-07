@@ -109,7 +109,7 @@ The *Composition* tab and the appointment form show how many members continue, t
 
 ### Appointing members
 
-The *Members* tab lists the **eligible staff** below the members: everyone who may sit on the committee, that is not the CBM, holding no excluded office and sitting on no other active committee. Tick the people to appoint, or tick the box in the header to select them all, give each a role and an appointment reference, and choose one start date for all of them; *Appoint selected* appoints them together, or none of them if any rule is broken. The composition check runs live on the whole selection.
+The *Members* tab lists the **eligible staff** below the members: everyone who may sit on the committee, that is not the CBM, not project staff, holding no excluded office and sitting on no other active committee. Tick the people to appoint, or tick the box in the header to select them all, give each a role and an appointment reference, and choose one start date for all of them; *Appoint selected* appoints them together, or none of them if any rule is broken. The composition check runs live on the whole selection.
 
 To appoint one person, you can also choose *Appoint member*, picking the person, their role (Chairperson, Vice-Chairperson, Secretary or Member), the **appointment reference** (the letter or decision appointing them, required) and the term start, which must fall within the committee period. There is no end date to give: every seat ends with the committee period. As you choose, the composition check runs live and explains any problem. The system **blocks** an appointment when:
 

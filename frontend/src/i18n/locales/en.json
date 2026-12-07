@@ -547,7 +547,7 @@
     "tableRequestsHelp": "Members' requests that a file be tabled. The Chairperson accepts or declines.",
     "term": "Term",
     "eligibleTitle": "Eligible staff",
-    "eligibleHelp": "Everyone who may sit on this committee: not the Chief Budget Manager, holding no excluded office and sitting on no other active committee. Tick the people to appoint (or all of them), give each a role and an appointment reference; they all start on the same date.",
+    "eligibleHelp": "Everyone who may sit on this committee: not the Chief Budget Manager, not project staff, holding no excluded office and sitting on no other active committee. Tick the people to appoint (or all of them), give each a role and an appointment reference; they all start on the same date.",
     "noEligible": "No one is eligible. Invite staff under Users, or end a seat they hold on another committee.",
     "commonStart": "The same start date for everyone selected.",
     "selectAll": "Select all",
@@ -1658,6 +1658,7 @@
       "term_limit_reached": "{{user}} would serve consecutive term {{term}}; a term is renewable only once (Article 5).",
       "unknown_user": "Unknown person.",
       "user_inactive": "This account is not active.",
+      "project_staff": "{{user}} is project staff, who send requests to the committee, and cannot be a member.",
       "seat_limit": "{{user}} already sits on {{committees}}. A person may sit on only {{max}} committee(s)."
     },
     "session": {

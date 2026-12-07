@@ -547,7 +547,7 @@
     "tableRequestsHelp": "Demandes des membres pour inscrire un dossier. Le Président accepte ou refuse.",
     "term": "Mandat",
     "eligibleTitle": "Personnel éligible",
-    "eligibleHelp": "Toutes les personnes pouvant siéger à ce comité : ni le Chief Budget Manager, ni titulaire d'une fonction exclue, ni membre d'un autre comité actif. Cochez les personnes à nommer (ou toutes), donnez à chacune un rôle et une référence de nomination ; elles commencent toutes à la même date.",
+    "eligibleHelp": "Toutes les personnes pouvant siéger à ce comité : ni le Chief Budget Manager, ni le personnel de projet, ni titulaire d'une fonction exclue, ni membre d'un autre comité actif. Cochez les personnes à nommer (ou toutes), donnez à chacune un rôle et une référence de nomination ; elles commencent toutes à la même date.",
     "noEligible": "Personne n'est éligible. Invitez du personnel dans Utilisateurs, ou mettez fin à un siège occupé dans un autre comité.",
     "commonStart": "La même date de début pour toutes les personnes cochées.",
     "selectAll": "Tout sélectionner",
@@ -1658,6 +1658,7 @@
       "term_limit_reached": "{{user}} exercerait son {{term}}e mandat consécutif ; le mandat n'est renouvelable qu'une fois (article 5).",
       "unknown_user": "Personne inconnue.",
       "user_inactive": "Ce compte n'est pas actif.",
+      "project_staff": "{{user}} fait partie du personnel de projet, qui adresse des demandes au comité, et ne peut pas en être membre.",
       "seat_limit": "{{user}} siège déjà au comité {{committees}}. Une personne ne peut siéger qu'à {{max}} comité(s)."
     },
     "session": {
