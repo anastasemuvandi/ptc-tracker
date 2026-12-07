@@ -8,3 +8,6 @@ deploy/keys/
 *.log
 .idea/
 .vscode/
+
+# Local trial accounts and passwords
+docs/config
