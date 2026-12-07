@@ -8,6 +8,7 @@ import rw.gov.ptc.audit.service.AuditService;
 import rw.gov.ptc.auth.api.IdentityAdmin;
 import rw.gov.ptc.committee.component.AfterCommit;
 import rw.gov.ptc.committee.component.CompositionRules;
+import rw.gov.ptc.committee.dto.AppointMany;
 import rw.gov.ptc.committee.dto.Appointment;
 import rw.gov.ptc.committee.dto.CreateCommittee;
 import rw.gov.ptc.committee.dto.NewPeriod;
@@ -36,6 +37,7 @@ import java.time.Instant;
 import java.time.LocalDate;
 import java.util.ArrayList;
 import java.util.Arrays;
+import java.util.HashMap;
 import java.util.HashSet;
 import java.util.LinkedHashMap;
 import java.util.List;
@@ -348,6 +350,36 @@ public class CommitteeServiceImpl implements CommitteeService {
         return out;
     }
 
+    @Override
+    @Transactional
+    public Map<String, Object> appointMany(UUID committeeId, AppointMany req) {
+        access.requireCbm();
+        Committee c = get(committeeId);
+        if (c.status != CommitteeStatus.ACTIVE) {
+            throw ApiException.rule("committee.inactive", "The committee is dissolved");
+        }
+        if (req.appointments() == null || req.appointments().isEmpty()) {
+            throw ApiException.badRequest("committee.invalid_appointment", "Choose at least one person");
+        }
+        // One common start; each person brings a role and an appointment reference.
+        List<Appointment> appointments = req.appointments().stream()
+                .map(a -> new Appointment(a.userId(), a.role(), req.termStart(), a.appointmentRef(), null)).toList();
+        appointments.forEach(CommitteeServiceImpl::requireReference);
+        CompositionRules.Result result = simulate(committeeId, Set.of(), appointments);
+        result.throwIfBlocked();
+        List<Membership> appointed = new ArrayList<>();
+        for (Appointment a : appointments) {
+            Membership m = newMembership(c, a);
+            audit.record("APPOINT", "committee_membership", m.id, null, m);
+            AfterCommit.run(() -> identity.membershipChanged(a.userId()));
+            appointed.add(m);
+        }
+        Map<String, Object> out = new LinkedHashMap<>();
+        out.put("appointed", appointed);
+        out.put("warnings", result.warnings());
+        return out;
+    }
+
     private Membership newMembership(Committee c, Appointment a) {
         ConfigSnapshot cfg = config.snapshot();
         LocalDate start = a.termStart() != null ? a.termStart() : defaultTermStart(c.id);
@@ -510,6 +542,18 @@ public class CommitteeServiceImpl implements CommitteeService {
         Committee c = get(committeeId);
         Set<String> excluded = new HashSet<>(config.snapshot().getStrings(ConfigKeys.EXCLUDED_OFFICES));
         Set<UUID> current = new HashSet<>(active(committeeId).stream().map(m -> m.userId).toList());
+        // Seats held on other active committees: a person sits on a limited number (one by default).
+        ConfigSnapshot cfg = config.snapshot();
+        Integer maxSeats = cfg.has(ConfigKeys.MAX_SEATS_PER_PERSON) ? cfg.getInt(ConfigKeys.MAX_SEATS_PER_PERSON) : null;
+        Map<UUID, List<String>> seatsElsewhere = new HashMap<>();
+        jdbc.query("""
+                SELECT DISTINCT m.user_id, c.name
+                  FROM committee_membership m JOIN committee c ON c.id = m.committee_id
+                 WHERE m.status = 'ACTIVE' AND c.status = 'ACTIVE' AND c.id <> ?
+                 ORDER BY c.name
+                """, rs -> {
+            seatsElsewhere.computeIfAbsent(rs.getObject("user_id", UUID.class), k -> new ArrayList<>()).add(rs.getString("name"));
+        }, committeeId);
         List<Map<String, Object>> out = new ArrayList<>();
         jdbc.query("""
                 SELECT u.id, u.full_name, u.email, u.job_title, u.office_holder_code, u.is_procurement_officer, u.status,
@@ -526,6 +570,8 @@ public class CommitteeServiceImpl implements CommitteeService {
                 reason = "composition.excluded_office";
             } else if (current.contains(id)) {
                 reason = "composition.already_member";
+            } else if (maxSeats != null && seatsElsewhere.getOrDefault(id, List.of()).size() >= maxSeats) {
+                reason = "composition.seat_limit";
             }
             Map<String, Object> row = new LinkedHashMap<>();
             row.put("userId", id);
@@ -535,6 +581,7 @@ public class CommitteeServiceImpl implements CommitteeService {
             row.put("officeHolderCode", office);
             row.put("isProcurementOfficer", rs.getBoolean("is_procurement_officer"));
             row.put("status", rs.getString("status"));
+            row.put("otherCommittees", seatsElsewhere.getOrDefault(id, List.of()));
             row.put("eligible", reason == null);
             row.put("ineligibleReason", reason);
             out.add(row);

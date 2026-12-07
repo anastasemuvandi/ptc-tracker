@@ -181,6 +181,57 @@ class CommitteeCompositionTest extends IntegrationTest {
         MvcResult r = appoint(b, person, "CHAIRPERSON");
         assertThat(r.getResponse().getStatus()).isEqualTo(422);
         assertThat(actors.body(r).get("code").asText()).isEqualTo("composition.seat_limit");
+
+        // The candidate list shows the seat elsewhere as the reason.
+        JsonNode candidates = actors.body(mvc.perform(actors.get_(cbm, "/api/committees/{id}/candidates", b)).andReturn());
+        JsonNode row = null;
+        for (JsonNode c : candidates) {
+            if (c.get("userId").asText().equals(person.userId.toString())) row = c;
+        }
+        assertThat(row).isNotNull();
+        assertThat(row.get("eligible").asBoolean()).isFalse();
+        assertThat(row.get("ineligibleReason").asText()).isEqualTo("composition.seat_limit");
+        assertThat(row.get("otherCommittees").get(0).asText()).isEqualTo("Committee PTC-A");
+    }
+
+    @Test
+    void severalPeopleAreAppointedAtOnceWithOneStart() throws Exception {
+        LocalDate start = Time.today().plusDays(3);
+        UUID c = committee("PTC-A", Map.of("periodStart", Time.today().toString()));
+        Actor chair = actors.user(inst, Set.of(), false, null);
+        Actor sec = actors.user(inst, Set.of(), true, null);
+        Actor member = actors.user(inst, Set.of(), false, null);
+
+        // All or none: one missing reference appoints nobody.
+        mvc.perform(actors.post_(cbm, Map.of("termStart", start.toString(), "appointments", List.of(
+                        Map.of("userId", chair.userId, "role", "CHAIRPERSON", "appointmentRef", "PTC/APPT/2026/01"),
+                        Map.of("userId", sec.userId, "role", "SECRETARY"))),
+                        "/api/committees/{id}/members/batch", c))
+                .andExpect(status().isBadRequest()).andExpect(jsonPath("$.code").value("committee.appointment_ref_required"));
+        assertThat(actors.body(mvc.perform(actors.get_(cbm, "/api/committees/{id}", c)).andReturn()).get("members")).isEmpty();
+
+        JsonNode res = actors.body(mvc.perform(actors.post_(cbm, Map.of("termStart", start.toString(), "appointments", List.of(
+                        Map.of("userId", chair.userId, "role", "CHAIRPERSON", "appointmentRef", "PTC/APPT/2026/01"),
+                        Map.of("userId", sec.userId, "role", "SECRETARY", "appointmentRef", "PTC/APPT/2026/02"),
+                        Map.of("userId", member.userId, "role", "MEMBER", "appointmentRef", "PTC/APPT/2026/03", "termStart", "2020-01-01"))),
+                        "/api/committees/{id}/members/batch", c))
+                .andExpect(status().isOk()).andReturn());
+        JsonNode appointed = res.get("appointed");
+        assertThat(appointed).hasSize(3);
+        for (JsonNode m : appointed) {
+            assertThat(m.get("termStart").asText()).isEqualTo(start.toString());
+        }
+        assertThat(appointed.get(1).get("appointmentRef").asText()).isEqualTo("PTC/APPT/2026/02");
+
+        // Composition is judged on the whole selection: two Chairpersons are refused.
+        Actor a1 = actors.user(inst, Set.of(), false, null);
+        Actor a2 = actors.user(inst, Set.of(), false, null);
+        UUID d = committee("PTC-D", Map.of());
+        mvc.perform(actors.post_(cbm, Map.of("termStart", Time.today().toString(), "appointments", List.of(
+                        Map.of("userId", a1.userId, "role", "CHAIRPERSON", "appointmentRef", "R1"),
+                        Map.of("userId", a2.userId, "role", "CHAIRPERSON", "appointmentRef", "R2"))),
+                        "/api/committees/{id}/members/batch", d))
+                .andExpect(status().isUnprocessableEntity());
     }
 
     @Test

@@ -147,6 +147,10 @@ export const committees = {
   candidates: (id: T.Uuid) => api.get<T.Candidate[]>(`/api/committees/${id}/candidates`),
   checkAppointment: (id: T.Uuid, body: T.Appointment) =>
     api.post<T.CompositionResult>(`/api/committees/${id}/members/check`, body),
+  checkAppointments: (id: T.Uuid, appointments: T.Appointment[]) =>
+    api.post<T.CompositionResult>(`/api/committees/${id}/members/check`, { appointments }),
+  appointMany: (id: T.Uuid, body: { termStart: string; appointments: { userId: T.Uuid; role: T.CommitteeRole; appointmentRef: string }[] }) =>
+    api.post<{ appointed: T.CommitteeMember[]; warnings: T.RuleIssue[] }>(`/api/committees/${id}/members/batch`, body),
   appoint: (id: T.Uuid, body: T.Appointment, opts?: RequestOptions) =>
     api.post<{ membership: T.CommitteeMember; warnings: T.RuleIssue[] }>(`/api/committees/${id}/members`, body, opts),
   endMembership: (id: T.Uuid, membershipId: T.Uuid, reason: string) =>

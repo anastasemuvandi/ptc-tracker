@@ -214,6 +214,9 @@ export interface Candidate {
   fullName: string;
   jobTitle?: string | null;
   isProcurementOfficer: boolean;
+  officeHolderCode?: string | null;
+  /** Names of the other active committees the person sits on. */
+  otherCommittees: string[];
   eligible: boolean;
   ineligibleReason: string | null;
 }

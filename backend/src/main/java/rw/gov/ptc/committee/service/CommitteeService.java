@@ -1,6 +1,7 @@
 package rw.gov.ptc.committee.service;
 
 import rw.gov.ptc.committee.component.CompositionRules;
+import rw.gov.ptc.committee.dto.AppointMany;
 import rw.gov.ptc.committee.dto.Appointment;
 import rw.gov.ptc.committee.dto.CreateCommittee;
 import rw.gov.ptc.committee.dto.NewPeriod;
@@ -42,6 +43,9 @@ public interface CommitteeService {
     CompositionRules.Result simulate(UUID committeeId, Set<UUID> outgoing, List<Appointment> appointments);
 
     Map<String, Object> appoint(UUID committeeId, Appointment a);
+
+    /** Appoints several people at once, sharing one term start; all or none. */
+    Map<String, Object> appointMany(UUID committeeId, AppointMany req);
 
     Membership end(UUID committeeId, UUID membershipId, String reason);
 

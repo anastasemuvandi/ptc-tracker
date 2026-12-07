@@ -25,6 +25,7 @@ import { Tabs, TabsContent, TabsList, TabsTrigger } from '@/components/ui/tabs';
 import { daysUntil, formatDate, formatInstant, periodEnd, todayKigali } from '@/lib/time';
 import { CompositionIssues } from './CompositionIssues';
 import { PeriodLabel } from './PeriodLabel';
+import { EligibleStaff } from './EligibleStaff';
 
 const ROLES: CommitteeRole[] = ['CHAIRPERSON', 'VICE_CHAIRPERSON', 'SECRETARY', 'MEMBER'];
 
@@ -101,6 +102,9 @@ function CommitteeView({ c }: { c: CommitteeDetail }) {
               </TableBody>
             </Table>
           </Card>
+          {isCbm && c.status === 'ACTIVE' && (
+            <div className="mt-4"><EligibleStaff c={c} {...termWindow(c)} /></div>
+          )}
         </TabsContent>
         <TabsContent value="composition">
           <Card><CardContent className="pt-5"><QueryState query={composition}>{(r) => <CompositionIssues result={r} />}</QueryState></CardContent></Card>
@@ -154,7 +158,10 @@ function AppointmentFields({ c, value, onChange, idPrefix, newPeriod = false }: 
         <SimpleSelect id={`${idPrefix}-user`} value={value.userId} onChange={(v) => onChange({ ...value, userId: v })} placeholder={t('common.choose')}
           options={(candidates.data ?? []).map((u) => ({
             value: u.userId,
-            label: `${u.fullName}${u.isProcurementOfficer ? ` (${t('committee.procurementOfficer')})` : ''}${u.eligible ? '' : ` — ${t(`errors.${u.ineligibleReason}`, { defaultValue: t('committee.ineligible') })}`}`,
+            label: `${u.fullName}${u.isProcurementOfficer ? ` (${t('committee.procurementOfficer')})` : ''}${u.eligible ? '' : ` — ${t(`errors.${u.ineligibleReason}`, {
+              defaultValue: t('committee.ineligible'), user: u.fullName, committees: u.otherCommittees.join(', '), max: u.otherCommittees.length,
+              office: u.officeHolderCode ? t(`users.offices.${u.officeHolderCode}`) : '',
+            })}`}`,
           }))} />
       </Field>
       <Field id={`${idPrefix}-role`} label={t('committee.roleLabel')}>
