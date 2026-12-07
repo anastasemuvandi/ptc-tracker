@@ -75,7 +75,7 @@ export const identity = {
   users: () => api.get<T.UserRow[]>('/api/users'),
   invite: (body: {
     email: string; fullName: string; jobTitle?: string; officeHolderCode?: string;
-    procurementOfficer: boolean; locale: T.Locale; roles: T.InstitutionRole[];
+    procurementOfficer: boolean; roles: T.InstitutionRole[];
     requesterCategory?: T.RequesterCategory; accessFrom?: string; accessUntil?: string;
     requesterPosition?: T.RequesterPosition;
     requesterAgency?: string;

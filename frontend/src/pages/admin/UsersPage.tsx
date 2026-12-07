@@ -3,7 +3,7 @@ import { useQuery } from '@tanstack/react-query';
 import { useTranslation } from 'react-i18next';
 import { UserPlus } from 'lucide-react';
 import { identity } from '@/api/endpoints';
-import type { InstitutionRole, Locale, UserRow } from '@/api/types';
+import type { InstitutionRole, UserRow } from '@/api/types';
 import { useMutate } from '@/hooks/useMutate';
 import { PageHeader, QueryState, StatusBadge } from '@/components/app/common';
 import { Card } from '@/components/ui/card';
@@ -78,7 +78,7 @@ export function requesterFields(d: AccessDraft) {
 
 function InviteDialog({ open, onClose }: { open: boolean; onClose: () => void }) {
   const { t } = useTranslation();
-  const [f, setF] = React.useState({ email: '', fullName: '', jobTitle: '', officeHolderCode: '', procurementOfficer: false, locale: 'en' as Locale, roles: [] as InstitutionRole[] });
+  const [f, setF] = React.useState({ email: '', fullName: '', jobTitle: '', officeHolderCode: '', procurementOfficer: false, roles: [] as InstitutionRole[] });
   const invite = useMutate(() => identity.invite({
     ...f, jobTitle: f.jobTitle || undefined, officeHolderCode: f.officeHolderCode || undefined,
   }), {
@@ -95,10 +95,6 @@ function InviteDialog({ open, onClose }: { open: boolean; onClose: () => void })
           <Field id="iv-office" label={t('users.office')} hint={t('users.officeHint')}>
             <SimpleSelect id="iv-office" value={f.officeHolderCode} onChange={(v) => setF({ ...f, officeHolderCode: v })} allowEmpty emptyLabel={t('users.noOffice')}
               options={OFFICES.map((o) => ({ value: o, label: t(`users.offices.${o}`) }))} />
-          </Field>
-          <Field id="iv-locale" label={t('settings.language')}>
-            <SimpleSelect id="iv-locale" value={f.locale} onChange={(v) => setF({ ...f, locale: v as Locale })}
-              options={[{ value: 'en', label: 'English' }, { value: 'rw', label: 'Ikinyarwanda' }, { value: 'fr', label: 'Français' }]} />
           </Field>
           <div className="flex items-center gap-2">
             <Checkbox id="iv-po" checked={f.procurementOfficer} onCheckedChange={(c) => setF({ ...f, procurementOfficer: c === true })} />

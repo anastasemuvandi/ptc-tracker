@@ -3,7 +3,7 @@ import { useQuery } from '@tanstack/react-query';
 import { useTranslation } from 'react-i18next';
 import { UserPlus } from 'lucide-react';
 import { identity } from '@/api/endpoints';
-import type { Locale, UserRow } from '@/api/types';
+import type { UserRow } from '@/api/types';
 import { useMutate } from '@/hooks/useMutate';
 import { PageHeader, QueryState, StatusBadge } from '@/components/app/common';
 import { Card } from '@/components/ui/card';
@@ -12,7 +12,6 @@ import { Badge } from '@/components/ui/badge';
 import { Dialog, DialogContent, DialogFooter, DialogHeader, DialogTitle, DialogDescription } from '@/components/ui/dialog';
 import { Field } from '@/components/ui/field';
 import { Input } from '@/components/ui/input';
-import { SimpleSelect } from '@/components/ui/select';
 import { Alert, AlertDescription } from '@/components/ui/alert';
 import { Table, TableBody, TableCell, TableHead, TableHeader, TableRow } from '@/components/ui/table';
 import {
@@ -93,12 +92,12 @@ export function ProjectStaffPage() {
 /** Registers a new person by invitation, or gives an existing account of the institution request access. */
 function RegisterDialog({ users, onClose }: { users: UserRow[]; onClose: () => void }) {
   const { t } = useTranslation();
-  const [f, setF] = React.useState({ email: '', fullName: '', jobTitle: '', locale: 'en' as Locale });
+  const [f, setF] = React.useState({ email: '', fullName: '', jobTitle: '' });
   const [access, setAccess] = React.useState<AccessDraft>(draftOf());
   const existing = users.find((u) => u.email.toLowerCase() === f.email.trim().toLowerCase());
   const alreadyRequester = existing ? hasAccess(existing) : false;
   const invite = useMutate(() => identity.invite({
-    email: f.email.trim(), fullName: f.fullName.trim(), jobTitle: f.jobTitle || undefined, locale: f.locale,
+    email: f.email.trim(), fullName: f.fullName.trim(), jobTitle: f.jobTitle || undefined,
     procurementOfficer: false, roles: ['REQUESTER'], ...requesterFields(access),
   }), { invalidate: [['users']], onSuccess: onClose, success: t('users.invited') });
   const grant = useMutate(() => identity.grantRequester(existing!.id, draftToInput(access)),
@@ -128,10 +127,6 @@ function RegisterDialog({ users, onClose }: { users: UserRow[]; onClose: () => v
               </Field>
               <Field id="rq-title" label={t('users.jobTitle')}>
                 <Input id="rq-title" value={f.jobTitle} onChange={(e) => setF({ ...f, jobTitle: e.target.value })} />
-              </Field>
-              <Field id="rq-locale" label={t('settings.language')}>
-                <SimpleSelect id="rq-locale" value={f.locale} onChange={(v) => setF({ ...f, locale: v as Locale })}
-                  options={[{ value: 'en', label: 'English' }, { value: 'rw', label: 'Ikinyarwanda' }, { value: 'fr', label: 'Français' }]} />
               </Field>
             </>
           )}
