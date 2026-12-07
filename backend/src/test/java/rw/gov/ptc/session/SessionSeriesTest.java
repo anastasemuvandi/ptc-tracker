@@ -73,9 +73,9 @@ class SessionSeriesTest extends IntegrationTest {
         Actor chair = actors.user(inst, Set.of(), false, null);
         Actor vice = actors.user(inst, Set.of(), false, null);
         Actor sec = actors.user(inst, Set.of(), true, null);
-        call(actors.post_(cbm, Map.of("userId", chair.userId, "role", "CHAIRPERSON"), "/api/committees/{id}/members", committee));
-        call(actors.post_(cbm, Map.of("userId", vice.userId, "role", "VICE_CHAIRPERSON"), "/api/committees/{id}/members", committee));
-        call(actors.post_(cbm, Map.of("userId", sec.userId, "role", "SECRETARY"), "/api/committees/{id}/members", committee));
+        call(actors.post_(cbm, Map.of("appointmentRef", "PTC/APPT/2026/01", "userId", chair.userId, "role", "CHAIRPERSON"), "/api/committees/{id}/members", committee));
+        call(actors.post_(cbm, Map.of("appointmentRef", "PTC/APPT/2026/01", "userId", vice.userId, "role", "VICE_CHAIRPERSON"), "/api/committees/{id}/members", committee));
+        call(actors.post_(cbm, Map.of("appointmentRef", "PTC/APPT/2026/01", "userId", sec.userId, "role", "SECRETARY"), "/api/committees/{id}/members", committee));
         actors.login(chair);
         actors.login(vice);
         actors.login(sec);

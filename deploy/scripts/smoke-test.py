@@ -145,11 +145,12 @@ committee = cbm.call("POST", "/api/committees", {"name": "PTC A", "periodStart":
 cid = committee["id"]
 today = date.today().isoformat()
 r = cbm.call("POST", f"/api/committees/{cid}/members", {"userId": people["cbm"][0], "role": "MEMBER",
-                                                         "termStart": today}, expect=(422,))
+                                                         "termStart": today, "appointmentRef": "PTC/APPT/2026/01"}, expect=(422,))
 check("CBM barred from committee membership", r["code"] == "composition.cbm_cannot_be_member")
 for key, role in [("chair", "CHAIRPERSON"), ("vice", "VICE_CHAIRPERSON"), ("sec", "SECRETARY"),
                   ("m1", "MEMBER"), ("m2", "MEMBER")]:
-    cbm.call("POST", f"/api/committees/{cid}/members", {"userId": people[key][0], "role": role, "termStart": today})
+    cbm.call("POST", f"/api/committees/{cid}/members", {"userId": people[key][0], "role": role, "termStart": today,
+                                                   "appointmentRef": "PTC/APPT/2026/01"})
 comp = cbm.call("GET", f"/api/committees/{cid}/composition")
 check("composition compliant after appointments", comp["compliant"])
 

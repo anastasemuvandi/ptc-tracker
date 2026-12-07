@@ -22,7 +22,7 @@ import { Label } from '@/components/ui/label';
 import { Alert, AlertDescription, AlertTitle } from '@/components/ui/alert';
 import { Table, TableBody, TableCell, TableHead, TableHeader, TableRow } from '@/components/ui/table';
 import { Tabs, TabsContent, TabsList, TabsTrigger } from '@/components/ui/tabs';
-import { daysUntil, formatDate, formatInstant, todayKigali } from '@/lib/time';
+import { daysUntil, formatDate, formatInstant, periodEnd, todayKigali } from '@/lib/time';
 import { CompositionIssues } from './CompositionIssues';
 import { PeriodLabel } from './PeriodLabel';
 
@@ -143,7 +143,10 @@ function AppointmentFields({ c, value, onChange, idPrefix, newPeriod = false }: 
   c: CommitteeDetail; value: Appointment; onChange: (a: Appointment) => void; idPrefix: string; newPeriod?: boolean;
 }) {
   const { t, i18n } = useTranslation();
+  const cfg = useConfig();
   const { from, to } = termWindow(c, newPeriod);
+  // The seat ends with the period: the open one, or the one a full replacement opens today.
+  const end = newPeriod ? periodEnd(from, Number(cfg.data?.values['committee.periodMonths'] ?? 36)) : to;
   const candidates = useQuery({ queryKey: ['candidates', c.id], queryFn: () => committees.candidates(c.id) });
   return (
     <div className="grid gap-3 sm:grid-cols-2">
@@ -158,16 +161,19 @@ function AppointmentFields({ c, value, onChange, idPrefix, newPeriod = false }: 
         <SimpleSelect id={`${idPrefix}-role`} value={value.role} onChange={(v) => onChange({ ...value, role: v as CommitteeRole })}
           options={ROLES.map((r) => ({ value: r, label: t(`committee.role.${r}`) }))} />
       </Field>
-      <Field id={`${idPrefix}-ref`} label={t('committee.appointmentRef')}>
+      <Field id={`${idPrefix}-ref`} label={t('committee.appointmentRef')} required>
         <Input id={`${idPrefix}-ref`} value={value.appointmentRef ?? ''} onChange={(e) => onChange({ ...value, appointmentRef: e.target.value })} />
       </Field>
-      <Field id={`${idPrefix}-start`} label={t('committee.termStart')} className="sm:col-span-2"
-        hint={newPeriod ? t('committee.termEndsWithNewPeriod') : to ? t('committee.termEndsWithPeriod', { date: formatDate(to, i18n.language) }) : undefined}
+      <Field id={`${idPrefix}-start`} label={t('committee.termStart')}
         error={startOutside(c, value, newPeriod)
           ? (to ? t('committee.termStartWithin', { from: formatDate(from, i18n.language), to: formatDate(to, i18n.language) })
             : t('committee.termStartFrom', { from: formatDate(from, i18n.language) }))
           : undefined}>
         <Input id={`${idPrefix}-start`} type="date" min={from} max={to} value={value.termStart} onChange={(e) => onChange({ ...value, termStart: e.target.value })} />
+      </Field>
+      <Field id={`${idPrefix}-end`} label={t('committee.termEnd')} hint={t(newPeriod ? 'committee.termEndNewPeriod' : 'committee.termEndPeriod', { committee: c.name })}>
+        <Input id={`${idPrefix}-end`} readOnly aria-readonly="true" tabIndex={-1} className="cursor-not-allowed bg-muted text-muted-foreground"
+          value={end ? formatDate(end, i18n.language) : '—'} />
       </Field>
     </div>
   );
@@ -205,7 +211,7 @@ function AppointDialog({ c, open, onClose }: { c: CommitteeDetail; open: boolean
         {check && <CompositionIssues result={check} title={t('composition.liveCheck')} />}
         <DialogFooter>
           <Button variant="outline" onClick={onClose}>{t('common.cancel')}</Button>
-          <Button disabled={!a.userId || blocked || startOutside(c, a) || appoint.isPending} onClick={() => appoint.mutate(undefined)}>{t('committee.appoint')}</Button>
+          <Button disabled={!a.userId || !a.appointmentRef?.trim() || blocked || startOutside(c, a) || appoint.isPending} onClick={() => appoint.mutate(undefined)}>{t('committee.appoint')}</Button>
         </DialogFooter>
       </DialogContent>
     </Dialog>
@@ -267,7 +273,7 @@ function ReplaceDialog({ c, active, open, onClose }: { c: CommitteeDetail; activ
         <DialogFooter>
           <Button variant="outline" onClick={onClose}>{t('common.cancel')}</Button>
           <Button disabled={replace.isPending || reason.trim().length < 10 || outIds.length === 0
-            || appointments.some((x) => x.userId && startOutside(c, x, scope === 'ALL'))} onClick={() => replace.mutate(undefined)}>{t('committee.replace')}</Button>
+            || appointments.some((x) => x.userId && (!x.appointmentRef?.trim() || startOutside(c, x, scope === 'ALL')))} onClick={() => replace.mutate(undefined)}>{t('committee.replace')}</Button>
         </DialogFooter>
       </DialogContent>
     </Dialog>

@@ -13,7 +13,7 @@ import { Button } from '@/components/ui/button';
 import { Dialog, DialogContent, DialogFooter, DialogHeader, DialogTitle, DialogDescription } from '@/components/ui/dialog';
 import { Field } from '@/components/ui/field';
 import { Input } from '@/components/ui/input';
-import { formatDate } from '@/lib/time';
+import { formatDate, periodEnd } from '@/lib/time';
 import { PeriodLabel } from './PeriodLabel';
 
 export function CommitteesPage() {
@@ -54,15 +54,6 @@ export function CommitteesPage() {
       <CreateCommitteeDialog open={open} onClose={() => setOpen(false)} />
     </div>
   );
-}
-
-/** The period's last day: start + the configured months − 1 day (as the server computes it). */
-function periodEnd(start: string, months: number): string {
-  const [y, m, d] = start.split('-').map(Number);
-  const target = new Date(Date.UTC(y, m - 1 + months, 1));
-  const lastDay = new Date(Date.UTC(target.getUTCFullYear(), target.getUTCMonth() + 1, 0)).getUTCDate();
-  target.setUTCDate(Math.min(d, lastDay) - 1);
-  return target.toISOString().slice(0, 10);
 }
 
 /** The CBM names the committee and schedules its start; the end date follows from the period length. */

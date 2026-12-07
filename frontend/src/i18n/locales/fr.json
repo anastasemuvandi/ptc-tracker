@@ -547,8 +547,8 @@
     "tableRequestsHelp": "Demandes des membres pour inscrire un dossier. Le Président accepte ou refuse.",
     "term": "Mandat",
     "termEnd": "Fin du mandat",
-    "termEndsWithNewPeriod": "Prend fin avec la nouvelle période du comité.",
-    "termEndsWithPeriod": "Prend fin avec la période du comité, le {{date}}.",
+    "termEndNewPeriod": "Fin de la nouvelle période de {{committee}}, ouverte aujourd'hui ; elle ne peut pas être modifiée.",
+    "termEndPeriod": "Fin de la période de {{committee}} ; elle ne peut pas être modifiée.",
     "termEndsIn_one": "Se termine dans {{count}} jour",
     "termEndsIn_other": "Se termine dans {{count}} jours",
     "termStart": "Début du mandat",
@@ -1609,6 +1609,7 @@
       "decided": "Cette demande a déjà été tranchée."
     },
     "committee": {
+      "appointment_ref_required": "Indiquez la référence de la nomination.",
       "chair_required": "Seuls le Président, le Vice-Président ou le Secrétaire peuvent effectuer cette action.",
       "inactive": "Ce comité n'est pas actif.",
       "invalid": "Donnez un nom et une date de début au comité.",

@@ -59,3 +59,12 @@ export function formatPct(value: string | number | null | undefined): string {
   if (value === null || value === undefined || value === '') return '—';
   return `${Number(value).toFixed(2)} %`;
 }
+
+/** The period's last day: start + the configured months − 1 day (as the server computes it). */
+export function periodEnd(start: string, months: number): string {
+  const [y, m, d] = start.split('-').map(Number);
+  const target = new Date(Date.UTC(y, m - 1 + months, 1));
+  const lastDay = new Date(Date.UTC(target.getUTCFullYear(), target.getUTCMonth() + 1, 0)).getUTCDate();
+  target.setUTCDate(Math.min(d, lastDay) - 1);
+  return target.toISOString().slice(0, 10);
+}

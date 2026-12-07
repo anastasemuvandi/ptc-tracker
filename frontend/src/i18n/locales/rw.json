@@ -547,8 +547,8 @@
     "tableRequestsHelp": "Ubusabe bw'abanyamuryango bwo kwiga dosiye. Perezida arabwemera cyangwa akabwanga.",
     "term": "Manda",
     "termEnd": "Iherezo rya manda",
-    "termEndsWithNewPeriod": "Irangirana na manda nshya ya komite.",
-    "termEndsWithPeriod": "Irangirana na manda ya komite, ku wa {{date}}.",
+    "termEndNewPeriod": "Iherezo rya manda nshya ya {{committee}}, itangiye uyu munsi; ntirihindurwa.",
+    "termEndPeriod": "Iherezo rya manda ya {{committee}}; ntirihindurwa.",
     "termEndsIn_one": "Irangira mu munsi {{count}}",
     "termEndsIn_other": "Irangira mu minsi {{count}}",
     "termStart": "Intangiriro ya manda",
@@ -1609,6 +1609,7 @@
       "decided": "Ubu busabe bwamaze gufatirwa icyemezo."
     },
     "committee": {
+      "appointment_ref_required": "Andika indango y'ishyirwaho.",
       "chair_required": "Perezida, Visi-Perezida cyangwa Umunyamabanga ni bo bonyine bashobora gukora ibi.",
       "inactive": "Iyi komite ntikora.",
       "invalid": "Ha komite izina n'itariki itangiriraho.",

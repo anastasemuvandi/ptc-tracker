@@ -58,7 +58,7 @@ class CommitteeCompositionTest extends IntegrationTest {
     }
 
     private MvcResult appoint(UUID committee, Actor who, String role) throws Exception {
-        return mvc.perform(actors.post_(cbm, Map.of("userId", who.userId, "role", role), "/api/committees/{id}/members", committee))
+        return mvc.perform(actors.post_(cbm, Map.of("appointmentRef", "PTC/APPT/2026/01", "userId", who.userId, "role", role), "/api/committees/{id}/members", committee))
                 .andReturn();
     }
 
@@ -82,13 +82,20 @@ class CommitteeCompositionTest extends IntegrationTest {
         assertThat(seat.get("termStart").asText()).isEqualTo(start.toString());
         assertThat(seat.get("termEnd").asText()).isEqualTo(start.plusYears(3).minusDays(1).toString());
 
-        // A term starts within the period and always ends with it.
+        assertThat(seat.get("appointmentRef").asText()).isEqualTo("PTC/APPT/2026/01");
+
+        // Every seat cites its appointment reference.
         Actor early = actors.user(inst, Set.of(), false, null);
+        mvc.perform(actors.post_(cbm, Map.of("userId", early.userId, "role", "MEMBER", "appointmentRef", "  "),
+                        "/api/committees/{id}/members", a))
+                .andExpect(status().isBadRequest()).andExpect(jsonPath("$.code").value("committee.appointment_ref_required"));
+
+        // A term starts within the period and always ends with it.
         MvcResult before = appointFrom(a, early, start.minusDays(1));
         assertThat(before.getResponse().getStatus()).isEqualTo(422);
         assertThat(actors.body(before).get("code").asText()).isEqualTo("committee.term_outside_period");
         assertThat(appointFrom(a, early, start.plusYears(3)).getResponse().getStatus()).isEqualTo(422);
-        JsonNode later = actors.body(mvc.perform(actors.post_(cbm, Map.of("userId", early.userId, "role", "MEMBER",
+        JsonNode later = actors.body(mvc.perform(actors.post_(cbm, Map.of("appointmentRef", "PTC/APPT/2026/01", "userId", early.userId, "role", "MEMBER",
                 "termStart", start.plusDays(5).toString(), "termEnd", start.plusDays(30).toString()),
                 "/api/committees/{id}/members", a)).andExpect(status().isOk()).andReturn()).get("membership");
         assertThat(later.get("termEnd").asText()).isEqualTo(start.plusYears(3).minusDays(1).toString());
@@ -115,7 +122,7 @@ class CommitteeCompositionTest extends IntegrationTest {
     }
 
     private MvcResult appointFrom(UUID committee, Actor who, LocalDate termStart) throws Exception {
-        return mvc.perform(actors.post_(cbm, Map.of("userId", who.userId, "role", "MEMBER", "termStart", termStart.toString()),
+        return mvc.perform(actors.post_(cbm, Map.of("appointmentRef", "PTC/APPT/2026/01", "userId", who.userId, "role", "MEMBER", "termStart", termStart.toString()),
                 "/api/committees/{id}/members", committee)).andReturn();
     }
 
@@ -241,7 +248,7 @@ class CommitteeCompositionTest extends IntegrationTest {
         JsonNode res = actors.body(mvc.perform(actors.post_(cbm, Map.of(
                 "scope", "ALL",
                 "reason", "Audit report found the committee failed to meet for six months",
-                "appointments", List.of(Map.of("userId", newChair.userId, "role", "CHAIRPERSON"))),
+                "appointments", List.of(Map.of("appointmentRef", "PTC/APPT/2026/01", "userId", newChair.userId, "role", "CHAIRPERSON"))),
                 "/api/committees/{id}/replacements", c)).andExpect(status().isOk()).andReturn());
         assertThat(res.has("regulatorTask")).isFalse();
 
@@ -268,7 +275,7 @@ class CommitteeCompositionTest extends IntegrationTest {
         Actor newChair = actors.user(inst, Set.of(), false, null);
         JsonNode res = actors.body(mvc.perform(actors.post_(cbm, Map.of("scope", "ALL",
                 "reason", "The committee's mandate was withdrawn by the accounting officer",
-                "appointments", List.of(Map.of("userId", newChair.userId, "role", "CHAIRPERSON"))),
+                "appointments", List.of(Map.of("appointmentRef", "PTC/APPT/2026/01", "userId", newChair.userId, "role", "CHAIRPERSON"))),
                 "/api/committees/{id}/replacements", c)).andExpect(status().isOk()).andReturn());
         String secondEnd = res.get("period").get("endsOn").asText();
         assertThat(res.get("period").get("startsOn").asText()).isEqualTo(today);

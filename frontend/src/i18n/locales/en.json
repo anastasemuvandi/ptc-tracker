@@ -547,8 +547,8 @@
     "tableRequestsHelp": "Members' requests that a file be tabled. The Chairperson accepts or declines.",
     "term": "Term",
     "termEnd": "Term end",
-    "termEndsWithNewPeriod": "Ends with the new committee period.",
-    "termEndsWithPeriod": "Ends with the committee period, on {{date}}.",
+    "termEndNewPeriod": "End of the new {{committee}} period, opened today; it cannot be changed.",
+    "termEndPeriod": "End of the {{committee}} period; it cannot be changed.",
     "termEndsIn_one": "Ends in {{count}} day",
     "termEndsIn_other": "Ends in {{count}} days",
     "termStart": "Term start",
@@ -1609,6 +1609,7 @@
       "decided": "This request has already been decided."
     },
     "committee": {
+      "appointment_ref_required": "Give the appointment reference.",
       "chair_required": "Only the Chairperson, Vice-Chairperson or Secretary may do this.",
       "inactive": "This committee is not active.",
       "invalid": "Give the committee a name and a start date.",

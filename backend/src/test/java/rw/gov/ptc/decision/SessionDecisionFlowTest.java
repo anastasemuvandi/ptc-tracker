@@ -87,7 +87,7 @@ class SessionDecisionFlowTest extends IntegrationTest {
         roles.put(m2, "MEMBER");
         Map<Actor, String> membership = new HashMap<>();
         for (var e : roles.entrySet()) {
-            JsonNode res = call(actors.post_(cbm, Map.of("userId", e.getKey().userId, "role", e.getValue()),
+            JsonNode res = call(actors.post_(cbm, Map.of("appointmentRef", "PTC/APPT/2026/01", "userId", e.getKey().userId, "role", e.getValue()),
                     "/api/committees/{id}/members", committee));
             membership.put(e.getKey(), res.get("membership").get("id").asText());
         }

@@ -71,9 +71,9 @@ class ActivityMinutesAndDocumentsTest extends IntegrationTest {
         Actor chair = actors.user(inst, Set.of(), false, null);
         Actor sec = actors.user(inst, Set.of(), true, null);
         Actor member = actors.user(inst, Set.of(), false, null);
-        call(actors.post_(cbm, Map.of("userId", chair.userId, "role", "CHAIRPERSON"), "/api/committees/{id}/members", committee));
-        call(actors.post_(cbm, Map.of("userId", sec.userId, "role", "SECRETARY"), "/api/committees/{id}/members", committee));
-        call(actors.post_(cbm, Map.of("userId", member.userId, "role", "MEMBER"), "/api/committees/{id}/members", committee));
+        call(actors.post_(cbm, Map.of("appointmentRef", "PTC/APPT/2026/01", "userId", chair.userId, "role", "CHAIRPERSON"), "/api/committees/{id}/members", committee));
+        call(actors.post_(cbm, Map.of("appointmentRef", "PTC/APPT/2026/01", "userId", sec.userId, "role", "SECRETARY"), "/api/committees/{id}/members", committee));
+        call(actors.post_(cbm, Map.of("appointmentRef", "PTC/APPT/2026/01", "userId", member.userId, "role", "MEMBER"), "/api/committees/{id}/members", committee));
         actors.login(chair);
         actors.login(sec);
         actors.login(member);

@@ -307,6 +307,13 @@ public class CommitteeServiceImpl implements CommitteeService {
         return rules.evaluate(c, seats, config.snapshot());
     }
 
+    /** The CBM cites the appointment letter or decision for every seat. */
+    private static void requireReference(Appointment a) {
+        if (blank(a.appointmentRef())) {
+            throw ApiException.badRequest("committee.appointment_ref_required", "Give the appointment reference");
+        }
+    }
+
     private static void validateAppointment(Appointment a) {
         if (a.userId() == null || a.role() == null || !ROLES.contains(a.role())) {
             throw ApiException.badRequest("committee.invalid_appointment", "Choose a person and a valid role");
@@ -321,6 +328,7 @@ public class CommitteeServiceImpl implements CommitteeService {
         if (c.status != CommitteeStatus.ACTIVE) {
             throw ApiException.rule("committee.inactive", "The committee is dissolved");
         }
+        requireReference(a);
         Set<UUID> outgoing = a.renewMembershipId() == null ? Set.of() : Set.of(a.renewMembershipId());
         CompositionRules.Result result = simulate(committeeId, outgoing, List.of(a));
         result.throwIfBlocked();
@@ -352,7 +360,7 @@ public class CommitteeServiceImpl implements CommitteeService {
         m.termEnd = end;
         m.consecutiveTerm = CompositionRules.consecutiveTerm(
                 memberships.findByCommitteeIdAndUserIdOrderByTermEndDesc(c.id, a.userId()), start);
-        m.appointmentRef = a.appointmentRef();
+        m.appointmentRef = blank(a.appointmentRef()) ? null : a.appointmentRef().trim();
         m.appointedBy = access.userId();
         memberships.saveAndFlush(m);
         return m;
@@ -442,6 +450,7 @@ public class CommitteeServiceImpl implements CommitteeService {
             throw ApiException.badRequest("committee.replacement_scope", "Scope must be SINGLE or ALL");
         }
         List<Appointment> appointments = req.appointments() == null ? List.of() : req.appointments();
+        appointments.forEach(CommitteeServiceImpl::requireReference);
         CompositionRules.Result result = simulate(committeeId, outgoing, appointments);
         result.throwIfBlocked();
 
