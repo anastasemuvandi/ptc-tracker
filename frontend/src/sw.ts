@@ -11,9 +11,10 @@ declare const self: ServiceWorkerGlobalScope;
  * Caching strategy
  *  - app shell (hashed build assets, index.html): precached, cache-first
  *  - reference & configuration data: stale-while-revalidate
- *  - files, sessions, decisions: network-first with cached fallback, so
- *    previously loaded agendas, member lists and file summaries stay
- *    readable offline
+ *  - files, sessions, decisions, committees: network-first with cached
+ *    fallback, so previously loaded agendas, member lists and file summaries
+ *    stay readable offline, while online they are always current (committee
+ *    members and eligibility change with every appointment)
  *  - /api/auth/**: never cached (network only)
  * Only GET responses are cached. Responses never contain tokens; the access
  * token travels in the request header and is not part of the cache key.
@@ -30,7 +31,7 @@ const ok = new CacheableResponsePlugin({ statuses: [200] });
 registerRoute(({ url }) => url.pathname.startsWith('/api/auth/'), new NetworkOnly());
 
 registerRoute(
-  ({ url, request }) => request.method === 'GET' && /^\/api\/(config|workflow|holidays|users|committees)(\/|$|\?)/.test(url.pathname),
+  ({ url, request }) => request.method === 'GET' && /^\/api\/(config|workflow|holidays|users)(\/|$|\?)/.test(url.pathname),
   new StaleWhileRevalidate({
     cacheName: 'ptc-reference',
     plugins: [ok, new ExpirationPlugin({ maxEntries: 200, maxAgeSeconds: 7 * 24 * 3600 })],
@@ -40,7 +41,7 @@ registerRoute(
 registerRoute(
   ({ url, request }) =>
     request.method === 'GET' &&
-    /^\/api\/(files|sessions|agenda-items|decisions|contracts|me|dashboard)(\/|$)/.test(url.pathname) &&
+    /^\/api\/(files|sessions|agenda-items|decisions|contracts|me|dashboard|committees)(\/|$)/.test(url.pathname) &&
     !url.pathname.endsWith('/docx'),
   new NetworkFirst({
     cacheName: 'ptc-working-data',
