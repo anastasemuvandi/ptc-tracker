@@ -80,6 +80,18 @@ class CommitteeCompositionTest extends IntegrationTest {
         Actor chair = actors.user(inst, Set.of(), false, null);
         JsonNode seat = actors.body(appoint(a, chair, "CHAIRPERSON")).get("membership");
         assertThat(seat.get("termStart").asText()).isEqualTo(start.toString());
+        assertThat(seat.get("termEnd").asText()).isEqualTo(start.plusYears(3).minusDays(1).toString());
+
+        // A term starts within the period and always ends with it.
+        Actor early = actors.user(inst, Set.of(), false, null);
+        MvcResult before = appointFrom(a, early, start.minusDays(1));
+        assertThat(before.getResponse().getStatus()).isEqualTo(422);
+        assertThat(actors.body(before).get("code").asText()).isEqualTo("committee.term_outside_period");
+        assertThat(appointFrom(a, early, start.plusYears(3)).getResponse().getStatus()).isEqualTo(422);
+        JsonNode later = actors.body(mvc.perform(actors.post_(cbm, Map.of("userId", early.userId, "role", "MEMBER",
+                "termStart", start.plusDays(5).toString(), "termEnd", start.plusDays(30).toString()),
+                "/api/committees/{id}/members", a)).andExpect(status().isOk()).andReturn()).get("membership");
+        assertThat(later.get("termEnd").asText()).isEqualTo(start.plusYears(3).minusDays(1).toString());
 
         // Unique in the institution, ignoring case and spacing, dissolved committees included.
         mvc.perform(actors.post_(cbm, Map.of("name", "  ptc   a ", "periodStart", Time.today().toString()), "/api/committees"))

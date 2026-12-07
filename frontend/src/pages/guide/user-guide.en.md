@@ -109,7 +109,7 @@ The *Composition* tab and the appointment form show how many members continue, t
 
 ### Appointing members
 
-Open the committee and choose *Appoint member*, picking the person, their role (Chairperson, Vice-Chairperson, Secretary or Member) and the term start; the term end defaults to the configured term length. As you choose, the composition check runs live and explains any problem. The system **blocks** an appointment when:
+Open the committee and choose *Appoint member*, picking the person, their role (Chairperson, Vice-Chairperson, Secretary or Member) and the term start, which must fall within the committee period. There is no end date to give: every seat ends with the committee period. As you choose, the composition check runs live and explains any problem. The system **blocks** an appointment when:
 
 - the person holds an excluded office (for example the head of the institution, head of finance or internal auditor);
 - procurement officers would form a majority of the committee;

@@ -137,7 +137,7 @@ public class CommitteeController {
         List<Appointment> appointments = new ArrayList<>(
                 req.appointments() == null ? List.of() : req.appointments());
         if (req.userId() != null) {
-            appointments.add(new Appointment(req.userId(), req.role(), null, null, null, null));
+            appointments.add(new Appointment(req.userId(), req.role(), null, null, null));
         }
         return service.simulate(id, new HashSet<>(req.outgoingMembershipIds() == null ? List.of() : req.outgoingMembershipIds()),
                 appointments);

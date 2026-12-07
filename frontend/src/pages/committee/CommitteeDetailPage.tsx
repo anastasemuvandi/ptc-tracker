@@ -117,8 +117,33 @@ function CommitteeView({ c }: { c: CommitteeDetail }) {
   );
 }
 
-function AppointmentFields({ c, value, onChange, idPrefix }: { c: CommitteeDetail; value: Appointment; onChange: (a: Appointment) => void; idPrefix: string }) {
-  const { t } = useTranslation();
+/**
+ * A seat starts within the committee period and ends with it. When all members
+ * are replaced, a new period opens today, so seats start today at the earliest.
+ */
+function termWindow(c: CommitteeDetail, newPeriod = false): { from: string; to?: string } {
+  const today = todayKigali();
+  if (newPeriod) return { from: today };
+  const p = c.currentPeriod && !c.currentPeriod.closedOn ? c.currentPeriod : null;
+  return p ? { from: p.startsOn, to: p.endsOn } : { from: today };
+}
+
+function defaultStart(c: CommitteeDetail): string {
+  const today = todayKigali();
+  const { from } = termWindow(c);
+  return from > today ? from : today;
+}
+
+function startOutside(c: CommitteeDetail, a: Appointment, newPeriod = false): boolean {
+  const { from, to } = termWindow(c, newPeriod);
+  return !a.termStart || a.termStart < from || (!!to && a.termStart > to);
+}
+
+function AppointmentFields({ c, value, onChange, idPrefix, newPeriod = false }: {
+  c: CommitteeDetail; value: Appointment; onChange: (a: Appointment) => void; idPrefix: string; newPeriod?: boolean;
+}) {
+  const { t, i18n } = useTranslation();
+  const { from, to } = termWindow(c, newPeriod);
   const candidates = useQuery({ queryKey: ['candidates', c.id], queryFn: () => committees.candidates(c.id) });
   return (
     <div className="grid gap-3 sm:grid-cols-2">
@@ -136,11 +161,13 @@ function AppointmentFields({ c, value, onChange, idPrefix }: { c: CommitteeDetai
       <Field id={`${idPrefix}-ref`} label={t('committee.appointmentRef')}>
         <Input id={`${idPrefix}-ref`} value={value.appointmentRef ?? ''} onChange={(e) => onChange({ ...value, appointmentRef: e.target.value })} />
       </Field>
-      <Field id={`${idPrefix}-start`} label={t('committee.termStart')}>
-        <Input id={`${idPrefix}-start`} type="date" value={value.termStart} onChange={(e) => onChange({ ...value, termStart: e.target.value })} />
-      </Field>
-      <Field id={`${idPrefix}-end`} label={t('committee.termEnd')} hint={t('committee.termEndHint')}>
-        <Input id={`${idPrefix}-end`} type="date" value={value.termEnd ?? ''} onChange={(e) => onChange({ ...value, termEnd: e.target.value || undefined })} />
+      <Field id={`${idPrefix}-start`} label={t('committee.termStart')} className="sm:col-span-2"
+        hint={newPeriod ? t('committee.termEndsWithNewPeriod') : to ? t('committee.termEndsWithPeriod', { date: formatDate(to, i18n.language) }) : undefined}
+        error={startOutside(c, value, newPeriod)
+          ? (to ? t('committee.termStartWithin', { from: formatDate(from, i18n.language), to: formatDate(to, i18n.language) })
+            : t('committee.termStartFrom', { from: formatDate(from, i18n.language) }))
+          : undefined}>
+        <Input id={`${idPrefix}-start`} type="date" min={from} max={to} value={value.termStart} onChange={(e) => onChange({ ...value, termStart: e.target.value })} />
       </Field>
     </div>
   );
@@ -149,7 +176,7 @@ function AppointmentFields({ c, value, onChange, idPrefix }: { c: CommitteeDetai
 /** Appointment with a live composition check before anything is saved. */
 function AppointDialog({ c, open, onClose }: { c: CommitteeDetail; open: boolean; onClose: () => void }) {
   const { t } = useTranslation();
-  const [a, setA] = React.useState<Appointment>({ userId: '', role: 'MEMBER', termStart: todayKigali() });
+  const [a, setA] = React.useState<Appointment>(() => ({ userId: '', role: 'MEMBER', termStart: defaultStart(c) }));
   const [check, setCheck] = React.useState<CompositionResult | null>(null);
   React.useEffect(() => {
     if (!open || !a.userId) {
@@ -164,7 +191,7 @@ function AppointDialog({ c, open, onClose }: { c: CommitteeDetail; open: boolean
   }, [open, a, c.id]);
   const blocked = check?.issues.some((i) => i.severity === 'ERROR') ?? false;
   const appoint = useMutate(() => committees.appoint(c.id, a), {
-    invalidate: [['committee', c.id], ['composition', c.id], ['committees']], onSuccess: () => { onClose(); setA({ userId: '', role: 'MEMBER', termStart: todayKigali() }); },
+    invalidate: [['committee', c.id], ['composition', c.id], ['committees']], onSuccess: () => { onClose(); setA({ userId: '', role: 'MEMBER', termStart: defaultStart(c) }); },
     success: t('committee.appointed'),
   });
   return (
@@ -178,7 +205,7 @@ function AppointDialog({ c, open, onClose }: { c: CommitteeDetail; open: boolean
         {check && <CompositionIssues result={check} title={t('composition.liveCheck')} />}
         <DialogFooter>
           <Button variant="outline" onClick={onClose}>{t('common.cancel')}</Button>
-          <Button disabled={!a.userId || blocked || appoint.isPending} onClick={() => appoint.mutate(undefined)}>{t('committee.appoint')}</Button>
+          <Button disabled={!a.userId || blocked || startOutside(c, a) || appoint.isPending} onClick={() => appoint.mutate(undefined)}>{t('committee.appoint')}</Button>
         </DialogFooter>
       </DialogContent>
     </Dialog>
@@ -190,7 +217,7 @@ function ReplaceDialog({ c, active, open, onClose }: { c: CommitteeDetail; activ
   const [scope, setScope] = React.useState<'SINGLE' | 'ALL'>('SINGLE');
   const [outgoing, setOutgoing] = React.useState<string[]>([]);
   const [reason, setReason] = React.useState('');
-  const [appointments, setAppointments] = React.useState<Appointment[]>([{ userId: '', role: 'MEMBER', termStart: todayKigali() }]);
+  const [appointments, setAppointments] = React.useState<Appointment[]>(() => [{ userId: '', role: 'MEMBER', termStart: defaultStart(c) }]);
   // The Secretary is permanent and stays when all other members are replaced.
   const outIds = scope === 'ALL' ? active.filter((m) => m.role !== 'SECRETARY').map((m) => m.membershipId) : outgoing;
   const replace = useMutate(() => committees.replace(c.id, { scope, reason, outgoingMembershipIds: outIds, appointments: appointments.filter((x) => x.userId) }), {
@@ -230,16 +257,17 @@ function ReplaceDialog({ c, active, open, onClose }: { c: CommitteeDetail; activ
           <p className="text-sm font-medium">{t('committee.incoming')}</p>
           {appointments.map((a, i) => (
             <div key={i} className="rounded-md border p-3">
-              <AppointmentFields c={c} value={a} idPrefix={`rp${i}`} onChange={(v) => setAppointments((s) => s.map((x, j) => (j === i ? v : x)))} />
+              <AppointmentFields c={c} value={a} idPrefix={`rp${i}`} newPeriod={scope === 'ALL'} onChange={(v) => setAppointments((s) => s.map((x, j) => (j === i ? v : x)))} />
             </div>
           ))}
-          <Button variant="outline" className="justify-self-start" onClick={() => setAppointments((s) => [...s, { userId: '', role: 'MEMBER', termStart: todayKigali() }])}>
+          <Button variant="outline" className="justify-self-start" onClick={() => setAppointments((s) => [...s, { userId: '', role: 'MEMBER', termStart: scope === 'ALL' ? todayKigali() : defaultStart(c) }])}>
             {t('committee.addIncoming')}
           </Button>
         </div>
         <DialogFooter>
           <Button variant="outline" onClick={onClose}>{t('common.cancel')}</Button>
-          <Button disabled={replace.isPending || reason.trim().length < 10 || outIds.length === 0} onClick={() => replace.mutate(undefined)}>{t('committee.replace')}</Button>
+          <Button disabled={replace.isPending || reason.trim().length < 10 || outIds.length === 0
+            || appointments.some((x) => x.userId && startOutside(c, x, scope === 'ALL'))} onClick={() => replace.mutate(undefined)}>{t('committee.replace')}</Button>
         </DialogFooter>
       </DialogContent>
     </Dialog>

@@ -102,9 +102,9 @@ Request types come from `request.types` (default C, D, H). Numbers are `REQ-<yea
 | GET | `/api/committees/{id}/composition` | `{compliant, issues:[{code,severity:"ERROR"\|"WARNING",message,params}], carryOver:{carriedOver,maxCarriedOver,minNew}}`; `carryOver` applies Article 5 (at most `term.consecutiveWarningShare` of the size may continue from the previous term; the Secretary is not counted) |
 | GET | `/api/committees/{id}/candidates` | institution users with `eligible` + `ineligibleReason` codes |
 | POST | `/api/committees/{id}/members/check` | dry-run of an appointment → composition result |
-| POST | `/api/committees/{id}/members` | CBM `{userId,role,termStart,termEnd?,appointmentRef?,renewMembershipId?}`; `termEnd` defaults to the end of the current period (renewal ends the old seat and starts the next consecutive term) → `{membership, warnings[]}`; 422 on `composition.*`, including `composition.seat_limit` `{user,committees,max}` when the person already sits on `committee.maxSeatsPerPerson` (default 1) other active committees |
+| POST | `/api/committees/{id}/members` | CBM `{userId,role,termStart,appointmentRef?,renewMembershipId?}`; `termStart` must fall within the open period (422 `committee.term_outside_period` `{from,to}`) and the seat ends with the period (renewal ends the old seat and starts the next consecutive term) → `{membership, warnings[]}`; 422 on `composition.*`, including `composition.seat_limit` `{user,committees,max}` when the person already sits on `committee.maxSeatsPerPerson` (default 1) other active committees |
 | POST | `/api/committees/{id}/members/{membershipId}/end` | `{reason}` |
-| POST | `/api/committees/{id}/replacements` | CBM `{scope:"SINGLE"\|"ALL", reason, outgoingMembershipIds[], appointments[{userId,role,termStart,termEnd?}]}` → `{replacement, appointed[], period?, warnings[]}`; ALL replaces every member except the Secretary and opens a new period from today |
+| POST | `/api/committees/{id}/replacements` | CBM `{scope:"SINGLE"\|"ALL", reason, outgoingMembershipIds[], appointments[{userId,role,termStart}]}` → `{replacement, appointed[], period?, warnings[]}`; ALL replaces every member except the Secretary and opens a new period from today |
 | GET | `/api/committees/{id}/replacements` | history |
 
 Composition codes: `composition.cbm_cannot_be_member`,

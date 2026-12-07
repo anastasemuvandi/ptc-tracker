@@ -221,7 +221,6 @@ export interface Appointment {
   userId: Uuid;
   role: CommitteeRole;
   termStart: IsoDate;
-  termEnd?: IsoDate;
   appointmentRef?: string;
 }
 export interface Replacement {

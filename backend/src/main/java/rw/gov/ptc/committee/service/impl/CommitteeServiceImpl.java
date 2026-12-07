@@ -251,7 +251,7 @@ public class CommitteeServiceImpl implements CommitteeService {
         for (Membership m : active(c.id)) {
             if ("SECRETARY".equals(m.role)) {
                 endMembership(m, MembershipStatus.ENDED, "Continues into the committee period starting " + start, null);
-                Membership next = newMembership(c, new Appointment(m.userId, m.role, start, null, m.appointmentRef, null));
+                Membership next = newMembership(c, new Appointment(m.userId, m.role, start, m.appointmentRef, null));
                 audit.record("APPOINT", "committee_membership", next.id, null, next);
                 AfterCommit.run(() -> identity.membershipChanged(next.userId));
             } else {
@@ -343,10 +343,7 @@ public class CommitteeServiceImpl implements CommitteeService {
     private Membership newMembership(Committee c, Appointment a) {
         ConfigSnapshot cfg = config.snapshot();
         LocalDate start = a.termStart() != null ? a.termStart() : defaultTermStart(c.id);
-        LocalDate end = a.termEnd() != null ? a.termEnd() : defaultTermEnd(c.id, start, cfg);
-        if (!end.isAfter(start)) {
-            throw ApiException.badRequest("committee.invalid_term", "Term end must be after term start");
-        }
+        LocalDate end = termEnd(c.id, start, cfg);
         Membership m = new Membership();
         m.committeeId = c.id;
         m.userId = a.userId();
@@ -367,12 +364,23 @@ public class CommitteeServiceImpl implements CommitteeService {
         return currentPeriod(committeeId).map(p -> p.startsOn).filter(s -> s.isAfter(today)).orElse(today);
     }
 
-    /** A seat ends with the committee period it starts in; without one, after the configured term length. */
-    private LocalDate defaultTermEnd(UUID committeeId, LocalDate start, ConfigSnapshot cfg) {
-        return currentPeriod(committeeId)
-                .filter(p -> p.closedOn == null && !start.isBefore(p.startsOn) && start.isBefore(p.endsOn))
-                .map(p -> p.endsOn)
-                .orElseGet(() -> start.plusMonths(cfg.getInt(ConfigKeys.TERM_LENGTH_MONTHS)).minusDays(1));
+    /**
+     * A seat ends with the committee period: its start must fall within the
+     * open period, and its end is the period's end. A committee without an
+     * open period (legacy data) falls back to the configured term length.
+     */
+    private LocalDate termEnd(UUID committeeId, LocalDate start, ConfigSnapshot cfg) {
+        Optional<CommitteePeriod> open = currentPeriod(committeeId).filter(p -> p.closedOn == null);
+        if (open.isEmpty()) {
+            return start.plusMonths(cfg.getInt(ConfigKeys.TERM_LENGTH_MONTHS)).minusDays(1);
+        }
+        CommitteePeriod p = open.get();
+        if (start.isBefore(p.startsOn) || start.isAfter(p.endsOn)) {
+            throw ApiException.rule("committee.term_outside_period",
+                    "The term must start within the committee period (" + p.startsOn + " to " + p.endsOn + ")",
+                    Map.of("from", p.startsOn, "to", p.endsOn));
+        }
+        return p.endsOn;
     }
 
     @Override
