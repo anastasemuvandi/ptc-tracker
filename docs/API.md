@@ -180,7 +180,7 @@ warnings `composition.below_size`, `composition.secretary_not_procurement_office
 | GET | `/api/agenda-items/{id}/declarations` | `{view, declarations[], pendingMembers[], summary{declared, withInterest, noInterest, pending}}`; `view` FULL for the committee's officers, MEMBER for other members (`details` only on their own), SUMMARY for the CBM and other readers (counts only, lists empty) |
 | POST | `/api/agenda-items/{id}/declarations` | **step-up**; self `{hasInterest, interestKind?, details?}` |
 | GET | `/api/declarations/export?sessionId=` | officer; CSV |
-| GET | `/api/agenda-items/{id}/decision` | `{view, decision?, votes[], threshold:{present,excluded,eligible,required,rule}, myVote, canVote, pendingDeclarations[]}`; `view` FULL for the committee's officers, MEMBER for other members (both see every vote and dissent reason), SUMMARY for the CBM and other readers (`votes` and `pendingDeclarations` empty; the tally stays on `decision`) |
+| GET | `/api/agenda-items/{id}/decision` | `{view, decision?, votes[], threshold:{present,excluded,eligible,required,rule}, myVote, canVote, pendingDeclarations[]}`; `view` FULL for the committee's officers (every vote and dissent reason), SUMMARY for other members, the CBM and other readers (`votes` empty, the tally stays on `decision`, members get their own vote as `myVote`); `pendingDeclarations` is empty for non-members |
 | POST | `/api/agenda-items/{id}/decision` | officer draft `{recommendationCode,recommendationText,recommendedBidderRef?,contractValue?,currency?,structuredOutcome?}` |
 | GET | `/api/decisions/{id}` | decision record (with stored `configSnapshot`) |
 | PUT | `/api/decisions/{id}` | draft edit with `version` |

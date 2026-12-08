@@ -298,15 +298,18 @@ class SessionDecisionFlowTest extends IntegrationTest {
         assertThat(closed.get("votesFor").asInt()).isEqualTo(2);
         assertThat(closed.get("votesAgainst").asInt()).isEqualTo(1);
 
-        // ---- who sees the votes: committee members everything, the CBM the tally only
+        // ---- who sees the votes: officers everything; other members and the CBM the tally only
         JsonNode officerView = call(actors.get_(chair, "/api/agenda-items/{id}/decision", item));
         assertThat(officerView.get("view").asText()).isEqualTo("FULL");
         assertThat(officerView.get("votes").size()).isEqualTo(3);
         assertThat(officerView.toString()).contains("Qualification criteria remain disproportionate");
         JsonNode memberView = call(actors.get_(m2, "/api/agenda-items/{id}/decision", item));
-        assertThat(memberView.get("view").asText()).isEqualTo("MEMBER");
-        assertThat(memberView.get("votes").size()).isEqualTo(3);
-        assertThat(memberView.toString()).contains("Qualification criteria remain disproportionate");
+        assertThat(memberView.get("view").asText()).isEqualTo("SUMMARY");
+        assertThat(memberView.get("votes").size()).isZero();
+        assertThat(memberView.get("decision").get("votesAgainst").asInt()).isEqualTo(1);
+        // A member still sees their own vote and reason.
+        assertThat(call(actors.get_(m1, "/api/agenda-items/{id}/decision", item)).get("myVote").toString())
+                .contains("Qualification criteria remain disproportionate");
         JsonNode cbmView = call(actors.get_(cbm, "/api/agenda-items/{id}/decision", item));
         assertThat(cbmView.get("view").asText()).isEqualTo("SUMMARY");
         assertThat(cbmView.get("votes").size()).isZero();
@@ -320,8 +323,8 @@ class SessionDecisionFlowTest extends IntegrationTest {
         assertThat(call(actors.get_(sec, "/api/files/{id}", fileBId)).get("file").get("stage").asText())
                 .isEqualTo("RECOMMENDATION_ISSUED");
 
-        // Dissent is visible on the decision record.
-        JsonNode forItem = call(actors.get_(m2, "/api/agenda-items/{id}/decision", item));
+        // Dissent is visible to the officers on the decision record.
+        JsonNode forItem = call(actors.get_(sec, "/api/agenda-items/{id}/decision", item));
         assertThat(forItem.get("votes").toString()).contains("Qualification criteria remain disproportionate");
 
         // ---- CBM response is a separate act

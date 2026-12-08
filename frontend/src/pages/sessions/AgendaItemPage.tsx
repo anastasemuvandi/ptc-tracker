@@ -135,6 +135,14 @@ function DecisionBody({ state, isOfficer, isChair, itemType, onChange }: {
           {isOfficer && !state.requestId && <Button variant="outline" className="justify-self-start" disabled={submit.isPending} onClick={() => submit.mutate(undefined)}>{t('decision.submitToCbm')}</Button>}
         </>
       )}
+      {state.view !== 'FULL' && d.status !== 'VOTING' && state.myVote && (
+        <Alert variant="info">
+          <AlertDescription>
+            {t('voting.recorded', { choice: t(`voting.choice.${state.myVote.choice}`) })}
+            {state.myVote.dissentReason && <> · {t('voting.yourDissent')}: “{state.myVote.dissentReason}”</>}
+          </AlertDescription>
+        </Alert>
+      )}
       {itemType && state.votes.length > 0 && (
         <div>
           <h3 className="mb-2 font-semibold">{t('voting.votes')}</h3>

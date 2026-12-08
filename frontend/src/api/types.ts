@@ -540,8 +540,8 @@ export interface Threshold {
   rule: string;
 }
 export interface DecisionState {
-  /** FULL: committee officers; MEMBER: other members (same votes); SUMMARY: CBM and others, tally only. */
-  view: DeclarationView;
+  /** FULL: Chairperson, Vice-Chairperson, Secretary; SUMMARY: other members, CBM and others, tally only. */
+  view: 'FULL' | 'SUMMARY';
   decision: Decision | null;
   votes: VoteRow[];
   threshold: Threshold;

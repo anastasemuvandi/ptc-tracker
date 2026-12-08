@@ -98,14 +98,15 @@ public class DecisionServiceImpl implements DecisionService {
         UUID me = access.userId();
         Map<String, Object> out = new LinkedHashMap<>();
         out.put("decision", d);
-        // Committee members see each vote and dissent reason (the dissent protects the member and goes
-        // into the minutes); the CBM and other readers see only the tally on the decision.
+        // The Chairperson, Vice-Chairperson and Secretary see each vote and dissent reason; other members,
+        // the CBM and other readers see only the tally on the decision (and members their own vote, as myVote).
         Optional<CommitteeRole> role = access.committeeRole(s.committeeId);
-        List<Map<String, Object>> voteRows = d == null || role.isEmpty() ? List.of() : Rows.camel(jdbc.queryForList("""
+        boolean officer = role.filter(CommitteeRole::isOfficer).isPresent();
+        List<Map<String, Object>> voteRows = d == null || !officer ? List.of() : Rows.camel(jdbc.queryForList("""
                 SELECT v.id, v.user_id, u.full_name, v.choice, v.dissent_reason, v.cast_at
                   FROM vote v JOIN app_user u ON u.id = v.user_id WHERE v.decision_id = ? ORDER BY v.cast_at
                 """, d.id));
-        out.put("view", role.isEmpty() ? "SUMMARY" : role.get().isOfficer() ? "FULL" : "MEMBER");
+        out.put("view", officer ? "FULL" : "SUMMARY");
         out.put("votes", voteRows);
         out.put("threshold", d != null && d.requiredVotes != null
                 ? new Threshold(d.presentCount, d.presentCount - d.eligibleVoters, d.eligibleVoters, d.requiredVotes,
