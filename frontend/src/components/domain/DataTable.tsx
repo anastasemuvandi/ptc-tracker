@@ -31,7 +31,7 @@ export function DataTable({ rows, columns, empty }: { rows: Row[] | undefined; c
   const cell = (row: Row, key: string): React.ReactNode => {
     const v = row[key];
     if (v === null || v === undefined || v === '') return '—';
-    if (key === 'itemType') return <ItemTypeBadge type={v as ItemType} />;
+    if (key === 'itemType') return <ItemTypeBadge type={v as ItemType} long />;
     if (typeof v === 'boolean') return v ? t('common.yes') : t('common.no');
     if (key === 'overdue' && v) return <Badge variant="destructive">{t('files.overdue')}</Badge>;
     if (ENUM_KEYS[key]) return t(`${ENUM_KEYS[key]}.${String(v)}`, { defaultValue: String(v) });
