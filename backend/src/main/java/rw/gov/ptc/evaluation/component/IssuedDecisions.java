@@ -33,6 +33,27 @@ public class IssuedDecisions {
                 """, fileId).stream().map(Rows::camel).findFirst();
     }
 
+    /**
+     * What makes an issued recommendation take effect: the CBM's approval, or, for a file
+     * from a project staff request, the outcome sent to the requester. Keys: respondedAt,
+     * notApproved (the requester was told it is not approved).
+     */
+    public Optional<Map<String, Object>> confirmation(UUID decisionId) {
+        Optional<Map<String, Object>> cbm = latestCbmResponse(decisionId)
+                .filter(r -> "APPROVED".equals(r.get("response")))
+                .map(r -> Map.of("respondedAt", r.get("respondedAt"), "notApproved", false));
+        if (cbm.isPresent()) {
+            return cbm;
+        }
+        return jdbc.queryForList("""
+                SELECT kind, created_at FROM request_message
+                 WHERE decision_id = ? AND kind IN ('APPROVED', 'NOT_APPROVED')
+                 ORDER BY created_at DESC LIMIT 1
+                """, decisionId).stream().map(Rows::camel)
+                .map(r -> Map.of("respondedAt", r.get("createdAt"), "notApproved", "NOT_APPROVED".equals(r.get("kind"))))
+                .findFirst();
+    }
+
     /** Keys: response, reasons, respondedAt. */
     public Optional<Map<String, Object>> latestCbmResponse(UUID decisionId) {
         return jdbc.queryForList("""

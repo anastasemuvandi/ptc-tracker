@@ -375,6 +375,7 @@ export const requests = {
   inbox: (status?: string) => api.get<T.RequestRow[]>(`/api/requests/inbox${qs({ status })}`),
   get: (id: T.Uuid) => api.get<T.RequestDetail>(`/api/requests/${id}`),
   committees: () => api.get<T.RequestCommittee[]>('/api/requests/committees'),
+  extensionGrounds: () => api.get<string[]>('/api/requests/extension-grounds'),
   create: (body: T.RequestInput) => api.post<{ id: T.Uuid }>('/api/requests', body),
   update: (id: T.Uuid, body: T.RequestInput) => api.put<unknown>(`/api/requests/${id}`, body),
   submit: (id: T.Uuid) => api.post<unknown>(`/api/requests/${id}/submit`, { declarationConfirmed: true }),

@@ -5,6 +5,7 @@ import rw.gov.ptc.contractchange.dto.AmendmentInput;
 import rw.gov.ptc.contractchange.dto.CostClaimInput;
 import rw.gov.ptc.contractchange.dto.ExtensionInput;
 
+import java.time.LocalDate;
 import java.util.Map;
 import java.util.UUID;
 
@@ -36,6 +37,14 @@ public interface ContractChangeService {
     Map<String, Object> updateExtension(UUID fileId, ExtensionInput in);
 
     /**
+     * The extension record of a file accepted from a project staff request: the date asked for,
+     * the ground and its details come from the request, which is received on the day it is accepted.
+     * The committee cannot change them afterwards.
+     */
+    void openExtensionFromRequest(UUID fileId, LocalDate requestedCompletionDate, String groundCode,
+                                  String groundDetails, LocalDate receivedOn);
+
+    /**
      * A time extension that carries a cost claim is also an amendment: it
      * becomes a linked type C file and must satisfy both tests.
      */
@@ -43,4 +52,6 @@ public interface ContractChangeService {
 
     /** Brings every amendment and extension on the contract in line with the decision log. */
     void reconcileContract(Contract c);
+
+    void reconcileContractById(UUID contractId);
 }

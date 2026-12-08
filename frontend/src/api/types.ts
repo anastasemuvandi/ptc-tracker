@@ -803,6 +803,8 @@ export interface ExtensionRequest {
 }
 export interface ExtensionView {
   request: ExtensionRequest | null;
+  /** Number of the project staff request the extension came from: its date, ground and details are read-only. */
+  fromRequest?: string | null;
   assessment: ExtensionAssessment | null;
   contract?: ContractSummary;
   grounds?: { code: string; bidderFault: boolean }[];
@@ -918,6 +920,10 @@ export interface RequestDetail {
   /** The contract chosen from the consultant's agency; null on older requests that typed a reference. */
   contractId: Uuid | null;
   tenderRef: string | null;
+  requestedCompletionDate: IsoDate | null;
+  extensionGround: string | null;
+  /** The contract's current completion date, for an extension. */
+  contractCompletionDate: IsoDate | null;
   status: RequestStatus;
   declaredAt: IsoInstant | null;
   submittedAt: IsoInstant | null;
@@ -950,6 +956,10 @@ export interface RequestInput {
   tenderRef?: string;
   /** The tender committee to respond to the request; needed to submit. */
   committeeId?: Uuid;
+  /** Extension (D): the new completion date asked for, after the contract's current one. */
+  requestedCompletionDate?: IsoDate | null;
+  /** Extension (D): one of the configured grounds; the description gives its details. */
+  extensionGround?: string | null;
   version?: number;
 }
 /** An active tender committee a requester may address a request to. */

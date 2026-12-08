@@ -29,6 +29,9 @@ public interface RequestService {
     /** The institution's active tender committees a requester may address a request to. */
     List<Map<String, Object>> committees();
 
+    /** The configured grounds a requester may give for an extension (type D). */
+    List<String> grounds();
+
     Map<String, Object> detail(UUID id);
 
     PtcRequest create(RequestInput req);

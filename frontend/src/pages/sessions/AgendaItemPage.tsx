@@ -3,7 +3,7 @@ import { Link, useParams } from 'react-router-dom';
 import { useQuery, useQueryClient } from '@tanstack/react-query';
 import { useTranslation } from 'react-i18next';
 import { ArrowLeft } from 'lucide-react';
-import { sessions, decisions, files } from '@/api/endpoints';
+import { sessions, decisions, files, contractChanges } from '@/api/endpoints';
 import { newIdempotencyKey } from '@/api/client';
 import type { DecisionState, ItemType, SessionDetail } from '@/api/types';
 import { useMutate } from '@/hooks/useMutate';
@@ -18,7 +18,7 @@ import { Input } from '@/components/ui/input';
 import { Textarea } from '@/components/ui/textarea';
 import { SimpleSelect } from '@/components/ui/select';
 import { Alert, AlertDescription } from '@/components/ui/alert';
-import { formatInstant, formatMoney } from '@/lib/time';
+import { formatDate, formatInstant, formatMoney } from '@/lib/time';
 
 export function AgendaItemPage() {
   const { id = '', itemId = '' } = useParams();
@@ -68,7 +68,7 @@ function ItemView({ detail, itemId }: { detail: SessionDetail; itemId: string })
               {s.decision && <StatusBadge ns="decision.status" value={s.decision.status} />}
             </CardHeader>
             <CardContent className="grid gap-4">
-              {!s.decision && isOfficer && <DecisionDraftForm itemId={item.id} itemType={item.itemType} onSaved={refresh} />}
+              {!s.decision && isOfficer && <DecisionDraftForm itemId={item.id} itemType={item.itemType} fileId={item.fileId ?? null} onSaved={refresh} />}
               {!s.decision && !isOfficer && <p className="text-sm text-muted-foreground">{t('decision.noneYet')}</p>}
               {s.decision && <DecisionBody state={s} isOfficer={isOfficer} isChair={isChair} itemType={item.itemType} onChange={refresh} />}
             </CardContent>
@@ -101,6 +101,9 @@ function DecisionBody({ state, isOfficer, isChair, itemType, onChange }: {
         <p className="mt-1 whitespace-pre-wrap text-sm">{d.recommendationText}</p>
         {d.recommendedBidderRef && <p className="mt-1 text-sm">{t('decision.bidderRef')}: <strong>{d.recommendedBidderRef}</strong></p>}
         {d.contractValue && <p className="text-sm">{t('decision.contractValue')}: <strong>{formatMoney(d.contractValue, d.currency, i18n.language)}</strong></p>}
+        {typeof d.structuredOutcome?.approvedCompletionDate === 'string' && (
+          <p className="text-sm">{t('decision.newCompletionDate')}: <strong>{formatDate(d.structuredOutcome.approvedCompletionDate, i18n.language)}</strong></p>
+        )}
       </div>
       <ThresholdBox state={state} />
       {d.status === 'DRAFT' && isOfficer && (
@@ -169,9 +172,13 @@ function DecisionBody({ state, isOfficer, isChair, itemType, onChange }: {
   );
 }
 
-function DecisionDraftForm({ itemId, itemType, onSaved }: { itemId: string; itemType: ItemType; onSaved: () => void }) {
-  const { t } = useTranslation();
+function DecisionDraftForm({ itemId, itemType, fileId, onSaved }: { itemId: string; itemType: ItemType; fileId: string | null; onSaved: () => void }) {
+  const { t, i18n } = useTranslation();
   const wf = useQuery({ queryKey: ['workflow', itemType], queryFn: () => files.workflow(itemType) });
+  // An extension the committee grants ends on a date it sets, never beyond the one requested.
+  const ext = useQuery({ queryKey: ['extension', fileId], queryFn: () => contractChanges.extension(fileId!), enabled: itemType === 'D' && !!fileId });
+  const asked = ext.data?.request;
+  const [newEnd, setNewEnd] = React.useState('');
   const [code, setCode] = React.useState('');
   const [text, setText] = React.useState('');
   const [bidder, setBidder] = React.useState('');
@@ -183,7 +190,22 @@ function DecisionDraftForm({ itemId, itemType, onSaved }: { itemId: string; item
     recommendedBidderRef: bidder || undefined,
     contractValue: value || undefined,
     currency: value ? currency : undefined,
+    structuredOutcome: code === 'GRANT_EXTENSION' && asked ? { approvedCompletionDate: asked.requestedCompletionDate }
+      : code === 'GRANT_PARTIAL_EXTENSION' && newEnd ? { approvedCompletionDate: newEnd } : undefined,
   }), { onSuccess: onSaved, success: t('decision.draftSaved') });
+  const partial = code === 'GRANT_PARTIAL_EXTENSION';
+  const dayAfter = (iso?: string | null) => {
+    if (!iso) return undefined;
+    const d = new Date(`${iso}T00:00:00Z`);
+    d.setUTCDate(d.getUTCDate() + 1);
+    return d.toISOString().slice(0, 10);
+  };
+  const dayBefore = (iso?: string | null) => {
+    if (!iso) return undefined;
+    const d = new Date(`${iso}T00:00:00Z`);
+    d.setUTCDate(d.getUTCDate() - 1);
+    return d.toISOString().slice(0, 10);
+  };
   return (
     <form className="grid gap-3" onSubmit={(e) => { e.preventDefault(); save.mutate(undefined); }}>
       <Field id="rec-code" label={t('decision.recommendation')} required>
@@ -200,8 +222,21 @@ function DecisionDraftForm({ itemId, itemType, onSaved }: { itemId: string; item
           <Field id="currency" label={t('common.currency')}><Input id="currency" maxLength={3} value={currency} onChange={(e) => setCurrency(e.target.value.toUpperCase())} /></Field>
         </div>
       )}
+      {itemType === 'D' && ext.isSuccess && !asked && (
+        <Alert variant="warning"><AlertDescription>{t('errors.decision.extension_not_recorded')}</AlertDescription></Alert>
+      )}
+      {itemType === 'D' && asked && code === 'GRANT_EXTENSION' && (
+        <Alert variant="info"><AlertDescription>{t('decision.extensionFull', { date: formatDate(asked.requestedCompletionDate, i18n.language) })}</AlertDescription></Alert>
+      )}
+      {itemType === 'D' && asked && partial && (
+        <Field id="new-end" label={t('decision.newCompletionDate')} required
+          hint={t('decision.newCompletionHint', { from: formatDate(asked.completionDateBefore, i18n.language), to: formatDate(asked.requestedCompletionDate, i18n.language) })}>
+          <Input id="new-end" type="date" value={newEnd} min={dayAfter(asked.completionDateBefore)} max={dayBefore(asked.requestedCompletionDate)}
+            onChange={(e) => setNewEnd(e.target.value)} required />
+        </Field>
+      )}
       {(itemType === 'C' || itemType === 'D') && <Alert variant="info"><AlertDescription>{t('decision.structuredFromFile')}</AlertDescription></Alert>}
-      <Button type="submit" disabled={!code || !text.trim() || save.isPending}>{t('decision.saveDraft')}</Button>
+      <Button type="submit" disabled={!code || !text.trim() || save.isPending || (partial && !newEnd)}>{t('decision.saveDraft')}</Button>
     </form>
   );
 }

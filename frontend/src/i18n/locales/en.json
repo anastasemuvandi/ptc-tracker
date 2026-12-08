@@ -422,7 +422,10 @@
       "NOT_ADOPTED": "Not adopted",
       "ISSUED": "Issued"
     },
-    "answerRequester": "Send the outcome to the requester"
+    "answerRequester": "Send the outcome to the requester",
+    "newCompletionDate": "New completion date",
+    "newCompletionHint": "After {{from}} and before the requested {{to}}.",
+    "extensionFull": "The contract's completion date moves to the requested date, {{date}}."
   },
   "voting": {
     "cannotPass": "The required number can no longer be reached.",
@@ -1007,7 +1010,9 @@
       "UNFORESEEN_PHYSICAL_CONDITIONS": "Unforeseen physical conditions",
       "PROCURING_ENTITY_DELAY": "Procuring entity's own delay",
       "BIDDER_FAULT": "Successful bidder's fault"
-    }
+    },
+    "fromRequest": "Recorded from request {{number}}: the requested date, the ground and its details come from the requester and cannot be changed here.",
+    "receivedOnAcceptance": "The date the request was accepted."
   },
   "contractChange": {
     "status": {
@@ -1724,7 +1729,11 @@
       "not_issued": "The recommendation has not been issued.",
       "session_not_in_progress": "The session must be in progress.",
       "text_required": "Give the recommendation and its grounds.",
-      "answer_requester": "A file from a request is answered to the requester, not the CBM."
+      "answer_requester": "A file from a request is answered to the requester, not the CBM.",
+      "extension_not_recorded": "Record the extension request before the recommendation.",
+      "extension_date_required": "Give the new completion date.",
+      "extension_date_range": "A partial extension ends after the current completion date ({{completionDate}}) and before the requested date ({{requestedDate}}).",
+      "extension_full_date": "A full extension grants the requested date ({{requestedDate}}); choose a partial extension for an earlier date."
     },
     "vote": {
       "already_cast": "You have already voted.",
@@ -1881,7 +1890,8 @@
       "penalties_may_apply": "The bidder is at fault: delay penalties may apply instead of an extension.",
       "received_after_completion": "The request was received after the completion date ({{completionDate}}).",
       "received_date_required": "Give the date the request was received.",
-      "unknown_ground": "Unknown ground."
+      "unknown_ground": "Unknown ground.",
+      "from_request": "The requested date, the ground and the date received come from the request and cannot be changed."
     },
     "minutes": {
       "acknowledgements_pending": "Some members have not acknowledged the minutes.",
@@ -1964,7 +1974,11 @@
       "message_kind": "Choose what to send.",
       "not_your_turn": "This cannot be sent now. Reload the page.",
       "invalid_contract": "Choose one of the contracts of your financing agency.",
-      "contract_required": "Choose the contract the amendment or extension is about."
+      "contract_required": "Choose the contract the amendment or extension is about.",
+      "extension_date_required": "Give the requested new completion date.",
+      "extension_ground_required": "Choose the ground for the extension.",
+      "invalid_ground": "Choose one of the extension grounds.",
+      "extension_date_not_later": "The requested date must be after the contract's current completion date ({{completionDate}})."
     },
     "platform": {
       "not_institution_admin": "Only an institution administrator's two-step verification can be reset here."
@@ -2171,7 +2185,9 @@
       "sendAnswer": "Send the answer"
     },
     "contractRequiredHint": "An amendment or extension is about one of your financing agency's contracts: choose it.",
-    "noContractsYet": "Your financing agency has no registered contract yet."
+    "noContractsYet": "Your financing agency has no registered contract yet.",
+    "currentCompletion": "Current completion date on the contract: {{date}}.",
+    "extensionDetailsHint": "Explain the ground for the extension: what happened, when, and how it delays the works."
   },
   "fileDocuments": {
     "title": "Review documents",

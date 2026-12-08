@@ -9,7 +9,7 @@ import { useSession } from '@/hooks/useSession';
 import { useMutate } from '@/hooks/useMutate';
 import { useErrorText } from '@/hooks/useErrorText';
 import { configList, useConfig } from '@/lib/config';
-import { formatInstant } from '@/lib/time';
+import { formatDate, formatInstant } from '@/lib/time';
 import { ItemTypeBadge, PageHeader, QueryState, StatusBadge } from '@/components/app/common';
 import { Card, CardContent, CardHeader, CardTitle } from '@/components/ui/card';
 import { Button } from '@/components/ui/button';
@@ -105,7 +105,7 @@ export function RequestInbox() {
 function RequestForm({ initial, onSave, saving, submitLabel }: {
   initial: RequestInput; onSave: (v: RequestInput) => void; saving: boolean; submitLabel: string;
 }) {
-  const { t } = useTranslation();
+  const { t, i18n } = useTranslation();
   const cfg = useConfig();
   const types = (configList(cfg.data?.values, 'request.types') as ItemType[]);
   const [f, setF] = React.useState<RequestInput>(initial);
@@ -115,6 +115,9 @@ function RequestForm({ initial, onSave, saving, submitLabel }: {
   const choices = cs.data ?? [];
   const needsContract = f.itemType === 'C' || f.itemType === 'D';
   const cl = useQuery({ queryKey: ['contracts'], queryFn: contracts.list, enabled: needsContract });
+  const isExtension = f.itemType === 'D';
+  const grounds = useQuery({ queryKey: ['requests', 'extension-grounds'], queryFn: requests.extensionGrounds, enabled: isExtension });
+  const currentEnd = (cl.data ?? []).find((c) => c.id === f.contractId)?.currentCompletionDate ?? null;
   // With a single tender committee there is nothing to choose.
   React.useEffect(() => {
     if (!f.committeeId && choices.length === 1) setF((s) => ({ ...s, committeeId: choices[0].id }));
@@ -156,7 +159,7 @@ function RequestForm({ initial, onSave, saving, submitLabel }: {
       <Field id="rq-title" label={t('requests.titleLabel')} required className="sm:col-span-2">
         <Input id="rq-title" value={f.title} onChange={(e) => set('title', e.target.value)} />
       </Field>
-      <Field id="rq-desc" label={t('requests.description')} hint={t('requests.descriptionHint')} required className="sm:col-span-2">
+      <Field id="rq-desc" label={t('requests.description')} hint={isExtension ? t('requests.extensionDetailsHint') : t('requests.descriptionHint')} required className="sm:col-span-2">
         <Textarea id="rq-desc" rows={5} value={f.description} onChange={(e) => set('description', e.target.value)} />
       </Field>
       {/* Only an amendment or extension names a contract: one of the consultant's financing agency's contracts. */}
@@ -173,6 +176,20 @@ function RequestForm({ initial, onSave, saving, submitLabel }: {
               .map((c) => ({ value: c.id, label: `${c.contractRef} — ${c.title}` }))} />
         )}
       </Field>
+      )}
+      {isExtension && (
+        <>
+          <Field id="rq-new-date" label={t('extension.requestedDate')} required
+            hint={currentEnd ? t('requests.currentCompletion', { date: formatDate(currentEnd, i18n.language) }) : undefined}>
+            <Input id="rq-new-date" type="date" min={currentEnd ?? undefined} value={f.requestedCompletionDate ?? ''}
+              onChange={(e) => set('requestedCompletionDate', e.target.value || null)} />
+          </Field>
+          <Field id="rq-ground" label={t('extension.ground')} required>
+            <SimpleSelect id="rq-ground" value={f.extensionGround ?? ''} onChange={(v) => set('extensionGround', v || null)}
+              placeholder={t('common.choose')}
+              options={(grounds.data ?? []).map((g) => ({ value: g, label: t(`extension.grounds.${g}`, { defaultValue: g }) }))} />
+          </Field>
+        </>
       )}
       <Field id="rq-tender" label={t('files.tenderRef')}>
         <Input id="rq-tender" value={f.tenderRef ?? ''} onChange={(e) => set('tenderRef', e.target.value)} />
@@ -239,13 +256,21 @@ function RequestView({ r }: { r: RequestDetail }) {
         <CardHeader><CardTitle>{t('requests.details')}</CardTitle></CardHeader>
         <CardContent>
           {editable ? (
-            <RequestForm initial={{ itemType: r.itemType, title: r.title, description: r.description, contractId: r.contractId, tenderRef: r.tenderRef ?? '', committeeId: r.committeeId ?? undefined }}
+            <RequestForm initial={{ itemType: r.itemType, title: r.title, description: r.description, contractId: r.contractId, tenderRef: r.tenderRef ?? '', committeeId: r.committeeId ?? undefined,
+              requestedCompletionDate: r.requestedCompletionDate, extensionGround: r.extensionGround }}
               saving={update.isPending} submitLabel={t('common.save')} onSave={(v) => update.mutate(v)} />
           ) : (
             <dl className="grid gap-3 text-sm sm:grid-cols-2">
               <div className="sm:col-span-2"><dt className="text-muted-foreground">{t('requests.committee')}</dt><dd>{r.committeeCode ? `${r.committeeCode} — ${r.committeeName}` : '—'}</dd></div>
               <div className="sm:col-span-2"><dt className="text-muted-foreground">{t('requests.description')}</dt><dd className="whitespace-pre-wrap">{r.description}</dd></div>
               {(r.itemType === 'C' || r.itemType === 'D') && <div><dt className="text-muted-foreground">{t('requests.contractRef')}</dt><dd>{r.contractRef ?? '—'}</dd></div>}
+              {r.itemType === 'D' && (
+                <>
+                  <div><dt className="text-muted-foreground">{t('extension.originalCompletion')}</dt><dd>{formatDate(r.contractCompletionDate, i18n.language)}</dd></div>
+                  <div><dt className="text-muted-foreground">{t('extension.requestedDate')}</dt><dd>{formatDate(r.requestedCompletionDate, i18n.language)}</dd></div>
+                  <div><dt className="text-muted-foreground">{t('extension.ground')}</dt><dd>{r.extensionGround ? t(`extension.grounds.${r.extensionGround}`, { defaultValue: r.extensionGround }) : '—'}</dd></div>
+                </>
+              )}
               <div><dt className="text-muted-foreground">{t('files.tenderRef')}</dt><dd>{r.tenderRef ?? '—'}</dd></div>
               <div><dt className="text-muted-foreground">{t('requests.submitted')}</dt><dd>{r.submittedAt ? formatInstant(r.submittedAt, i18n.language) : '—'}</dd></div>
               {!r.mine && <div><dt className="text-muted-foreground">{t('requests.requester')}</dt><dd>{r.requesterName} · {r.requesterEmail}</dd></div>}

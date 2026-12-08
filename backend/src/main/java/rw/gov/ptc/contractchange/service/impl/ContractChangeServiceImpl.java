@@ -3,6 +3,7 @@ package rw.gov.ptc.contractchange.service.impl;
 import com.fasterxml.jackson.databind.JsonNode;
 import com.fasterxml.jackson.databind.ObjectMapper;
 import com.fasterxml.jackson.databind.node.ObjectNode;
+import org.springframework.jdbc.core.JdbcTemplate;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
 import rw.gov.ptc.audit.service.AuditService;
@@ -63,11 +64,13 @@ public class ContractChangeServiceImpl implements ContractChangeService {
     private final IssuedDecisions decisions;
     private final FileFactory factory;
     private final ObjectMapper mapper;
+    private final JdbcTemplate jdbc;
 
     public ContractChangeServiceImpl(FileAccess fileAccess, ProcFileRepository files, ContractRepository contracts,
                                  AmendmentRequestRepository amendments, ExtensionRequestRepository extensions,
                                  AmendmentAssessor assessor, ConfigService config, AuditService audit,
-                                 IssuedDecisions decisions, FileFactory factory, ObjectMapper mapper) {
+                                 IssuedDecisions decisions, FileFactory factory, ObjectMapper mapper, JdbcTemplate jdbc) {
+        this.jdbc = jdbc;
         this.fileAccess = fileAccess;
         this.files = files;
         this.contracts = contracts;
@@ -276,6 +279,8 @@ public class ContractChangeServiceImpl implements ContractChangeService {
         out.put("fileNumber", f.fileNumber);
         out.put("contract", contractSummary(c));
         out.put("request", req.orElse(null));
+        // Filled from a project staff request: its date, ground and details are not the committee's to change.
+        out.put("fromRequest", requestNumber(f.id));
         out.put("grounds", config.snapshot().get(ConfigKeys.EXTENSION_GROUNDS));
         out.put("assessment", req.map(this::assessExtension).orElse(null));
         return out;
@@ -364,6 +369,32 @@ public class ContractChangeServiceImpl implements ContractChangeService {
         return extensionView(f, c);
     }
 
+    private String requestNumber(UUID fileId) {
+        return jdbc.queryForList("SELECT request_number FROM ptc_request WHERE file_id = ?", String.class, fileId)
+                .stream().findFirst().orElse(null);
+    }
+
+    @Override
+    @Transactional
+    public void openExtensionFromRequest(UUID fileId, LocalDate requestedCompletionDate, String groundCode,
+                                         String groundDetails, LocalDate receivedOn) {
+        ProcFile f = fileAccess.write(fileId);
+        FileAccess.requireType(f, "D");
+        Contract c = contractOf(f);
+        if (extensions.findByFileId(f.id).isPresent()) {
+            throw ApiException.conflict("extension.exists", "This file already has an extension request");
+        }
+        ExtensionRequest e = new ExtensionRequest();
+        e.fileId = f.id;
+        e.contractId = c.id;
+        e.completionDateBefore = c.currentCompletionDate;
+        e.createdBy = TenantContext.userOrNull();
+        applyExtension(e, new ExtensionInput(requestedCompletionDate, groundCode, groundDetails, receivedOn,
+                null, null, null, null, null), true);
+        extensions.save(e);
+        audit.created("extension_request", e.id, e);
+    }
+
     @Override
     @Transactional
     public Map<String, Object> updateExtension(UUID fileId, ExtensionInput in) {
@@ -376,11 +407,22 @@ public class ContractChangeServiceImpl implements ContractChangeService {
                     "The committee's recommendation has been issued; the request can no longer be changed");
         }
         FileAccess.checkVersion(in.version(), e.version);
+        if (requestNumber(f.id) != null && (changes(in.requestedCompletionDate(), e.requestedCompletionDate)
+                || changes(in.groundCode(), e.groundCode) || changes(in.groundDetails(), e.groundDetails)
+                || changes(in.requestReceivedOn(), e.requestReceivedOn))) {
+            throw ApiException.rule("extension.from_request",
+                    "The requested date, the ground and the date received come from the request and cannot be changed");
+        }
         var before = audit.snapshot(e);
         applyExtension(e, in, false);
         extensions.save(e);
         audit.updated("extension_request", e.id, before, e);
         return extensionView(f, c);
+    }
+
+    private static boolean changes(Object given, Object current) {
+        return given != null && !given.equals(current)
+                && !(given instanceof String g && current instanceof String c && g.trim().equals(c));
     }
 
     private void applyExtension(ExtensionRequest e, ExtensionInput in, boolean creating) {
@@ -459,6 +501,12 @@ public class ContractChangeServiceImpl implements ContractChangeService {
 
     @Override
     @Transactional
+    public void reconcileContractById(UUID contractId) {
+        contracts.findById(contractId).ifPresent(this::reconcileContract);
+    }
+
+    @Override
+    @Transactional
     public void reconcileContract(Contract c) {
         for (AmendmentRequest a : amendments.findByContractIdOrderByCreatedAtAsc(c.id)) {
             reconcileAmendment(a, c);
@@ -480,11 +528,11 @@ public class ContractChangeServiceImpl implements ContractChangeService {
             freeze(a, c);
         }
         Map<String, Object> d = issued.get();
-        decisions.latestCbmResponse((UUID) d.get("id"))
-                .filter(r -> "APPROVED".equals(r.get("response")))
+        decisions.confirmation((UUID) d.get("id"))
                 .ifPresent(r -> {
                     String code = (String) d.get("recommendationCode");
-                    ChangeRequestStatus to = APPROVING_AMENDMENT.contains(code) ? ChangeRequestStatus.APPROVED
+                    ChangeRequestStatus to = Boolean.TRUE.equals(r.get("notApproved")) ? ChangeRequestStatus.REJECTED
+                            : APPROVING_AMENDMENT.contains(code) ? ChangeRequestStatus.APPROVED
                             : REJECTING_AMENDMENT.contains(code) ? ChangeRequestStatus.REJECTED : null;
                     if (to == null) {
                         return; // escalated: approval rests with the supervising authority
@@ -517,11 +565,11 @@ public class ContractChangeServiceImpl implements ContractChangeService {
             extensions.save(e);
             audit.updated("extension_request", e.id, before, e);
         }
-        decisions.latestCbmResponse((UUID) d.get("id"))
-                .filter(r -> "APPROVED".equals(r.get("response")))
+        decisions.confirmation((UUID) d.get("id"))
                 .ifPresent(r -> {
                     String code = (String) d.get("recommendationCode");
-                    ChangeRequestStatus to = GRANTING_EXTENSION.contains(code) ? ChangeRequestStatus.APPROVED
+                    ChangeRequestStatus to = Boolean.TRUE.equals(r.get("notApproved")) ? ChangeRequestStatus.REJECTED
+                            : GRANTING_EXTENSION.contains(code) ? ChangeRequestStatus.APPROVED
                             : REFUSING_EXTENSION.contains(code) ? ChangeRequestStatus.REJECTED : null;
                     if (to == null) {
                         return;

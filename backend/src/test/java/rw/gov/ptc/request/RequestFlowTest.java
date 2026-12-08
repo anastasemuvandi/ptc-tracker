@@ -191,6 +191,8 @@ class RequestFlowTest extends IntegrationTest {
         call(actors.put_(cbm, Map.of("category", "LONG_TERM", "position", "PROCUREMENT_OFFICER", "financingAgency", "EU"),
                 "/api/users/{id}/requester-access", requester.userId));
         actors.login(requester);
+        // Project staff see no list of the institution's users.
+        mvc.perform(actors.get_(requester, "/api/users")).andExpect(status().isForbidden());
         // The consultant registers the contracts of their financing agency.
         String contract = call(actors.post_(requester, Map.of("contractRef", "CT-2026-009", "title", "Road works",
                 "procurementType", "WORKS", "currency", "RWF", "originalValue", "500000000.00",
@@ -318,7 +320,8 @@ class RequestFlowTest extends IntegrationTest {
 
         // ---- scheduling a session with its agenda: a normal file and a submitted request, all or nothing
         String d = call(actors.post_(requester, Map.of("itemType", "D", "title", "Extension of 60 days",
-                "description", "Rains delayed the works", "contractId", contract, "committeeId", committee), "/api/requests")).get("id").asText();
+                "description", "Rains delayed the works", "contractId", contract, "committeeId", committee,
+                "requestedCompletionDate", "2099-12-31", "extensionGround", "FORCE_MAJEURE"), "/api/requests")).get("id").asText();
         mvc.perform(upload(requester, d, "rain-log.pdf", "application/pdf", PDF)).andExpect(status().isOk());
         call(actors.post_(requester, Map.of("declarationConfirmed", true), "/api/requests/{id}/submit", d));
         JsonNode options = call(actors.get_(sec, "/api/sessions/activity-options?fileId={f}", fileId));

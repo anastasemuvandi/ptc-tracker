@@ -422,7 +422,10 @@
       "NOT_ADOPTED": "Non adoptée",
       "ISSUED": "Émise"
     },
-    "answerRequester": "Transmettre la décision au demandeur"
+    "answerRequester": "Transmettre la décision au demandeur",
+    "newCompletionDate": "Nouvelle date d'achèvement",
+    "newCompletionHint": "Après le {{from}} et avant la date demandée, le {{to}}.",
+    "extensionFull": "La date d'achèvement du contrat passe à la date demandée, le {{date}}."
   },
   "voting": {
     "cannotPass": "Le nombre requis ne peut plus être atteint.",
@@ -1007,7 +1010,9 @@
       "UNFORESEEN_PHYSICAL_CONDITIONS": "Conditions physiques imprévues",
       "PROCURING_ENTITY_DELAY": "Retard de l'entité adjudicatrice",
       "BIDDER_FAULT": "Faute du titulaire"
-    }
+    },
+    "fromRequest": "Enregistrée à partir de la demande {{number}} : la date demandée, le motif et ses détails proviennent du demandeur et ne peuvent pas être modifiés ici.",
+    "receivedOnAcceptance": "Date à laquelle la demande a été acceptée."
   },
   "contractChange": {
     "status": {
@@ -1724,7 +1729,11 @@
       "not_issued": "La recommandation n'a pas été émise.",
       "session_not_in_progress": "La séance doit être en cours.",
       "text_required": "Indiquez la recommandation et ses motifs.",
-      "answer_requester": "Un dossier issu d'une demande est répondu au demandeur, pas au CBM."
+      "answer_requester": "Un dossier issu d'une demande est répondu au demandeur, pas au CBM.",
+      "extension_not_recorded": "Enregistrez la demande de prolongation avant la recommandation.",
+      "extension_date_required": "Indiquez la nouvelle date d'achèvement.",
+      "extension_date_range": "Une prolongation partielle se termine après la date d'achèvement actuelle ({{completionDate}}) et avant la date demandée ({{requestedDate}}).",
+      "extension_full_date": "Une prolongation totale accorde la date demandée ({{requestedDate}}) ; choisissez une prolongation partielle pour une date antérieure."
     },
     "vote": {
       "already_cast": "Vous avez déjà voté.",
@@ -1881,7 +1890,8 @@
       "penalties_may_apply": "Le titulaire est en faute : des pénalités de retard peuvent s'appliquer au lieu d'une prolongation.",
       "received_after_completion": "La demande a été reçue après la date d'achèvement ({{completionDate}}).",
       "received_date_required": "Indiquez la date de réception de la demande.",
-      "unknown_ground": "Motif inconnu."
+      "unknown_ground": "Motif inconnu.",
+      "from_request": "La date demandée, le motif et la date de réception proviennent de la demande et ne peuvent pas être modifiés."
     },
     "minutes": {
       "acknowledgements_pending": "Certains membres n'ont pas approuvé le procès-verbal.",
@@ -1964,7 +1974,11 @@
       "message_kind": "Choisissez quoi transmettre.",
       "not_your_turn": "Cet envoi n’est pas possible maintenant. Rechargez la page.",
       "invalid_contract": "Choisissez l'un des contrats de votre bailleur de fonds.",
-      "contract_required": "Choisissez le contrat concerné par l'avenant ou la prolongation."
+      "contract_required": "Choisissez le contrat concerné par l'avenant ou la prolongation.",
+      "extension_date_required": "Indiquez la nouvelle date d'achèvement demandée.",
+      "extension_ground_required": "Choisissez le motif de la prolongation.",
+      "invalid_ground": "Choisissez l'un des motifs de prolongation.",
+      "extension_date_not_later": "La date demandée doit être postérieure à la date d'achèvement actuelle du contrat ({{completionDate}})."
     },
     "platform": {
       "not_institution_admin": "Seule la vérification en deux étapes d'un administrateur d'institution peut être réinitialisée ici."
@@ -2171,7 +2185,9 @@
       "sendAnswer": "Envoyer la réponse"
     },
     "contractRequiredHint": "Un avenant ou une prolongation concerne l'un des contrats de votre bailleur de fonds : choisissez-le.",
-    "noContractsYet": "Votre bailleur de fonds n'a encore aucun contrat enregistré."
+    "noContractsYet": "Votre bailleur de fonds n'a encore aucun contrat enregistré.",
+    "currentCompletion": "Date d'achèvement actuelle du contrat : {{date}}.",
+    "extensionDetailsHint": "Expliquez le motif de la prolongation : ce qui s'est passé, quand, et en quoi cela retarde les travaux."
   },
   "fileDocuments": {
     "title": "Documents examinés",

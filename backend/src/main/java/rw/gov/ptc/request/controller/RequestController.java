@@ -56,6 +56,11 @@ public class RequestController {
         return service.committees();
     }
 
+    @GetMapping("/requests/extension-grounds")
+    public List<String> grounds() {
+        return service.grounds();
+    }
+
     @PostMapping("/requests")
     public PtcRequest create(@RequestBody RequestInput req) {
         return service.create(req);

@@ -422,7 +422,10 @@
       "NOT_ADOPTED": "Nticyemejwe",
       "ISSUED": "Cyatanzwe"
     },
-    "answerRequester": "Oherereza usaba icyemezo"
+    "answerRequester": "Oherereza usaba icyemezo",
+    "newCompletionDate": "Itariki nshya yo kurangiza",
+    "newCompletionHint": "Nyuma ya {{from}} kandi mbere y'itariki isabwa, {{to}}.",
+    "extensionFull": "Itariki amasezerano arangiriraho yimurirwa ku itariki isabwa, {{date}}."
   },
   "voting": {
     "cannotPass": "Umubare ukenewe ntukishoboka kugerwaho.",
@@ -1007,7 +1010,9 @@
       "UNFORESEEN_PHYSICAL_CONDITIONS": "Imiterere y'ahantu itari iteganyijwe",
       "PROCURING_ENTITY_DELAY": "Ubukererwe bw'ikigo gitanga isoko",
       "BIDDER_FAULT": "Ikosa ry'uwatsindiye isoko"
-    }
+    },
+    "fromRequest": "Byanditswe hashingiwe ku busabe {{number}}: itariki isabwa, impamvu n'ibisobanuro byayo bitangwa n'usaba, ntibishobora guhindurirwa hano.",
+    "receivedOnAcceptance": "Itariki ubusabe bwemeweho."
   },
   "contractChange": {
     "status": {
@@ -1724,7 +1729,11 @@
       "not_issued": "Icyifuzo nticyatanzwe.",
       "session_not_in_progress": "Inama igomba kuba irimo kuba.",
       "text_required": "Andika icyifuzo n'impamvu zacyo.",
-      "answer_requester": "Dosiye ituruka ku busabe isubizwa usaba, si CBM."
+      "answer_requester": "Dosiye ituruka ku busabe isubizwa usaba, si CBM.",
+      "extension_not_recorded": "Andika ubusabe bwo kongera igihe mbere y'icyifuzo.",
+      "extension_date_required": "Tanga itariki nshya yo kurangiza.",
+      "extension_date_range": "Iyongerwa ry'igihe ry'igice rirangira nyuma y'itariki y'ubu ({{completionDate}}) kandi mbere y'itariki isabwa ({{requestedDate}}).",
+      "extension_full_date": "Iyongerwa ry'igihe ryuzuye ritanga itariki isabwa ({{requestedDate}}); hitamo iry'igice ku itariki ibanziriza iyo."
     },
     "vote": {
       "already_cast": "Wamaze gutora.",
@@ -1881,7 +1890,8 @@
       "penalties_may_apply": "Ni ikosa ry'uwatsindiye isoko: hashobora gutangwa ibihano by'ubukererwe aho kongera igihe.",
       "received_after_completion": "Ubusabe bwakiriwe nyuma y'itariki yo kurangiza ({{completionDate}}).",
       "received_date_required": "Tanga itariki ubusabe bwakiriweho.",
-      "unknown_ground": "Impamvu itazwi."
+      "unknown_ground": "Impamvu itazwi.",
+      "from_request": "Itariki isabwa, impamvu n'itariki ubusabe bwakiriweho bituruka ku busabe, ntibishobora guhindurwa."
     },
     "minutes": {
       "acknowledgements_pending": "Hari abanyamuryango bataremeza inyandikomvugo.",
@@ -1964,7 +1974,11 @@
       "message_kind": "Hitamo icyo wohereza.",
       "not_your_turn": "Ntibishoboka kohereza ubu. Ongera ufungure urupapuro.",
       "invalid_contract": "Hitamo amwe mu masezerano y’umuterankunga wawe.",
-      "contract_required": "Hitamo amasezerano ivugurura cyangwa iyongerwa ry’igihe bireba."
+      "contract_required": "Hitamo amasezerano ivugurura cyangwa iyongerwa ry’igihe bireba.",
+      "extension_date_required": "Tanga itariki nshya isabwa yo kurangiza.",
+      "extension_ground_required": "Hitamo impamvu y'iyongerwa ry'igihe.",
+      "invalid_ground": "Hitamo imwe mu mpamvu z'iyongerwa ry'igihe.",
+      "extension_date_not_later": "Itariki isabwa igomba kuba nyuma y'itariki amasezerano arangiriraho ubu ({{completionDate}})."
     },
     "platform": {
       "not_institution_admin": "Hano hashobora gusubirwamo gusa kwemeza mu byiciro bibiri k'umuyobozi w'ikigo."
@@ -2171,7 +2185,9 @@
       "sendAnswer": "Ohereza igisubizo"
     },
     "contractRequiredHint": "Ivugurura cyangwa iyongerwa ry’igihe bireba amwe mu masezerano y’umuterankunga wawe: yahitemo.",
-    "noContractsYet": "Umuterankunga wawe ntaranditsweho amasezerano."
+    "noContractsYet": "Umuterankunga wawe ntaranditsweho amasezerano.",
+    "currentCompletion": "Itariki amasezerano arangiriraho ubu: {{date}}.",
+    "extensionDetailsHint": "Sobanura impamvu y'iyongerwa ry'igihe: ibyabaye, igihe byabereye, n'uko bitinza imirimo."
   },
   "fileDocuments": {
     "title": "Inyandiko zasuzumwe",

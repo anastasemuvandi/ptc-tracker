@@ -24,11 +24,12 @@ interface Ground { code: string; bidderFault: boolean }
 
 export function ExtensionPanel({ file }: { file: FileDetail }) {
   const q = useQuery({ queryKey: ['extension', file.id], queryFn: () => contractChanges.extension(file.id) });
-  return <QueryState query={q}>{(v) => <Extension file={file} request={v.request} assessment={v.assessment} completion={v.contract?.currentCompletionDate} viewGrounds={v.grounds} />}</QueryState>;
+  return <QueryState query={q}>{(v) => <Extension file={file} request={v.request} assessment={v.assessment} completion={v.contract?.currentCompletionDate} viewGrounds={v.grounds} fromRequest={v.fromRequest ?? null} />}</QueryState>;
 }
 
-function Extension({ file, request, assessment, completion, viewGrounds }: {
+function Extension({ file, request, assessment, completion, viewGrounds, fromRequest }: {
   file: FileDetail; request: ExtensionRequest | null; assessment: ExtensionAssessment | null; completion?: string; viewGrounds?: Ground[];
+  fromRequest: string | null;
 }) {
   const { t, i18n } = useTranslation();
   const navigate = useNavigate();
@@ -36,6 +37,8 @@ function Extension({ file, request, assessment, completion, viewGrounds }: {
   const cfg = useConfig();
   const grounds = viewGrounds ?? (cfg.data?.values['extension.grounds'] as Ground[] | undefined) ?? [];
   const canEdit = isOfficerOf(file.committeeId) && (!request || request.status === 'OPEN');
+  // What the requester asked for (date, ground, details) and the date of acceptance are not the committee's to change.
+  const canEditAsked = canEdit && !fromRequest;
   const [d, setD] = React.useState<Partial<ExtensionRequest>>(request ?? { completionDateBefore: completion, hasCostClaim: false });
   React.useEffect(() => setD(request ?? { completionDateBefore: completion, hasCostClaim: false }), [request, completion]);
   const set = <K extends keyof ExtensionRequest>(k: K, v: ExtensionRequest[K] | null | undefined) => setD((s) => ({ ...s, [k]: v }));
@@ -89,23 +92,26 @@ function Extension({ file, request, assessment, completion, viewGrounds }: {
       <Card>
         <CardHeader><CardTitle>{t('extension.requestTitle')}</CardTitle></CardHeader>
         <CardContent>
+          {fromRequest && (
+            <Alert variant="info" className="mb-3"><AlertDescription>{t('extension.fromRequest', { number: fromRequest })}</AlertDescription></Alert>
+          )}
           <form className="grid gap-3 sm:grid-cols-2" onSubmit={(e) => { e.preventDefault(); save.mutate(undefined); }}>
             <Field id="ex-orig" label={t('extension.originalCompletion')} hint={t('extension.fromContract')}>
               <Input id="ex-orig" type="date" disabled value={d.completionDateBefore ?? ''} readOnly />
             </Field>
             <Field id="ex-new" label={t('extension.requestedDate')} required>
-              <Input id="ex-new" type="date" disabled={!canEdit} value={d.requestedCompletionDate ?? ''} onChange={(e) => set('requestedCompletionDate', e.target.value)} />
+              <Input id="ex-new" type="date" disabled={!canEditAsked} value={d.requestedCompletionDate ?? ''} onChange={(e) => set('requestedCompletionDate', e.target.value)} />
             </Field>
             <Field id="ex-recv" label={t('extension.receivedOn')} required
-              hint={receivedBefore === false ? t('extension.lateRequest') : receivedBefore ? t('extension.receivedInTime', { date: formatDate(d.completionDateBefore ?? null, i18n.language) }) : undefined}>
-              <Input id="ex-recv" type="date" disabled={!canEdit} value={d.requestReceivedOn ?? ''} onChange={(e) => set('requestReceivedOn', e.target.value)} />
+              hint={receivedBefore === false && fromRequest ? `${t('extension.receivedOnAcceptance')} ${t('extension.lateRequest')}` : fromRequest && receivedBefore ? `${t('extension.receivedOnAcceptance')} ${t('extension.receivedInTime', { date: formatDate(d.completionDateBefore ?? null, i18n.language) })}` : receivedBefore === false ? t('extension.lateRequest') : receivedBefore ? t('extension.receivedInTime', { date: formatDate(d.completionDateBefore ?? null, i18n.language) }) : undefined}>
+              <Input id="ex-recv" type="date" disabled={!canEditAsked} value={d.requestReceivedOn ?? ''} onChange={(e) => set('requestReceivedOn', e.target.value)} />
             </Field>
             <Field id="ex-ground" label={t('extension.ground')} hint={t('extension.groundDetermines')} required>
-              <SimpleSelect id="ex-ground" disabled={!canEdit} value={d.groundCode ?? ''} onChange={(v) => set('groundCode', v)} placeholder={t('common.choose')}
+              <SimpleSelect id="ex-ground" disabled={!canEditAsked} value={d.groundCode ?? ''} onChange={(v) => set('groundCode', v)} placeholder={t('common.choose')}
                 options={grounds.map((g) => ({ value: g.code, label: t(`extension.grounds.${g.code}`, { defaultValue: g.code }) }))} />
             </Field>
             <Field id="ex-details" label={t('extension.groundDetails')} className="sm:col-span-2" required>
-              <Textarea id="ex-details" disabled={!canEdit} value={d.groundDetails ?? ''} onChange={(e) => set('groundDetails', e.target.value)} />
+              <Textarea id="ex-details" disabled={!canEditAsked} value={d.groundDetails ?? ''} onChange={(e) => set('groundDetails', e.target.value)} />
             </Field>
             {bidderFault && (
               <>
@@ -125,7 +131,7 @@ function Extension({ file, request, assessment, completion, viewGrounds }: {
                 <Field id="ex-fme" label={t('extension.fmEnd')} hint={t('extension.fmOngoing')}><Input id="ex-fme" type="date" disabled={!canEdit} value={d.forceMajeureEnd ?? ''} onChange={(e) => set('forceMajeureEnd', e.target.value || null)} /></Field>
               </>
             )}
-            {canEdit && (
+            {canEdit && (canEditAsked || bidderFault || d.groundCode === 'FORCE_MAJEURE') && (
               <div className="sm:col-span-2">
                 <Button type="submit" disabled={save.isPending || !d.requestedCompletionDate || !d.requestReceivedOn || !d.groundCode || !d.groundDetails || (bidderFault && !d.bidderFaultReasoning?.trim())}>
                   {request ? t('common.save') : t('extension.create')}

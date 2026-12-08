@@ -12,6 +12,7 @@ import rw.gov.ptc.common.Uploads;
 import rw.gov.ptc.config.component.ConfigKeys;
 import rw.gov.ptc.config.dto.ConfigSnapshot;
 import rw.gov.ptc.config.service.ConfigService;
+import rw.gov.ptc.contractchange.service.ContractChangeService;
 import rw.gov.ptc.evaluation.component.FileAccess;
 import rw.gov.ptc.file.component.FileStages;
 import rw.gov.ptc.file.component.Numbering;
@@ -42,6 +43,7 @@ import rw.gov.ptc.session.dto.AddItem;
 import rw.gov.ptc.session.service.AgendaService;
 
 import java.time.Instant;
+import java.time.LocalDate;
 import java.util.ArrayList;
 import java.util.LinkedHashMap;
 import java.util.List;
@@ -73,13 +75,15 @@ public class RequestServiceImpl implements RequestService {
     private final ProcFileRepository procFiles;
     private final FileStages stages;
     private final RequesterAccessService consultants;
+    private final ContractChangeService contractChanges;
 
     public RequestServiceImpl(PtcRequestRepository requests, RequestDocumentRepository documents, AppUserRepository users,
                               FileService files, FileAccess fileAccess, Numbering numbering, ConfigService config,
                               NotificationService notifications, AuditService audit, Access access, JdbcTemplate jdbc,
                               AgendaService agenda, RequestMessageRepository messages, ProcFileRepository procFiles,
-                              FileStages stages, RequesterAccessService consultants) {
+                              FileStages stages, RequesterAccessService consultants, ContractChangeService contractChanges) {
         this.consultants = consultants;
+        this.contractChanges = contractChanges;
         this.agenda = agenda;
         this.messages = messages;
         this.procFiles = procFiles;
@@ -208,6 +212,7 @@ public class RequestServiceImpl implements RequestService {
         PtcRequest r = readable(id);
         Map<String, Object> out = new LinkedHashMap<>(Rows.camel(jdbc.queryForMap("""
                 SELECT r.id, r.request_number, r.item_type, r.title, r.description, r.contract_ref, r.contract_id, r.tender_ref,
+                       r.requested_completion_date, r.extension_ground, ct.current_completion_date AS contract_completion_date,
                        r.status, r.declared_at, r.submitted_at, r.decided_at, r.decision_note, r.created_at, r.version,
                        u.full_name AS requester_name, u.email AS requester_email, u.job_title AS requester_job_title,
                        d.full_name AS decided_by_name,
@@ -216,6 +221,7 @@ public class RequestServiceImpl implements RequestService {
                   JOIN app_user u ON u.id = r.requester_id
                   LEFT JOIN app_user d ON d.id = r.decided_by
                   LEFT JOIN committee c ON c.id = r.committee_id
+                  LEFT JOIN contract ct ON ct.id = r.contract_id
                  WHERE r.id = ?
                 """, id)));
         out.put("mine", r.requesterId.equals(access.userId()));
@@ -343,10 +349,33 @@ public class RequestServiceImpl implements RequestService {
             r.contractId = in.contractId();
         }
         r.tenderRef = blank(in.tenderRef()) ? null : in.tenderRef().trim();
+        // An extension names the date asked for and its ground; the description is the details of the ground.
+        if ("D".equals(r.itemType)) {
+            r.requestedCompletionDate = in.requestedCompletionDate();
+            r.extensionGround = blank(in.extensionGround()) ? null : in.extensionGround().trim();
+            if (r.extensionGround != null && !extensionGrounds().contains(r.extensionGround)) {
+                throw ApiException.badRequest("request.invalid_ground", "Choose one of the extension grounds");
+            }
+        } else {
+            r.requestedCompletionDate = null;
+            r.extensionGround = null;
+        }
         if (in.committeeId() != null && !in.committeeId().equals(r.committeeId) && !activeCommittee(in.committeeId())) {
             throw ApiException.badRequest("request.invalid_committee", "Choose one of the institution's active tender committees");
         }
         r.committeeId = in.committeeId();
+    }
+
+    private List<String> extensionGrounds() {
+        List<String> codes = new ArrayList<>();
+        config.snapshot().get(ConfigKeys.EXTENSION_GROUNDS).forEach(n -> codes.add(n.path("code").asText()));
+        return codes;
+    }
+
+    @Override
+    public List<String> grounds() {
+        requireRequester();
+        return extensionGrounds();
     }
 
     private boolean activeCommittee(UUID committeeId) {
@@ -411,6 +440,9 @@ public class RequestServiceImpl implements RequestService {
         if (NEEDS_CONTRACT.contains(r.itemType) && r.contractId == null) {
             throw ApiException.badRequest("request.contract_required",
                     "Choose the contract the amendment or extension is about");
+        }
+        if ("D".equals(r.itemType)) {
+            requireExtensionFields(r);
         }
         if (r.committeeId == null) {
             throw ApiException.badRequest("request.committee_required", "Choose the tender committee to address the request to");
@@ -514,6 +546,23 @@ public class RequestServiceImpl implements RequestService {
 
     // -------------------------------------------------------------- officers
 
+    /** The date asked for and the ground, the date after the contract's current completion date. */
+    private void requireExtensionFields(PtcRequest r) {
+        if (r.requestedCompletionDate == null) {
+            throw ApiException.badRequest("request.extension_date_required", "Give the requested new completion date");
+        }
+        if (r.extensionGround == null) {
+            throw ApiException.badRequest("request.extension_ground_required", "Choose the ground for the extension");
+        }
+        LocalDate current = jdbc.queryForList("SELECT current_completion_date FROM contract WHERE id = ?",
+                LocalDate.class, r.contractId).stream().findFirst().orElse(null);
+        if (current != null && !r.requestedCompletionDate.isAfter(current)) {
+            throw ApiException.rule("request.extension_date_not_later",
+                    "The requested date must be after the contract's current completion date",
+                    Map.of("completionDate", current));
+        }
+    }
+
     @Override
     @Transactional
     public PtcRequest accept(UUID id, AcceptRequest in) {
@@ -531,6 +580,9 @@ public class RequestServiceImpl implements RequestService {
         if (r.status != RequestStatus.SUBMITTED) {
             throw ApiException.conflict("request.decided", "This request has already been decided");
         }
+        if ("D".equals(r.itemType)) {
+            requireExtensionFields(r);
+        }
         boolean referral = "H".equals(r.itemType);
         ProcFile f = files.createFromRequest(new FileRequest(committeeId, r.itemType, r.tenderRef, contractOf(r),
                 blank(in.title()) ? r.title : in.title(), null, null, in.procurementOfficerId(),
@@ -544,6 +596,11 @@ public class RequestServiceImpl implements RequestService {
         r.decidedAt = Instant.now();
         requests.saveAndFlush(r);
         audit.record("ACCEPT_REQUEST", "ptc_request", r.id, before, r);
+        // The extension record comes from the request; it is received on the day it is accepted.
+        if ("D".equals(r.itemType) && f.contractId != null) {
+            contractChanges.openExtensionFromRequest(f.id, r.requestedCompletionDate, r.extensionGround, r.description,
+                    Time.today());
+        }
         notifications.notify(r.requesterId, "REQUEST_ACCEPTED", List.of(r.requestNumber, f.fileNumber),
                 "/requests/" + r.id, "ptc_request", r.id, "REQUEST_ACCEPTED:" + r.id);
         return r;
@@ -713,6 +770,11 @@ public class RequestServiceImpl implements RequestService {
             case ACCEPTED -> stages.move(f, FileStages.CLOSED, "Outcome accepted by the requester");
             default -> {
             }
+        }
+        // For a file from a request, sending the outcome is what makes an amendment or extension take effect.
+        if ((kind == RequestMessageKind.APPROVED || kind == RequestMessageKind.NOT_APPROVED) && f.contractId != null
+                && NEEDS_CONTRACT.contains(f.itemType)) {
+            contractChanges.reconcileContractById(f.contractId);
         }
         notifyAbout(r, f, m);
         return m;

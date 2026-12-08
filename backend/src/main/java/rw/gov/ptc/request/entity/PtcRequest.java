@@ -12,6 +12,7 @@ import rw.gov.ptc.common.TenantEntity;
 import rw.gov.ptc.request.enums.RequestStatus;
 
 import java.time.Instant;
+import java.time.LocalDate;
 import java.util.UUID;
 
 /** A request from an employee outside the committee; once accepted it becomes a file. */
@@ -32,6 +33,10 @@ public class PtcRequest extends TenantEntity {
     @Column(columnDefinition = "uuid")
     public UUID contractId;
     public String tenderRef;
+    /** Extension (D) only: the completion date asked for. */
+    public LocalDate requestedCompletionDate;
+    /** Extension (D) only: a ground code from {@code extension.grounds}. */
+    public String extensionGround;
     @Enumerated(EnumType.STRING)
     public RequestStatus status = RequestStatus.DRAFT;
     public Instant declaredAt;

@@ -1,5 +1,7 @@
 package rw.gov.ptc.decision.service.impl;
 
+import com.fasterxml.jackson.databind.node.JsonNodeFactory;
+import com.fasterxml.jackson.databind.node.ObjectNode;
 import org.springframework.jdbc.core.JdbcTemplate;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
@@ -35,6 +37,7 @@ import rw.gov.ptc.session.enums.SessionStatus;
 import rw.gov.ptc.session.repository.AgendaItemRepository;
 
 import java.time.Instant;
+import java.time.LocalDate;
 import java.util.ArrayList;
 import java.util.LinkedHashMap;
 import java.util.List;
@@ -224,6 +227,59 @@ public class DecisionServiceImpl implements DecisionService {
         if (d.contractValue != null && (d.currency == null || d.contractValue.signum() < 0)) {
             throw ApiException.badRequest("decision.invalid_value", "Give a non-negative value with its currency");
         }
+        if ("D".equals(d.itemType)) {
+            applyExtensionDate(d);
+        }
+    }
+
+    /**
+     * The committee sets the new completion date of an extension it grants: after the current
+     * completion date and never beyond the date requested. A full grant is the requested date;
+     * a partial grant an earlier one. A refusal carries no date.
+     */
+    private void applyExtensionDate(Decision d) {
+        ObjectNode outcome = d.structuredOutcome instanceof ObjectNode o ? o.deepCopy() : JsonNodeFactory.instance.objectNode();
+        boolean full = "GRANT_EXTENSION".equals(d.recommendationCode);
+        boolean partial = "GRANT_PARTIAL_EXTENSION".equals(d.recommendationCode);
+        if (!full && !partial) {
+            outcome.remove("approvedCompletionDate");
+            d.structuredOutcome = outcome.isEmpty() ? null : outcome;
+            return;
+        }
+        Map<String, Object> ext = jdbc.queryForList(
+                "SELECT completion_date_before, requested_completion_date FROM extension_request WHERE file_id = ?", d.fileId)
+                .stream().findFirst().orElseThrow(() -> ApiException.rule("decision.extension_not_recorded",
+                        "Record the extension request before the recommendation"));
+        LocalDate before = ((java.sql.Date) ext.get("completion_date_before")).toLocalDate();
+        LocalDate requested = ((java.sql.Date) ext.get("requested_completion_date")).toLocalDate();
+        LocalDate given = null;
+        String raw = outcome.path("approvedCompletionDate").asText("");
+        if (!raw.isBlank()) {
+            try {
+                given = LocalDate.parse(raw);
+            } catch (java.time.format.DateTimeParseException ex) {
+                throw ApiException.badRequest("decision.extension_date_required", "Give the new completion date");
+            }
+        }
+        if (full) {
+            given = given == null ? requested : given;
+            if (!given.equals(requested)) {
+                throw ApiException.rule("decision.extension_full_date",
+                        "A full extension grants the requested date; choose a partial extension for an earlier one",
+                        Map.of("requestedDate", requested));
+            }
+        } else {
+            if (given == null) {
+                throw ApiException.badRequest("decision.extension_date_required", "Give the new completion date");
+            }
+            if (!given.isAfter(before) || !given.isBefore(requested)) {
+                throw ApiException.rule("decision.extension_date_range",
+                        "A partial extension ends after the current completion date and before the requested date",
+                        Map.of("completionDate", before, "requestedDate", requested));
+            }
+        }
+        outcome.put("approvedCompletionDate", given.toString());
+        d.structuredOutcome = outcome;
     }
 
     // -------------------------------------------------------------- voting
