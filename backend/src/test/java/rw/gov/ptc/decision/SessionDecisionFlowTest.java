@@ -298,6 +298,22 @@ class SessionDecisionFlowTest extends IntegrationTest {
         assertThat(closed.get("votesFor").asInt()).isEqualTo(2);
         assertThat(closed.get("votesAgainst").asInt()).isEqualTo(1);
 
+        // ---- who sees the votes: committee members everything, the CBM the tally only
+        JsonNode officerView = call(actors.get_(chair, "/api/agenda-items/{id}/decision", item));
+        assertThat(officerView.get("view").asText()).isEqualTo("FULL");
+        assertThat(officerView.get("votes").size()).isEqualTo(3);
+        assertThat(officerView.toString()).contains("Qualification criteria remain disproportionate");
+        JsonNode memberView = call(actors.get_(m2, "/api/agenda-items/{id}/decision", item));
+        assertThat(memberView.get("view").asText()).isEqualTo("MEMBER");
+        assertThat(memberView.get("votes").size()).isEqualTo(3);
+        assertThat(memberView.toString()).contains("Qualification criteria remain disproportionate");
+        JsonNode cbmView = call(actors.get_(cbm, "/api/agenda-items/{id}/decision", item));
+        assertThat(cbmView.get("view").asText()).isEqualTo("SUMMARY");
+        assertThat(cbmView.get("votes").size()).isZero();
+        assertThat(cbmView.get("decision").get("votesFor").asInt()).isEqualTo(2);
+        assertThat(cbmView.get("decision").get("votesAgainst").asInt()).isEqualTo(1);
+        assertThat(cbmView.toString()).doesNotContain("Qualification criteria").doesNotContain("full_name").doesNotContain("fullName");
+
         // A member may not issue; the Secretary may, as the Chairperson does.
         mvc.perform(actors.post_(m1, Map.of(), "/api/decisions/{id}/issue", decisionId)).andExpect(status().isForbidden());
         call(actors.post_(sec, Map.of(), "/api/decisions/{id}/issue", decisionId));

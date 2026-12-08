@@ -5,6 +5,7 @@ import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
 import rw.gov.ptc.audit.service.AuditService;
 import rw.gov.ptc.auth.api.StepUpVerifier;
+import rw.gov.ptc.auth.api.CommitteeRole;
 import rw.gov.ptc.common.ApiException;
 import rw.gov.ptc.common.Rows;
 import rw.gov.ptc.config.component.ConfigKeys;
@@ -38,6 +39,7 @@ import java.util.ArrayList;
 import java.util.LinkedHashMap;
 import java.util.List;
 import java.util.Map;
+import java.util.Optional;
 import java.util.Set;
 import java.util.UUID;
 
@@ -96,10 +98,15 @@ public class DecisionServiceImpl implements DecisionService {
         UUID me = access.userId();
         Map<String, Object> out = new LinkedHashMap<>();
         out.put("decision", d);
-        out.put("votes", d == null ? List.of() : Rows.camel(jdbc.queryForList("""
+        // Committee members see each vote and dissent reason (the dissent protects the member and goes
+        // into the minutes); the CBM and other readers see only the tally on the decision.
+        Optional<CommitteeRole> role = access.committeeRole(s.committeeId);
+        List<Map<String, Object>> voteRows = d == null || role.isEmpty() ? List.of() : Rows.camel(jdbc.queryForList("""
                 SELECT v.id, v.user_id, u.full_name, v.choice, v.dissent_reason, v.cast_at
                   FROM vote v JOIN app_user u ON u.id = v.user_id WHERE v.decision_id = ? ORDER BY v.cast_at
-                """, d.id)));
+                """, d.id));
+        out.put("view", role.isEmpty() ? "SUMMARY" : role.get().isOfficer() ? "FULL" : "MEMBER");
+        out.put("votes", voteRows);
         out.put("threshold", d != null && d.requiredVotes != null
                 ? new Threshold(d.presentCount, d.presentCount - d.eligibleVoters, d.eligibleVoters, d.requiredVotes,
                 config.fromStored(d.configSnapshot).getFraction(ConfigKeys.VOTING_RULE).toString())
@@ -108,7 +115,7 @@ public class DecisionServiceImpl implements DecisionService {
         Vote mine = d == null ? null : votes.findByDecisionIdAndUserId(d.id, me).orElse(null);
         out.put("myVote", mine);
         out.put("canVote", d != null && d.status == DecisionStatus.VOTING && mine == null && eligibleVoter(s, item, me));
-        out.put("pendingDeclarations", declarations.pending(item));
+        out.put("pendingDeclarations", role.isEmpty() ? List.of() : declarations.pending(item));
         // A file from a request goes back to the requester, not to the CBM.
         out.put("requestId", item.fileId == null ? null : jdbc.queryForList(
                 "SELECT id FROM ptc_request WHERE file_id = ?", UUID.class, item.fileId).stream().findFirst().orElse(null));

@@ -152,7 +152,7 @@ function DecisionBody({ state, isOfficer, isChair, itemType, onChange }: {
           <h3 className="mb-2 font-semibold">{t('voting.dissentsRecorded')}</h3>
           <ul className="grid gap-2 text-sm">
             {dissents.map((v) => (
-              <li key={v.userId}><strong>{v.fullName}</strong> ({t(`voting.choice.${v.choice}`)}): “{v.dissentReason}”</li>
+              <li key={v.userId}><strong>{v.fullName}</strong> ({t(`voting.choice.${v.choice}`)}){v.dissentReason && <>: “{v.dissentReason}”</>}</li>
             ))}
           </ul>
         </div>
