@@ -407,9 +407,12 @@ public class ContractChangeServiceImpl implements ContractChangeService {
                     "The committee's recommendation has been issued; the request can no longer be changed");
         }
         FileAccess.checkVersion(in.version(), e.version);
-        if (requestNumber(f.id) != null && (changes(in.requestedCompletionDate(), e.requestedCompletionDate)
-                || changes(in.groundCode(), e.groundCode) || changes(in.groundDetails(), e.groundDetails)
-                || changes(in.requestReceivedOn(), e.requestReceivedOn))) {
+        // Once recorded, the date asked for and the date received never change.
+        if (changes(in.requestedCompletionDate(), e.requestedCompletionDate) || changes(in.requestReceivedOn(), e.requestReceivedOn)) {
+            throw ApiException.rule("extension.dates_fixed",
+                    "The requested completion date and the date the request was received cannot be changed once recorded");
+        }
+        if (requestNumber(f.id) != null && (changes(in.groundCode(), e.groundCode) || changes(in.groundDetails(), e.groundDetails))) {
             throw ApiException.rule("extension.from_request",
                     "The requested date, the ground and the date received come from the request and cannot be changed");
         }
@@ -449,6 +452,9 @@ public class ContractChangeServiceImpl implements ContractChangeService {
         if (creating || in.requestReceivedOn() != null) {
             if (in.requestReceivedOn() == null) {
                 throw ApiException.badRequest("extension.received_date_required", "Enter the date the request was received");
+            }
+            if (in.requestReceivedOn().isAfter(Time.today())) {
+                throw ApiException.badRequest("extension.received_in_future", "The request cannot have been received after today");
             }
             e.requestReceivedOn = in.requestReceivedOn();
         }

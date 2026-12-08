@@ -226,9 +226,9 @@
     "APPROVE_AMENDMENT": "Approuver l'avenant",
     "REJECT_AMENDMENT": "Rejeter l'avenant",
     "ESCALATE_TO_SUPERVISING_AUTHORITY": "Saisir l'autorité de tutelle",
-    "GRANT_EXTENSION": "Accorder la prolongation",
+    "GRANT_EXTENSION": "Accepter la prolongation",
     "GRANT_PARTIAL_EXTENSION": "Accorder une prolongation réduite",
-    "REFUSE_EXTENSION": "Refuser la prolongation",
+    "REFUSE_EXTENSION": "Rejeter la prolongation",
     "APPLY_DELAY_PENALTIES": "Appliquer des pénalités de retard",
     "PREQUALIFY_LIST": "Préqualifier les candidats listés",
     "NO_APPLICANT_QUALIFIES": "Aucun candidat ne se qualifie",
@@ -424,8 +424,9 @@
     },
     "answerRequester": "Transmettre la décision au demandeur",
     "newCompletionDate": "Nouvelle date d'achèvement",
-    "newCompletionHint": "Après le {{from}} et avant la date demandée, le {{to}}.",
-    "extensionFull": "La date d'achèvement du contrat passe à la date demandée, le {{date}}."
+    "newCompletionHint": "Après le {{from}}, et au plus tard à la date demandée ({{to}}).",
+    "comment": "Commentaire du comité",
+    "extensionCommentHint": "Pourquoi le comité accepte la demande, ou ses motifs de rejet (par exemple, des pénalités de retard s'appliquent). Ce texte figure au procès-verbal."
   },
   "voting": {
     "cannotPass": "Le nombre requis ne peut plus être atteint.",
@@ -1732,8 +1733,7 @@
       "answer_requester": "Un dossier issu d'une demande est répondu au demandeur, pas au CBM.",
       "extension_not_recorded": "Enregistrez la demande de prolongation avant la recommandation.",
       "extension_date_required": "Indiquez la nouvelle date d'achèvement.",
-      "extension_date_range": "Une prolongation partielle se termine après la date d'achèvement actuelle ({{completionDate}}) et avant la date demandée ({{requestedDate}}).",
-      "extension_full_date": "Une prolongation totale accorde la date demandée ({{requestedDate}}) ; choisissez une prolongation partielle pour une date antérieure."
+      "extension_date_range": "La nouvelle date d'achèvement doit être postérieure à la date d'achèvement actuelle ({{completionDate}}) et au plus tard à la date demandée ({{requestedDate}})."
     },
     "vote": {
       "already_cast": "Vous avez déjà voté.",
@@ -1764,7 +1764,8 @@
       "same_committee": "Le dossier est déjà au sein de ce comité.",
       "title_required": "Indiquez un intitulé.",
       "wrong_item_type": "Cette action ne s'applique pas à ce type de point.",
-      "contract_not_allowed": "Seuls les avenants, les prolongations et les évaluations d'accords-cadres font référence à un marché."
+      "contract_not_allowed": "Seuls les avenants, les prolongations et les évaluations d'accords-cadres font référence à un marché.",
+      "extension_via_request": "Une prolongation est enregistrée à partir d'une demande du personnel de projet, qui en donne la date et le motif."
     },
     "contract": {
       "duplicate_ref": "Un contrat avec cette référence existe déjà.",
@@ -1891,7 +1892,9 @@
       "received_after_completion": "La demande a été reçue après la date d'achèvement ({{completionDate}}).",
       "received_date_required": "Indiquez la date de réception de la demande.",
       "unknown_ground": "Motif inconnu.",
-      "from_request": "La date demandée, le motif et la date de réception proviennent de la demande et ne peuvent pas être modifiés."
+      "from_request": "La date demandée, le motif et la date de réception proviennent de la demande et ne peuvent pas être modifiés.",
+      "dates_fixed": "La date d'achèvement demandée et la date de réception de la demande ne peuvent plus être modifiées une fois enregistrées.",
+      "received_in_future": "La demande ne peut pas avoir été reçue après aujourd'hui."
     },
     "minutes": {
       "acknowledgements_pending": "Certains membres n'ont pas approuvé le procès-verbal.",

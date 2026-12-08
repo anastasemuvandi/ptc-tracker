@@ -18,6 +18,9 @@ import { Checkbox } from '@/components/ui/checkbox';
 import { Label } from '@/components/ui/label';
 import { Alert, AlertDescription, AlertTitle } from '@/components/ui/alert';
 import { formatDate } from '@/lib/time';
+
+/** Today in Kigali, as an ISO date. */
+const todayIso = () => new Intl.DateTimeFormat('en-CA', { timeZone: 'Africa/Kigali' }).format(new Date());
 import { issueText } from '@/lib/issues';
 
 interface Ground { code: string; bidderFault: boolean }
@@ -39,6 +42,8 @@ function Extension({ file, request, assessment, completion, viewGrounds, fromReq
   const canEdit = isOfficerOf(file.committeeId) && (!request || request.status === 'OPEN');
   // What the requester asked for (date, ground, details) and the date of acceptance are not the committee's to change.
   const canEditAsked = canEdit && !fromRequest;
+  // The date asked for and the date received are entered once, when the extension is recorded.
+  const canEditDates = canEditAsked && !request;
   const [d, setD] = React.useState<Partial<ExtensionRequest>>(request ?? { completionDateBefore: completion, hasCostClaim: false });
   React.useEffect(() => setD(request ?? { completionDateBefore: completion, hasCostClaim: false }), [request, completion]);
   const set = <K extends keyof ExtensionRequest>(k: K, v: ExtensionRequest[K] | null | undefined) => setD((s) => ({ ...s, [k]: v }));
@@ -100,11 +105,11 @@ function Extension({ file, request, assessment, completion, viewGrounds, fromReq
               <Input id="ex-orig" type="date" disabled value={d.completionDateBefore ?? ''} readOnly />
             </Field>
             <Field id="ex-new" label={t('extension.requestedDate')} required>
-              <Input id="ex-new" type="date" disabled={!canEditAsked} value={d.requestedCompletionDate ?? ''} onChange={(e) => set('requestedCompletionDate', e.target.value)} />
+              <Input id="ex-new" type="date" disabled={!canEditDates} value={d.requestedCompletionDate ?? ''} onChange={(e) => set('requestedCompletionDate', e.target.value)} />
             </Field>
             <Field id="ex-recv" label={t('extension.receivedOn')} required
               hint={receivedBefore === false && fromRequest ? `${t('extension.receivedOnAcceptance')} ${t('extension.lateRequest')}` : fromRequest && receivedBefore ? `${t('extension.receivedOnAcceptance')} ${t('extension.receivedInTime', { date: formatDate(d.completionDateBefore ?? null, i18n.language) })}` : receivedBefore === false ? t('extension.lateRequest') : receivedBefore ? t('extension.receivedInTime', { date: formatDate(d.completionDateBefore ?? null, i18n.language) }) : undefined}>
-              <Input id="ex-recv" type="date" disabled={!canEditAsked} value={d.requestReceivedOn ?? ''} onChange={(e) => set('requestReceivedOn', e.target.value)} />
+              <Input id="ex-recv" type="date" disabled={!canEditDates} max={todayIso()} value={d.requestReceivedOn ?? ''} onChange={(e) => set('requestReceivedOn', e.target.value)} />
             </Field>
             <Field id="ex-ground" label={t('extension.ground')} hint={t('extension.groundDetermines')} required>
               <SimpleSelect id="ex-ground" disabled={!canEditAsked} value={d.groundCode ?? ''} onChange={(v) => set('groundCode', v)} placeholder={t('common.choose')}

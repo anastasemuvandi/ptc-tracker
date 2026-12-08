@@ -160,6 +160,10 @@ public class FileServiceImpl implements FileService {
         if (req.committeeId() == null || req.itemType() == null || !TYPES.contains(req.itemType())) {
             throw ApiException.badRequest("file.invalid", "Committee and a valid item type are required");
         }
+        if ("D".equals(req.itemType()) && !fromRequest) {
+            throw ApiException.rule("file.extension_via_request",
+                    "An extension is registered from a project staff request, which gives its date and ground");
+        }
         requireEditor(req.committeeId());
         Committee c = committees.findById(req.committeeId()).orElseThrow(() -> ApiException.notFound("Committee"));
         if (c.status != CommitteeStatus.ACTIVE) {

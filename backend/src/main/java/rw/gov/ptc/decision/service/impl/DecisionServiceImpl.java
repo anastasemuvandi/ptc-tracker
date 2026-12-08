@@ -233,15 +233,13 @@ public class DecisionServiceImpl implements DecisionService {
     }
 
     /**
-     * The committee sets the new completion date of an extension it grants: after the current
-     * completion date and never beyond the date requested. A full grant is the requested date;
-     * a partial grant an earlier one. A refusal carries no date.
+     * The committee accepts an extension with the new completion date it sets: by default the
+     * requested date, after the current completion date and never later than the requested date.
+     * A rejection carries no date. (GRANT_PARTIAL_EXTENSION is kept for earlier decisions.)
      */
     private void applyExtensionDate(Decision d) {
         ObjectNode outcome = d.structuredOutcome instanceof ObjectNode o ? o.deepCopy() : JsonNodeFactory.instance.objectNode();
-        boolean full = "GRANT_EXTENSION".equals(d.recommendationCode);
-        boolean partial = "GRANT_PARTIAL_EXTENSION".equals(d.recommendationCode);
-        if (!full && !partial) {
+        if (!"GRANT_EXTENSION".equals(d.recommendationCode) && !"GRANT_PARTIAL_EXTENSION".equals(d.recommendationCode)) {
             outcome.remove("approvedCompletionDate");
             d.structuredOutcome = outcome.isEmpty() ? null : outcome;
             return;
@@ -252,7 +250,7 @@ public class DecisionServiceImpl implements DecisionService {
                         "Record the extension request before the recommendation"));
         LocalDate before = ((java.sql.Date) ext.get("completion_date_before")).toLocalDate();
         LocalDate requested = ((java.sql.Date) ext.get("requested_completion_date")).toLocalDate();
-        LocalDate given = null;
+        LocalDate given = requested;
         String raw = outcome.path("approvedCompletionDate").asText("");
         if (!raw.isBlank()) {
             try {
@@ -261,22 +259,10 @@ public class DecisionServiceImpl implements DecisionService {
                 throw ApiException.badRequest("decision.extension_date_required", "Give the new completion date");
             }
         }
-        if (full) {
-            given = given == null ? requested : given;
-            if (!given.equals(requested)) {
-                throw ApiException.rule("decision.extension_full_date",
-                        "A full extension grants the requested date; choose a partial extension for an earlier one",
-                        Map.of("requestedDate", requested));
-            }
-        } else {
-            if (given == null) {
-                throw ApiException.badRequest("decision.extension_date_required", "Give the new completion date");
-            }
-            if (!given.isAfter(before) || !given.isBefore(requested)) {
-                throw ApiException.rule("decision.extension_date_range",
-                        "A partial extension ends after the current completion date and before the requested date",
-                        Map.of("completionDate", before, "requestedDate", requested));
-            }
+        if (!given.isAfter(before) || given.isAfter(requested)) {
+            throw ApiException.rule("decision.extension_date_range",
+                    "The new completion date is after the current completion date and not later than the requested date",
+                    Map.of("completionDate", before, "requestedDate", requested));
         }
         outcome.put("approvedCompletionDate", given.toString());
         d.structuredOutcome = outcome;

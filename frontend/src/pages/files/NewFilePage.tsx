@@ -16,7 +16,8 @@ import { Button } from '@/components/ui/button';
 import { Alert, AlertDescription } from '@/components/ui/alert';
 import { todayKigali } from '@/lib/time';
 
-const TYPES: ItemType[] = ['A', 'B', 'C', 'D', 'E', 'F', 'G', 'H'];
+// An extension (D) comes only from a project staff request, which gives its date and ground.
+const TYPES: ItemType[] = ['A', 'B', 'C', 'E', 'F', 'G', 'H'];
 const PROC: ProcurementType[] = ['WORKS', 'GOODS', 'CONSULTANCY', 'NON_CONSULTANCY'];
 
 export function NewFilePage() {

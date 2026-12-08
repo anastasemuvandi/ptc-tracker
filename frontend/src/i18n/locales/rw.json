@@ -226,9 +226,9 @@
     "APPROVE_AMENDMENT": "Kwemeza ivugururwa",
     "REJECT_AMENDMENT": "Kwanga ivugururwa",
     "ESCALATE_TO_SUPERVISING_AUTHORITY": "Kohereza ku rwego rureberera ikigo",
-    "GRANT_EXTENSION": "Kwemera kongera igihe",
+    "GRANT_EXTENSION": "Emera iyongerwa ry'igihe",
     "GRANT_PARTIAL_EXTENSION": "Kwemera igihe gito kurushaho",
-    "REFUSE_EXTENSION": "Kwanga kongera igihe",
+    "REFUSE_EXTENSION": "Anga iyongerwa ry'igihe",
     "APPLY_DELAY_PENALTIES": "Gutanga ibihano by'ubukererwe",
     "PREQUALIFY_LIST": "Kwemeza abatsinze amajonjora y'ibanze",
     "NO_APPLICANT_QUALIFIES": "Nta wasabye watsinze",
@@ -424,8 +424,9 @@
     },
     "answerRequester": "Oherereza usaba icyemezo",
     "newCompletionDate": "Itariki nshya yo kurangiza",
-    "newCompletionHint": "Nyuma ya {{from}} kandi mbere y'itariki isabwa, {{to}}.",
-    "extensionFull": "Itariki amasezerano arangiriraho yimurirwa ku itariki isabwa, {{date}}."
+    "newCompletionHint": "Nyuma ya {{from}}, kandi itarenze itariki isabwa ({{to}}).",
+    "comment": "Igitekerezo cya komite",
+    "extensionCommentHint": "Impamvu komite yemera ubusabe, cyangwa impamvu ibwanze (urugero: hakwiye ibihano by'ubukererwe). Iyi nyandiko ijya mu nyandikomvugo."
   },
   "voting": {
     "cannotPass": "Umubare ukenewe ntukishoboka kugerwaho.",
@@ -1732,8 +1733,7 @@
       "answer_requester": "Dosiye ituruka ku busabe isubizwa usaba, si CBM.",
       "extension_not_recorded": "Andika ubusabe bwo kongera igihe mbere y'icyifuzo.",
       "extension_date_required": "Tanga itariki nshya yo kurangiza.",
-      "extension_date_range": "Iyongerwa ry'igihe ry'igice rirangira nyuma y'itariki y'ubu ({{completionDate}}) kandi mbere y'itariki isabwa ({{requestedDate}}).",
-      "extension_full_date": "Iyongerwa ry'igihe ryuzuye ritanga itariki isabwa ({{requestedDate}}); hitamo iry'igice ku itariki ibanziriza iyo."
+      "extension_date_range": "Itariki nshya yo kurangiza igomba kuba nyuma y'itariki y'ubu ({{completionDate}}) kandi itarenze itariki isabwa ({{requestedDate}})."
     },
     "vote": {
       "already_cast": "Wamaze gutora.",
@@ -1764,7 +1764,8 @@
       "same_committee": "Dosiye isanzwe iri muri iyi komite.",
       "title_required": "Tanga umutwe.",
       "wrong_item_type": "Iki gikorwa ntikireba ubu bwoko bw'ingingo.",
-      "contract_not_allowed": "Inyongera ku masezerano, iyongerwa ry'igihe n'isuzuma ry'amasezerano y'ikadiri ni byo byonyine bivuga amasezerano."
+      "contract_not_allowed": "Inyongera ku masezerano, iyongerwa ry'igihe n'isuzuma ry'amasezerano y'ikadiri ni byo byonyine bivuga amasezerano.",
+      "extension_via_request": "Iyongerwa ry'igihe ryandikwa hashingiwe ku busabe bw'abakozi b'umushinga, butanga itariki n'impamvu."
     },
     "contract": {
       "duplicate_ref": "Hari amasezerano asanzwe afite iyi nimero.",
@@ -1891,7 +1892,9 @@
       "received_after_completion": "Ubusabe bwakiriwe nyuma y'itariki yo kurangiza ({{completionDate}}).",
       "received_date_required": "Tanga itariki ubusabe bwakiriweho.",
       "unknown_ground": "Impamvu itazwi.",
-      "from_request": "Itariki isabwa, impamvu n'itariki ubusabe bwakiriweho bituruka ku busabe, ntibishobora guhindurwa."
+      "from_request": "Itariki isabwa, impamvu n'itariki ubusabe bwakiriweho bituruka ku busabe, ntibishobora guhindurwa.",
+      "dates_fixed": "Itariki isabwa yo kurangiza n'itariki ubusabe bwakiriweho ntibishobora guhindurwa bimaze kwandikwa.",
+      "received_in_future": "Ubusabe ntibushobora kuba bwarakiriwe nyuma y'uyu munsi."
     },
     "minutes": {
       "acknowledgements_pending": "Hari abanyamuryango bataremeza inyandikomvugo.",

@@ -321,7 +321,7 @@ function AddAgendaItemDialog({ open, onOpenChange, detail }: { open: boolean; on
               <SimpleSelect id="file" value={fileId} onChange={setFileId} placeholder={t('agenda.chooseFile')}
                 disabled={candidates.length === 0}
                 options={candidates.map((f) => ({ value: f.id, label: `${f.fileNumber} — ${f.title}` }))} />
-              {candidates.length === 0 && !fileList.isLoading && (
+              {candidates.length === 0 && !fileList.isLoading && itemType !== 'D' && (
                 <Link className="mt-2 inline-flex items-center gap-1 text-sm font-medium text-primary underline-offset-4 hover:underline"
                   to={`/files/new?committeeId=${encodeURIComponent(detail.committee.id)}&type=${itemType}`}>
                   <Plus className="h-4 w-4" aria-hidden />{t('agenda.registerFile')}

@@ -139,6 +139,11 @@ class RequestOutcomeTest extends IntegrationTest {
         String fileId = accepted.get("fileId").asText();
         assertThat(turn(requester, id)).isEqualTo("COMMITTEE");
 
+        // ---- an extension is registered only from a request
+        mvc.perform(actors.post_(sec, Map.of("committeeId", committee, "itemType", "D", "title", "Direct extension",
+                        "contractId", contract), "/api/files"))
+                .andExpect(status().isUnprocessableEntity()).andExpect(jsonPath("$.code").value("file.extension_via_request"));
+
         // ---- the file's extension record comes from the request, received on the day it was accepted
         JsonNode extension = call(actors.get_(sec, "/api/files/{id}/extension", fileId));
         assertThat(extension.get("fromRequest").asText()).isEqualTo(accepted.get("requestNumber").asText());
@@ -148,11 +153,14 @@ class RequestOutcomeTest extends IntegrationTest {
         assertThat(recorded.get("groundDetails").asText()).isEqualTo("Rains delayed the earthworks");
         assertThat(recorded.get("requestReceivedOn").asText()).isEqualTo(Time.today().toString());
         assertThat(recorded.get("completionDateBefore").asText()).isEqualTo("2027-03-31");
-        // The committee cannot change what the requester asked for.
+        // The committee cannot change what the requester asked for; the two dates never change once recorded.
         mvc.perform(actors.put_(sec, Map.of("requestedCompletionDate", "2027-06-30", "version", recorded.get("version").asLong()),
                         "/api/files/{id}/extension", fileId))
-                .andExpect(status().isUnprocessableEntity()).andExpect(jsonPath("$.code").value("extension.from_request"));
+                .andExpect(status().isUnprocessableEntity()).andExpect(jsonPath("$.code").value("extension.dates_fixed"));
         mvc.perform(actors.put_(sec, Map.of("requestReceivedOn", "2026-01-01", "version", recorded.get("version").asLong()),
+                        "/api/files/{id}/extension", fileId))
+                .andExpect(status().isUnprocessableEntity()).andExpect(jsonPath("$.code").value("extension.dates_fixed"));
+        mvc.perform(actors.put_(sec, Map.of("groundCode", "FORCE_MAJEURE", "version", recorded.get("version").asLong()),
                         "/api/files/{id}/extension", fileId))
                 .andExpect(status().isUnprocessableEntity()).andExpect(jsonPath("$.code").value("extension.from_request"));
 
@@ -193,21 +201,28 @@ class RequestOutcomeTest extends IntegrationTest {
 
         // ---- the committee sets the new completion date, never beyond the requested one
         UUID item = Owner.jdbc().queryForObject("SELECT id FROM agenda_item WHERE file_id = ?", UUID.class, UUID.fromString(fileId));
-        Map<String, Object> draft = new HashMap<>(Map.of("recommendationCode", "GRANT_PARTIAL_EXTENSION",
-                "recommendationText", "Grant 30 of the 45 days"));
-        mvc.perform(actors.post_(sec, draft, "/api/agenda-items/{id}/decision", item))
-                .andExpect(status().isBadRequest()).andExpect(jsonPath("$.code").value("decision.extension_date_required"));
+        Map<String, Object> draft = new HashMap<>(Map.of("recommendationCode", "GRANT_EXTENSION",
+                "recommendationText", "Accepted for 30 of the 45 days"));
+        // Later than the requested date, or not after the current completion date: refused.
         draft.put("structuredOutcome", Map.of("approvedCompletionDate", "2027-06-30"));
         mvc.perform(actors.post_(sec, draft, "/api/agenda-items/{id}/decision", item))
                 .andExpect(status().isUnprocessableEntity()).andExpect(jsonPath("$.code").value("decision.extension_date_range"));
         draft.put("structuredOutcome", Map.of("approvedCompletionDate", "2027-03-31"));
         mvc.perform(actors.post_(sec, draft, "/api/agenda-items/{id}/decision", item))
                 .andExpect(status().isUnprocessableEntity()).andExpect(jsonPath("$.code").value("decision.extension_date_range"));
-        mvc.perform(actors.post_(sec, Map.of("recommendationCode", "GRANT_EXTENSION", "recommendationText", "Grant 45 days",
-                        "structuredOutcome", Map.of("approvedCompletionDate", "2027-04-30")), "/api/agenda-items/{id}/decision", item))
-                .andExpect(status().isUnprocessableEntity()).andExpect(jsonPath("$.code").value("decision.extension_full_date"));
+        // The earlier extension codes are no longer offered: accept or reject.
+        mvc.perform(actors.post_(sec, Map.of("recommendationCode", "GRANT_PARTIAL_EXTENSION", "recommendationText", "x"),
+                        "/api/agenda-items/{id}/decision", item))
+                .andExpect(status().isBadRequest()).andExpect(jsonPath("$.code").value("decision.invalid_code"));
+        // By default, the requested date.
+        draft.remove("structuredOutcome");
+        JsonNode drafted = call(actors.post_(sec, draft, "/api/agenda-items/{id}/decision", item));
+        assertThat(drafted.get("structuredOutcome").get("approvedCompletionDate").asText()).isEqualTo("2027-05-15");
+        UUID decision = UUID.fromString(drafted.get("id").asText());
         draft.put("structuredOutcome", Map.of("approvedCompletionDate", "2027-04-30"));
-        UUID decision = UUID.fromString(call(actors.post_(sec, draft, "/api/agenda-items/{id}/decision", item)).get("id").asText());
+        draft.put("version", drafted.get("version").asLong());
+        assertThat(call(actors.put_(sec, draft, "/api/decisions/{id}", decision)).get("structuredOutcome")
+                .get("approvedCompletionDate").asText()).isEqualTo("2027-04-30");
         // Voted and issued (written directly here).
         Owner.jdbc().update("UPDATE decision SET status = 'ISSUED', issued_at = now(), issued_by = ? WHERE id = ?",
                 chair.userId, decision);

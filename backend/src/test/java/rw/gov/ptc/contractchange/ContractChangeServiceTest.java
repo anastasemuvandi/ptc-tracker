@@ -20,6 +20,7 @@ import java.util.Map;
 import java.util.UUID;
 
 import static org.assertj.core.api.Assertions.assertThat;
+import static org.assertj.core.api.Assertions.assertThatThrownBy;
 import static rw.gov.ptc.evaluation.TestScopes.asOfficer;
 import static rw.gov.ptc.evaluation.TestScopes.file;
 import static rw.gov.ptc.evaluation.TestScopes.issueDecision;
@@ -147,6 +148,28 @@ class ContractChangeServiceTest extends IntegrationTest {
         issueDecision(t, ext, "D", "GRANT_EXTENSION", true);
         Map<String, Object> tl = asOfficer(t, () -> timeline.timeline(t.contractId()));
         assertThat(tl.get("currentCompletionDate")).isEqualTo(requested);
+    }
+
+    @Test
+    void extensionDatesAreFixedOnceRecorded() {
+        Fixtures.Tenant t = tenant();
+        UUID ext = file(t, "D", t.contractId(), null);
+        LocalDate requested = Time.today().plusDays(160);
+        // Not received in the future.
+        assertThatThrownBy(() -> asOfficer(t, () -> changes.createExtension(ext, new ExtensionInput(
+                requested, "UNFORESEEN_PHYSICAL_CONDITIONS", "Rock encountered", Time.today().plusDays(1), null, null, null, null, null))))
+                .isInstanceOf(ApiException.class).extracting(e -> ((ApiException) e).code()).isEqualTo("extension.received_in_future");
+        asOfficer(t, () -> changes.createExtension(ext, new ExtensionInput(
+                requested, "UNFORESEEN_PHYSICAL_CONDITIONS", "Rock encountered", Time.today(), null, null, null, null, null)));
+        assertThatThrownBy(() -> asOfficer(t, () -> changes.updateExtension(ext, new ExtensionInput(
+                requested.plusDays(10), null, null, null, null, null, null, null, null))))
+                .isInstanceOf(ApiException.class).extracting(e -> ((ApiException) e).code()).isEqualTo("extension.dates_fixed");
+        assertThatThrownBy(() -> asOfficer(t, () -> changes.updateExtension(ext, new ExtensionInput(
+                null, null, null, Time.today().minusDays(1), null, null, null, null, null))))
+                .isInstanceOf(ApiException.class).extracting(e -> ((ApiException) e).code()).isEqualTo("extension.dates_fixed");
+        // The ground of an officer-registered extension may still be corrected; the same dates are accepted.
+        asOfficer(t, () -> changes.updateExtension(ext, new ExtensionInput(
+                requested, "ACT_OF_GOVERNMENT", "Road closure order", Time.today(), null, null, null, null, null)));
     }
 
     @Test

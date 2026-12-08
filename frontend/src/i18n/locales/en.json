@@ -226,9 +226,9 @@
     "APPROVE_AMENDMENT": "Approve the amendment",
     "REJECT_AMENDMENT": "Reject the amendment",
     "ESCALATE_TO_SUPERVISING_AUTHORITY": "Escalate to the supervising authority",
-    "GRANT_EXTENSION": "Grant the extension",
+    "GRANT_EXTENSION": "Accept the extension",
     "GRANT_PARTIAL_EXTENSION": "Grant a shorter extension",
-    "REFUSE_EXTENSION": "Refuse the extension",
+    "REFUSE_EXTENSION": "Reject the extension",
     "APPLY_DELAY_PENALTIES": "Apply delay penalties",
     "PREQUALIFY_LIST": "Prequalify the listed applicants",
     "NO_APPLICANT_QUALIFIES": "No applicant qualifies",
@@ -424,8 +424,9 @@
     },
     "answerRequester": "Send the outcome to the requester",
     "newCompletionDate": "New completion date",
-    "newCompletionHint": "After {{from}} and before the requested {{to}}.",
-    "extensionFull": "The contract's completion date moves to the requested date, {{date}}."
+    "newCompletionHint": "After {{from}}, and not later than the requested date ({{to}}).",
+    "comment": "Committee's comment",
+    "extensionCommentHint": "Why the committee accepts the request, or its reasons for rejecting it (for example, delay penalties apply instead). This text appears in the minutes."
   },
   "voting": {
     "cannotPass": "The required number can no longer be reached.",
@@ -1732,8 +1733,7 @@
       "answer_requester": "A file from a request is answered to the requester, not the CBM.",
       "extension_not_recorded": "Record the extension request before the recommendation.",
       "extension_date_required": "Give the new completion date.",
-      "extension_date_range": "A partial extension ends after the current completion date ({{completionDate}}) and before the requested date ({{requestedDate}}).",
-      "extension_full_date": "A full extension grants the requested date ({{requestedDate}}); choose a partial extension for an earlier date."
+      "extension_date_range": "The new completion date must be after the current completion date ({{completionDate}}) and not later than the requested date ({{requestedDate}})."
     },
     "vote": {
       "already_cast": "You have already voted.",
@@ -1764,7 +1764,8 @@
       "same_committee": "The file is already with this committee.",
       "title_required": "Give a title.",
       "wrong_item_type": "This action does not apply to this item type.",
-      "contract_not_allowed": "Only amendments, extensions and framework evaluations refer to a contract."
+      "contract_not_allowed": "Only amendments, extensions and framework evaluations refer to a contract.",
+      "extension_via_request": "An extension is registered from a project staff request, which gives its date and ground."
     },
     "contract": {
       "duplicate_ref": "A contract with this reference already exists.",
@@ -1891,7 +1892,9 @@
       "received_after_completion": "The request was received after the completion date ({{completionDate}}).",
       "received_date_required": "Give the date the request was received.",
       "unknown_ground": "Unknown ground.",
-      "from_request": "The requested date, the ground and the date received come from the request and cannot be changed."
+      "from_request": "The requested date, the ground and the date received come from the request and cannot be changed.",
+      "dates_fixed": "The requested completion date and the date the request was received cannot be changed once recorded.",
+      "received_in_future": "The request cannot have been received after today."
     },
     "minutes": {
       "acknowledgements_pending": "Some members have not acknowledged the minutes.",

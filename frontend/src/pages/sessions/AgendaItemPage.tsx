@@ -178,41 +178,38 @@ function DecisionDraftForm({ itemId, itemType, fileId, onSaved }: { itemId: stri
   // An extension the committee grants ends on a date it sets, never beyond the one requested.
   const ext = useQuery({ queryKey: ['extension', fileId], queryFn: () => contractChanges.extension(fileId!), enabled: itemType === 'D' && !!fileId });
   const asked = ext.data?.request;
+  // Accepting sets the new completion date: the requested one unless the committee chooses an earlier one.
   const [newEnd, setNewEnd] = React.useState('');
+  React.useEffect(() => { if (asked?.requestedCompletionDate) setNewEnd((v) => v || asked.requestedCompletionDate!); }, [asked?.requestedCompletionDate]);
   const [code, setCode] = React.useState('');
   const [text, setText] = React.useState('');
   const [bidder, setBidder] = React.useState('');
   const [value, setValue] = React.useState('');
   const [currency, setCurrency] = React.useState('RWF');
+  const accepting = itemType === 'D' && code === 'GRANT_EXTENSION';
   const save = useMutate(() => decisions.draft(itemId, {
     recommendationCode: code,
     recommendationText: text,
     recommendedBidderRef: bidder || undefined,
     contractValue: value || undefined,
     currency: value ? currency : undefined,
-    structuredOutcome: code === 'GRANT_EXTENSION' && asked ? { approvedCompletionDate: asked.requestedCompletionDate }
-      : code === 'GRANT_PARTIAL_EXTENSION' && newEnd ? { approvedCompletionDate: newEnd } : undefined,
+    structuredOutcome: accepting && newEnd ? { approvedCompletionDate: newEnd } : undefined,
   }), { onSuccess: onSaved, success: t('decision.draftSaved') });
-  const partial = code === 'GRANT_PARTIAL_EXTENSION';
   const dayAfter = (iso?: string | null) => {
     if (!iso) return undefined;
     const d = new Date(`${iso}T00:00:00Z`);
     d.setUTCDate(d.getUTCDate() + 1);
     return d.toISOString().slice(0, 10);
   };
-  const dayBefore = (iso?: string | null) => {
-    if (!iso) return undefined;
-    const d = new Date(`${iso}T00:00:00Z`);
-    d.setUTCDate(d.getUTCDate() - 1);
-    return d.toISOString().slice(0, 10);
-  };
+
   return (
     <form className="grid gap-3" onSubmit={(e) => { e.preventDefault(); save.mutate(undefined); }}>
       <Field id="rec-code" label={t('decision.recommendation')} required>
         <SimpleSelect id="rec-code" value={code} onChange={setCode} placeholder={t('common.choose')}
           options={(wf.data?.recommendationCodes ?? []).map((c) => ({ value: c, label: t(`recommendation.${c}`, { defaultValue: c }) }))} />
       </Field>
-      <Field id="rec-text" label={t('decision.grounds')} hint={t('decision.groundsHint')} required>
+      <Field id="rec-text" label={itemType === 'D' ? t('decision.comment') : t('decision.grounds')}
+        hint={itemType === 'D' ? t('decision.extensionCommentHint') : t('decision.groundsHint')} required>
         <Textarea id="rec-text" rows={5} value={text} onChange={(e) => setText(e.target.value)} required />
       </Field>
       {itemType === 'A' && (
@@ -225,18 +222,15 @@ function DecisionDraftForm({ itemId, itemType, fileId, onSaved }: { itemId: stri
       {itemType === 'D' && ext.isSuccess && !asked && (
         <Alert variant="warning"><AlertDescription>{t('errors.decision.extension_not_recorded')}</AlertDescription></Alert>
       )}
-      {itemType === 'D' && asked && code === 'GRANT_EXTENSION' && (
-        <Alert variant="info"><AlertDescription>{t('decision.extensionFull', { date: formatDate(asked.requestedCompletionDate, i18n.language) })}</AlertDescription></Alert>
-      )}
-      {itemType === 'D' && asked && partial && (
+      {accepting && asked && (
         <Field id="new-end" label={t('decision.newCompletionDate')} required
           hint={t('decision.newCompletionHint', { from: formatDate(asked.completionDateBefore, i18n.language), to: formatDate(asked.requestedCompletionDate, i18n.language) })}>
-          <Input id="new-end" type="date" value={newEnd} min={dayAfter(asked.completionDateBefore)} max={dayBefore(asked.requestedCompletionDate)}
+          <Input id="new-end" type="date" value={newEnd} min={dayAfter(asked.completionDateBefore)} max={asked.requestedCompletionDate ?? undefined}
             onChange={(e) => setNewEnd(e.target.value)} required />
         </Field>
       )}
       {(itemType === 'C' || itemType === 'D') && <Alert variant="info"><AlertDescription>{t('decision.structuredFromFile')}</AlertDescription></Alert>}
-      <Button type="submit" disabled={!code || !text.trim() || save.isPending || (partial && !newEnd)}>{t('decision.saveDraft')}</Button>
+      <Button type="submit" disabled={!code || !text.trim() || save.isPending || (accepting && !newEnd)}>{t('decision.saveDraft')}</Button>
     </form>
   );
 }
