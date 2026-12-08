@@ -96,7 +96,17 @@ export function DeclarationPanel({ agendaItemId }: { agendaItemId: string }) {
             </Button>
           </div>
         ) : null}
-        {q.data && (
+        {q.data?.view === 'SUMMARY' && (
+          <div>
+            <p className="mb-2 text-sm font-medium">{t('coi.summary')}</p>
+            <div className="flex flex-wrap gap-2 text-sm">
+              <Badge variant="success">{t('coi.summaryNone', { count: q.data.summary.noInterest })}</Badge>
+              <Badge variant={q.data.summary.withInterest > 0 ? 'destructive' : 'secondary'}>{t('coi.summaryInterest', { count: q.data.summary.withInterest })}</Badge>
+              {q.data.summary.pending > 0 && <Badge variant="warning">{t('coi.summaryPending', { count: q.data.summary.pending })}</Badge>}
+            </div>
+          </div>
+        )}
+        {q.data && q.data.view !== 'SUMMARY' && (
           <div>
             <p className="mb-2 text-sm font-medium">{t('coi.status')}</p>
             <ul className="grid gap-1 text-sm">

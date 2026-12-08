@@ -384,7 +384,14 @@
     "kinds": {
       "DIRECT": "Direct",
       "INDIRECT": "Indirect"
-    }
+    },
+    "summary": "Synthèse des déclarations",
+    "summaryNone_one": "{{count}} membre a déclaré n'avoir aucun intérêt",
+    "summaryNone_other": "{{count}} membres ont déclaré n'avoir aucun intérêt",
+    "summaryInterest_one": "{{count}} membre a déclaré un intérêt",
+    "summaryInterest_other": "{{count}} membres ont déclaré un intérêt",
+    "summaryPending_one": "{{count}} pas encore déclaré",
+    "summaryPending_other": "{{count}} pas encore déclarés"
   },
   "decision": {
     "bidderRef": "Soumissionnaire recommandé (référence)",

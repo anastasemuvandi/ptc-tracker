@@ -491,9 +491,13 @@ export interface Declaration {
   details: string | null;
   declaredAt: IsoInstant;
 }
+/** FULL: committee officers; MEMBER: other members (no one else's details); SUMMARY: CBM and others, counts only. */
+export type DeclarationView = 'FULL' | 'MEMBER' | 'SUMMARY';
 export interface DeclarationState {
+  view: DeclarationView;
   declarations: Declaration[];
   pendingMembers: { userId: Uuid; fullName: string }[];
+  summary: { declared: number; withInterest: number; noInterest: number; pending: number };
 }
 export type DecisionStatus = 'DRAFT' | 'VOTING' | 'ADOPTED' | 'NOT_ADOPTED' | 'ISSUED';
 export interface DecisionSummary {

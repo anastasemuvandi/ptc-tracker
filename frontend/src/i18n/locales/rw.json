@@ -384,7 +384,14 @@
     "kinds": {
       "DIRECT": "Itaziguye",
       "INDIRECT": "Iziguye"
-    }
+    },
+    "summary": "Incamake y'amatangazo",
+    "summaryNone_one": "Umunyamuryango {{count}} yatangaje ko nta nyungu afite",
+    "summaryNone_other": "Abanyamuryango {{count}} batangaje ko nta nyungu bafite",
+    "summaryInterest_one": "Umunyamuryango {{count}} yatangaje ko afite inyungu",
+    "summaryInterest_other": "Abanyamuryango {{count}} batangaje ko bafite inyungu",
+    "summaryPending_one": "{{count}} ntaratangaza",
+    "summaryPending_other": "{{count}} ntibaratangaza"
   },
   "decision": {
     "bidderRef": "Upiganwa watoranyijwe (nimero)",

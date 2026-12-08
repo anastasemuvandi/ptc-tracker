@@ -4,6 +4,7 @@ import org.springframework.jdbc.core.JdbcTemplate;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
 import rw.gov.ptc.audit.service.AuditService;
+import rw.gov.ptc.auth.api.CommitteeRole;
 import rw.gov.ptc.auth.api.StepUpVerifier;
 import rw.gov.ptc.common.ApiException;
 import rw.gov.ptc.common.Rows;
@@ -24,6 +25,7 @@ import java.time.format.DateTimeFormatter;
 import java.util.LinkedHashMap;
 import java.util.List;
 import java.util.Map;
+import java.util.Optional;
 import java.util.Set;
 import java.util.UUID;
 
@@ -59,16 +61,46 @@ public class DeclarationServiceImpl implements DeclarationService {
         return item;
     }
 
+    /**
+     * Who declared what. The committee's Chairperson, Vice-Chairperson and
+     * Secretary see every declaration with the nature of the interest; other
+     * members see who declared and whether they have an interest, with the
+     * nature only on their own; everyone else who may read the session (the
+     * CBM, admins, auditors) gets counts only, no names and no details.
+     */
     @Override
     public Map<String, Object> list(UUID agendaItemId) {
         AgendaItem item = item(agendaItemId);
-        Map<String, Object> out = new LinkedHashMap<>();
-        out.put("declarations", Rows.camel(jdbc.queryForList("""
+        CommitteeSession s = sessions.readable(item.sessionId);
+        Optional<CommitteeRole> role = access.committeeRole(s.committeeId);
+        List<Map<String, Object>> rows = Rows.camel(jdbc.queryForList("""
                 SELECT d.id, d.user_id, u.full_name, d.has_interest, d.interest_kind, d.details, d.declared_at
                   FROM coi_declaration d JOIN app_user u ON u.id = d.user_id
                  WHERE d.agenda_item_id = ? ORDER BY u.full_name
-                """, item.id)));
-        out.put("pendingMembers", pending(item));
+                """, item.id));
+        List<Map<String, Object>> pendingMembers = pending(item);
+        long withInterest = rows.stream().filter(r -> Boolean.TRUE.equals(r.get("hasInterest"))).count();
+        Map<String, Object> summary = new LinkedHashMap<>();
+        summary.put("declared", rows.size());
+        summary.put("withInterest", withInterest);
+        summary.put("noInterest", rows.size() - withInterest);
+        summary.put("pending", pendingMembers.size());
+
+        Map<String, Object> out = new LinkedHashMap<>();
+        if (role.isEmpty()) {
+            out.put("view", "SUMMARY");
+            out.put("declarations", List.of());
+            out.put("pendingMembers", List.of());
+        } else {
+            if (!role.get().isOfficer()) {
+                UUID me = access.userId();
+                rows.stream().filter(r -> !me.equals(r.get("userId"))).forEach(r -> r.put("details", null));
+            }
+            out.put("view", role.get().isOfficer() ? "FULL" : "MEMBER");
+            out.put("declarations", rows);
+            out.put("pendingMembers", pendingMembers);
+        }
+        out.put("summary", summary);
         return out;
     }
 
@@ -132,6 +164,7 @@ public class DeclarationServiceImpl implements DeclarationService {
     @Override
     public String exportCsv(UUID sessionId) {
         CommitteeSession s = sessions.readable(sessionId);
+        access.requireOfficer(s.committeeId);
         StringBuilder csv = new StringBuilder("session,file,member,has_interest,kind,details,declared_at\n");
         DateTimeFormatter fmt = DateTimeFormatter.ofPattern("yyyy-MM-dd HH:mm").withZone(Time.KIGALI);
         jdbc.query("""

@@ -257,6 +257,25 @@ class SessionDecisionFlowTest extends IntegrationTest {
         call(actors.post_(m2, Map.of("hasInterest", true, "interestKind", "INDIRECT",
                 "details", "Spouse employed by a likely bidder"), "/api/agenda-items/{id}/declarations", item));
 
+        // ---- who sees what: officers everything, members no one else's details, the CBM counts only
+        JsonNode full = call(actors.get_(sec, "/api/agenda-items/{id}/declarations", item));
+        assertThat(full.get("view").asText()).isEqualTo("FULL");
+        assertThat(full.toString()).contains("Spouse employed by a likely bidder");
+        JsonNode asMember = call(actors.get_(m1, "/api/agenda-items/{id}/declarations", item));
+        assertThat(asMember.get("view").asText()).isEqualTo("MEMBER");
+        assertThat(asMember.get("declarations").size()).isEqualTo(4);
+        assertThat(asMember.toString()).doesNotContain("Spouse employed");
+        assertThat(call(actors.get_(m2, "/api/agenda-items/{id}/declarations", item)).toString()).contains("Spouse employed");
+        JsonNode asCbm = call(actors.get_(cbm, "/api/agenda-items/{id}/declarations", item));
+        assertThat(asCbm.get("view").asText()).isEqualTo("SUMMARY");
+        assertThat(asCbm.get("declarations").size()).isZero();
+        assertThat(asCbm.get("pendingMembers").size()).isZero();
+        assertThat(asCbm.get("summary").get("declared").asInt()).isEqualTo(4);
+        assertThat(asCbm.get("summary").get("withInterest").asInt()).isEqualTo(1);
+        assertThat(asCbm.toString()).doesNotContain("Spouse employed");
+        mvc.perform(actors.get_(cbm, "/api/declarations/export").param("sessionId", sessionId))
+                .andExpect(status().isForbidden());
+
         // ---- threshold: 4 present, 1 excluded → 3 eligible, 3/5 of 3 → 2 required
         JsonNode opened = call(actors.post_(chair, Map.of(), "/api/decisions/{id}/open-voting", decisionId));
         assertThat(opened.get("presentCount").asInt()).isEqualTo(4);

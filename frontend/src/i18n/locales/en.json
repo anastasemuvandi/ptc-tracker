@@ -384,7 +384,14 @@
     "kinds": {
       "DIRECT": "Direct",
       "INDIRECT": "Indirect"
-    }
+    },
+    "summary": "Summary of declarations",
+    "summaryNone_one": "{{count}} member declared no interest",
+    "summaryNone_other": "{{count}} members declared no interest",
+    "summaryInterest_one": "{{count}} member declared an interest",
+    "summaryInterest_other": "{{count}} members declared an interest",
+    "summaryPending_one": "{{count}} not yet declared",
+    "summaryPending_other": "{{count}} not yet declared"
   },
   "decision": {
     "bidderRef": "Recommended bidder (reference)",

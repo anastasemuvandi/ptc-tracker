@@ -177,9 +177,9 @@ warnings `composition.below_size`, `composition.secretary_not_procurement_office
 
 | Method | Path | Notes |
 |---|---|---|
-| GET | `/api/agenda-items/{id}/declarations` | `{declarations[], pendingMembers[]}` |
+| GET | `/api/agenda-items/{id}/declarations` | `{view, declarations[], pendingMembers[], summary{declared, withInterest, noInterest, pending}}`; `view` FULL for the committee's officers, MEMBER for other members (`details` only on their own), SUMMARY for the CBM and other readers (counts only, lists empty) |
 | POST | `/api/agenda-items/{id}/declarations` | **step-up**; self `{hasInterest, interestKind?, details?}` |
-| GET | `/api/declarations/export?sessionId=` | CSV |
+| GET | `/api/declarations/export?sessionId=` | officer; CSV |
 | GET | `/api/agenda-items/{id}/decision` | `{decision?, votes[], threshold:{present,excluded,eligible,required,rule}, myVote, canVote}` |
 | POST | `/api/agenda-items/{id}/decision` | officer draft `{recommendationCode,recommendationText,recommendedBidderRef?,contractValue?,currency?,structuredOutcome?}` |
 | GET | `/api/decisions/{id}` | decision record (with stored `configSnapshot`) |
