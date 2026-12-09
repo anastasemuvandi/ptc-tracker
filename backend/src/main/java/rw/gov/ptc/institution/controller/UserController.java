@@ -99,9 +99,16 @@ public class UserController {
         return u;
     }
 
+    /**
+     * The institution's users, for the administrator, the CBM, read-only users and committee
+     * members (procurement officers, membership). Project staff, who only send requests, see none.
+     */
     @GetMapping("/users")
     public List<Map<String, Object>> list() {
         TenantContext.requireInstitution();
+        if (!access.canReadAllCommittees() && access.principal().committees().isEmpty()) {
+            throw ApiException.forbidden("forbidden", "You are not allowed to do this");
+        }
         return Rows.camel(jdbc.queryForList("""
                 SELECT u.id, u.email, u.full_name, u.job_title, u.office_holder_code, u.is_procurement_officer,
                        u.status, u.locale, u.requester_category, u.access_from, u.access_until, u.requester_position, u.financing_agency,

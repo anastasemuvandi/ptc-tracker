@@ -3,6 +3,7 @@ import { BrowserRouter, Navigate, Route, Routes, useLocation } from 'react-route
 import { QueryClient, QueryClientProvider } from '@tanstack/react-query';
 import { useTranslation } from 'react-i18next';
 import { SessionProvider, useSession } from '@/hooks/useSession';
+import type { InstitutionRole } from '@/api/types';
 import { AppShell } from '@/components/app/AppShell';
 import { StepUpDialog } from '@/components/app/StepUpDialog';
 import { UpdateBanner } from '@/components/app/UpdateBanner';
@@ -85,6 +86,12 @@ function RequireAuth({ children }: { children: React.ReactNode }) {
   return <>{children}</>;
 }
 
+/** A page meant for some roles only: anyone else goes to their home page instead of meeting refused calls. */
+function RequireRole({ roles, children }: { roles: InstitutionRole[]; children: React.ReactNode }) {
+  const { hasRole } = useSession();
+  return hasRole(...roles) ? <>{children}</> : <Navigate to="/" replace />;
+}
+
 function AppRoutes() {
   const { t } = useTranslation();
   return (
@@ -116,9 +123,9 @@ function AppRoutes() {
           <Route path="sessions/:id" element={<SessionPage />} />
           <Route path="sessions/:id/items/:itemId" element={<AgendaItemPage />} />
           <Route path="sessions/:id/minutes" element={<MinutesPage />} />
-          <Route path="cbm" element={<CbmPendingPage />} />
-          <Route path="admin/users" element={<UsersPage />} />
-          <Route path="project-staff" element={<ProjectStaffPage />} />
+          <Route path="cbm" element={<RequireRole roles={['CBM']}><CbmPendingPage /></RequireRole>} />
+          <Route path="admin/users" element={<RequireRole roles={['INSTITUTION_ADMIN']}><UsersPage /></RequireRole>} />
+          <Route path="project-staff" element={<RequireRole roles={['CBM']}><ProjectStaffPage /></RequireRole>} />
           <Route path="consultants" element={<Navigate to="/project-staff" replace />} />
           <Route path="requesters" element={<Navigate to="/project-staff" replace />} />
           <Route path="admin/institution" element={<InstitutionPage />} />
