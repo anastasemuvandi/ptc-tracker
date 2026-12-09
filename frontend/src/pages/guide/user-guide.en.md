@@ -258,7 +258,7 @@ On a file's page choose *Request tabling* and give your reason. The Chairperson 
 
 ### Declaring a conflict of interest
 
-Before an item is discussed, every member present declares whether they have any direct or indirect interest in it, for example a relative working for a bidder. Open the agenda item and answer the declaration; you are asked for a code from your authenticator app (or your password). If you declare an interest, describe it and say whether it is direct or indirect. You are then **excluded** from that item's discussion and vote, and the number of votes required is recalculated without you. Declarations are logged and appear in the minutes.
+Before an item is discussed, every member present declares whether they have any direct or indirect interest in it, for example a relative working for a bidder. Open the agenda item: **No interest** is already selected, so if that is true just confirm it, otherwise choose *I have an interest*. You are asked for a code from your authenticator app (or your password). If you declare an interest, describe it and say whether it is direct or indirect. You are then **excluded** from that item's discussion and vote, and the number of votes required is recalculated without you. Declarations are logged and appear in the minutes.
 
 ### Voting
 

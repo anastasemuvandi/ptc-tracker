@@ -29,7 +29,9 @@ export function DeclarationPanel({ agendaItemId }: { agendaItemId: string }) {
   const errorText = useErrorText();
   const qc = useQueryClient();
   const q = useQuery({ queryKey: ['declarations', agendaItemId], queryFn: () => decisions.declarations(agendaItemId) });
-  const [hasInterest, setHasInterest] = React.useState<boolean | null>(null);
+  // "No interest" is preselected; the member still confirms it themselves (with step-up),
+  // so no declaration is ever recorded on anyone's behalf.
+  const [hasInterest, setHasInterest] = React.useState<boolean | null>(false);
   const [kind, setKind] = React.useState('DIRECT');
   const [details, setDetails] = React.useState('');
   const [busy, setBusy] = React.useState(false);
