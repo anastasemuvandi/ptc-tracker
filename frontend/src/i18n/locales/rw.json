@@ -265,7 +265,9 @@
       "ABSENT_WITH_PERMISSION": "Ntiyaje afite uruhushya",
       "ON_LEAVE": "Ari mu kiruhuko",
       "ABSENT_UNJUSTIFIED": "Ntiyaje nta mpamvu"
-    }
+    },
+    "checkIn": "Ndahari",
+    "selfCheckInHelp": "Buri munyamuryango yemeza ko ahari akanda “Ndahari” inama imaze gutangira. Perezida, Visi-Perezida cyangwa Umwanditsi ni bo bandika abasibye."
   },
   "sessions": {
     "addItem": "Ongeraho ingingo",
@@ -1701,7 +1703,9 @@
     },
     "attendance": {
       "conflict": "Ubwitabire bw'uyu munyamuryango bwahinduwe n'undi muntu nyuma.",
-      "invalid_status": "Imiterere y'ubwitabire itazwi."
+      "invalid_status": "Imiterere y'ubwitabire itazwi.",
+      "check_in_not_open": "Kwemeza ko uhari bitangira iyo inama itangiye bigafunga iyo yarangiye.",
+      "present_by_check_in": "Abanyamuryango ni bo bemeza ubwabo ko bahari."
     },
     "apology": {
       "invalid_kind": "Ubwoko bwo kutaboneka butazwi.",

@@ -169,7 +169,8 @@ warnings `composition.below_size`, `composition.secretary_not_procurement_office
 | POST | `/api/sessions/{id}/carry-over` | officer `{activityIds}` → activities planned on this agenda (item created if needed) with `carriedFromId`; each activity is carried once. 422 `agenda.carry_over_invalid` |
 | DELETE | `/api/sessions/{id}/agenda/{itemId}` | removes its planned activities; 422 `agenda.has_activity_record` once one is recorded |
 | PUT | `/api/sessions/{id}/agenda/order` | `[itemId…]` |
-| PUT | `/api/sessions/{id}/attendance/{membershipId}` | officer `{status, clientRecordedAt, baseVersion?}` → `{attendance, quorum}`; 409 `attendance.conflict` `{server}` |
+| PUT | `/api/sessions/{id}/attendance/{membershipId}` | officer records an absence `{status: ABSENT_WITH_PERMISSION\|ON_LEAVE\|ABSENT_UNJUSTIFIED, clientRecordedAt, baseVersion?}` → `{attendance, quorum}`; 422 `attendance.present_by_check_in` for `PRESENT`; 409 `attendance.conflict` `{server}` |
+| POST | `/api/sessions/{id}/check-in` | self, active member of the committee, session IN_PROGRESS `{clientRecordedAt, baseVersion?}` → `{attendance (PRESENT), quorum}`; 422 `attendance.check_in_not_open`; 403 `committee.member_required`; 409 `attendance.conflict` `{server}` (may be queued offline) |
 | POST | `/api/sessions/{id}/apologies` | self `{kind,reason,clientRecordedAt}` → apology (`timely`) |
 
 `quorum = {committeeSize, required, present, met, exactlyAtQuorum, needed, rule:"3/5"}`

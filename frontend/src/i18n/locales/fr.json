@@ -265,7 +265,9 @@
       "ABSENT_WITH_PERMISSION": "Absent avec permission",
       "ON_LEAVE": "En congé",
       "ABSENT_UNJUSTIFIED": "Absence injustifiée"
-    }
+    },
+    "checkIn": "Je suis présent(e)",
+    "selfCheckInHelp": "Chaque membre signale sa présence avec « Je suis présent(e) » une fois la séance ouverte. Le Président, le Vice-Président ou le Secrétaire enregistre les absences."
   },
   "sessions": {
     "addItem": "Ajouter un point",
@@ -1701,7 +1703,9 @@
     },
     "attendance": {
       "conflict": "La présence de ce membre a été modifiée plus récemment par quelqu'un d'autre.",
-      "invalid_status": "Statut de présence inconnu."
+      "invalid_status": "Statut de présence inconnu.",
+      "check_in_not_open": "L’enregistrement de présence s’ouvre au début de la séance et se ferme lorsqu’elle est tenue.",
+      "present_by_check_in": "Les membres enregistrent eux-mêmes leur présence."
     },
     "apology": {
       "invalid_kind": "Type d'absence inconnu.",

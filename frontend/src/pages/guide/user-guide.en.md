@@ -51,7 +51,7 @@ Open **Settings** to change your language (English, Kinyarwanda, French), change
 
 ### Working offline
 
-When your connection drops, an offline banner appears. Agendas, member lists and file summaries you have already opened stay readable. Only two things can be recorded offline and are sent automatically when you reconnect: **attendance marks** and **absence apologies**. Votes, declarations, evaluation outcomes and recommendations need a live connection: the system blocks them offline rather than pretend they were recorded. If someone else changed the same attendance mark meanwhile, you are asked which value to keep (**Sync conflicts**).
+When your connection drops, an offline banner appears. Agendas, member lists and file summaries you have already opened stay readable. Only two things can be recorded offline and are sent automatically when you reconnect: **attendance** (your own check-in, or an officer's absence marks) and **absence apologies**. Votes, declarations, evaluation outcomes and recommendations need a live connection: the system blocks them offline rather than pretend they were recorded. If someone else changed the same attendance mark meanwhile, you are asked which value to keep (**Sync conflicts**).
 
 A banner tells you when a new version of the app is available; choose *Reload* to update.
 
@@ -65,7 +65,7 @@ What you see in the menu depends on your role. A person sits on one committee on
 | Institution administrator | Invites users and sets their roles; institution settings, minutes template, rules and thresholds, own holidays, audit log | Mandatory |
 | Chief Budget Manager (CBM) | Creates committees, appoints and replaces members, reassigns files and assigns their procurement officer, responds to recommendations. Never a committee member, never votes | Mandatory |
 | Chairperson / Vice-Chairperson | Register files, run sessions, decide tabling requests, open voting, issue recommendations | Mandatory |
-| Secretary (procurement officer) | Registers files, schedules sessions, keeps attendance, records evaluation progress, drafts minutes; may also do everything the Chairperson does | Mandatory |
+| Secretary (procurement officer) | Registers files, schedules sessions, records absences, records evaluation progress, drafts minutes; may also do everything the Chairperson does | Mandatory |
 | Member | Declares interests, votes, records dissent, acknowledges minutes, asks for files to be tabled | Set by institution |
 | Read-only (internal audit) | Reads everything in the institution, including the audit log; cannot change anything | Optional |
 | Project staff (requester) | A project consultant (Project Manager, Procurement Specialist, Procurement Officer) or, where no PM consultant is available, an employee acting as PM, registered by the CBM under **Project staff** with their financing agency and an access period, who registers that agency's contracts and submits requests (ToR / tender document review, contract amendment, extension, request for a recommendation), with supporting documents where needed, and follows their progress; sees nothing else | Optional |
@@ -222,13 +222,13 @@ Activities not completed are offered at the top of the committee's next session 
 
 ### Attendance and quorum
 
-On the session page, mark each member: **present**, **absent with permission**, **on leave** or **absent (unjustified)**. Apologies that members sent beforehand fill in automatically; absences without notice are flagged. The quorum panel updates as you mark:
+Each member records their own presence: once the session is started, open it and tap **I am present** next to your name. The Chairperson, Vice-Chairperson or Secretary records the others: **absent with permission**, **on leave** or **absent (unjustified)**; officers cannot mark someone else present. Apologies that members sent beforehand fill in automatically (a member who apologised and comes anyway simply checks in); absences without notice are flagged. The quorum panel updates as members check in:
 
 - *Quorum not met:* shows how many more members are needed.
 - *Exactly at quorum:* shown in a separate warning colour. One person leaving would break quorum.
 - *Quorum met.*
 
-Quorum is 3/5 of the committee's own size by default (3 of 5, or 5 of 7). Attendance can be marked offline and is sent when you reconnect.
+Quorum is 3/5 of the committee's own size by default (3 of 5, or 5 of 7). Check-ins and absence marks can be recorded offline and is sent when you reconnect.
 
 ![The session view on a phone: quorum panel, agenda and attendance buttons; an apology received in advance is shown under the member's name](/guide/05-session-mobile.png)
 

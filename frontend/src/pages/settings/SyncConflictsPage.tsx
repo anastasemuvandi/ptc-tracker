@@ -29,7 +29,7 @@ export function SyncConflictsPage() {
             <Card key={c.key}>
               <CardHeader><CardTitle className="text-base">{c.label}</CardTitle></CardHeader>
               <CardContent className="grid gap-3 text-sm">
-                <p>{t('offline.yourValue')}: <strong>{c.kind === 'attendance' ? t(`attendance.status.${String(c.body.status)}`) : String(c.body.reason ?? '')}</strong> · {formatInstant(String(c.body.clientRecordedAt ?? c.createdAt), i18n.language)}</p>
+                <p>{t('offline.yourValue')}: <strong>{c.kind === 'attendance' ? t(`attendance.status.${String(c.body.status ?? 'PRESENT')}`) : String(c.body.reason ?? '')}</strong> · {formatInstant(String(c.body.clientRecordedAt ?? c.createdAt), i18n.language)}</p>
                 <p>{t('offline.serverValue')}: <strong>{server.status ? t(`attendance.status.${server.status}`) : '—'}</strong>
                   {server.recordedAt && ` · ${formatInstant(server.recordedAt, i18n.language)}`}{server.recordedByName && ` · ${server.recordedByName}`}</p>
                 <p className="text-muted-foreground">{t(`errors.${c.code}`, { defaultValue: c.code })}</p>

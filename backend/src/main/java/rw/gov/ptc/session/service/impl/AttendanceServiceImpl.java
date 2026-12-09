@@ -11,6 +11,7 @@ import rw.gov.ptc.common.Enums;
 import rw.gov.ptc.security.Access;
 import rw.gov.ptc.session.component.SessionAccess;
 import rw.gov.ptc.session.dto.ApologyRequest;
+import rw.gov.ptc.session.dto.CheckIn;
 import rw.gov.ptc.session.dto.Mark;
 import rw.gov.ptc.session.entity.AbsenceApology;
 import rw.gov.ptc.session.entity.Attendance;
@@ -61,14 +62,42 @@ public class AttendanceServiceImpl implements AttendanceService {
         if (status == null) {
             throw ApiException.badRequest("attendance.invalid_status", "Unknown attendance status");
         }
+        if (status == AttendanceStatus.PRESENT) {
+            // Presence is recorded only by the member, through check-in.
+            throw ApiException.rule("attendance.present_by_check_in", "Members record their own presence by checking in");
+        }
         Membership m = memberships.findById(membershipId).filter(x -> x.committeeId.equals(s.committeeId))
                 .orElseThrow(() -> ApiException.notFound("Membership"));
+        return record(s, m, status, req.clientRecordedAt(), req.baseVersion());
+    }
+
+    @Override
+    @Transactional
+    public Map<String, Object> checkIn(UUID sessionId, CheckIn req) {
+        CommitteeSession s = sessions.readable(sessionId);
+        access.requireMember(s.committeeId);
+        if (s.status != SessionStatus.IN_PROGRESS) {
+            throw ApiException.rule("attendance.check_in_not_open", "Check-in opens when the session starts and closes when it is held");
+        }
+        Membership seat = memberships.findByUserIdAndStatus(access.userId(), MembershipStatus.ACTIVE).stream()
+                .filter(x -> x.committeeId.equals(s.committeeId)).findFirst()
+                .orElseThrow(() -> ApiException.forbidden("committee.member_required", "Only members may check in"));
+        return record(s, seat, AttendanceStatus.PRESENT, req.clientRecordedAt(), req.baseVersion());
+    }
+
+    /**
+     * Saves a mark. A write captured earlier than the stored one, and not
+     * based on its version (a stale offline write), is refused with the
+     * server value instead of overwriting it.
+     */
+    private Map<String, Object> record(CommitteeSession s, Membership m, AttendanceStatus status,
+                                       Instant clientRecordedAt, Long baseVersion) {
         Instant now = Instant.now();
-        Instant clientAt = plausible(req.clientRecordedAt(), now);
+        Instant clientAt = plausible(clientRecordedAt, now);
         Attendance a = attendance.findBySessionIdAndMembershipId(s.id, m.id).orElse(null);
         Object before = null;
         if (a != null) {
-            boolean changedSinceBase = req.baseVersion() == null || !req.baseVersion().equals(a.version);
+            boolean changedSinceBase = baseVersion == null || !baseVersion.equals(a.version);
             Instant serverAt = a.clientRecordedAt != null ? a.clientRecordedAt : a.recordedAt;
             if (changedSinceBase && serverAt.isAfter(clientAt)) {
                 Map<String, Object> server = new LinkedHashMap<>();

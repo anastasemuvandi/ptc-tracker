@@ -192,13 +192,16 @@ item = sec.call("POST", f"/api/sessions/{sid}/agenda", {"itemType": "C", "fileId
 sec.call("POST", f"/api/sessions/{sid}/status", {"status": "IN_PROGRESS"})
 view = sec.call("GET", f"/api/sessions/{sid}")
 by_user = {m["userId"]: m["membershipId"] for m in view["members"]}
-for i, k in enumerate(["chair", "vice", "sec"]):
-    q = sec.call("PUT", f"/api/sessions/{sid}/attendance/{by_user[people[k][0]]}",
-                 {"status": "PRESENT", "clientRecordedAt": datetime.now(timezone.utc).isoformat()})["quorum"]
-check("exactly at quorum flagged at 3 of 5", q["met"] and q["exactlyAtQuorum"])
+r = sec.call("PUT", f"/api/sessions/{sid}/attendance/{by_user[people['m1'][0]]}",
+             {"status": "PRESENT", "clientRecordedAt": datetime.now(timezone.utc).isoformat()}, expect=(422,))
+check("officers cannot mark another member present", r["code"] == "attendance.present_by_check_in")
+for k in ["chair", "vice", "sec"]:
+    q = members[k].call("POST", f"/api/sessions/{sid}/check-in",
+                        {"clientRecordedAt": datetime.now(timezone.utc).isoformat()})["quorum"]
+check("exactly at quorum flagged at 3 of 5 (self check-in)", q["met"] and q["exactlyAtQuorum"])
 for k in ["m1", "m2"]:
-    q = sec.call("PUT", f"/api/sessions/{sid}/attendance/{by_user[people[k][0]]}",
-                 {"status": "PRESENT", "clientRecordedAt": datetime.now(timezone.utc).isoformat()})["quorum"]
+    q = members[k].call("POST", f"/api/sessions/{sid}/check-in",
+                        {"clientRecordedAt": datetime.now(timezone.utc).isoformat()})["quorum"]
 check("quorum met with 5 present", q["present"] == 5 and not q["exactlyAtQuorum"])
 
 iid = item["id"]
@@ -259,7 +262,7 @@ check(".docx carries the dissent reason", "retendered as a separate lot" in plai
 check(".docx contains no UUIDs", UUID_RE.search(plain) is None)
 
 # Requests from the project consultant, documents through nginx.
-rq = requester.call("POST", "/api/requests", {"itemType": "H", "title": "Advice on site handover delay",
+rq = requester.call("POST", "/api/requests", {"itemType": "H", "committeeId": cid, "title": "Advice on site handover delay",
                                               "description": "The site was handed over six weeks late; advise on the way forward."})
 big = b"%PDF-1.4\n" + b"0" * (8 * 1024 * 1024)
 status, doc = requester.upload(f"/api/requests/{rq['id']}/documents", "handover-report.pdf", "application/pdf", big)

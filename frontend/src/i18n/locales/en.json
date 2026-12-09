@@ -265,7 +265,9 @@
       "ABSENT_WITH_PERMISSION": "Absent with permission",
       "ON_LEAVE": "On leave",
       "ABSENT_UNJUSTIFIED": "Absent, unjustified"
-    }
+    },
+    "checkIn": "I am present",
+    "selfCheckInHelp": "Each member checks in with “I am present” once the session has started. The Chairperson, Vice-Chairperson or Secretary records absences."
   },
   "sessions": {
     "addItem": "Add agenda item",
@@ -1701,7 +1703,9 @@
     },
     "attendance": {
       "conflict": "Attendance for this member was changed more recently by someone else.",
-      "invalid_status": "Unknown attendance status."
+      "invalid_status": "Unknown attendance status.",
+      "check_in_not_open": "Check-in opens when the session starts and closes when it is held.",
+      "present_by_check_in": "Members record their own presence by checking in."
     },
     "apology": {
       "invalid_kind": "Unknown type of absence.",

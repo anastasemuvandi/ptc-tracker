@@ -2,7 +2,7 @@ import * as React from 'react';
 import { Link, useParams } from 'react-router-dom';
 import { useQuery, useQueryClient } from '@tanstack/react-query';
 import { useTranslation } from 'react-i18next';
-import { ChevronRight, FileDown, FileText, Plus, Trash2, WifiOff } from 'lucide-react';
+import { CheckCircle2, ChevronRight, FileDown, FileText, Plus, Trash2, WifiOff } from 'lucide-react';
 import { sessions, files, decisions, requests } from '@/api/endpoints';
 import type { AttendanceStatus, ItemType, SessionDetail } from '@/api/types';
 import { submitQueueable } from '@/lib/outbox';
@@ -11,6 +11,7 @@ import { formatInstant } from '@/lib/time';
 import { useErrorText } from '@/hooks/useErrorText';
 import { useMutate } from '@/hooks/useMutate';
 import { useOnline } from '@/hooks/useOnline';
+import { useSession } from '@/hooks/useSession';
 import { ItemTypeBadge, PageHeader, QueryState, StatusBadge } from '@/components/app/common';
 import { QuorumIndicator } from '@/components/domain/QuorumIndicator';
 import { AttendanceToggle } from '@/components/domain/AttendanceToggle';
@@ -41,8 +42,10 @@ function SessionView({ detail }: { detail: SessionDetail }) {
   const errorText = useErrorText();
   const qc = useQueryClient();
   const online = useOnline();
+  const { me } = useSession();
   const { session, agenda, members, myRole } = detail;
   const isOfficer = !!myRole && myRole !== 'MEMBER';
+  const checkInOpen = session.status === 'IN_PROGRESS';
   // Marks recorded on this device (possibly still queued offline) overlay the server state.
   const [localMarks, setLocalMarks] = React.useState<Record<string, AttendanceStatus>>({});
   const [addOpen, setAddOpen] = React.useState(false);
@@ -51,12 +54,16 @@ function SessionView({ detail }: { detail: SessionDetail }) {
   const present = members.filter((m) => markFor(m.membershipId) === 'PRESENT').length;
   const quorum = liveQuorum(detail.quorum, present);
 
+  // Officers record absences (PUT); a member records their own presence by checking in (POST).
   const mark = async (membershipId: string, name: string, status: AttendanceStatus) => {
     setLocalMarks((s) => ({ ...s, [membershipId]: status }));
     const base = members.find((m) => m.membershipId === membershipId)?.attendance?.version;
+    const clientRecordedAt = new Date().toISOString();
+    const label = `${session.sessionNumber} · ${name}`;
     try {
-      const r = await submitQueueable('attendance', 'PUT', `/api/sessions/${session.id}/attendance/${membershipId}`,
-        { status, clientRecordedAt: new Date().toISOString(), baseVersion: base }, `${session.sessionNumber} · ${name}`);
+      const r = status === 'PRESENT'
+        ? await submitQueueable('attendance', 'POST', `/api/sessions/${session.id}/check-in`, { clientRecordedAt, baseVersion: base }, label)
+        : await submitQueueable('attendance', 'PUT', `/api/sessions/${session.id}/attendance/${membershipId}`, { status, clientRecordedAt, baseVersion: base }, label);
       if (r.queued) toast({ title: t('offline.attendanceQueued'), tone: 'warning' });
       else void qc.invalidateQueries({ queryKey: ['session', session.id] });
     } catch (e) {
@@ -147,13 +154,15 @@ function SessionView({ detail }: { detail: SessionDetail }) {
       <Card className="mb-4">
         <CardHeader>
           <CardTitle>{t('attendance.title')}</CardTitle>
-          {!online && isOfficer && (
+          <p className="text-sm text-muted-foreground">{t('attendance.selfCheckInHelp')}</p>
+          {!online && myRole && (
             <p className="flex items-center gap-2 text-sm text-muted-foreground"><WifiOff className="h-4 w-4" aria-hidden />{t('offline.attendanceAllowed')}</p>
           )}
         </CardHeader>
         <CardContent className="grid gap-4">
           {members.map((m) => {
             const status = markFor(m.membershipId);
+            const mine = !!me && m.userId === me.id;
             const unnotified = m.unnotifiedAbsence ?? (!!status && status !== 'PRESENT' && !m.apology?.timely);
             return (
               <div key={m.membershipId} className="grid gap-2 border-b pb-4 last:border-0 last:pb-0">
@@ -168,11 +177,22 @@ function SessionView({ detail }: { detail: SessionDetail }) {
                   {unnotified && <Badge variant="destructive">{t('attendance.unnotified')}</Badge>}
                 </div>
                 {m.apology && <p className="text-sm text-muted-foreground">“{m.apology.reason}”</p>}
-                {isOfficer ? (
+                <div className="flex flex-wrap items-center gap-2">
+                  {status === 'PRESENT' ? (
+                    <Badge variant="success"><CheckCircle2 className="mr-1 h-3.5 w-3.5" aria-hidden />{t('attendance.status.PRESENT')}</Badge>
+                  ) : (
+                    <span className="text-sm">{status ? t(`attendance.status.${status}`) : t('attendance.notRecorded')}</span>
+                  )}
+                  {mine && checkInOpen && status !== 'PRESENT' && (
+                    <Button size="lg" className="bg-success text-success-foreground hover:bg-success/90"
+                      onClick={() => void mark(m.membershipId, m.fullName, 'PRESENT')}>
+                      <CheckCircle2 className="h-4 w-4" aria-hidden />{t('attendance.checkIn')}
+                    </Button>
+                  )}
+                </div>
+                {isOfficer && (
                   <AttendanceToggle name={m.fullName} value={status} disabled={session.status === 'CANCELLED'}
                     onChange={(s) => void mark(m.membershipId, m.fullName, s)} />
-                ) : (
-                  <span className="text-sm">{status ? t(`attendance.status.${status}`) : t('attendance.notRecorded')}</span>
                 )}
               </div>
             );

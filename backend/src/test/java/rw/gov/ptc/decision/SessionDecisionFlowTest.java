@@ -196,19 +196,30 @@ class SessionDecisionFlowTest extends IntegrationTest {
 
         // ---- apology and attendance; quorum against committee size 5 (3/5 → 3)
         call(actors.post_(vice, Map.of("kind", "ON_LEAVE", "reason", "Annual leave"), "/api/sessions/{id}/apologies", sessionId));
+        // Members check themselves in, and only once the session has started.
+        mvc.perform(actors.post_(m1, Map.of("clientRecordedAt", Instant.now().toString()), "/api/sessions/{id}/check-in", sessionId))
+                .andExpect(status().isUnprocessableEntity()).andExpect(jsonPath("$.code").value("attendance.check_in_not_open"));
+        call(actors.post_(sec, Map.of("status", "IN_PROGRESS"), "/api/sessions/{id}/status", sessionId));
+        mvc.perform(actors.post_(cbm, Map.of("clientRecordedAt", Instant.now().toString()), "/api/sessions/{id}/check-in", sessionId))
+                .andExpect(status().isForbidden());
+        // Officers record absences only, never someone else's presence.
+        mvc.perform(actors.put_(chair, Map.of("status", "PRESENT", "clientRecordedAt", Instant.now().toString()),
+                        "/api/sessions/{id}/attendance/{m}", sessionId, membership.get(m1)))
+                .andExpect(status().isUnprocessableEntity()).andExpect(jsonPath("$.code").value("attendance.present_by_check_in"));
         JsonNode q = null;
         for (Actor a : List.of(chair, sec)) {
-            q = call(actors.put_(chair, Map.of("status", "PRESENT", "clientRecordedAt", Instant.now().toString()),
-                    "/api/sessions/{id}/attendance/{m}", sessionId, membership.get(a))).get("quorum");
+            q = call(actors.post_(a, Map.of("clientRecordedAt", Instant.now().toString()),
+                    "/api/sessions/{id}/check-in", sessionId)).get("quorum");
         }
         assertThat(q.get("met").asBoolean()).isFalse();
         assertThat(q.get("needed").asInt()).isEqualTo(1);
-        q = call(actors.put_(chair, Map.of("status", "PRESENT", "clientRecordedAt", Instant.now().toString()),
-                "/api/sessions/{id}/attendance/{m}", sessionId, membership.get(m1))).get("quorum");
+        q = call(actors.post_(m1, Map.of("clientRecordedAt", Instant.now().toString()),
+                "/api/sessions/{id}/check-in", sessionId)).get("quorum");
         assertThat(q.get("met").asBoolean()).isTrue();
         assertThat(q.get("exactlyAtQuorum").asBoolean()).isTrue();
-        JsonNode m2Mark = call(actors.put_(chair, Map.of("status", "PRESENT", "clientRecordedAt", Instant.now().toString()),
-                "/api/sessions/{id}/attendance/{m}", sessionId, membership.get(m2)));
+        JsonNode m2Mark = call(actors.post_(m2, Map.of("clientRecordedAt", Instant.now().toString()),
+                "/api/sessions/{id}/check-in", sessionId));
+        assertThat(m2Mark.get("attendance").get("status").asText()).isEqualTo("PRESENT");
         assertThat(m2Mark.get("quorum").get("present").asInt()).isEqualTo(4);
         assertThat(m2Mark.get("quorum").get("exactlyAtQuorum").asBoolean()).isFalse();
 
@@ -229,7 +240,6 @@ class SessionDecisionFlowTest extends IntegrationTest {
         assertThat(viceRow.get("unnotifiedAbsence").asBoolean()).isFalse();
 
         // ---- draft recommendation; type I items cannot carry one
-        call(actors.post_(sec, Map.of("status", "IN_PROGRESS"), "/api/sessions/{id}/status", sessionId));
         String adminItem = view.get("agenda").get(0).get("id").asText();
         mvc.perform(actors.post_(sec, Map.of("recommendationCode", "AS_SUBMITTED", "recommendationText", "x"),
                 "/api/agenda-items/{id}/decision", adminItem)).andExpect(status().isUnprocessableEntity())

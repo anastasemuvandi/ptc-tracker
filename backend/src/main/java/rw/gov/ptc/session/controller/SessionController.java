@@ -19,6 +19,7 @@ import rw.gov.ptc.session.service.SchedulingService;
 import rw.gov.ptc.session.component.SessionAccess;
 import rw.gov.ptc.session.dto.AddItem;
 import rw.gov.ptc.session.dto.ApologyRequest;
+import rw.gov.ptc.session.dto.CheckIn;
 import rw.gov.ptc.session.dto.Mark;
 import rw.gov.ptc.session.dto.Quorum;
 import rw.gov.ptc.session.dto.SeriesPlan;
@@ -153,6 +154,11 @@ public class SessionController {
     public Map<String, Object> mark(@PathVariable UUID id, @PathVariable UUID membershipId,
                                     @RequestBody Mark req) {
         return attendance.mark(id, membershipId, req);
+    }
+
+    @PostMapping("/{id}/check-in")
+    public Map<String, Object> checkIn(@PathVariable UUID id, @RequestBody CheckIn req) {
+        return attendance.checkIn(id, req);
     }
 
     @PostMapping("/{id}/apologies")
