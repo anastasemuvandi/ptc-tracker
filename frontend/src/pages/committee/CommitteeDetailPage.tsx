@@ -2,7 +2,7 @@ import * as React from 'react';
 import { Link, useParams } from 'react-router-dom';
 import { useQuery } from '@tanstack/react-query';
 import { useTranslation } from 'react-i18next';
-import { CalendarPlus, Settings2, UserPlus, Users } from 'lucide-react';
+import { CalendarPlus, UserPlus, Users } from 'lucide-react';
 import { committees, files, sessions } from '@/api/endpoints';
 import type { Appointment, CommitteeDetail, CommitteeRole, CompositionResult } from '@/api/types';
 import { useSession } from '@/hooks/useSession';
@@ -45,7 +45,6 @@ function CommitteeView({ c }: { c: CommitteeDetail }) {
   const [appointOpen, setAppointOpen] = React.useState(false);
   const [replaceOpen, setReplaceOpen] = React.useState(false);
   const [periodOpen, setPeriodOpen] = React.useState(false);
-  const [settingsOpen, setSettingsOpen] = React.useState(false);
   const [ending, setEnding] = React.useState<string | null>(null);
   const active = c.members.filter((m) => m.status === 'ACTIVE');
   return (
@@ -56,7 +55,6 @@ function CommitteeView({ c }: { c: CommitteeDetail }) {
           <Button onClick={() => setAppointOpen(true)}><UserPlus className="h-4 w-4" aria-hidden />{t('committee.appoint')}</Button>
           <Button variant="outline" onClick={() => setReplaceOpen(true)}><Users className="h-4 w-4" aria-hidden />{t('committee.replace')}</Button>
           <Button variant="outline" onClick={() => setPeriodOpen(true)}><CalendarPlus className="h-4 w-4" aria-hidden />{t('committee.newPeriod')}</Button>
-          <Button variant="outline" onClick={() => setSettingsOpen(true)}><Settings2 className="h-4 w-4" aria-hidden />{t('committee.settings')}</Button>
         </>} />
       <p className="text-sm">{t('committee.period')}: <PeriodLabel period={c.currentPeriod} />
         {c.currentPeriod?.appointmentRef && <span className="text-muted-foreground"> · {c.currentPeriod.appointmentRef}</span>}</p>
@@ -68,6 +66,7 @@ function CommitteeView({ c }: { c: CommitteeDetail }) {
           {(isChair || isCbm) && <TabsTrigger value="requests">{t('committee.tableRequests')}</TabsTrigger>}
           <TabsTrigger value="periods">{t('committee.periods')}</TabsTrigger>
           {isCbm && <TabsTrigger value="replacements">{t('committee.replacements')}</TabsTrigger>}
+          {isCbm && <TabsTrigger value="settings">{t('committee.settings')}</TabsTrigger>}
         </TabsList>
         <TabsContent value="members">
           <Card>
@@ -114,12 +113,12 @@ function CommitteeView({ c }: { c: CommitteeDetail }) {
         {(isChair || isCbm) && <TabsContent value="requests"><TableRequests committeeId={c.id} canDecide={isChair} /></TabsContent>}
         <TabsContent value="periods"><Periods c={c} /></TabsContent>
         {isCbm && <TabsContent value="replacements"><Replacements committeeId={c.id} /></TabsContent>}
+        {isCbm && <TabsContent value="settings"><SettingsForm key={`${c.id}-${c.version}`} c={c} activeCount={active.length} /></TabsContent>}
       </Tabs>
       {isCbm && <AppointDialog c={c} open={appointOpen} onClose={() => setAppointOpen(false)} />}
       {isCbm && <ReplaceDialog c={c} active={active} open={replaceOpen} onClose={() => setReplaceOpen(false)} />}
       {isCbm && <EndDialog committeeId={c.id} membershipId={ending} onClose={() => setEnding(null)} />}
       {isCbm && <NewPeriodDialog c={c} open={periodOpen} onClose={() => setPeriodOpen(false)} />}
-      {isCbm && settingsOpen && <SettingsDialog c={c} activeCount={active.length} onClose={() => setSettingsOpen(false)} />}
     </div>
   );
 }
@@ -373,7 +372,7 @@ function allowedSizes(values: Record<string, unknown> | undefined): { sizes: num
 }
 
 /** The CBM changes the committee's name, size and regulator authorisation. */
-function SettingsDialog({ c, activeCount, onClose }: { c: CommitteeDetail; activeCount: number; onClose: () => void }) {
+function SettingsForm({ c, activeCount }: { c: CommitteeDetail; activeCount: number }) {
   const { t } = useTranslation();
   const cfg = useConfig();
   const { sizes, standard, minimum } = allowedSizes(cfg.data?.values);
@@ -389,39 +388,42 @@ function SettingsDialog({ c, activeCount, onClose }: { c: CommitteeDetail; activ
     regulatorAuthRef: authRef.trim() || undefined,
     regulatorAuthDate: authDate || undefined,
     version: c.version,
-  }), { invalidate: [['committee', c.id], ['committees'], ['composition', c.id]], onSuccess: onClose, success: t('common.saved') });
+  }), { invalidate: [['committee', c.id], ['committees'], ['composition', c.id]], success: t('common.saved') });
+  const reset = () => {
+    setName(c.name);
+    setSize(String(c.size));
+    setAuthRef(c.regulatorAuthRef ?? '');
+    setAuthDate(c.regulatorAuthDate ?? '');
+  };
+  const changed = name.trim() !== c.name || Number(size) !== c.size
+    || authRef.trim() !== (c.regulatorAuthRef ?? '') || authDate !== (c.regulatorAuthDate ?? '');
   return (
-    <Dialog open onOpenChange={(o) => !o && onClose()}>
-      <DialogContent closeLabel={t('common.close')}>
-        <DialogHeader>
-          <DialogTitle>{t('committee.settings')}</DialogTitle>
-          <DialogDescription>{t('committee.settingsHelp')}</DialogDescription>
-        </DialogHeader>
-        <div className="grid gap-3">
-          <Field id="cs-name" label={t('common.name')} hint={t('committee.nameUniqueHint')} required>
-            <Input id="cs-name" value={name} onChange={(e) => setName(e.target.value)} />
+    <Card>
+      <CardHeader><CardDescription>{t('committee.settingsHelp')}</CardDescription></CardHeader>
+      <CardContent className="grid max-w-2xl gap-3">
+        <Field id="cs-name" label={t('common.name')} hint={t('committee.nameUniqueHint')} required>
+          <Input id="cs-name" value={name} onChange={(e) => setName(e.target.value)} />
+        </Field>
+        <Field id="cs-size" label={t('committee.size')}
+          hint={t('committee.sizeHint', { sizes: standard.join(', '), minimum })}
+          error={tooSmall ? t('committee.sizeBelowMembers', { count: activeCount }) : undefined}>
+          <SimpleSelect id="cs-size" value={size} onChange={setSize}
+            options={options.map((n) => ({ value: String(n), label: t('committee.sizeOption', { count: n }) }))} />
+        </Field>
+        <div className="grid gap-3 sm:grid-cols-2">
+          <Field id="cs-auth-ref" label={t('committee.regulatorAuthRef')}>
+            <Input id="cs-auth-ref" value={authRef} onChange={(e) => setAuthRef(e.target.value)} />
           </Field>
-          <Field id="cs-size" label={t('committee.size')}
-            hint={t('committee.sizeHint', { sizes: standard.join(', '), minimum })}
-            error={tooSmall ? t('committee.sizeBelowMembers', { count: activeCount }) : undefined}>
-            <SimpleSelect id="cs-size" value={size} onChange={setSize}
-              options={options.map((n) => ({ value: String(n), label: t('committee.sizeOption', { count: n }) }))} />
+          <Field id="cs-auth-date" label={t('committee.regulatorAuthDate')}>
+            <Input id="cs-auth-date" type="date" value={authDate} onChange={(e) => setAuthDate(e.target.value)} />
           </Field>
-          <div className="grid gap-3 sm:grid-cols-2">
-            <Field id="cs-auth-ref" label={t('committee.regulatorAuthRef')}>
-              <Input id="cs-auth-ref" value={authRef} onChange={(e) => setAuthRef(e.target.value)} />
-            </Field>
-            <Field id="cs-auth-date" label={t('committee.regulatorAuthDate')}>
-              <Input id="cs-auth-date" type="date" value={authDate} onChange={(e) => setAuthDate(e.target.value)} />
-            </Field>
-          </div>
         </div>
-        <DialogFooter>
-          <Button variant="outline" onClick={onClose}>{t('common.cancel')}</Button>
-          <Button disabled={!name.trim() || tooSmall || save.isPending} onClick={() => save.mutate(undefined)}>{t('common.save')}</Button>
-        </DialogFooter>
-      </DialogContent>
-    </Dialog>
+        <div className="flex gap-2">
+          <Button disabled={!changed || !name.trim() || tooSmall || save.isPending} onClick={() => save.mutate(undefined)}>{t('common.save')}</Button>
+          <Button variant="outline" disabled={!changed || save.isPending} onClick={reset}>{t('common.cancel')}</Button>
+        </div>
+      </CardContent>
+    </Card>
   );
 }
 
