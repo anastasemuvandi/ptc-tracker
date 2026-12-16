@@ -1115,7 +1115,11 @@
       "allowConsultants": "Allow consultants"
     },
     "noAgencyYet": "The CBM has not set your financing agency yet. Ask them to set it under Project staff; you can then register the contracts it finances.",
-    "yourAgency": "Your financing agency, set by the CBM."
+    "yourAgency": "Your financing agency, set by the CBM.",
+    "overview": "Overview",
+    "settings": "Settings",
+    "settingsHelp": "Correct the contract's details. Changes are recorded in the audit trail.",
+    "fixedAtRegistration": "Fixed at registration. The value changes only through approved amendments and the end date only through approved extensions."
   },
   "minutes": {
     "ackExplain": "Confirm that you have read these minutes and that they reflect the session.",

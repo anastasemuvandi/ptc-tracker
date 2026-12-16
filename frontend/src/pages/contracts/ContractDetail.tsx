@@ -11,11 +11,17 @@ import { useConfig } from '@/lib/config';
 import type { Contract } from '@/api/types';
 import { agencyName, useFinancingAgencies } from '@/pages/contracts/FinancingAgencies';
 import { cn } from '@/lib/utils';
+import { useSession } from '@/hooks/useSession';
+import { Tabs, TabsContent, TabsList, TabsTrigger } from '@/components/ui/tabs';
+import { ContractSettings } from '@/pages/contracts/ContractSettings';
 
 /** Details of one contract: end date and days left, summary, ceiling use and the timeline of changes. */
 export function ContractDetail({ id }: { id: string }) {
   const { t, i18n } = useTranslation();
   const q = useQuery({ queryKey: ['contract-timeline', id], queryFn: () => contracts.timeline(id) });
+  const { hasRole, me } = useSession();
+  // Only the consultant of the contract's financing agency may change it.
+  const consultant = hasRole('REQUESTER') && !hasRole('CBM', 'READ_ONLY', 'INSTITUTION_ADMIN') && !me?.committees.length;
   const cfg = useConfig();
   // Warn from the same lead time as the contract completion reminder.
   const warnAt = Number(cfg.data?.values['contract.completionAlertDays'] ?? 30);
@@ -27,12 +33,9 @@ export function ContractDetail({ id }: { id: string }) {
         const ceiling = Number(tl.ceilingPct);
         const width = Math.min(100, ceiling ? (pct / ceiling) * 100 : 0);
         const ps = tl.perfSecurity.state;
-        return (
+        const canEdit = consultant && !!c.financingAgency && c.financingAgency === me?.financingAgency;
+        const overview = (
           <div className="grid gap-4">
-            <div>
-              <h2 className="text-xl font-bold">{c.contractRef} — {c.title}</h2>
-              <p className="text-sm text-muted-foreground">{t('contracts.timelineSubtitle')}</p>
-            </div>
             {/* The end date is the current completion date, after any approved extension. */}
             {tl.currentCompletionDate && (
               <Card>
@@ -114,6 +117,24 @@ export function ContractDetail({ id }: { id: string }) {
                 )}
               </CardContent>
             </Card>
+          </div>
+        );
+        return (
+          <div className="grid gap-4">
+            <div>
+              <h2 className="text-xl font-bold">{c.contractRef} — {c.title}</h2>
+              <p className="text-sm text-muted-foreground">{t('contracts.timelineSubtitle')}</p>
+            </div>
+            {canEdit ? (
+              <Tabs defaultValue="overview">
+                <TabsList>
+                  <TabsTrigger value="overview">{t('contracts.overview')}</TabsTrigger>
+                  <TabsTrigger value="settings">{t('contracts.settings')}</TabsTrigger>
+                </TabsList>
+                <TabsContent value="overview">{overview}</TabsContent>
+                <TabsContent value="settings"><ContractSettings key={`${c.id}-${c.version}`} c={c} /></TabsContent>
+              </Tabs>
+            ) : overview}
           </div>
         );
       }}

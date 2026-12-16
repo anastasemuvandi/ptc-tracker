@@ -211,6 +211,11 @@ class RequestFlowTest extends IntegrationTest {
         // The consultant opens their own contract, with its timeline.
         assertThat(call(actors.get_(requester, "/api/contracts/{id}/timeline", contract)).path("contract").path("contractRef").asText())
                 .isEqualTo("CT-2026-009");
+        // ...and corrects its details; the original value stays as registered.
+        JsonNode edited = call(actors.put_(requester, Map.of("title", "Road works, phase 1", "status", "ACTIVE",
+                "originalValue", "1.00"), "/api/contracts/{id}", contract));
+        assertThat(edited.get("title").asText()).isEqualTo("Road works, phase 1");
+        assertThat(edited.get("originalValue").decimalValue()).isEqualByComparingTo("500000000.00");
         Actor other = actors.user(inst, Set.of(InstitutionRole.REQUESTER), false, null);
         call(actors.put_(cbm, Map.of("category", "LONG_TERM", "position", "PROJECT_MANAGER"), "/api/users/{id}/requester-access", other.userId));
         actors.login(other);

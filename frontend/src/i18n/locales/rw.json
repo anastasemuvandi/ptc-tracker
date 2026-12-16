@@ -1115,7 +1115,11 @@
       "allowConsultants": "Emerera abajyanama"
     },
     "noAgencyYet": "CBM ntarashyiraho umuterankunga wawe. Musabe abishyireho muri Abakozi b'imishinga; nyuma uzashobora kwandika amasezerano atera inkunga.",
-    "yourAgency": "Umuterankunga wawe, washyizweho na CBM."
+    "yourAgency": "Umuterankunga wawe, washyizweho na CBM.",
+    "overview": "Incamake",
+    "settings": "Igenamiterere",
+    "settingsHelp": "Kosora amakuru y'amasezerano. Impinduka zandikwa mu bubiko bw'igenzura.",
+    "fixedAtRegistration": "Byashyizweho igihe yandikwaga. Agaciro gahinduka gusa binyuze mu byongerwaho byemejwe, n'itariki yo kurangiza binyuze mu iyongerwa ry'igihe ryemejwe."
   },
   "minutes": {
     "ackExplain": "Emeza ko wasomye iyi nyandikomvugo kandi ko igaragaza uko inama yagenze.",

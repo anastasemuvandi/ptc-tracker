@@ -1115,7 +1115,11 @@
       "allowConsultants": "Autoriser les consultants"
     },
     "noAgencyYet": "Le CBM n'a pas encore défini votre bailleur de fonds. Demandez-lui de le faire sous Personnel de projet ; vous pourrez alors enregistrer les contrats qu'il finance.",
-    "yourAgency": "Votre bailleur de fonds, défini par le CBM."
+    "yourAgency": "Votre bailleur de fonds, défini par le CBM.",
+    "overview": "Aperçu",
+    "settings": "Paramètres",
+    "settingsHelp": "Corrigez les informations du contrat. Les modifications sont consignées dans la piste d'audit.",
+    "fixedAtRegistration": "Fixés à l'enregistrement. La valeur ne change que par des avenants approuvés et la date de fin que par des prorogations approuvées."
   },
   "minutes": {
     "ackExplain": "Confirmez avoir lu ce procès-verbal et qu'il reflète la séance.",
