@@ -2,12 +2,12 @@ import * as React from 'react';
 import { Link, useParams } from 'react-router-dom';
 import { useQuery } from '@tanstack/react-query';
 import { useTranslation } from 'react-i18next';
-import { CalendarPlus, UserPlus, Users } from 'lucide-react';
+import { CalendarPlus, Settings2, UserPlus, Users } from 'lucide-react';
 import { committees, files, sessions } from '@/api/endpoints';
 import type { Appointment, CommitteeDetail, CommitteeRole, CompositionResult } from '@/api/types';
 import { useSession } from '@/hooks/useSession';
 import { useMutate } from '@/hooks/useMutate';
-import { useConfig } from '@/lib/config';
+import { configList, useConfig } from '@/lib/config';
 import { PageHeader, QueryState, StatusBadge } from '@/components/app/common';
 import { Card, CardContent, CardHeader, CardDescription } from '@/components/ui/card';
 import { Button } from '@/components/ui/button';
@@ -45,6 +45,7 @@ function CommitteeView({ c }: { c: CommitteeDetail }) {
   const [appointOpen, setAppointOpen] = React.useState(false);
   const [replaceOpen, setReplaceOpen] = React.useState(false);
   const [periodOpen, setPeriodOpen] = React.useState(false);
+  const [settingsOpen, setSettingsOpen] = React.useState(false);
   const [ending, setEnding] = React.useState<string | null>(null);
   const active = c.members.filter((m) => m.status === 'ACTIVE');
   return (
@@ -55,6 +56,7 @@ function CommitteeView({ c }: { c: CommitteeDetail }) {
           <Button onClick={() => setAppointOpen(true)}><UserPlus className="h-4 w-4" aria-hidden />{t('committee.appoint')}</Button>
           <Button variant="outline" onClick={() => setReplaceOpen(true)}><Users className="h-4 w-4" aria-hidden />{t('committee.replace')}</Button>
           <Button variant="outline" onClick={() => setPeriodOpen(true)}><CalendarPlus className="h-4 w-4" aria-hidden />{t('committee.newPeriod')}</Button>
+          <Button variant="outline" onClick={() => setSettingsOpen(true)}><Settings2 className="h-4 w-4" aria-hidden />{t('committee.settings')}</Button>
         </>} />
       <p className="text-sm">{t('committee.period')}: <PeriodLabel period={c.currentPeriod} />
         {c.currentPeriod?.appointmentRef && <span className="text-muted-foreground"> · {c.currentPeriod.appointmentRef}</span>}</p>
@@ -117,6 +119,7 @@ function CommitteeView({ c }: { c: CommitteeDetail }) {
       {isCbm && <ReplaceDialog c={c} active={active} open={replaceOpen} onClose={() => setReplaceOpen(false)} />}
       {isCbm && <EndDialog committeeId={c.id} membershipId={ending} onClose={() => setEnding(null)} />}
       {isCbm && <NewPeriodDialog c={c} open={periodOpen} onClose={() => setPeriodOpen(false)} />}
+      {isCbm && settingsOpen && <SettingsDialog c={c} activeCount={active.length} onClose={() => setSettingsOpen(false)} />}
     </div>
   );
 }
@@ -354,6 +357,68 @@ function NewPeriodDialog({ c, open, onClose }: { c: CommitteeDetail; open: boole
         <DialogFooter>
           <Button variant="outline" onClick={onClose}>{t('common.cancel')}</Button>
           <Button disabled={!startsOn || save.isPending} onClick={() => save.mutate(undefined)}>{t('committee.newPeriod')}</Button>
+        </DialogFooter>
+      </DialogContent>
+    </Dialog>
+  );
+}
+
+/** Sizes the rules allow: a standard size, or from the minimum up to the smallest standard one (small institutions). */
+function allowedSizes(values: Record<string, unknown> | undefined): { sizes: number[]; standard: number[]; minimum: number } {
+  const standard = configList(values, 'committee.allowedSizes').map(Number).filter((n) => n > 0).sort((a, b) => a - b);
+  const minimum = Number(values?.['committee.minimumSize'] ?? 3);
+  const smallest = standard[0] ?? minimum;
+  const small = Array.from({ length: Math.max(0, smallest - minimum) }, (_, i) => minimum + i);
+  return { sizes: [...new Set([...small, ...standard])].sort((a, b) => a - b), standard, minimum };
+}
+
+/** The CBM changes the committee's name, size and regulator authorisation. */
+function SettingsDialog({ c, activeCount, onClose }: { c: CommitteeDetail; activeCount: number; onClose: () => void }) {
+  const { t } = useTranslation();
+  const cfg = useConfig();
+  const { sizes, standard, minimum } = allowedSizes(cfg.data?.values);
+  const options = [...new Set([...sizes, c.size])].sort((a, b) => a - b);
+  const [name, setName] = React.useState(c.name);
+  const [size, setSize] = React.useState(String(c.size));
+  const [authRef, setAuthRef] = React.useState(c.regulatorAuthRef ?? '');
+  const [authDate, setAuthDate] = React.useState(c.regulatorAuthDate ?? '');
+  const tooSmall = Number(size) < activeCount;
+  const save = useMutate(() => committees.update(c.id, {
+    name: name.trim(),
+    size: Number(size),
+    regulatorAuthRef: authRef.trim() || undefined,
+    regulatorAuthDate: authDate || undefined,
+    version: c.version,
+  }), { invalidate: [['committee', c.id], ['committees'], ['composition', c.id]], onSuccess: onClose, success: t('common.saved') });
+  return (
+    <Dialog open onOpenChange={(o) => !o && onClose()}>
+      <DialogContent closeLabel={t('common.close')}>
+        <DialogHeader>
+          <DialogTitle>{t('committee.settings')}</DialogTitle>
+          <DialogDescription>{t('committee.settingsHelp')}</DialogDescription>
+        </DialogHeader>
+        <div className="grid gap-3">
+          <Field id="cs-name" label={t('common.name')} hint={t('committee.nameUniqueHint')} required>
+            <Input id="cs-name" value={name} onChange={(e) => setName(e.target.value)} />
+          </Field>
+          <Field id="cs-size" label={t('committee.size')}
+            hint={t('committee.sizeHint', { sizes: standard.join(', '), minimum })}
+            error={tooSmall ? t('committee.sizeBelowMembers', { count: activeCount }) : undefined}>
+            <SimpleSelect id="cs-size" value={size} onChange={setSize}
+              options={options.map((n) => ({ value: String(n), label: t('committee.sizeOption', { count: n }) }))} />
+          </Field>
+          <div className="grid gap-3 sm:grid-cols-2">
+            <Field id="cs-auth-ref" label={t('committee.regulatorAuthRef')}>
+              <Input id="cs-auth-ref" value={authRef} onChange={(e) => setAuthRef(e.target.value)} />
+            </Field>
+            <Field id="cs-auth-date" label={t('committee.regulatorAuthDate')}>
+              <Input id="cs-auth-date" type="date" value={authDate} onChange={(e) => setAuthDate(e.target.value)} />
+            </Field>
+          </div>
+        </div>
+        <DialogFooter>
+          <Button variant="outline" onClick={onClose}>{t('common.cancel')}</Button>
+          <Button disabled={!name.trim() || tooSmall || save.isPending} onClick={() => save.mutate(undefined)}>{t('common.save')}</Button>
         </DialogFooter>
       </DialogContent>
     </Dialog>

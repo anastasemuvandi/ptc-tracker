@@ -611,7 +611,13 @@
     "periodEndsIn_one": "Ends in {{count}} day",
     "periodEndsIn_other": "Ends in {{count}} days",
     "nameUniqueHint": "Must be different from the name of any other committee of the institution, including dissolved ones.",
-    "periodEndsOn": "Ends automatically on {{date}} ({{months}} months)."
+    "periodEndsOn": "Ends automatically on {{date}} ({{months}} months).",
+    "settings": "Settings",
+    "settingsHelp": "Change the committee's name, its size (which sets the quorum) and the regulator's authorisation. Changes are recorded in the audit trail.",
+    "sizeBelowMembers_one": "{{count}} member is appointed: end a membership before choosing a smaller size.",
+    "sizeBelowMembers_other": "{{count}} members are appointed: end memberships before choosing a smaller size.",
+    "sizeOption_one": "{{count}} member",
+    "sizeOption_other": "{{count}} members"
   },
   "composition": {
     "blocked": "Blocked",

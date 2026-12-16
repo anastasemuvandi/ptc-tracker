@@ -611,7 +611,13 @@
     "periodEndsIn_one": "Se termine dans {{count}} jour",
     "periodEndsIn_other": "Se termine dans {{count}} jours",
     "nameUniqueHint": "Doit être différent du nom de tout autre comité de l'institution, y compris les comités dissous.",
-    "periodEndsOn": "Se termine automatiquement le {{date}} ({{months}} mois)."
+    "periodEndsOn": "Se termine automatiquement le {{date}} ({{months}} mois).",
+    "settings": "Paramètres",
+    "settingsHelp": "Modifiez le nom du comité, sa taille (qui fixe le quorum) et l'autorisation du régulateur. Les modifications sont consignées dans la piste d'audit.",
+    "sizeBelowMembers_one": "{{count}} membre est nommé : mettez fin à un mandat avant de choisir une taille plus petite.",
+    "sizeBelowMembers_other": "{{count}} membres sont nommés : mettez fin à des mandats avant de choisir une taille plus petite.",
+    "sizeOption_one": "{{count}} membre",
+    "sizeOption_other": "{{count}} membres"
   },
   "composition": {
     "blocked": "Bloquant",

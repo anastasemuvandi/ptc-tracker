@@ -611,7 +611,13 @@
     "periodEndsIn_one": "Irangira mu munsi {{count}}",
     "periodEndsIn_other": "Irangira mu minsi {{count}}",
     "nameUniqueHint": "Rigomba gutandukana n'izina rya buri yindi komite y'ikigo, harimo n'izasheshwe.",
-    "periodEndsOn": "Irangira ubwayo ku wa {{date}} (amezi {{months}})."
+    "periodEndsOn": "Irangira ubwayo ku wa {{date}} (amezi {{months}}).",
+    "settings": "Igenamiterere",
+    "settingsHelp": "Hindura izina rya komite, ingano yayo (igena kworumu) n'uruhushya rw'urwego rugenzura. Impinduka zandikwa mu bubiko bw'igenzura.",
+    "sizeBelowMembers_one": "Hashyizweho umunyamuryango {{count}}: banza usoze manda mbere yo guhitamo ingano nto.",
+    "sizeBelowMembers_other": "Hashyizweho abanyamuryango {{count}}: banza usoze manda mbere yo guhitamo ingano nto.",
+    "sizeOption_one": "Umunyamuryango {{count}}",
+    "sizeOption_other": "Abanyamuryango {{count}}"
   },
   "composition": {
     "blocked": "Birabujijwe",
