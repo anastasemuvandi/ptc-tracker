@@ -119,12 +119,12 @@ export function AppShell() {
             <span>PTC Tracker</span>
           </Link>
           <span className="hidden truncate text-sm opacity-80 sm:inline">{me?.institution?.abbreviation}</span>
-          {/* The signed-in user's committee seat, if any: name and role (code only on narrow screens). */}
+          {/* The signed-in user's committee seat, if any: name and role (name only on narrow screens). */}
           {(me?.committees ?? []).map((c) => (
             <span key={c.committeeId} className="flex shrink-0 items-center gap-1 rounded bg-white/10 px-1.5 py-0.5 text-xs sm:min-w-0 sm:shrink sm:px-2"
               title={`${c.name} — ${t(`committee.role.${c.role}`)}`}>
               <Users className="hidden h-3.5 w-3.5 shrink-0 sm:block" aria-hidden />
-              <span className="whitespace-nowrap sm:hidden">{c.code}</span>
+              <span className="max-w-[9rem] truncate sm:hidden">{c.name}</span>
               <span className="hidden truncate sm:inline">{c.name} · {t(`committee.role.${c.role}`)}</span>
             </span>
           ))}

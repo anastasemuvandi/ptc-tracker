@@ -42,7 +42,7 @@ function MySessions() {
             onChange={setCommitteeId}
             allowEmpty
             emptyLabel={t('common.allCommittees')}
-            options={committees.map((c) => ({ value: c.committeeId, label: `${c.code} — ${c.name}` }))}
+            options={committees.map((c) => ({ value: c.committeeId, label: c.name }))}
           />
         </div>
       )}
@@ -70,13 +70,13 @@ function CommitteeSessions() {
         <QueryState query={cs} empty={(d) => d.length === 0}>
           {(list) => (
             <ul className="grid gap-2 sm:grid-cols-2">
-              {[...list].sort((a, b) => (a.status === b.status ? a.code.localeCompare(b.code) : a.status === 'ACTIVE' ? -1 : 1)).map((c) => (
+              {[...list].sort((a, b) => (a.status === b.status ? a.name.localeCompare(b.name) : a.status === 'ACTIVE' ? -1 : 1)).map((c) => (
                 <li key={c.id}>
                   <Card className="h-full hover:border-primary">
                     <button type="button" className="block h-full w-full text-left" onClick={() => setParams({ committee: c.id })}>
                       <CardContent className="grid gap-1 pt-4">
                         <span className="flex items-center gap-2">
-                          <span className="font-semibold">{c.code} — {c.name}</span>
+                          <span className="font-semibold">{c.name}</span>
                           <span className="ml-auto"><StatusBadge ns="committee.status" value={c.status} /></span>
                         </span>
                         <span className="text-sm text-muted-foreground">{t('sessions.committeeMembers', { count: c.activeMembers })}</span>
@@ -96,7 +96,7 @@ function CommitteeSessions() {
       <Button variant="ghost" size="sm" className="mb-2" onClick={() => setParams({})}>
         <ArrowLeft className="h-4 w-4" aria-hidden />{t('common.allCommittees')}
       </Button>
-      <PageHeader title={chosen ? `${t('sessions.title')} — ${chosen.code}` : t('sessions.title')} subtitle={chosen?.name} />
+      <PageHeader title={chosen ? `${t('sessions.title')} — ${chosen.name}` : t('sessions.title')} />
       <QueryState query={q}>
         {(list) => <SessionList list={list} />}
       </QueryState>
@@ -164,7 +164,7 @@ function SessionItem({ s }: { s: SessionRow }) {
       <Card className="hover:border-primary">
         <Link to={`/sessions/${s.id}`} className="flex flex-wrap items-center gap-x-4 gap-y-1 p-4">
           <span className="font-semibold">{s.sessionNumber}</span>
-          <span className="text-sm text-muted-foreground">{s.committeeCode}</span>
+          <span className="text-sm text-muted-foreground">{s.committeeName}</span>
           <span className="text-sm">{formatInstant(s.scheduledAt, i18n.language)}</span>
           <span className="text-sm text-muted-foreground">{t(`sessions.kind.${s.kind}`)}</span>
           {s.agendaCount !== undefined && <span className="text-sm">{t('sessions.agendaCount', { count: s.agendaCount })}</span>}

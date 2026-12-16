@@ -90,8 +90,8 @@ export function TermLanding() {
   const termEnd = own?.termEnd ?? (row?.termEnd as string | undefined);
   return (
     <Landing icon={UserCheck} question={t('landing.term.question')}>
-      {own && <p>{t('landing.term.yours', { committee: own.code, role: t(`committee.role.${own.role}`) })}</p>}
-      {row && <p>{t('landing.term.member', { name: String(row.fullName), committee: String(row.committeeCode) })}</p>}
+      {own && <p>{t('landing.term.yours', { committee: own.name, role: t(`committee.role.${own.role}`) })}</p>}
+      {row && <p>{t('landing.term.member', { name: String(row.fullName), committee: String(row.committeeName) })}</p>}
       {termEnd && <Countdown days={daysUntil(termEnd)} warnAt={30} label={t('landing.term.ends', { date: formatDate(termEnd, i18n.language) })} />}
       {hasRole('CBM')
         ? <Button asChild size="lg"><Link to="/committees">{t('landing.term.cbmAction')}</Link></Button>

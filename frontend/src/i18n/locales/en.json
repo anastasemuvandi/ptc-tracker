@@ -1199,6 +1199,7 @@
       "itemType": "Type",
       "title": "Title",
       "committeeCode": "Committee",
+      "committeeName": "Committee",
       "stage": "Stage",
       "targetDate": "Target date",
       "overdue": "Overdue",

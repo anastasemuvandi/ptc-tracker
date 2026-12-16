@@ -76,7 +76,7 @@ function Overview({ file }: { file: FileDetail }) {
         <CardHeader><CardTitle>{t('files.overview')}</CardTitle></CardHeader>
         <CardContent>
           <KeyValue items={[
-            [t('common.committee'), file.committeeCode],
+            [t('common.committee'), file.committeeName],
             [t('files.type'), t(`itemType.${file.itemType}`)],
             [t('files.tenderRef'), file.tenderRef],
             [t('files.contract'), file.contractId ? <Link className="text-primary underline" to={`/contracts/${file.contractId}`}>{file.contractRef}</Link> : '—'],
@@ -154,7 +154,7 @@ function History({ file }: { file: FileDetail }) {
           ))}
           {file.reassignments.map((r, i) => (
             <li key={`r${i}`} className="text-sm">
-              <p className="font-medium">{t('files.reassigned', { from: r.fromCommitteeCode ?? '', to: r.toCommitteeCode ?? '' })}</p>
+              <p className="font-medium">{t('files.reassigned', { from: r.fromCommitteeName ?? '', to: r.toCommitteeName ?? '' })}</p>
               <p className="text-muted-foreground">{formatInstant(r.performedAt, i18n.language)}</p>
               <p>{r.reason}</p>
             </li>
@@ -197,7 +197,7 @@ function ReassignDialog({ file, open, onClose }: { file: FileDetail; open: boole
         <DialogHeader><DialogTitle>{t('files.reassign')}</DialogTitle></DialogHeader>
         <Field id="to" label={t('files.toCommittee')}>
           <SimpleSelect id="to" value={to} onChange={setTo} placeholder={t('common.choose')}
-            options={(cs.data ?? []).filter((c) => c.id !== file.committeeId && c.status === 'ACTIVE').map((c) => ({ value: c.id, label: `${c.code} — ${c.name}` }))} />
+            options={(cs.data ?? []).filter((c) => c.id !== file.committeeId && c.status === 'ACTIVE').map((c) => ({ value: c.id, label: c.name }))} />
         </Field>
         <Field id="reassign-reason" label={t('common.reason')} hint={t('files.reassignHint')} required>
           <Textarea id="reassign-reason" value={reason} onChange={(e) => setReason(e.target.value)} />

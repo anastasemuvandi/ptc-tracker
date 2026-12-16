@@ -78,7 +78,7 @@ export function FilesPage() {
       <Card className="mb-4">
         <CardContent className="grid gap-3 pt-4 sm:grid-cols-2 lg:grid-cols-4">
           <SimpleSelect value={f.committeeId} onChange={(v) => set('committeeId', v)} allowEmpty emptyLabel={t('common.allCommittees')}
-            options={(cs.data ?? []).map((c) => ({ value: c.id, label: c.code }))} />
+            options={(cs.data ?? []).map((c) => ({ value: c.id, label: c.name }))} />
           <SimpleSelect value={f.type} onChange={(v) => set('type', v)} allowEmpty emptyLabel={t('files.allTypes')}
             options={TYPES.map((x) => ({ value: x, label: `${x} — ${t(`itemType.${x}`)}` }))} />
           <SimpleSelect value={f.stage} onChange={(v) => set('stage', v)} allowEmpty emptyLabel={t('files.allStages')}

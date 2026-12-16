@@ -195,7 +195,7 @@ export const files = {
 
 /** GET /api/files/{id} nests the entity under "file"; flatten it for the UI. */
 interface RawFileDetail {
-  file: Omit<T.FileDetail, 'committeeCode' | 'contractRef' | 'officerName' | 'overdue' | 'stageHistory' | 'reassignments' | 'decisions' | 'cbmResponses' | 'allowedStages'>;
+  file: Omit<T.FileDetail, 'committeeCode' | 'committeeName' | 'contractRef' | 'officerName' | 'overdue' | 'stageHistory' | 'reassignments' | 'decisions' | 'cbmResponses' | 'allowedStages'>;
   committee: { id: T.Uuid; name: string; code: string };
   contract: T.Contract | null;
   officerName: string | null;
@@ -212,12 +212,13 @@ function normaliseFile(raw: RawFileDetail | T.FileDetail): T.FileDetail {
   return {
     ...raw.file,
     committeeCode: raw.committee.code,
+    committeeName: raw.committee.name,
     contractRef: raw.contract?.contractRef ?? null,
     officerName: raw.officerName,
     overdue: raw.overdue,
     allowedStages: raw.allowedStages ?? [],
     stageHistory: raw.stageHistory ?? [],
-    reassignments: (raw.reassignments ?? []).map((r) => ({ ...r, fromCommitteeCode: r.fromCommittee, toCommitteeCode: r.toCommittee })),
+    reassignments: (raw.reassignments ?? []).map((r) => ({ ...r, fromCommitteeName: r.fromCommittee, toCommitteeName: r.toCommittee })),
     decisions: raw.decisions ?? [],
     cbmResponses: raw.cbmResponses ?? [],
   };

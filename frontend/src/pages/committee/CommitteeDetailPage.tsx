@@ -49,7 +49,7 @@ function CommitteeView({ c }: { c: CommitteeDetail }) {
   const active = c.members.filter((m) => m.status === 'ACTIVE');
   return (
     <div className="grid gap-4">
-      <PageHeader title={`${c.code} — ${c.name}`}
+      <PageHeader title={c.name}
         subtitle={t('committee.headline', { size: c.size, quorum: c.quorumRequired })}
         actions={isCbm && <>
           <Button onClick={() => setAppointOpen(true)}><UserPlus className="h-4 w-4" aria-hidden />{t('committee.appoint')}</Button>

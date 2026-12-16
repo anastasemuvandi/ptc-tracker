@@ -85,7 +85,7 @@ function SessionView({ detail }: { detail: SessionDetail }) {
     <div className="mx-auto max-w-3xl">
       <PageHeader
         title={<span>{t('sessions.session')} {session.sessionNumber}</span>}
-        subtitle={`${detail.committee.code} — ${detail.committee.name} · ${formatInstant(session.scheduledAt, i18n.language)}${session.location ? ` · ${session.location}` : ''}`}
+        subtitle={`${detail.committee.name} · ${formatInstant(session.scheduledAt, i18n.language)}${session.location ? ` · ${session.location}` : ''}`}
         actions={<>
           <StatusBadge ns="sessions.status" value={session.status} />
           <Badge variant="outline">{t(`sessions.kind.${session.kind}`)}</Badge>
@@ -396,7 +396,7 @@ function FromRequestForm({ detail, onDone, onCancel }: { detail: SessionDetail; 
   }
   return (
     <div className="grid gap-4">
-      <Field id="req" label={t('agenda.chooseRequest')} hint={t('agenda.fromRequestHelp', { committee: detail.committee.code })}>
+      <Field id="req" label={t('agenda.chooseRequest')} hint={t('agenda.fromRequestHelp', { committee: detail.committee.name })}>
         <SimpleSelect id="req" value={requestId} onChange={setRequestId} placeholder={t('common.choose')}
           options={(submitted.data ?? []).map((r) => ({ value: r.id, label: `${r.requestNumber} — ${r.itemType} — ${r.title} (${r.requesterName})` }))} />
       </Field>

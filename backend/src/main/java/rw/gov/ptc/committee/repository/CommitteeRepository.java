@@ -9,7 +9,7 @@ import java.util.UUID;
 
 public interface CommitteeRepository extends JpaRepository<Committee, UUID> {
 
-    List<Committee> findAllByOrderByCodeAsc();
+    List<Committee> findAllByOrderByNameAsc();
 
     long countByStatus(CommitteeStatus status);
 

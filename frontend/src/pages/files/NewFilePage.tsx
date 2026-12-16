@@ -47,7 +47,7 @@ export function NewFilePage() {
   return (
     <div className="max-w-3xl">
       <PageHeader title={t('files.new')} subtitle={t('files.newHelp')} />
-      {committee && <p className="mb-3 text-sm">{t('common.forCommittee', { committee: `${committee.code} — ${committee.name}` })}</p>}
+      {committee && <p className="mb-3 text-sm">{t('common.forCommittee', { committee: committee.name })}</p>}
       <Alert variant="info" className="mb-4"><AlertDescription>{t('app.scopeNotice')}</AlertDescription></Alert>
       <Card>
         <CardContent className="pt-5">
@@ -56,7 +56,7 @@ export function NewFilePage() {
               // Only seats appointed before the one-committee rule can leave someone on two committees.
               <Field id="committee" label={t('common.committee')} required>
                 <SimpleSelect id="committee" value={f.committeeId} onChange={(v) => set('committeeId', v)}
-                  options={mine.map((c) => ({ value: c.committeeId, label: `${c.code} — ${c.name}` }))} />
+                  options={mine.map((c) => ({ value: c.committeeId, label: c.name }))} />
               </Field>
             )}
             <Field id="type" label={t('files.type')} hint={t(`itemTypeHelp.${f.itemType}`)} required>

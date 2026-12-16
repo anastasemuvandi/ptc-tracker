@@ -44,7 +44,7 @@ export function PendingCard({ rec, onDone }: { rec: PendingRecommendation; onDon
           <CardTitle className="text-base"><Link className="text-primary underline" to={`/files/${rec.fileId}`}>{rec.fileNumber}</Link> — {rec.title}</CardTitle>
         </div>
         <p className="text-sm text-muted-foreground">
-          {rec.committeeCode} · {t('sessions.session')} {rec.sessionNumber} · {t('cbm.issuedAt', { at: formatInstant(rec.issuedAt, i18n.language) })}
+          {rec.committeeName} · {t('sessions.session')} {rec.sessionNumber} · {t('cbm.issuedAt', { at: formatInstant(rec.issuedAt, i18n.language) })}
         </p>
       </CardHeader>
       <CardContent className="grid gap-3">

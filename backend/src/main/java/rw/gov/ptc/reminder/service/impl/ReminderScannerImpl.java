@@ -236,7 +236,7 @@ public class ReminderScannerImpl implements ReminderScanner {
     void upcomingSessions() {
         Instant now = Instant.now();
         for (Map<String, Object> s : jdbc.queryForList("""
-                SELECT s.id, s.session_number, s.scheduled_at, s.committee_id, c.code
+                SELECT s.id, s.session_number, s.scheduled_at, s.committee_id, c.name
                   FROM committee_session s JOIN committee c ON c.id = s.committee_id
                  WHERE s.status = 'PLANNED' AND s.scheduled_at BETWEEN ? AND ?
                 """, Timestamp.from(now), Timestamp.from(now.plus(48, ChronoUnit.HOURS)))) {
@@ -247,7 +247,7 @@ public class ReminderScannerImpl implements ReminderScanner {
                     "SELECT user_id FROM committee_membership WHERE committee_id = ? AND status = 'ACTIVE'",
                     UUID.class, s.get("committee_id"));
             send(members, "SESSION_UPCOMING", List.of((String) s.get("session_number"), iso(local.toLocalDate()),
-                            (String) s.get("code"), TIME.format(local)), "/n/session/" + id, "committee_session", id,
+                            (String) s.get("name"), TIME.format(local)), "/n/session/" + id, "committee_session", id,
                     "session:" + id + ":upcoming:" + at.getEpochSecond());
         }
     }

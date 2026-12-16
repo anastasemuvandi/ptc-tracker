@@ -1199,6 +1199,7 @@
       "itemType": "Type",
       "title": "Intitulé",
       "committeeCode": "Comité",
+      "committeeName": "Comité",
       "stage": "Étape",
       "targetDate": "Date cible",
       "overdue": "En retard",

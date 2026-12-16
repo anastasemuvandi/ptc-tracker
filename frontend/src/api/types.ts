@@ -252,6 +252,7 @@ export interface FileRow {
   overdue: boolean;
   committeeId: Uuid;
   committeeCode: string;
+  committeeName: string;
   bidValidityExpiry: IsoDate | null;
 }
 export interface StageHistoryRow {
@@ -266,7 +267,7 @@ export interface FileDetail extends FileRow {
   referralReason: string | null;
   version: number;
   stageHistory: StageHistoryRow[];
-  reassignments: { fromCommitteeCode?: string; toCommitteeCode?: string; reason: string; performedAt: IsoInstant }[];
+  reassignments: { fromCommitteeName?: string; toCommitteeName?: string; reason: string; performedAt: IsoInstant }[];
   decisions: DecisionSummary[];
   cbmResponses: CbmResponse[];
   allowedStages: string[];
@@ -384,6 +385,7 @@ export interface SessionRow {
   id: Uuid;
   committeeId: Uuid;
   committeeCode?: string;
+  committeeName?: string;
   sessionNumber: string;
   kind: 'ORDINARY' | 'EXTRAORDINARY';
   scheduledAt: IsoInstant;
@@ -573,6 +575,7 @@ export interface PendingRecommendation {
   title: string;
   itemType: ItemType;
   committeeCode: string;
+  committeeName: string;
   sessionNumber: string;
   recommendationCode: string;
   recommendationText: string;
@@ -941,7 +944,7 @@ export interface RequestDetail {
   mine: boolean;
   documents: RequestDocumentRow[];
   file: {
-    id: Uuid; fileNumber: string; stage: string; closedAt: IsoInstant | null; committeeCode: string;
+    id: Uuid; fileNumber: string; stage: string; closedAt: IsoInstant | null; committeeCode: string; committeeName: string;
     nextSession: { sessionNumber: string; scheduledAt: IsoInstant } | null;
   } | null;
   messages: RequestMessageRow[];

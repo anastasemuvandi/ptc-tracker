@@ -54,7 +54,7 @@ public class CommitteeController {
         var quorum = config.snapshot().getFraction(ConfigKeys.QUORUM_RULE);
         boolean all = access.canReadAllCommittees();
         List<Map<String, Object>> out = new ArrayList<>();
-        for (Committee c : committees.findAllByOrderByCodeAsc()) {
+        for (Committee c : committees.findAllByOrderByNameAsc()) {
             var role = access.committeeRole(c.id);
             if (!all && role.isEmpty()) {
                 continue;

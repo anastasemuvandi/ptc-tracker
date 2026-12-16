@@ -41,7 +41,7 @@ public class DashboardServiceImpl implements DashboardService {
         Map<String, Object> out = new LinkedHashMap<>();
         out.put("myFiles", q("""
                 SELECT f.id, f.file_number, f.item_type, f.title, f.stage, f.target_date, f.date_received,
-                       c.code AS committee_code, f.procurement_officer_id = ? AS i_am_officer,
+                       c.code AS committee_code, c.name AS committee_name, f.procurement_officer_id = ? AS i_am_officer,
                        (f.target_date IS NOT NULL AND f.target_date < ?) AS overdue
                   FROM proc_file f JOIN committee c ON c.id = f.committee_id
                  WHERE f.closed_at IS NULL
@@ -52,7 +52,7 @@ public class DashboardServiceImpl implements DashboardService {
                  LIMIT 100
                 """, me, today, me, me));
         out.put("mySessions", q("""
-                SELECT s.id, s.session_number, s.kind, s.scheduled_at, s.location, s.status, c.code AS committee_code,
+                SELECT s.id, s.session_number, s.kind, s.scheduled_at, s.location, s.status, c.code AS committee_code, c.name AS committee_name,
                        (SELECT count(*) FROM agenda_item ai WHERE ai.session_id = s.id) AS agenda_count,
                        (SELECT a.status FROM attendance a WHERE a.session_id = s.id AND a.user_id = ?) AS my_attendance,
                        EXISTS (SELECT 1 FROM absence_apology ap WHERE ap.session_id = s.id AND ap.user_id = ?) AS my_apology
@@ -98,7 +98,7 @@ public class DashboardServiceImpl implements DashboardService {
                        AND s.scheduled_at::date BETWEEN m.term_start AND m.term_end
                   LEFT JOIN attendance a ON a.session_id = s.id AND a.membership_id = m.id
                  WHERE m.user_id = ? AND m.status = 'ACTIVE'
-                 GROUP BY c.code, c.name ORDER BY c.code
+                 GROUP BY c.code, c.name ORDER BY c.name
                 """, me));
         return out;
     }
@@ -234,7 +234,7 @@ public class DashboardServiceImpl implements DashboardService {
                   LEFT JOIN committee_membership m ON m.committee_id = c.id
                   LEFT JOIN app_user u ON u.id = m.user_id
                  WHERE c.status = 'ACTIVE'
-                 GROUP BY c.id ORDER BY c.code
+                 GROUP BY c.id ORDER BY c.name
                 """, Date.valueOf(today));
         int activeCommittees = committees.size();
         for (Map<String, Object> c : committees) {
@@ -254,7 +254,7 @@ public class DashboardServiceImpl implements DashboardService {
         out.put("committees", committees);
         out.put("pendingRecommendations", q("""
                 SELECT d.id AS decision_id, d.item_type, d.recommendation_code, d.recommendation_text, d.issued_at,
-                       f.id AS file_id, f.file_number, f.title, s.session_number, c.code AS committee_code,
+                       f.id AS file_id, f.file_number, f.title, s.session_number, c.code AS committee_code, c.name AS committee_name,
                        (now()::date - (d.issued_at AT TIME ZONE 'Africa/Kigali')::date) AS days_waiting
                   FROM decision d
                   JOIN proc_file f ON f.id = d.file_id
@@ -267,7 +267,7 @@ public class DashboardServiceImpl implements DashboardService {
                  ORDER BY d.issued_at
                 """));
         out.put("termExpiries", q("""
-                SELECT m.id AS membership_id, u.full_name, m.role, m.term_end, c.code AS committee_code,
+                SELECT m.id AS membership_id, u.full_name, m.role, m.term_end, c.code AS committee_code, c.name AS committee_name,
                        m.consecutive_term, m.term_end - ?::date AS days_left
                   FROM committee_membership m
                   JOIN app_user u ON u.id = m.user_id
@@ -276,16 +276,16 @@ public class DashboardServiceImpl implements DashboardService {
                  ORDER BY m.term_end
                 """, Date.valueOf(today), Date.valueOf(today.plusDays(cfg.getInt(ConfigKeys.TERM_EXPIRY_ALERT_DAYS)))));
         out.put("workloadByCommittee", q("""
-                SELECT c.code AS committee_code, f.item_type, count(*) AS open_files
+                SELECT c.code AS committee_code, c.name AS committee_name, f.item_type, count(*) AS open_files
                   FROM proc_file f JOIN committee c ON c.id = f.committee_id
                  WHERE f.closed_at IS NULL
-                 GROUP BY c.code, f.item_type ORDER BY c.code, f.item_type
+                 GROUP BY c.code, c.name, f.item_type ORDER BY c.name, f.item_type
                 """));
         out.put("contractsNearCeiling", contractsNearCeiling(null, cfg));
         // Every committee's coming sessions (the CBM has no seat, so no personal dashboard).
         out.put("upcomingSessions", q("""
                 SELECT s.id, s.session_number, s.kind, s.scheduled_at, s.location, s.status,
-                       c.id AS committee_id, c.code AS committee_code,
+                       c.id AS committee_id, c.code AS committee_code, c.name AS committee_name,
                        (SELECT count(*) FROM agenda_item ai WHERE ai.session_id = s.id) AS agenda_count
                   FROM committee_session s JOIN committee c ON c.id = s.committee_id
                  WHERE s.status IN ('PLANNED', 'IN_PROGRESS') AND s.scheduled_at > now() - interval '1 day'
@@ -317,7 +317,7 @@ public class DashboardServiceImpl implements DashboardService {
                   FROM file_type ty ORDER BY ty.code
                 """, f, t, committeeId, committeeId, f, t, committeeId, committeeId, f, t, committeeId, committeeId));
         out.put("sessions", q("""
-                SELECT c.code AS committee_code,
+                SELECT c.code AS committee_code, c.name AS committee_name,
                        count(s.id) FILTER (WHERE s.status = 'HELD') AS held,
                        count(s.id) FILTER (WHERE s.status = 'CANCELLED') AS cancelled,
                        count(s.id) FILTER (WHERE s.kind = 'EXTRAORDINARY' AND s.status = 'HELD') AS extraordinary_held,
@@ -326,10 +326,10 @@ public class DashboardServiceImpl implements DashboardService {
                   LEFT JOIN committee_session s ON s.committee_id = c.id
                        AND (s.scheduled_at AT TIME ZONE 'Africa/Kigali')::date BETWEEN ? AND ?
                  WHERE (CAST(? AS uuid) IS NULL OR c.id = ?)
-                 GROUP BY c.code ORDER BY c.code
+                 GROUP BY c.code, c.name ORDER BY c.name
                 """, f, t, committeeId, committeeId));
         out.put("attendance", q("""
-                SELECT u.full_name, c.code AS committee_code, m.role,
+                SELECT u.full_name, c.code AS committee_code, c.name AS committee_name, m.role,
                        count(s.id) AS sessions_held,
                        count(a.id) FILTER (WHERE a.status = 'PRESENT') AS present,
                        count(a.id) FILTER (WHERE a.status = 'ABSENT_WITH_PERMISSION') AS absent_with_permission,
@@ -344,7 +344,7 @@ public class DashboardServiceImpl implements DashboardService {
                        AND (s.scheduled_at AT TIME ZONE 'Africa/Kigali')::date BETWEEN greatest(?, m.term_start) AND least(?, m.term_end)
                   LEFT JOIN attendance a ON a.session_id = s.id AND a.membership_id = m.id
                  WHERE (CAST(? AS uuid) IS NULL OR m.committee_id = ?)
-                 GROUP BY u.full_name, c.code, m.role ORDER BY c.code, u.full_name
+                 GROUP BY u.full_name, c.code, c.name, m.role ORDER BY c.name, u.full_name
                 """, f, t, committeeId, committeeId));
         return out;
     }

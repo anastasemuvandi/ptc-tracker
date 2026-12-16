@@ -33,10 +33,9 @@ export function CommitteesPage() {
                 <Link to={`/committees/${c.id}`} className="block">
                   <CardHeader>
                     <div className="flex items-center justify-between gap-2">
-                      <CardTitle>{c.code}</CardTitle>
+                      <CardTitle>{c.name}</CardTitle>
                       <StatusBadge ns="committee.status" value={c.status} />
                     </div>
-                    <p className="text-sm text-muted-foreground">{c.name}</p>
                     <p className="text-sm">{t('committee.period')}: <PeriodLabel period={c.currentPeriod} /></p>
                   </CardHeader>
                   <CardContent className="grid gap-1 text-sm">

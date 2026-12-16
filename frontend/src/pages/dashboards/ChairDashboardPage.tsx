@@ -20,7 +20,7 @@ export function ChairDashboardPage() {
   return (
     <div className="grid gap-4">
       <PageHeader title={t('dashboard.chairTitle')} actions={mine.length > 1 && (
-        <div className="w-56"><SimpleSelect value={committeeId} onChange={setCommitteeId} options={mine.map((c) => ({ value: c.committeeId, label: c.code }))} /></div>
+        <div className="w-56"><SimpleSelect value={committeeId} onChange={setCommitteeId} options={mine.map((c) => ({ value: c.committeeId, label: c.name }))} /></div>
       )} />
       <QueryState query={q}>
         {(d) => (

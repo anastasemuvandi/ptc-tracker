@@ -34,20 +34,20 @@ export function CbmDashboardPage() {
             <Card className="lg:col-span-2">
               <CardHeader><CardTitle>{t('dashboard.upcomingSessions')}</CardTitle></CardHeader>
               <CardContent><DataTable rows={d.upcomingSessions as Row[]} empty={t('dashboard.noUpcoming')} columns={cols(
-                { key: 'sessionNumber', link: (r: Row) => `/sessions/${String(r.id)}` }, 'committeeCode', 'kind', 'scheduledAt', 'location', 'agendaCount', 'status')} /></CardContent>
+                { key: 'sessionNumber', link: (r: Row) => `/sessions/${String(r.id)}` }, 'committeeName', 'kind', 'scheduledAt', 'location', 'agendaCount', 'status')} /></CardContent>
             </Card>
             <Card className="lg:col-span-2">
               <CardHeader><CardTitle>{t('dashboard.pendingRecommendations')}</CardTitle></CardHeader>
               <CardContent><DataTable rows={d.pendingRecommendations as Row[]} columns={cols(
-                { key: 'fileNumber', link: (r: Row) => `/n/recommendation/${String(r.decisionId)}` }, 'itemType', 'title', 'committeeCode', 'sessionNumber', 'issuedAt', 'daysWaiting')} /></CardContent>
+                { key: 'fileNumber', link: (r: Row) => `/n/recommendation/${String(r.decisionId)}` }, 'itemType', 'title', 'committeeName', 'sessionNumber', 'issuedAt', 'daysWaiting')} /></CardContent>
             </Card>
             <Card>
               <CardHeader><CardTitle>{t('dashboard.termExpiries')}</CardTitle></CardHeader>
-              <CardContent><DataTable rows={d.termExpiries as Row[]} columns={cols({ key: 'fullName', link: (r: Row) => `/n/term/${String(r.membershipId)}` }, 'committeeCode', 'role', 'termEnd', 'daysLeft', 'consecutiveTerm')} /></CardContent>
+              <CardContent><DataTable rows={d.termExpiries as Row[]} columns={cols({ key: 'fullName', link: (r: Row) => `/n/term/${String(r.membershipId)}` }, 'committeeName', 'role', 'termEnd', 'daysLeft', 'consecutiveTerm')} /></CardContent>
             </Card>
             <Card>
               <CardHeader><CardTitle>{t('dashboard.workloadByCommittee')}</CardTitle></CardHeader>
-              <CardContent><DataTable rows={d.workloadByCommittee as Row[]} columns={cols('committeeCode', 'itemType', 'openFiles')} /></CardContent>
+              <CardContent><DataTable rows={d.workloadByCommittee as Row[]} columns={cols('committeeName', 'itemType', 'openFiles')} /></CardContent>
             </Card>
             <Card>
               <CardHeader><CardTitle>{t('dashboard.nearCeiling')}</CardTitle></CardHeader>

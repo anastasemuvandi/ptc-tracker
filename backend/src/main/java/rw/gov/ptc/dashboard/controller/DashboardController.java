@@ -75,9 +75,9 @@ public class DashboardController {
         section(csv, "Files by type", data.get("filesByType"),
                 List.of("itemType", "received", "recommendationsIssued", "closed"));
         section(csv, "Sessions", data.get("sessions"),
-                List.of("committeeCode", "held", "cancelled", "extraordinaryHeld", "shortNoticeHeld"));
+                List.of("committeeName", "held", "cancelled", "extraordinaryHeld", "shortNoticeHeld"));
         section(csv, "Attendance", data.get("attendance"),
-                List.of("fullName", "committeeCode", "role", "sessionsHeld", "present", "absentWithPermission",
+                List.of("fullName", "committeeName", "role", "sessionsHeld", "present", "absentWithPermission",
                         "onLeave", "absentUnjustified", "ratePct"));
         return ResponseEntity.ok()
                 .header(HttpHeaders.CONTENT_DISPOSITION, ContentDisposition.attachment()

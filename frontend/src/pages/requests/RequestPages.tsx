@@ -57,7 +57,7 @@ function RequestTable({ list, showRequester }: { list: RequestRow[]; showRequest
               <TableCell className="whitespace-nowrap"><Link className="font-medium text-primary underline-offset-4 hover:underline" to={`/requests/${r.id}`}>{r.requestNumber}</Link></TableCell>
               <TableCell><ItemTypeBadge type={r.itemType} /> {r.title}</TableCell>
               {showRequester && <TableCell>{r.requesterName}</TableCell>}
-              <TableCell className="whitespace-nowrap" title={r.committeeName ?? undefined}>{r.committeeCode ?? '—'}</TableCell>
+              <TableCell>{r.committeeName ?? '—'}</TableCell>
               <TableCell className="whitespace-nowrap">{r.submittedAt ? formatInstant(r.submittedAt, i18n.language) : '—'}</TableCell>
               <TableCell>
                 <StatusBadge ns="requests.status" value={r.status} />
@@ -142,7 +142,7 @@ function RequestForm({ initial, onSave, saving, submitLabel }: {
                   <input id={`rq-committee-${c.id}`} type="radio" name="rq-committee" className="mt-1 accent-[hsl(var(--primary))]"
                     checked={on} onChange={() => set('committeeId', c.id)} />
                   <span className="grid gap-0.5">
-                    <span className="font-medium">{c.code} — {c.name}</span>
+                    <span className="font-medium">{c.name}</span>
                     {c.chairpersonName && <span className="text-xs text-muted-foreground">{t('requests.chairedBy', { name: c.chairpersonName })}</span>}
                   </span>
                 </label>
@@ -261,7 +261,7 @@ function RequestView({ r }: { r: RequestDetail }) {
               saving={update.isPending} submitLabel={t('common.save')} onSave={(v) => update.mutate(v)} />
           ) : (
             <dl className="grid gap-3 text-sm sm:grid-cols-2">
-              <div className="sm:col-span-2"><dt className="text-muted-foreground">{t('requests.committee')}</dt><dd>{r.committeeCode ? `${r.committeeCode} — ${r.committeeName}` : '—'}</dd></div>
+              <div className="sm:col-span-2"><dt className="text-muted-foreground">{t('requests.committee')}</dt><dd>{r.committeeName ?? '—'}</dd></div>
               <div className="sm:col-span-2"><dt className="text-muted-foreground">{t('requests.description')}</dt><dd className="whitespace-pre-wrap">{r.description}</dd></div>
               {(r.itemType === 'C' || r.itemType === 'D') && <div><dt className="text-muted-foreground">{t('requests.contractRef')}</dt><dd>{r.contractRef ?? '—'}</dd></div>}
               {r.itemType === 'D' && (
@@ -318,7 +318,7 @@ function ProgressCard({ r }: { r: RequestDetail }) {
     <Card>
       <CardHeader>
         <CardTitle>{t('requests.progress')}</CardTitle>
-        <p className="text-sm text-muted-foreground">{t('requests.registeredAs', { file: file.fileNumber, committee: file.committeeCode })}</p>
+        <p className="text-sm text-muted-foreground">{t('requests.registeredAs', { file: file.fileNumber, committee: file.committeeName })}</p>
       </CardHeader>
       <CardContent className="grid gap-3">
         <ol className="grid gap-2 sm:grid-cols-3">
@@ -441,11 +441,11 @@ function AcceptDialog({ r, open, onClose }: { r: RequestDetail; open: boolean; o
         </DialogHeader>
         <div className="grid gap-3">
           {r.committeeId ? (
-            <p className="text-sm"><span className="text-muted-foreground">{t('common.committee')}:</span> {r.committeeCode} — {r.committeeName}</p>
+            <p className="text-sm"><span className="text-muted-foreground">{t('common.committee')}:</span> {r.committeeName}</p>
           ) : (
             <Field id="ac-committee" label={t('common.committee')} required>
               <SimpleSelect id="ac-committee" value={committeeId} onChange={setCommitteeId} placeholder={t('common.choose')}
-                options={mine.map((c) => ({ value: c.id, label: `${c.code} — ${c.name}` }))} />
+                options={mine.map((c) => ({ value: c.id, label: c.name }))} />
             </Field>
           )}
           <p className="text-sm"><span className="text-muted-foreground">{t('requests.contractRef')}:</span>{' '}

@@ -50,7 +50,7 @@ public class CbmServiceImpl implements CbmService {
     public List<Map<String, Object>> pending() {
         access.requireCbm();
         return Rows.camel(jdbc.queryForList("""
-                SELECT d.id AS decision_id, d.file_id, p.file_number, p.title, p.item_type, c.code AS committee_code,
+                SELECT d.id AS decision_id, d.file_id, p.file_number, p.title, p.item_type, c.code AS committee_code, c.name AS committee_name,
                        s.session_number, d.recommendation_code, d.recommendation_text, d.recommended_bidder_ref,
                        d.contract_value, d.currency, d.votes_for, d.votes_against, d.votes_abstained,
                        d.required_votes, d.issued_at, p.stage

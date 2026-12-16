@@ -99,7 +99,7 @@ public class MinutesDocxRenderer {
             title("MINUTES OF THE " + h.path("committeeName").asText().toUpperCase() + " — SESSION "
                     + h.path("sessionNumber").asText());
             line("Institution", h.path("institutionName").asText());
-            line("Committee", h.path("committeeName").asText() + " (" + h.path("committeeCode").asText() + ")");
+            line("Committee", h.path("committeeName").asText());
             line("Session", h.path("sessionNumber").asText() + " — "
                     + ("EXTRAORDINARY".equals(h.path("kind").asText()) ? "Extraordinary" : "Ordinary") + " session");
             line("Date and time", h.path("date").asText() + " at " + h.path("time").asText() + " (Kigali time)");

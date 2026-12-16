@@ -37,7 +37,7 @@ export function ReportsPage() {
           <Field id="r-to" label={t('reports.to')}><Input id="r-to" type="date" value={to} onChange={(e) => setTo(e.target.value)} /></Field>
           <Field id="r-c" label={t('common.committee')}>
             <SimpleSelect id="r-c" value={committeeId} onChange={setCommitteeId} allowEmpty emptyLabel={t('common.allCommittees')}
-              options={(cs.data ?? []).map((c) => ({ value: c.id, label: c.code }))} />
+              options={(cs.data ?? []).map((c) => ({ value: c.id, label: c.name }))} />
           </Field>
         </CardContent>
       </Card>
@@ -47,9 +47,9 @@ export function ReportsPage() {
             <Card><CardHeader><CardTitle>{t('reports.filesByType')}</CardTitle></CardHeader>
               <CardContent><DataTable rows={d.filesByType as Row[]} columns={cols('itemType', 'received', 'recommendationsIssued', 'closed')} /></CardContent></Card>
             <Card><CardHeader><CardTitle>{t('reports.sessions')}</CardTitle></CardHeader>
-              <CardContent><DataTable rows={d.sessions as Row[]} columns={cols('committeeCode', 'held', 'cancelled', 'extraordinaryHeld', 'shortNoticeHeld')} /></CardContent></Card>
+              <CardContent><DataTable rows={d.sessions as Row[]} columns={cols('committeeName', 'held', 'cancelled', 'extraordinaryHeld', 'shortNoticeHeld')} /></CardContent></Card>
             <Card><CardHeader><CardTitle>{t('reports.attendance')}</CardTitle></CardHeader>
-              <CardContent><DataTable rows={d.attendance as Row[]} columns={cols('fullName', 'committeeCode', 'role', 'sessionsHeld', 'present', 'absentWithPermission', 'onLeave', 'absentUnjustified', 'ratePct')} /></CardContent></Card>
+              <CardContent><DataTable rows={d.attendance as Row[]} columns={cols('fullName', 'committeeName', 'role', 'sessionsHeld', 'present', 'absentWithPermission', 'onLeave', 'absentUnjustified', 'ratePct')} /></CardContent></Card>
           </>
         )}
       </QueryState>

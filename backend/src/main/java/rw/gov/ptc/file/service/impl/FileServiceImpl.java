@@ -111,7 +111,7 @@ public class FileServiceImpl implements FileService {
                        p.procurement_type, p.procurement_method, p.procurement_officer_id, u.full_name AS officer_name,
                        p.stage, p.date_received, p.target_date,
                        (p.closed_at IS NULL AND p.target_date < ?) AS overdue,
-                       p.committee_id, c.code AS committee_code, p.bid_validity_expiry, p.created_at, p.version
+                       p.committee_id, c.code AS committee_code, c.name AS committee_name, p.bid_validity_expiry, p.created_at, p.version
                   FROM proc_file p
                   JOIN committee c ON c.id = p.committee_id
                   LEFT JOIN contract k ON k.id = p.contract_id
@@ -283,7 +283,7 @@ public class FileServiceImpl implements FileService {
                  WHERE h.file_id = ? ORDER BY h.changed_at
                 """, id)));
         out.put("reassignments", Rows.camel(jdbc.queryForList("""
-                SELECT r.reason, r.performed_at, a.code AS from_committee, b.code AS to_committee, u.full_name AS performed_by_name
+                SELECT r.reason, r.performed_at, a.name AS from_committee, b.name AS to_committee, u.full_name AS performed_by_name
                   FROM file_reassignment r JOIN committee a ON a.id = r.from_committee_id
                   JOIN committee b ON b.id = r.to_committee_id LEFT JOIN app_user u ON u.id = r.performed_by
                  WHERE r.file_id = ? ORDER BY r.performed_at

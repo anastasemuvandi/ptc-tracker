@@ -308,7 +308,7 @@ public class RequestServiceImpl implements RequestService {
             return null;
         }
         Map<String, Object> f = new LinkedHashMap<>(Rows.camel(jdbc.queryForMap("""
-                SELECT p.id, p.file_number, p.stage, p.closed_at, c.code AS committee_code
+                SELECT p.id, p.file_number, p.stage, p.closed_at, c.code AS committee_code, c.name AS committee_name
                   FROM proc_file p JOIN committee c ON c.id = p.committee_id WHERE p.id = ?
                 """, r.fileId)));
         List<Map<String, Object>> next = Rows.camel(jdbc.queryForList("""

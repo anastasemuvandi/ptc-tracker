@@ -81,7 +81,7 @@ export function HomePage() {
                         <li key={String(s.id)}>
                           <Link to={`/sessions/${String(s.id)}`} className="flex min-h-[48px] flex-wrap items-center gap-x-3 rounded-md border p-3 hover:bg-muted">
                             <span className="font-semibold">{String(s.sessionNumber)}</span>
-                            <span className="text-sm text-muted-foreground">{String(s.committeeCode)}</span>
+                            <span className="text-sm text-muted-foreground">{String(s.committeeName)}</span>
                             <span className="text-sm">{formatInstant(String(s.scheduledAt), i18n.language)}</span>
                             <span className="text-sm">{t('sessions.agendaCount', { count: Number(s.agendaCount ?? 0) })}</span>
                             {s.myApology === true && <span className="text-sm text-muted-foreground">{t('attendance.apologyReceived')}</span>}
@@ -95,13 +95,13 @@ export function HomePage() {
               <Card>
                 <CardHeader><CardTitle className="flex items-center gap-2"><Gavel className="h-5 w-5" aria-hidden />{t('dashboard.myFiles')}</CardTitle></CardHeader>
                 <CardContent>
-                  <DataTable rows={d.myFiles as Row[]} columns={cols({ key: 'fileNumber', link: (r: Row) => `/files/${String(r.id)}` }, 'itemType', 'title', 'committeeCode', 'stage', 'targetDate', 'overdue')} />
+                  <DataTable rows={d.myFiles as Row[]} columns={cols({ key: 'fileNumber', link: (r: Row) => `/files/${String(r.id)}` }, 'itemType', 'title', 'committeeName', 'stage', 'targetDate', 'overdue')} />
                 </CardContent>
               </Card>
               <div className="grid gap-4 lg:grid-cols-2">
                 <Card>
                   <CardHeader><CardTitle>{t('dashboard.myAttendance')}</CardTitle></CardHeader>
-                  <CardContent><DataTable rows={d.myAttendance as Row[]} columns={cols('committeeCode', 'sessionsHeld', 'present', 'absentWithPermission', 'onLeave', 'absentUnjustified', 'ratePct')} /></CardContent>
+                  <CardContent><DataTable rows={d.myAttendance as Row[]} columns={cols('committeeName', 'sessionsHeld', 'present', 'absentWithPermission', 'onLeave', 'absentUnjustified', 'ratePct')} /></CardContent>
                 </Card>
               </div>
             </>

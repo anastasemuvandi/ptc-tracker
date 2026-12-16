@@ -111,7 +111,7 @@ export function NewSessionPage() {
   return (
     <div className="max-w-3xl">
       <PageHeader title={t('sessions.schedule')} subtitle={t('sessions.scheduleHelp')} />
-      {committee && <p className="mb-3 text-sm">{t('common.forCommittee', { committee: `${committee.code} — ${committee.name}` })}</p>}
+      {committee && <p className="mb-3 text-sm">{t('common.forCommittee', { committee: committee.name })}</p>}
       <form onSubmit={submit} className="grid gap-4">
         <Card>
           <CardContent className="grid gap-4 pt-5">
@@ -119,7 +119,7 @@ export function NewSessionPage() {
               // Only seats appointed before the one-committee rule can leave someone on two committees.
               <Field id="committee" label={t('common.committee')} required>
                 <SimpleSelect id="committee" value={committeeId} onChange={(v) => { setCommitteeId(v); setItems({}); }}
-                  options={officerOf.map((c) => ({ value: c.committeeId, label: `${c.code} — ${c.name}` }))} />
+                  options={officerOf.map((c) => ({ value: c.committeeId, label: c.name }))} />
               </Field>
             )}
             <Field id="kind" label={t('sessions.kindLabel')} required>
