@@ -71,7 +71,7 @@ function ItemView({ detail, itemId }: { detail: SessionDetail; itemId: string })
             <CardContent className="grid gap-4">
               {!s.decision && isOfficer && <DecisionDraftForm itemId={item.id} itemType={item.itemType} fileId={item.fileId ?? null} onSaved={refresh} />}
               {!s.decision && !isOfficer && <p className="text-sm text-muted-foreground">{t('decision.noneYet')}</p>}
-              {s.decision && <DecisionBody state={s} isOfficer={isOfficer} isChair={isChair} itemType={item.itemType} onChange={refresh} />}
+              {s.decision && <DecisionBody state={s} isOfficer={isOfficer} isChair={isChair} itemType={item.itemType} quorumMet={detail.quorum.met} onChange={refresh} />}
             </CardContent>
           </Card>
         )}
@@ -80,8 +80,8 @@ function ItemView({ detail, itemId }: { detail: SessionDetail; itemId: string })
   );
 }
 
-function DecisionBody({ state, isOfficer, isChair, itemType, onChange }: {
-  state: DecisionState; isOfficer: boolean; isChair: boolean; itemType: ItemType; onChange: () => void;
+function DecisionBody({ state, isOfficer, isChair, itemType, quorumMet, onChange }: {
+  state: DecisionState; isOfficer: boolean; isChair: boolean; itemType: ItemType; quorumMet: boolean; onChange: () => void;
 }) {
   const { t, i18n } = useTranslation();
   const online = useOnline();
@@ -109,8 +109,11 @@ function DecisionBody({ state, isOfficer, isChair, itemType, onChange }: {
       <ThresholdBox state={state} />
       {d.status === 'DRAFT' && isOfficer && (
         <>
-          <Alert variant="info"><AlertDescription>{t('decision.openVotingHelp')}</AlertDescription></Alert>
-          <Button size="lg" disabled={!online || open.isPending} onClick={() => open.mutate(undefined)}>{t('decision.openVoting')}</Button>
+          {/* The recommendation may be prepared at any time; the vote needs quorum. */}
+          {quorumMet
+            ? <Alert variant="info"><AlertDescription>{t('decision.openVotingHelp')}</AlertDescription></Alert>
+            : <Alert variant="destructive"><AlertDescription>{t('decision.noQuorumToVote')}</AlertDescription></Alert>}
+          <Button size="lg" disabled={!online || !quorumMet || open.isPending} onClick={() => open.mutate(undefined)}>{t('decision.openVoting')}</Button>
         </>
       )}
       {d.status === 'VOTING' && <VotingPanel state={state} onVoted={onChange} />}

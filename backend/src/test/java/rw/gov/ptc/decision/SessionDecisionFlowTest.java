@@ -206,13 +206,19 @@ class SessionDecisionFlowTest extends IntegrationTest {
         mvc.perform(actors.put_(chair, Map.of("status", "PRESENT", "clientRecordedAt", Instant.now().toString()),
                         "/api/sessions/{id}/attendance/{m}", sessionId, membership.get(m1)))
                 .andExpect(status().isUnprocessableEntity()).andExpect(jsonPath("$.code").value("attendance.present_by_check_in"));
-        JsonNode q = null;
-        for (Actor a : List.of(chair, sec)) {
-            q = call(actors.post_(a, Map.of("clientRecordedAt", Instant.now().toString()),
-                    "/api/sessions/{id}/check-in", sessionId)).get("quorum");
-        }
+        // Opening the session presumes everyone present, except the vice-chair who apologised.
+        JsonNode q = call(actors.get_(m1, "/api/sessions/{id}", sessionId)).get("quorum");
+        assertThat(q.get("present").asInt()).isEqualTo(4);
+        assertThat(q.get("met").asBoolean()).isTrue();
+        // Officers record the absences.
+        q = call(actors.put_(chair, Map.of("status", "ABSENT_UNJUSTIFIED", "clientRecordedAt", Instant.now().toString()),
+                "/api/sessions/{id}/attendance/{m}", sessionId, membership.get(m1))).get("quorum");
+        assertThat(q.get("exactlyAtQuorum").asBoolean()).isTrue();
+        q = call(actors.put_(sec, Map.of("status", "ABSENT_WITH_PERMISSION", "clientRecordedAt", Instant.now().toString()),
+                "/api/sessions/{id}/attendance/{m}", sessionId, membership.get(m2))).get("quorum");
         assertThat(q.get("met").asBoolean()).isFalse();
         assertThat(q.get("needed").asInt()).isEqualTo(1);
+        // A member marked absent who is in the room checks back in.
         q = call(actors.post_(m1, Map.of("clientRecordedAt", Instant.now().toString()),
                 "/api/sessions/{id}/check-in", sessionId)).get("quorum");
         assertThat(q.get("met").asBoolean()).isTrue();

@@ -268,7 +268,7 @@
       "ABSENT_UNJUSTIFIED": "Absence injustifiée"
     },
     "checkIn": "Je suis présent(e)",
-    "selfCheckInHelp": "Chaque membre signale sa présence avec « Je suis présent(e) » une fois la séance ouverte. Le Président, le Vice-Président ou le Secrétaire enregistre les absences."
+    "selfCheckInHelp": "À l'ouverture de la séance, chaque membre est présent par défaut, sauf ceux qui ont présenté une excuse. Le Président, le Vice-Président ou le Secrétaire enregistre les absences ; un membre noté absent qui est dans la salle appuie sur « Je suis présent(e) »."
   },
   "sessions": {
     "addItem": "Ajouter un point",
@@ -411,6 +411,7 @@
     "noneYet": "Aucune recommandation rédigée.",
     "notAdoptedHelp": "La recommandation n'a pas obtenu le nombre de voix requis. Elle peut être reformulée lors d'une prochaine séance.",
     "openVoting": "Ouvrir le vote",
+    "noQuorumToVote": "La séance n'a pas le quorum : le vote pourra s'ouvrir quand assez de membres seront présents.",
     "openVotingHelp": "Tous les membres présents doivent avoir fait leur déclaration de conflit d'intérêts avant l'ouverture du vote.",
     "recommendation": "Recommandation",
     "saveDraft": "Enregistrer le projet",

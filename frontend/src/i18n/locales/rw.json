@@ -268,7 +268,7 @@
       "ABSENT_UNJUSTIFIED": "Ntiyaje nta mpamvu"
     },
     "checkIn": "Ndahari",
-    "selfCheckInHelp": "Buri munyamuryango yemeza ko ahari akanda “Ndahari” inama imaze gutangira. Perezida, Visi-Perezida cyangwa Umwanditsi ni bo bandika abasibye."
+    "selfCheckInHelp": "Inama itangiye, buri munyamuryango afatwa nk'uhari, uretse abasabye uruhushya. Perezida, Visi-Perezida cyangwa Umwanditsi ni bo bandika abasibye; umunyamuryango wanditswe ko yasibye kandi ahari akanda “Ndahari”."
   },
   "sessions": {
     "addItem": "Ongeraho ingingo",
@@ -411,6 +411,7 @@
     "noneYet": "Nta cyifuzo kiranditswe.",
     "notAdoptedHelp": "Icyifuzo nticyabonye amajwi ahagije. Gishobora kongera kwandikwa mu yindi nama.",
     "openVoting": "Fungura itora",
+    "noQuorumToVote": "Inama ntifite umubare ngombwa: amatora azafungurwa abanyamuryango bahagije bahari.",
     "openVotingHelp": "Abanyamuryango bose bitabiriye bagomba kuba batangaje inyungu bwite mbere y'uko itora rifungurwa.",
     "recommendation": "Icyifuzo",
     "saveDraft": "Bika umushinga",

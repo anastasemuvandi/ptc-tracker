@@ -25,6 +25,7 @@ import rw.gov.ptc.session.enums.SessionStatus;
 import rw.gov.ptc.session.enums.ActivityStatus;
 import rw.gov.ptc.session.repository.AgendaActivityRepository;
 import rw.gov.ptc.session.service.ActivityService;
+import rw.gov.ptc.session.service.AttendanceService;
 import rw.gov.ptc.session.repository.CommitteeSessionRepository;
 import rw.gov.ptc.session.service.SessionService;
 
@@ -52,11 +53,13 @@ public class SessionServiceImpl implements SessionService {
     private final JdbcTemplate jdbc;
     private final ActivityService activities;
     private final AgendaActivityRepository activityRepo;
+    private final AttendanceService attendance;
 
     public SessionServiceImpl(CommitteeSessionRepository sessions, CommitteeRepository committees,
                           SessionAccess sessionAccess, Numbering numbering, ConfigService config,
                           WorkingDayCalendar calendar, AuditService audit, Access access, JdbcTemplate jdbc,
-                          ActivityService activities, AgendaActivityRepository activityRepo) {
+                          ActivityService activities, AgendaActivityRepository activityRepo, AttendanceService attendance) {
+        this.attendance = attendance;
         this.activities = activities;
         this.activityRepo = activityRepo;
         this.sessions = sessions;
@@ -230,6 +233,8 @@ public class SessionServiceImpl implements SessionService {
             case "IN_PROGRESS" -> {
                 if (s.status != SessionStatus.PLANNED) throw invalidTransition(s, status);
                 s.openedAt = Instant.now();
+                // Everyone is present unless they apologised or an officer records an absence.
+                attendance.presumePresent(s);
             }
             case "HELD" -> {
                 if (s.status != SessionStatus.IN_PROGRESS && s.status != SessionStatus.PLANNED) throw invalidTransition(s, status);
@@ -239,7 +244,10 @@ public class SessionServiceImpl implements SessionService {
                             "Record every activity as completed or not completed before closing the session",
                             Map.of("count", unrecorded));
                 }
-                if (s.openedAt == null) s.openedAt = Instant.now();
+                if (s.openedAt == null) {
+                    s.openedAt = Instant.now();
+                    attendance.presumePresent(s);
+                }
                 s.closedAt = Instant.now();
             }
             case "CANCELLED" -> {

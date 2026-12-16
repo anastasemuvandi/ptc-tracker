@@ -8,6 +8,7 @@ import rw.gov.ptc.committee.enums.MembershipStatus;
 import rw.gov.ptc.committee.repository.MembershipRepository;
 import rw.gov.ptc.common.ApiException;
 import rw.gov.ptc.common.Enums;
+import rw.gov.ptc.common.Time;
 import rw.gov.ptc.security.Access;
 import rw.gov.ptc.session.component.SessionAccess;
 import rw.gov.ptc.session.dto.ApologyRequest;
@@ -25,6 +26,7 @@ import rw.gov.ptc.session.service.AttendanceService;
 
 import java.time.Duration;
 import java.time.Instant;
+import java.time.LocalDate;
 import java.util.LinkedHashMap;
 import java.util.Map;
 import java.util.UUID;
@@ -49,6 +51,26 @@ public class AttendanceServiceImpl implements AttendanceService {
         this.sessions = sessions;
         this.audit = audit;
         this.access = access;
+    }
+
+    @Override
+    @Transactional
+    public void presumePresent(CommitteeSession s) {
+        LocalDate day = Time.localDate(s.scheduledAt);
+        for (Membership m : memberships.findByCommitteeIdAndStatusOrderByRoleAsc(s.committeeId, MembershipStatus.ACTIVE)) {
+            if (m.termStart.isAfter(day) || m.termEnd.isBefore(day)
+                    || attendance.findBySessionIdAndMembershipId(s.id, m.id).isPresent()) {
+                continue;
+            }
+            Attendance a = new Attendance();
+            a.sessionId = s.id;
+            a.membershipId = m.id;
+            a.userId = m.userId;
+            a.status = AttendanceStatus.PRESENT;
+            a.recordedBy = access.userId();
+            attendance.saveAndFlush(a);
+            audit.created("attendance", a.id, a);
+        }
     }
 
     @Override

@@ -4,6 +4,7 @@ import rw.gov.ptc.session.dto.ApologyRequest;
 import rw.gov.ptc.session.dto.CheckIn;
 import rw.gov.ptc.session.dto.Mark;
 import rw.gov.ptc.session.entity.AbsenceApology;
+import rw.gov.ptc.session.entity.CommitteeSession;
 
 import java.util.Map;
 import java.util.UUID;
@@ -16,7 +17,13 @@ import java.util.UUID;
  */
 public interface AttendanceService {
 
-    /** An officer records a member's absence; presence comes only from the member's check-in. */
+    /**
+     * When a session opens, every member seated that day who has no mark yet
+     * (no apology) is presumed present. Officers then record the absences.
+     */
+    void presumePresent(CommitteeSession s);
+
+    /** An officer records a member's absence; a member records their own presence by checking in. */
     Map<String, Object> mark(UUID sessionId, UUID membershipId, Mark req);
 
     /** The signed-in member records their own presence while the session is in progress. */

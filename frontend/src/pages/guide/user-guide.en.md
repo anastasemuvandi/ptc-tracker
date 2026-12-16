@@ -224,7 +224,7 @@ Activities not completed are offered at the top of the committee's next session 
 
 ### Attendance and quorum
 
-Each member records their own presence: once the session is started, open it and tap **I am present** next to your name. The Chairperson, Vice-Chairperson or Secretary records the others: **absent with permission**, **on leave** or **absent (unjustified)**; officers cannot mark someone else present. Apologies that members sent beforehand fill in automatically (a member who apologised and comes anyway simply checks in); absences without notice are flagged. The quorum panel updates as members check in:
+When the session is started, **every member is recorded present by default**, except those who sent an apology beforehand (their absence fills in automatically). The Chairperson, Vice-Chairperson or Secretary then records who is missing: **absent with permission**, **on leave** or **absent (unjustified)**; officers cannot mark someone else present. A member marked absent who is in fact there (for example one who apologised and came anyway) opens the session and taps **I am present** next to their name. Absences without notice are flagged. The quorum panel updates with every mark:
 
 - *Quorum not met:* shows how many more members are needed.
 - *Exactly at quorum:* shown in a separate warning colour. One person leaving would break quorum.

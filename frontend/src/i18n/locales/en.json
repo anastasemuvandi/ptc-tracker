@@ -268,7 +268,7 @@
       "ABSENT_UNJUSTIFIED": "Absent, unjustified"
     },
     "checkIn": "I am present",
-    "selfCheckInHelp": "Each member checks in with “I am present” once the session has started. The Chairperson, Vice-Chairperson or Secretary records absences."
+    "selfCheckInHelp": "When the session starts, every member is present by default, except those who sent an apology. The Chairperson, Vice-Chairperson or Secretary records absences; a member marked absent who is in the room taps “I am present”."
   },
   "sessions": {
     "addItem": "Add agenda item",
@@ -411,6 +411,7 @@
     "noneYet": "No recommendation drafted yet.",
     "notAdoptedHelp": "The recommendation did not reach the required votes. It can be redrafted at a later session.",
     "openVoting": "Open the vote",
+    "noQuorumToVote": "The session has no quorum: voting can open once enough members are present.",
     "openVotingHelp": "All present members must have made their conflict-of-interest declaration before the vote opens.",
     "recommendation": "Recommendation",
     "saveDraft": "Save draft",
