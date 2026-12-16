@@ -1020,7 +1020,8 @@
       "ACT_OF_GOVERNMENT": "Icyemezo cya Leta",
       "UNFORESEEN_PHYSICAL_CONDITIONS": "Imiterere y'ahantu itari iteganyijwe",
       "PROCURING_ENTITY_DELAY": "Ubukererwe bw'ikigo gitanga isoko",
-      "BIDDER_FAULT": "Ikosa ry'uwatsindiye isoko"
+      "BIDDER_FAULT": "Ikosa ry'uwatsindiye isoko",
+      "OTHER": "Indi mpamvu"
     },
     "fromRequest": "Byanditswe hashingiwe ku busabe {{number}}: itariki isabwa, impamvu n'ibisobanuro byayo bitangwa n'usaba, ntibishobora guhindurirwa hano.",
     "receivedOnAcceptance": "Itariki ubusabe bwemeweho."
@@ -2001,7 +2002,9 @@
       "extension_date_required": "Tanga itariki nshya isabwa yo kurangiza.",
       "extension_ground_required": "Hitamo impamvu y'iyongerwa ry'igihe.",
       "invalid_ground": "Hitamo imwe mu mpamvu z'iyongerwa ry'igihe.",
-      "extension_date_not_later": "Itariki isabwa igomba kuba nyuma y'itariki amasezerano arangiriraho ubu ({{completionDate}})."
+      "extension_date_not_later": "Itariki isabwa igomba kuba nyuma y'itariki amasezerano arangiriraho ubu ({{completionDate}}).",
+      "extension_ground_other_required": "Sobanura iyo mpamvu yindi.",
+      "extension_ground_other_too_long": "Sobanura impamvu mu nyuguti zitarenze {{max}}."
     },
     "platform": {
       "not_institution_admin": "Hano hashobora gusubirwamo gusa kwemeza mu byiciro bibiri k'umuyobozi w'ikigo."
@@ -2210,7 +2213,9 @@
     "contractRequiredHint": "Ivugurura cyangwa iyongerwa ry’igihe bireba amwe mu masezerano y’umuterankunga wawe: yahitemo.",
     "noContractsYet": "Umuterankunga wawe ntaranditsweho amasezerano.",
     "currentCompletion": "Itariki amasezerano arangiriraho ubu: {{date}}.",
-    "extensionDetailsHint": "Sobanura impamvu y'iyongerwa ry'igihe: ibyabaye, igihe byabereye, n'uko bitinza imirimo."
+    "extensionDetailsHint": "Sobanura impamvu y'iyongerwa ry'igihe: ibyabaye, igihe byabereye, n'uko bitinza imirimo.",
+    "groundOther": "Indi mpamvu",
+    "groundOtherHint": "Sobanura impamvu mu magambo make (inyuguti zitarenze {{max}}). Ibisobanuro birambuye bishyire mu bisobanuro."
   },
   "fileDocuments": {
     "title": "Inyandiko zasuzumwe",

@@ -10,5 +10,6 @@ import java.util.UUID;
  * ground code); its description is the details of the ground.
  */
 public record RequestInput(String itemType, String title, String description, UUID contractId, String tenderRef,
-                           UUID committeeId, LocalDate requestedCompletionDate, String extensionGround, Long version) {
+                           UUID committeeId, LocalDate requestedCompletionDate, String extensionGround,
+                           String extensionGroundOther, Long version) {
 }

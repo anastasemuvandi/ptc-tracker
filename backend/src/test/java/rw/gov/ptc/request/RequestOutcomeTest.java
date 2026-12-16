@@ -133,6 +133,20 @@ class RequestOutcomeTest extends IntegrationTest {
         ext.remove("title");
         assertThat(call(actors.put_(requester, ext, "/api/requests/{id}", id)).get("title").asText())
                 .isEqualTo("Extension of contract CT-2026-045 — Earthworks");
+        // "Other" is described in a few words before submission.
+        ext.put("extensionGround", "OTHER");
+        call(actors.put_(requester, ext, "/api/requests/{id}", id));
+        mvc.perform(actors.post_(requester, Map.of("declarationConfirmed", true), "/api/requests/{id}/submit", id))
+                .andExpect(status().isBadRequest()).andExpect(jsonPath("$.code").value("request.extension_ground_other_required"));
+        ext.put("extensionGroundOther", "x".repeat(201));
+        mvc.perform(actors.put_(requester, ext, "/api/requests/{id}", id))
+                .andExpect(status().isBadRequest()).andExpect(jsonPath("$.code").value("request.extension_ground_other_too_long"));
+        ext.put("extensionGroundOther", "Late design approval");
+        assertThat(call(actors.put_(requester, ext, "/api/requests/{id}", id)).get("extensionGroundOther").asText())
+                .isEqualTo("Late design approval");
+        // A listed ground needs no description: it is dropped.
+        ext.put("extensionGround", "UNFORESEEN_PHYSICAL_CONDITIONS");
+        assertThat(call(actors.put_(requester, ext, "/api/requests/{id}", id)).get("extensionGroundOther").isNull()).isTrue();
         call(actors.post_(requester, Map.of("declarationConfirmed", true), "/api/requests/{id}/submit", id));
         // Before acceptance there is nothing to exchange.
         send(sec, id, "CLARIFICATION_NEEDED", "Which months?", null).andExpect(status().isNotFound());

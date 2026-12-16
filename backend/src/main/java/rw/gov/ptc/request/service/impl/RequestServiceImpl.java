@@ -57,6 +57,8 @@ public class RequestServiceImpl implements RequestService {
 
     /** Request types that may concern a signed contract (amendment, extension). */
     private static final Set<String> NEEDS_CONTRACT = Set.of("C", "D");
+    private static final String OTHER_GROUND = "OTHER";
+    private static final int OTHER_GROUND_MAX = 200;
     private static final Set<RequestStatus> EDITABLE = Set.of(RequestStatus.DRAFT, RequestStatus.RETURNED);
 
     private final PtcRequestRepository requests;
@@ -212,7 +214,7 @@ public class RequestServiceImpl implements RequestService {
         PtcRequest r = readable(id);
         Map<String, Object> out = new LinkedHashMap<>(Rows.camel(jdbc.queryForMap("""
                 SELECT r.id, r.request_number, r.item_type, r.title, r.description, r.contract_ref, r.contract_id, r.tender_ref,
-                       r.requested_completion_date, r.extension_ground, ct.current_completion_date AS contract_completion_date,
+                       r.requested_completion_date, r.extension_ground, r.extension_ground_other, ct.current_completion_date AS contract_completion_date,
                        r.status, r.declared_at, r.submitted_at, r.decided_at, r.decision_note, r.created_at, r.version,
                        u.full_name AS requester_name, u.email AS requester_email, u.job_title AS requester_job_title,
                        d.full_name AS decided_by_name,
@@ -359,10 +361,18 @@ public class RequestServiceImpl implements RequestService {
             if (r.extensionGround != null && !extensionGrounds().contains(r.extensionGround)) {
                 throw ApiException.badRequest("request.invalid_ground", "Choose one of the extension grounds");
             }
+            // "Other" is described in a few words; any other ground needs no description.
+            r.extensionGroundOther = OTHER_GROUND.equals(r.extensionGround) && !blank(in.extensionGroundOther())
+                    ? in.extensionGroundOther().trim() : null;
+            if (r.extensionGroundOther != null && r.extensionGroundOther.length() > OTHER_GROUND_MAX) {
+                throw ApiException.badRequest("request.extension_ground_other_too_long",
+                        "Describe the ground in at most " + OTHER_GROUND_MAX + " characters", Map.of("max", OTHER_GROUND_MAX));
+            }
             requireLaterThanContract(r);
         } else {
             r.requestedCompletionDate = null;
             r.extensionGround = null;
+            r.extensionGroundOther = null;
         }
         if (in.committeeId() != null && !in.committeeId().equals(r.committeeId) && !activeCommittee(in.committeeId())) {
             throw ApiException.badRequest("request.invalid_committee", "Choose one of the institution's active tender committees");
@@ -569,6 +579,9 @@ public class RequestServiceImpl implements RequestService {
         if (r.extensionGround == null) {
             throw ApiException.badRequest("request.extension_ground_required", "Choose the ground for the extension");
         }
+        if (OTHER_GROUND.equals(r.extensionGround) && blank(r.extensionGroundOther)) {
+            throw ApiException.badRequest("request.extension_ground_other_required", "Describe the other ground");
+        }
         requireLaterThanContract(r);
     }
 
@@ -621,7 +634,9 @@ public class RequestServiceImpl implements RequestService {
         audit.record("ACCEPT_REQUEST", "ptc_request", r.id, before, r);
         // The extension record comes from the request; it is received on the day it is accepted.
         if ("D".equals(r.itemType) && f.contractId != null) {
-            contractChanges.openExtensionFromRequest(f.id, r.requestedCompletionDate, r.extensionGround, r.description,
+            // An "Other" ground reaches the committee with its short description ahead of the details.
+            String details = r.extensionGroundOther == null ? r.description : r.extensionGroundOther + "\n\n" + r.description;
+            contractChanges.openExtensionFromRequest(f.id, r.requestedCompletionDate, r.extensionGround, details,
                     Time.today());
         }
         notifications.notify(r.requesterId, "REQUEST_ACCEPTED", List.of(r.requestNumber, f.fileNumber),

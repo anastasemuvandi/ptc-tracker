@@ -37,6 +37,8 @@ public class PtcRequest extends TenantEntity {
     public LocalDate requestedCompletionDate;
     /** Extension (D) only: a ground code from {@code extension.grounds}. */
     public String extensionGround;
+    /** Extension (D) with the ground OTHER: the ground in a few words. */
+    public String extensionGroundOther;
     @Enumerated(EnumType.STRING)
     public RequestStatus status = RequestStatus.DRAFT;
     public Instant declaredAt;

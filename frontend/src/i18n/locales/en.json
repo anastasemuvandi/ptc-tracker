@@ -1020,7 +1020,8 @@
       "ACT_OF_GOVERNMENT": "Act of government",
       "UNFORESEEN_PHYSICAL_CONDITIONS": "Unforeseen physical conditions",
       "PROCURING_ENTITY_DELAY": "Procuring entity's own delay",
-      "BIDDER_FAULT": "Successful bidder's fault"
+      "BIDDER_FAULT": "Successful bidder's fault",
+      "OTHER": "Other"
     },
     "fromRequest": "Recorded from request {{number}}: the requested date, the ground and its details come from the requester and cannot be changed here.",
     "receivedOnAcceptance": "The date the request was accepted."
@@ -2001,7 +2002,9 @@
       "extension_date_required": "Give the requested new completion date.",
       "extension_ground_required": "Choose the ground for the extension.",
       "invalid_ground": "Choose one of the extension grounds.",
-      "extension_date_not_later": "The requested date must be after the contract's current completion date ({{completionDate}})."
+      "extension_date_not_later": "The requested date must be after the contract's current completion date ({{completionDate}}).",
+      "extension_ground_other_required": "Describe the other ground.",
+      "extension_ground_other_too_long": "Describe the ground in at most {{max}} characters."
     },
     "platform": {
       "not_institution_admin": "Only an institution administrator's two-step verification can be reset here."
@@ -2210,7 +2213,9 @@
     "contractRequiredHint": "An amendment or extension is about one of your financing agency's contracts: choose it.",
     "noContractsYet": "Your financing agency has no registered contract yet.",
     "currentCompletion": "Current completion date on the contract: {{date}}.",
-    "extensionDetailsHint": "Explain the ground for the extension: what happened, when, and how it delays the works."
+    "extensionDetailsHint": "Explain the ground for the extension: what happened, when, and how it delays the works.",
+    "groundOther": "Other ground",
+    "groundOtherHint": "Describe the ground in a few words (up to {{max}} characters). Give the details in the description."
   },
   "fileDocuments": {
     "title": "Review documents",

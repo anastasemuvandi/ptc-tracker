@@ -925,6 +925,7 @@ export interface RequestDetail {
   tenderRef: string | null;
   requestedCompletionDate: IsoDate | null;
   extensionGround: string | null;
+  extensionGroundOther: string | null;
   /** The contract's current completion date, for an extension. */
   contractCompletionDate: IsoDate | null;
   status: RequestStatus;
@@ -963,6 +964,8 @@ export interface RequestInput {
   requestedCompletionDate?: IsoDate | null;
   /** Extension (D): one of the configured grounds; the description gives its details. */
   extensionGround?: string | null;
+  /** Extension (D) with the ground OTHER: the ground in a few words. */
+  extensionGroundOther?: string | null;
   version?: number;
 }
 /** An active tender committee a requester may address a request to. */

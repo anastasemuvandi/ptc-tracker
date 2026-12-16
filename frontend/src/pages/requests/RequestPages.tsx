@@ -119,6 +119,7 @@ function RequestForm({ initial, onSave, saving, submitLabel }: {
   const grounds = useQuery({ queryKey: ['requests', 'extension-grounds'], queryFn: requests.extensionGrounds, enabled: isExtension });
   const currentEnd = (cl.data ?? []).find((c) => c.id === f.contractId)?.currentCompletionDate ?? null;
   // The new date must come after the contract's current completion date, never on it.
+  const otherGround = isExtension && f.extensionGround === 'OTHER';
   const dateTooEarly = isExtension && !!currentEnd && !!f.requestedCompletionDate && f.requestedCompletionDate <= currentEnd;
   // With a single tender committee there is nothing to choose.
   React.useEffect(() => {
@@ -195,13 +196,19 @@ function RequestForm({ initial, onSave, saving, submitLabel }: {
               placeholder={t('common.choose')}
               options={(grounds.data ?? []).map((g) => ({ value: g, label: t(`extension.grounds.${g}`, { defaultValue: g }) }))} />
           </Field>
+          {otherGround && (
+            <Field id="rq-ground-other" label={t('requests.groundOther')} hint={t('requests.groundOtherHint', { max: 200 })} required className="sm:col-span-2">
+              <Textarea id="rq-ground-other" rows={2} maxLength={200} value={f.extensionGroundOther ?? ''}
+                onChange={(e) => set('extensionGroundOther', e.target.value)} />
+            </Field>
+          )}
         </>
       )}
       <Field id="rq-tender" label={t('files.tenderRef')}>
         <Input id="rq-tender" value={f.tenderRef ?? ''} onChange={(e) => set('tenderRef', e.target.value)} />
       </Field>
       <div className="sm:col-span-2">
-        <Button type="submit" disabled={saving || dateTooEarly || !f.committeeId || (!needsContract && !f.title.trim()) || !f.description.trim()}>{submitLabel}</Button>
+        <Button type="submit" disabled={saving || dateTooEarly || (otherGround && !f.extensionGroundOther?.trim()) || !f.committeeId || (!needsContract && !f.title.trim()) || !f.description.trim()}>{submitLabel}</Button>
       </div>
     </form>
   );
@@ -263,7 +270,7 @@ function RequestView({ r }: { r: RequestDetail }) {
         <CardContent>
           {editable ? (
             <RequestForm initial={{ itemType: r.itemType, title: r.title, description: r.description, contractId: r.contractId, tenderRef: r.tenderRef ?? '', committeeId: r.committeeId ?? undefined,
-              requestedCompletionDate: r.requestedCompletionDate, extensionGround: r.extensionGround }}
+              requestedCompletionDate: r.requestedCompletionDate, extensionGround: r.extensionGround, extensionGroundOther: r.extensionGroundOther }}
               saving={update.isPending} submitLabel={t('common.save')} onSave={(v) => update.mutate(v)} />
           ) : (
             <dl className="grid gap-3 text-sm sm:grid-cols-2">
@@ -274,7 +281,8 @@ function RequestView({ r }: { r: RequestDetail }) {
                 <>
                   <div><dt className="text-muted-foreground">{t('extension.originalCompletion')}</dt><dd>{formatDate(r.contractCompletionDate, i18n.language)}</dd></div>
                   <div><dt className="text-muted-foreground">{t('extension.requestedDate')}</dt><dd>{formatDate(r.requestedCompletionDate, i18n.language)}</dd></div>
-                  <div><dt className="text-muted-foreground">{t('extension.ground')}</dt><dd>{r.extensionGround ? t(`extension.grounds.${r.extensionGround}`, { defaultValue: r.extensionGround }) : '—'}</dd></div>
+                  <div><dt className="text-muted-foreground">{t('extension.ground')}</dt><dd>{r.extensionGround ? t(`extension.grounds.${r.extensionGround}`, { defaultValue: r.extensionGround }) : '—'}
+                    {r.extensionGroundOther && <span className="block whitespace-pre-wrap text-muted-foreground">{r.extensionGroundOther}</span>}</dd></div>
                 </>
               )}
               <div><dt className="text-muted-foreground">{t('files.tenderRef')}</dt><dd>{r.tenderRef ?? '—'}</dd></div>
