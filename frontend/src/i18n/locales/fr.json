@@ -617,7 +617,9 @@
     "sizeBelowMembers_one": "{{count}} membre est nommé : mettez fin à un mandat avant de choisir une taille plus petite.",
     "sizeBelowMembers_other": "{{count}} membres sont nommés : mettez fin à des mandats avant de choisir une taille plus petite.",
     "sizeOption_one": "{{count}} membre",
-    "sizeOption_other": "{{count}} membres"
+    "sizeOption_other": "{{count}} membres",
+    "noMembers": "Aucun membre n'a encore été nommé à ce comité.",
+    "noMembersCbm": "Aucun membre n'a encore été nommé. Choisissez des personnes parmi le personnel éligible ci-dessous, ou utilisez Nommer un membre."
   },
   "composition": {
     "blocked": "Bloquant",

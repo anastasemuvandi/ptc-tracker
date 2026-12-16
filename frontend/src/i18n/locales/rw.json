@@ -617,7 +617,9 @@
     "sizeBelowMembers_one": "Hashyizweho umunyamuryango {{count}}: banza usoze manda mbere yo guhitamo ingano nto.",
     "sizeBelowMembers_other": "Hashyizweho abanyamuryango {{count}}: banza usoze manda mbere yo guhitamo ingano nto.",
     "sizeOption_one": "Umunyamuryango {{count}}",
-    "sizeOption_other": "Abanyamuryango {{count}}"
+    "sizeOption_other": "Abanyamuryango {{count}}",
+    "noMembers": "Nta munyamuryango urashyirwa muri iyi komite.",
+    "noMembersCbm": "Nta munyamuryango urashyirwaho. Hitamo abantu mu bakozi bemerewe bari hepfo, cyangwa ukoreshe Shyiraho umunyamuryango."
   },
   "composition": {
     "blocked": "Birabujijwe",

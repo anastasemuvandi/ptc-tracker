@@ -69,40 +69,46 @@ function CommitteeView({ c }: { c: CommitteeDetail }) {
           {isCbm && <TabsTrigger value="settings">{t('committee.settings')}</TabsTrigger>}
         </TabsList>
         <TabsContent value="members">
-          <Card>
-            <Table>
-              <TableHeader>
-                <TableRow>
-                  <TableHead>{t('common.name')}</TableHead>
-                  <TableHead>{t('committee.roleLabel')}</TableHead>
-                  <TableHead>{t('committee.term')}</TableHead>
-                  <TableHead>{t('committee.consecutiveTerm')}</TableHead>
-                  <TableHead>{t('common.status')}</TableHead>
-                  {isCbm && <TableHead />}
-                </TableRow>
-              </TableHeader>
-              <TableBody>
-                {c.members.map((m) => {
-                  const left = daysUntil(m.termEnd);
-                  return (
-                    <TableRow key={m.membershipId}>
-                      <TableCell className="font-medium">
-                        {m.fullName} {m.isProcurementOfficer && <Badge variant="secondary">{t('committee.procurementOfficer')}</Badge>}
-                      </TableCell>
-                      <TableCell>{t(`committee.role.${m.role}`)}</TableCell>
-                      <TableCell>
-                        {formatDate(m.termStart, i18n.language)} – {formatDate(m.termEnd, i18n.language)}
-                        {m.status === 'ACTIVE' && left <= 60 && <Badge variant={left < 0 ? 'destructive' : 'warning'} className="ml-2">{t('committee.termEndsIn', { count: left })}</Badge>}
-                      </TableCell>
-                      <TableCell>{m.consecutiveTerm}</TableCell>
-                      <TableCell><StatusBadge ns="committee.membershipStatus" value={m.status} /></TableCell>
-                      {isCbm && <TableCell>{m.status === 'ACTIVE' && <Button size="sm" variant="outline" onClick={() => setEnding(m.membershipId)}>{t('committee.endMembership')}</Button>}</TableCell>}
-                    </TableRow>
-                  );
-                })}
-              </TableBody>
-            </Table>
-          </Card>
+          {c.members.length === 0 ? (
+            <Card><CardContent className="pt-5 text-sm text-muted-foreground">
+              {t(isCbm && c.status === 'ACTIVE' ? 'committee.noMembersCbm' : 'committee.noMembers')}
+            </CardContent></Card>
+          ) : (
+            <Card>
+              <Table>
+                <TableHeader>
+                  <TableRow>
+                    <TableHead>{t('common.name')}</TableHead>
+                    <TableHead>{t('committee.roleLabel')}</TableHead>
+                    <TableHead>{t('committee.term')}</TableHead>
+                    <TableHead>{t('committee.consecutiveTerm')}</TableHead>
+                    <TableHead>{t('common.status')}</TableHead>
+                    {isCbm && <TableHead />}
+                  </TableRow>
+                </TableHeader>
+                <TableBody>
+                  {c.members.map((m) => {
+                    const left = daysUntil(m.termEnd);
+                    return (
+                      <TableRow key={m.membershipId}>
+                        <TableCell className="font-medium">
+                          {m.fullName} {m.isProcurementOfficer && <Badge variant="secondary">{t('committee.procurementOfficer')}</Badge>}
+                        </TableCell>
+                        <TableCell>{t(`committee.role.${m.role}`)}</TableCell>
+                        <TableCell>
+                          {formatDate(m.termStart, i18n.language)} – {formatDate(m.termEnd, i18n.language)}
+                          {m.status === 'ACTIVE' && left <= 60 && <Badge variant={left < 0 ? 'destructive' : 'warning'} className="ml-2">{t('committee.termEndsIn', { count: left })}</Badge>}
+                        </TableCell>
+                        <TableCell>{m.consecutiveTerm}</TableCell>
+                        <TableCell><StatusBadge ns="committee.membershipStatus" value={m.status} /></TableCell>
+                        {isCbm && <TableCell>{m.status === 'ACTIVE' && <Button size="sm" variant="outline" onClick={() => setEnding(m.membershipId)}>{t('committee.endMembership')}</Button>}</TableCell>}
+                      </TableRow>
+                    );
+                  })}
+                </TableBody>
+              </Table>
+            </Card>
+          )}
           {isCbm && c.status === 'ACTIVE' && (
             <div className="mt-4"><EligibleStaff c={c} {...termWindow(c)} /></div>
           )}

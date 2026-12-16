@@ -617,7 +617,9 @@
     "sizeBelowMembers_one": "{{count}} member is appointed: end a membership before choosing a smaller size.",
     "sizeBelowMembers_other": "{{count}} members are appointed: end memberships before choosing a smaller size.",
     "sizeOption_one": "{{count}} member",
-    "sizeOption_other": "{{count}} members"
+    "sizeOption_other": "{{count}} members",
+    "noMembers": "No member has been appointed to this committee yet.",
+    "noMembersCbm": "No member has been appointed yet. Choose people from the eligible staff below, or use Appoint member."
   },
   "composition": {
     "blocked": "Blocked",
