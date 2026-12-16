@@ -16,6 +16,7 @@ import { Button } from '@/components/ui/button';
 import { Dialog, DialogContent, DialogFooter, DialogHeader, DialogTitle } from '@/components/ui/dialog';
 import { Field } from '@/components/ui/field';
 import { Input } from '@/components/ui/input';
+import { AmountInput } from '@/components/ui/amount-input';
 import { SimpleSelect } from '@/components/ui/select';
 import { Checkbox } from '@/components/ui/checkbox';
 import { Label } from '@/components/ui/label';
@@ -195,7 +196,7 @@ function ContractDialog({ agency, open, onClose }: { agency: string; open: boole
             <span className="text-xs text-muted-foreground">{t('contracts.yourAgency')}</span>
           </div>
           <Field id="c-value" label={t('contracts.originalValue')} required>
-            <Input id="c-value" inputMode="decimal" value={String(c.originalValue ?? '')} onChange={(e) => set('originalValue', e.target.value)} />
+            <AmountInput id="c-value" value={c.originalValue} onChange={(v) => set('originalValue', v)} />
           </Field>
           <Field id="c-cur" label={t('common.currency')} hint={t('contracts.currencyHint')} required>
             <Input id="c-cur" maxLength={3} value={c.currency ?? ''} onChange={(e) => set('currency', e.target.value.toUpperCase())} />
@@ -208,7 +209,7 @@ function ContractDialog({ agency, open, onClose }: { agency: string; open: boole
             <Input id="c-comp" type="date" min={c.signedDate ?? undefined} value={c.originalCompletionDate ?? ''} onChange={(e) => set('originalCompletionDate', e.target.value)} />
           </Field>
           <Field id="c-ps-ref" label={t('contracts.perfSecurityRef')}><Input id="c-ps-ref" value={c.perfSecurityRef ?? ''} onChange={(e) => set('perfSecurityRef', e.target.value)} /></Field>
-          <Field id="c-ps-amt" label={t('contracts.perfSecurityAmount')}><Input id="c-ps-amt" inputMode="decimal" value={String(c.perfSecurityAmount ?? '')} onChange={(e) => set('perfSecurityAmount', e.target.value || null)} /></Field>
+          <Field id="c-ps-amt" label={t('contracts.perfSecurityAmount')}><AmountInput id="c-ps-amt" value={c.perfSecurityAmount} onChange={(v) => set('perfSecurityAmount', v || null)} /></Field>
           <Field id="c-ps-cur" label={t('contracts.perfSecurityCurrency')}><Input id="c-ps-cur" maxLength={3} value={c.perfSecurityCurrency ?? ''} onChange={(e) => set('perfSecurityCurrency', e.target.value.toUpperCase() || null)} /></Field>
           <Field id="c-ps-exp" label={t('contracts.perfSecurityExpiry')}><Input id="c-ps-exp" type="date" value={c.perfSecurityExpiry ?? ''} onChange={(e) => set('perfSecurityExpiry', e.target.value || null)} /></Field>
           <div className="flex items-center gap-2">

@@ -5,7 +5,7 @@
  */
 export const KIGALI = 'Africa/Kigali';
 
-const localeTag = (lng: string) => (lng === 'rw' ? 'rw-RW' : lng === 'fr' ? 'fr-RW' : 'en-GB');
+export const localeTag = (lng: string) => (lng === 'rw' ? 'rw-RW' : lng === 'fr' ? 'fr-RW' : 'en-GB');
 
 export function formatInstant(iso: string | null | undefined, lng = 'en'): string {
   if (!iso) return '—';

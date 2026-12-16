@@ -13,7 +13,11 @@ import org.springframework.stereotype.Component;
 import java.io.ByteArrayInputStream;
 import java.io.ByteArrayOutputStream;
 import java.io.IOException;
+import java.math.BigDecimal;
+import java.text.DecimalFormat;
+import java.text.DecimalFormatSymbols;
 import java.util.Iterator;
+import java.util.Locale;
 import java.util.List;
 import java.util.Map;
 
@@ -238,7 +242,7 @@ public class MinutesDocxRenderer {
                 para(humanise(d.path("recommendationCode").asText()) + ". " + d.path("recommendationText").asText(),
                         true, false);
                 if (has(d, "recommendedBidderRef")) line("Recommended bidder (reference)", d.path("recommendedBidderRef").asText());
-                if (has(d, "contractValue")) line("Contract value", d.path("contractValue").asText() + " " + d.path("currency").asText());
+                if (has(d, "contractValue")) line("Contract value", money(d.path("contractValue").asText()) + " " + d.path("currency").asText());
                 if (d.path("structuredOutcome").isObject() && d.path("structuredOutcome").size() > 0) {
                     d.path("structuredOutcome").fields().forEachRemaining(e ->
                             line(humanise(e.getKey()), e.getValue().isValueNode() ? e.getValue().asText() : e.getValue().toString()));
@@ -335,13 +339,13 @@ public class MinutesDocxRenderer {
             JsonNode c = a.path("calculation");
             String cur = c.path("currency").asText("");
             XWPFTable t = table(List.of("Item", "Value"));
-            row(t, "Original contract value", c.path("originalValue").asText("—") + " " + cur);
-            row(t, "Cumulative value of all previous amendments", c.path("priorApprovedCumulative").asText("—") + " " + cur);
-            row(t, "Value now requested", c.path("requestedValue").asText("—") + " " + cur);
-            row(t, "Resulting cumulative value", c.path("resultingCumulative").asText("—") + " " + cur);
+            row(t, "Original contract value", money(c.path("originalValue").asText("—")) + " " + cur);
+            row(t, "Cumulative value of all previous amendments", money(c.path("priorApprovedCumulative").asText("—")) + " " + cur);
+            row(t, "Value now requested", money(c.path("requestedValue").asText("—")) + " " + cur);
+            row(t, "Resulting cumulative value", money(c.path("resultingCumulative").asText("—")) + " " + cur);
             row(t, "Resulting cumulative percentage", c.path("resultingPct").asText("—") + " %");
             row(t, "Ceiling", c.path("ceilingPct").asText("—") + " %"
-                    + (has(c, "absoluteCeiling") ? " and " + c.path("absoluteCeiling").asText() + " " + cur : ""));
+                    + (has(c, "absoluteCeiling") ? " and " + money(c.path("absoluteCeiling").asText()) + " " + cur : ""));
             JsonNode ql = c.path("qualitative");
             para("Test 1 — qualitative (absolute bar): " + (ql.path("answered").asBoolean(ql.has("affectsSubstance"))
                     ? (ql.path("affectsSubstance").asBoolean() ? "the amendment AFFECTS the substance and nature of the contract — FAILS."
@@ -476,6 +480,16 @@ public class MinutesDocxRenderer {
                 case "NOT_ADOPTED" -> "not adopted";
                 default -> "pending";
             };
+        }
+
+        /** An amount with thousands separators and two decimals ("13,000,000.00"); anything else as it came. */
+        static String money(String amount) {
+            try {
+                return new DecimalFormat("#,##0.00", DecimalFormatSymbols.getInstance(Locale.ENGLISH))
+                        .format(new BigDecimal(amount));
+            } catch (NumberFormatException e) {
+                return amount;
+            }
         }
 
         static String humanise(String code) {

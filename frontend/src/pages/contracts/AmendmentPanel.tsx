@@ -10,7 +10,7 @@ import { useMutate } from '@/hooks/useMutate';
 import { Countdown, QueryState } from '@/components/app/common';
 import { Card, CardContent, CardDescription, CardHeader, CardTitle } from '@/components/ui/card';
 import { Button } from '@/components/ui/button';
-import { Input } from '@/components/ui/input';
+import { AmountInput } from '@/components/ui/amount-input';
 import { Textarea } from '@/components/ui/textarea';
 import { Field } from '@/components/ui/field';
 import { SimpleSelect } from '@/components/ui/select';
@@ -200,7 +200,7 @@ function AmendmentForm({ file, request, canEdit }: { file: FileDetail; request: 
       <CardContent>
         <form className="grid gap-3 sm:grid-cols-2" onSubmit={(e) => { e.preventDefault(); save.mutate(undefined); }}>
           <Field id="am-value" label={t('amendment.requestedValue')} hint={t('amendment.contractCurrency')} required>
-            <Input id="am-value" inputMode="decimal" disabled={!canEdit} value={String(d.requestedValue ?? '')} onChange={(e) => set('requestedValue', e.target.value)} />
+            <AmountInput id="am-value" disabled={!canEdit} value={d.requestedValue} onChange={(v) => set('requestedValue', v)} />
           </Field>
           <Field id="am-desc" label={t('amendment.description')} className="sm:col-span-2" required>
             <Textarea id="am-desc" disabled={!canEdit} value={d.description ?? ''} onChange={(e) => set('description', e.target.value)} />

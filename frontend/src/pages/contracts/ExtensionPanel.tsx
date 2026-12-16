@@ -11,6 +11,7 @@ import { KeyValue, QueryState } from '@/components/app/common';
 import { Card, CardContent, CardHeader, CardTitle } from '@/components/ui/card';
 import { Button } from '@/components/ui/button';
 import { Input } from '@/components/ui/input';
+import { AmountInput } from '@/components/ui/amount-input';
 import { Textarea } from '@/components/ui/textarea';
 import { Field } from '@/components/ui/field';
 import { SimpleSelect } from '@/components/ui/select';
@@ -153,7 +154,7 @@ function Extension({ file, request, assessment, completion, viewGrounds, fromReq
             <p className="text-sm text-muted-foreground">{t('extension.costClaimExplain')}</p>
             <div className="grid gap-3 sm:grid-cols-2">
               <Field id="cc-value" label={t('amendment.requestedValue')} hint={t('amendment.contractCurrency')}>
-                <Input id="cc-value" inputMode="decimal" value={claimValue} onChange={(e) => setClaimValue(e.target.value)} />
+                <AmountInput id="cc-value" value={claimValue} onChange={setClaimValue} />
               </Field>
               <Field id="cc-desc" label={t('amendment.description')} className="sm:col-span-2">
                 <Textarea id="cc-desc" value={claimDesc} onChange={(e) => setClaimDesc(e.target.value)} />

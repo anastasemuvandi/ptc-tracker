@@ -57,7 +57,7 @@ class MinutesTest extends IntegrationTest {
                 .contains("1. BIDDER-002; 2. BIDDER-001")
                 .contains("REF/2026/77").contains("Clarification log")
                 // Type C: cumulative calculation and route
-                .contains("120000000.00").contains("22.00").contains("Escalation to the supervising authority")
+                .contains("120,000,000.00").contains("22.00").contains("Escalation to the supervising authority")
                 // Conflict of interest and dissent
                 .contains("Brother-in-law works for BIDDER-001")
                 .contains("DISSENTING OPINIONS").contains("Claire Dissent (voted against)").contains(f.dissentReason)

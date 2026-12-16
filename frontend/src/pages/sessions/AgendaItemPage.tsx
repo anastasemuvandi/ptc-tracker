@@ -15,6 +15,7 @@ import { Card, CardContent, CardHeader, CardTitle } from '@/components/ui/card';
 import { Button } from '@/components/ui/button';
 import { Field } from '@/components/ui/field';
 import { Input } from '@/components/ui/input';
+import { AmountInput } from '@/components/ui/amount-input';
 import { Textarea } from '@/components/ui/textarea';
 import { SimpleSelect } from '@/components/ui/select';
 import { Alert, AlertDescription } from '@/components/ui/alert';
@@ -215,7 +216,7 @@ function DecisionDraftForm({ itemId, itemType, fileId, onSaved }: { itemId: stri
       {itemType === 'A' && (
         <div className="grid gap-3 sm:grid-cols-3">
           <Field id="bidder" label={t('decision.bidderRef')}><Input id="bidder" value={bidder} onChange={(e) => setBidder(e.target.value)} /></Field>
-          <Field id="value" label={t('decision.contractValue')}><Input id="value" inputMode="decimal" pattern="^\d+(\.\d{1,2})?$" value={value} onChange={(e) => setValue(e.target.value)} /></Field>
+          <Field id="value" label={t('decision.contractValue')}><AmountInput id="value" value={value} onChange={setValue} /></Field>
           <Field id="currency" label={t('common.currency')}><Input id="currency" maxLength={3} value={currency} onChange={(e) => setCurrency(e.target.value.toUpperCase())} /></Field>
         </div>
       )}
