@@ -9,7 +9,7 @@ import { useSession } from '@/hooks/useSession';
 import { useMutate } from '@/hooks/useMutate';
 import { useErrorText } from '@/hooks/useErrorText';
 import { configList, useConfig } from '@/lib/config';
-import { formatDate, formatInstant } from '@/lib/time';
+import { formatDate, formatInstant, nextDay } from '@/lib/time';
 import { ItemTypeBadge, PageHeader, QueryState, StatusBadge } from '@/components/app/common';
 import { Card, CardContent, CardHeader, CardTitle } from '@/components/ui/card';
 import { Button } from '@/components/ui/button';
@@ -118,6 +118,8 @@ function RequestForm({ initial, onSave, saving, submitLabel }: {
   const isExtension = f.itemType === 'D';
   const grounds = useQuery({ queryKey: ['requests', 'extension-grounds'], queryFn: requests.extensionGrounds, enabled: isExtension });
   const currentEnd = (cl.data ?? []).find((c) => c.id === f.contractId)?.currentCompletionDate ?? null;
+  // The new date must come after the contract's current completion date, never on it.
+  const dateTooEarly = isExtension && !!currentEnd && !!f.requestedCompletionDate && f.requestedCompletionDate <= currentEnd;
   // With a single tender committee there is nothing to choose.
   React.useEffect(() => {
     if (!f.committeeId && choices.length === 1) setF((s) => ({ ...s, committeeId: choices[0].id }));
@@ -180,8 +182,9 @@ function RequestForm({ initial, onSave, saving, submitLabel }: {
       {isExtension && (
         <>
           <Field id="rq-new-date" label={t('extension.requestedDate')} required
-            hint={currentEnd ? t('requests.currentCompletion', { date: formatDate(currentEnd, i18n.language) }) : undefined}>
-            <Input id="rq-new-date" type="date" min={currentEnd ?? undefined} value={f.requestedCompletionDate ?? ''}
+            hint={currentEnd ? t('requests.currentCompletion', { date: formatDate(currentEnd, i18n.language) }) : undefined}
+            error={dateTooEarly && currentEnd ? t('errors.request.extension_date_not_later', { completionDate: formatDate(currentEnd, i18n.language) }) : undefined}>
+            <Input id="rq-new-date" type="date" min={currentEnd ? nextDay(currentEnd) : undefined} value={f.requestedCompletionDate ?? ''}
               onChange={(e) => set('requestedCompletionDate', e.target.value || null)} />
           </Field>
           <Field id="rq-ground" label={t('extension.ground')} required>
@@ -195,7 +198,7 @@ function RequestForm({ initial, onSave, saving, submitLabel }: {
         <Input id="rq-tender" value={f.tenderRef ?? ''} onChange={(e) => set('tenderRef', e.target.value)} />
       </Field>
       <div className="sm:col-span-2">
-        <Button type="submit" disabled={saving || !f.committeeId || !f.title.trim() || !f.description.trim()}>{submitLabel}</Button>
+        <Button type="submit" disabled={saving || dateTooEarly || !f.committeeId || !f.title.trim() || !f.description.trim()}>{submitLabel}</Button>
       </div>
     </form>
   );

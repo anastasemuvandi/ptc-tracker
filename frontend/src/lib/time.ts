@@ -27,6 +27,13 @@ export function formatDate(date: string | null | undefined, lng = 'en'): string 
 }
 
 /** Today's calendar date in Kigali as YYYY-MM-DD. */
+/** The day after an ISO date ("2026-12-24" → "2026-12-25"). */
+export function nextDay(date: string): string {
+  const d = new Date(`${date}T00:00:00Z`);
+  d.setUTCDate(d.getUTCDate() + 1);
+  return d.toISOString().slice(0, 10);
+}
+
 export function todayKigali(now = new Date()): string {
   return new Intl.DateTimeFormat('en-CA', { timeZone: KIGALI, year: 'numeric', month: '2-digit', day: '2-digit' }).format(now);
 }

@@ -122,9 +122,11 @@ class RequestOutcomeTest extends IntegrationTest {
         mvc.perform(actors.put_(requester, ext, "/api/requests/{id}", id))
                 .andExpect(status().isBadRequest()).andExpect(jsonPath("$.code").value("request.invalid_ground"));
         ext.put("extensionGround", "UNFORESEEN_PHYSICAL_CONDITIONS");
-        call(actors.put_(requester, ext, "/api/requests/{id}", id));
-        // Not later than the contract's current completion date (2027-03-31).
-        mvc.perform(actors.post_(requester, Map.of("declarationConfirmed", true), "/api/requests/{id}/submit", id))
+        // Not on or before the contract's current completion date (2027-03-31), not even in a draft.
+        mvc.perform(actors.put_(requester, ext, "/api/requests/{id}", id))
+                .andExpect(status().isUnprocessableEntity()).andExpect(jsonPath("$.code").value("request.extension_date_not_later"));
+        ext.put("requestedCompletionDate", "2027-03-30");
+        mvc.perform(actors.put_(requester, ext, "/api/requests/{id}", id))
                 .andExpect(status().isUnprocessableEntity()).andExpect(jsonPath("$.code").value("request.extension_date_not_later"));
         ext.put("requestedCompletionDate", "2027-05-15");
         call(actors.put_(requester, ext, "/api/requests/{id}", id));

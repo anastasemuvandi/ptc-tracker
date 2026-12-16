@@ -356,6 +356,7 @@ public class RequestServiceImpl implements RequestService {
             if (r.extensionGround != null && !extensionGrounds().contains(r.extensionGround)) {
                 throw ApiException.badRequest("request.invalid_ground", "Choose one of the extension grounds");
             }
+            requireLaterThanContract(r);
         } else {
             r.requestedCompletionDate = null;
             r.extensionGround = null;
@@ -553,6 +554,14 @@ public class RequestServiceImpl implements RequestService {
         }
         if (r.extensionGround == null) {
             throw ApiException.badRequest("request.extension_ground_required", "Choose the ground for the extension");
+        }
+        requireLaterThanContract(r);
+    }
+
+    /** An extension asks for a date after the contract's current completion date (the original one, or as already extended). */
+    private void requireLaterThanContract(PtcRequest r) {
+        if (r.requestedCompletionDate == null || r.contractId == null) {
+            return;
         }
         LocalDate current = jdbc.queryForList("SELECT current_completion_date FROM contract WHERE id = ?",
                 LocalDate.class, r.contractId).stream().findFirst().orElse(null);
