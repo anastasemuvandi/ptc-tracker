@@ -532,7 +532,7 @@
     "created": "Comité créé",
     "decline": "Refuser",
     "changeRole": "Changer le rôle",
-    "changeRoleHelp": "{{name}} garde le même siège et le même mandat ; seul le rôle change. Citez la décision qui attribue le nouveau rôle.",
+    "changeRoleHelp": "{{name}} garde le même siège et le même mandat ; seul le rôle change.",
     "newRole": "Nouveau rôle",
     "endMembership": "Mettre fin au mandat",
     "headline": "{{size}} membres · quorum {{quorum}}",

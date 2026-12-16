@@ -306,8 +306,7 @@ function ReplaceDialog({ c, active, open, onClose }: { c: CommitteeDetail; activ
 function ChangeRoleDialog({ committeeId, member, onClose }: { committeeId: string; member: CommitteeMember; onClose: () => void }) {
   const { t } = useTranslation();
   const [role, setRole] = React.useState<CommitteeRole>(member.role);
-  const [ref, setRef] = React.useState('');
-  const change = useMutate(() => committees.changeRole(committeeId, member.membershipId, { role, appointmentRef: ref.trim() }), {
+  const change = useMutate(() => committees.changeRole(committeeId, member.membershipId, { role }), {
     invalidate: [['committee', committeeId], ['composition', committeeId]], onSuccess: onClose, success: t('common.saved'),
   });
   return (
@@ -317,17 +316,12 @@ function ChangeRoleDialog({ committeeId, member, onClose }: { committeeId: strin
           <DialogTitle>{t('committee.changeRole')}</DialogTitle>
           <DialogDescription>{t('committee.changeRoleHelp', { name: member.fullName })}</DialogDescription>
         </DialogHeader>
-        <div className="grid gap-3">
-          <Field id="role-new" label={t('committee.newRole')} required>
-            <SimpleSelect id="role-new" value={role} onChange={(v) => setRole(v as CommitteeRole)}
-              options={ROLES.map((r) => ({ value: r, label: t(`committee.role.${r}`) }))} />
-          </Field>
-          <Field id="role-ref" label={t('committee.appointmentRef')} required>
-            <Input id="role-ref" value={ref} onChange={(e) => setRef(e.target.value)} />
-          </Field>
-        </div>
+        <Field id="role-new" label={t('committee.newRole')} required>
+          <SimpleSelect id="role-new" value={role} onChange={(v) => setRole(v as CommitteeRole)}
+            options={ROLES.map((r) => ({ value: r, label: t(`committee.role.${r}`) }))} />
+        </Field>
         <DialogFooter>
-          <Button disabled={role === member.role || !ref.trim() || change.isPending} onClick={() => change.mutate(undefined)}>{t('committee.changeRole')}</Button>
+          <Button disabled={role === member.role || change.isPending} onClick={() => change.mutate(undefined)}>{t('committee.changeRole')}</Button>
         </DialogFooter>
       </DialogContent>
     </Dialog>

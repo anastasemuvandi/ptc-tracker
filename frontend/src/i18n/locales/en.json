@@ -532,7 +532,7 @@
     "created": "Committee created",
     "decline": "Decline",
     "changeRole": "Change role",
-    "changeRoleHelp": "{{name}} keeps the same seat and term; only the role changes. Cite the decision that designates the new role.",
+    "changeRoleHelp": "{{name}} keeps the same seat and term; only the role changes.",
     "newRole": "New role",
     "endMembership": "End membership",
     "headline": "{{size}} members · quorum {{quorum}}",

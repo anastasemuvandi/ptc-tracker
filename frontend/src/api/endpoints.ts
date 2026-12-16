@@ -153,7 +153,7 @@ export const committees = {
     api.post<{ appointed: T.CommitteeMember[]; warnings: T.RuleIssue[] }>(`/api/committees/${id}/members/batch`, body),
   appoint: (id: T.Uuid, body: T.Appointment, opts?: RequestOptions) =>
     api.post<{ membership: T.CommitteeMember; warnings: T.RuleIssue[] }>(`/api/committees/${id}/members`, body, opts),
-  changeRole: (id: T.Uuid, membershipId: T.Uuid, body: { role: T.CommitteeRole; appointmentRef: string }) =>
+  changeRole: (id: T.Uuid, membershipId: T.Uuid, body: { role: T.CommitteeRole }) =>
     api.post<{ membership: T.CommitteeMember; warnings: T.RuleIssue[] }>(`/api/committees/${id}/members/${membershipId}/role`, body),
   endMembership: (id: T.Uuid, membershipId: T.Uuid, reason: string) =>
     api.post<void>(`/api/committees/${id}/members/${membershipId}/end`, { reason }),

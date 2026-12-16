@@ -532,7 +532,7 @@
     "created": "Komite yakozwe",
     "decline": "Anga",
     "changeRole": "Hindura inshingano",
-    "changeRoleHelp": "{{name}} agumana umwanya na manda; inshingano ni zo zihinduka gusa. Andika icyemezo gitanga inshingano nshya.",
+    "changeRoleHelp": "{{name}} agumana umwanya na manda; inshingano ni zo zihinduka gusa.",
     "newRole": "Inshingano nshya",
     "endMembership": "Soza manda",
     "headline": "Abanyamuryango {{size}} · umubare ngombwa {{quorum}}",

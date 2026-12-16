@@ -426,7 +426,7 @@ public class CommitteeServiceImpl implements CommitteeService {
 
     /**
      * Gives an active seat another role (e.g. a member designated Chairperson).
-     * The seat keeps its term and consecutive-term count; the composition rules
+     * The seat keeps its term, consecutive-term count and appointment reference; the composition rules
      * still apply, so a role another member already holds is refused.
      */
     @Override
@@ -439,9 +439,6 @@ public class CommitteeServiceImpl implements CommitteeService {
         }
         if (req == null || req.role() == null || !ROLES.contains(req.role())) {
             throw ApiException.badRequest("committee.invalid_appointment", "Choose a person and a valid role");
-        }
-        if (blank(req.appointmentRef())) {
-            throw ApiException.badRequest("committee.appointment_ref_required", "Give the appointment reference");
         }
         Membership m = membershipOf(committeeId, membershipId);
         if (m.status != MembershipStatus.ACTIVE) {
@@ -457,7 +454,6 @@ public class CommitteeServiceImpl implements CommitteeService {
         result.throwIfBlocked();
         var before = audit.snapshot(m);
         m.role = req.role();
-        m.appointmentRef = req.appointmentRef().trim();
         memberships.saveAndFlush(m);
         audit.record("CHANGE_ROLE", "committee_membership", m.id, before, m);
         UUID user = m.userId;
