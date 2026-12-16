@@ -63,6 +63,42 @@ class CommitteeCompositionTest extends IntegrationTest {
     }
 
     @Test
+    void cbmChangesTheRoleOfASeat() throws Exception {
+        UUID c = committee("r", Map.of());
+        Actor chair = actors.user(inst, Set.of(), false, null);
+        Actor member = actors.user(inst, Set.of(), false, null);
+        appoint(c, chair, "CHAIRPERSON");
+        UUID seat = UUID.fromString(actors.body(appoint(c, member, "MEMBER")).get("membership").get("id").asText());
+        String path = "/api/committees/{id}/members/{m}/role";
+
+        // Only the CBM, with a reference, a valid and different role.
+        Actor outsider = actors.login(actors.user(inst, Set.of(InstitutionRole.READ_ONLY), false, null));
+        mvc.perform(actors.post_(outsider, Map.of("role", "VICE_CHAIRPERSON", "appointmentRef", "X"), path, c, seat))
+                .andExpect(status().isForbidden());
+        mvc.perform(actors.post_(cbm, Map.of("role", "VICE_CHAIRPERSON", "appointmentRef", " "), path, c, seat))
+                .andExpect(status().isBadRequest()).andExpect(jsonPath("$.code").value("committee.appointment_ref_required"));
+        mvc.perform(actors.post_(cbm, Map.of("role", "BOSS", "appointmentRef", "X"), path, c, seat))
+                .andExpect(status().isBadRequest()).andExpect(jsonPath("$.code").value("committee.invalid_appointment"));
+        mvc.perform(actors.post_(cbm, Map.of("role", "MEMBER", "appointmentRef", "X"), path, c, seat))
+                .andExpect(status().isBadRequest()).andExpect(jsonPath("$.code").value("committee.role_unchanged"));
+
+        // A role another member holds is refused.
+        mvc.perform(actors.post_(cbm, Map.of("role", "CHAIRPERSON", "appointmentRef", "X"), path, c, seat))
+                .andExpect(status().is(422)).andExpect(jsonPath("$.code").value("composition.role_taken"));
+
+        // The same seat takes the new role and keeps its term; the change is audited.
+        JsonNode changed = actors.body(mvc.perform(actors.post_(cbm,
+                Map.of("role", "VICE_CHAIRPERSON", "appointmentRef", "PTC/APPT/2026/07"), path, c, seat))
+                .andExpect(status().isOk()).andReturn()).get("membership");
+        assertThat(changed.get("id").asText()).isEqualTo(seat.toString());
+        assertThat(changed.get("role").asText()).isEqualTo("VICE_CHAIRPERSON");
+        assertThat(changed.get("appointmentRef").asText()).isEqualTo("PTC/APPT/2026/07");
+        assertThat(changed.get("consecutiveTerm").asInt()).isEqualTo(1);
+        assertThat(Owner.jdbc().queryForObject(
+                "SELECT count(*) FROM audit_event WHERE action = 'CHANGE_ROLE' AND entity_id = ?", Integer.class, seat)).isEqualTo(1);
+    }
+
+    @Test
     void cbmGivesAUniqueNameAndSchedulesTheStart() throws Exception {
         mvc.perform(actors.post_(cbm, Map.of("name", "PTC A"), "/api/committees"))
                 .andExpect(status().isBadRequest()).andExpect(jsonPath("$.code").value("committee.invalid"));

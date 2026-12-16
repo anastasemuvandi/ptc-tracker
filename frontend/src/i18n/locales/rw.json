@@ -531,6 +531,9 @@
     "createHelp": "Ha komite izina kandi ushyireho itariki manda yayo itangiriraho. Manda imara amezi {{months}} kandi itariki irangiriraho ishyirwaho ubwayo. Abanyamuryango bashyirwaho komite imaze gukorwa.",
     "created": "Komite yakozwe",
     "decline": "Anga",
+    "changeRole": "Hindura inshingano",
+    "changeRoleHelp": "{{name}} agumana umwanya na manda; inshingano ni zo zihinduka gusa. Andika icyemezo gitanga inshingano nshya.",
+    "newRole": "Inshingano nshya",
     "endMembership": "Soza manda",
     "headline": "Abanyamuryango {{size}} · umubare ngombwa {{quorum}}",
     "incoming": "Abashyirwaho",
@@ -1647,6 +1650,7 @@
     },
     "committee": {
       "appointment_ref_required": "Andika indango y'ishyirwaho.",
+      "role_unchanged": "Uyu munyamuryango asanzwe afite izo nshingano.",
       "chair_required": "Perezida, Visi-Perezida cyangwa Umunyamabanga ni bo bonyine bashobora gukora ibi.",
       "inactive": "Iyi komite ntikora.",
       "invalid": "Ha komite izina n'itariki itangiriraho.",

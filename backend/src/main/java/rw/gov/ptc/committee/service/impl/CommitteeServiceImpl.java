@@ -10,6 +10,7 @@ import rw.gov.ptc.committee.component.AfterCommit;
 import rw.gov.ptc.committee.component.CompositionRules;
 import rw.gov.ptc.committee.dto.AppointMany;
 import rw.gov.ptc.committee.dto.Appointment;
+import rw.gov.ptc.committee.dto.ChangeRole;
 import rw.gov.ptc.committee.dto.CreateCommittee;
 import rw.gov.ptc.committee.dto.NewPeriod;
 import rw.gov.ptc.committee.dto.Replacement;
@@ -421,6 +422,50 @@ public class CommitteeServiceImpl implements CommitteeService {
                     Map.of("from", p.startsOn, "to", p.endsOn));
         }
         return p.endsOn;
+    }
+
+    /**
+     * Gives an active seat another role (e.g. a member designated Chairperson).
+     * The seat keeps its term and consecutive-term count; the composition rules
+     * still apply, so a role another member already holds is refused.
+     */
+    @Override
+    @Transactional
+    public Map<String, Object> changeRole(UUID committeeId, UUID membershipId, ChangeRole req) {
+        access.requireCbm();
+        Committee c = get(committeeId);
+        if (c.status != CommitteeStatus.ACTIVE) {
+            throw ApiException.rule("committee.inactive", "The committee is dissolved");
+        }
+        if (req == null || req.role() == null || !ROLES.contains(req.role())) {
+            throw ApiException.badRequest("committee.invalid_appointment", "Choose a person and a valid role");
+        }
+        if (blank(req.appointmentRef())) {
+            throw ApiException.badRequest("committee.appointment_ref_required", "Give the appointment reference");
+        }
+        Membership m = membershipOf(committeeId, membershipId);
+        if (m.status != MembershipStatus.ACTIVE) {
+            throw ApiException.conflict("committee.membership_not_active", "This membership has already ended");
+        }
+        if (req.role().equals(m.role)) {
+            throw ApiException.badRequest("committee.role_unchanged", "This member already holds that role");
+        }
+        List<CompositionRules.Seat> seats = active(committeeId).stream()
+                .map(s -> new CompositionRules.Seat(s.userId, s.id.equals(m.id) ? req.role() : s.role, s.consecutiveTerm, false))
+                .toList();
+        CompositionRules.Result result = rules.evaluate(c, seats, config.snapshot());
+        result.throwIfBlocked();
+        var before = audit.snapshot(m);
+        m.role = req.role();
+        m.appointmentRef = req.appointmentRef().trim();
+        memberships.saveAndFlush(m);
+        audit.record("CHANGE_ROLE", "committee_membership", m.id, before, m);
+        UUID user = m.userId;
+        AfterCommit.run(() -> identity.membershipChanged(user));
+        Map<String, Object> out = new LinkedHashMap<>();
+        out.put("membership", m);
+        out.put("warnings", result.warnings());
+        return out;
     }
 
     @Override

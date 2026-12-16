@@ -121,6 +121,8 @@ To appoint one person, you can also choose *Appoint member*, picking the person,
 
 It **warns** without blocking when the committee is below its size, has no procurement officer, has a Secretary who is not a procurement officer, or would have more than half its members serving consecutive terms. You are alerted before any member's term expires.
 
+To give a member another role, for example to designate a member as Chairperson or Secretary, choose *Change role* on their row, pick the new role and give the reference of the decision. The person keeps the same seat, term and consecutive-term count. A role someone else already holds is refused: change that person's role first. If the person is signed in, the new role shows once they reload the page or sign in again.
+
 ![A committee page: members with their role, term and consecutive term; tabs for composition, tabling requests and replacements](/guide/10-committee.png)
 
 ### Replacing members

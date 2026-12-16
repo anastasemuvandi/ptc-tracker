@@ -3,6 +3,7 @@ package rw.gov.ptc.committee.service;
 import rw.gov.ptc.committee.component.CompositionRules;
 import rw.gov.ptc.committee.dto.AppointMany;
 import rw.gov.ptc.committee.dto.Appointment;
+import rw.gov.ptc.committee.dto.ChangeRole;
 import rw.gov.ptc.committee.dto.CreateCommittee;
 import rw.gov.ptc.committee.dto.NewPeriod;
 import rw.gov.ptc.committee.dto.Replacement;
@@ -46,6 +47,8 @@ public interface CommitteeService {
 
     /** Appoints several people at once, sharing one term start; all or none. */
     Map<String, Object> appointMany(UUID committeeId, AppointMany req);
+
+    Map<String, Object> changeRole(UUID committeeId, UUID membershipId, ChangeRole req);
 
     Membership end(UUID committeeId, UUID membershipId, String reason);
 

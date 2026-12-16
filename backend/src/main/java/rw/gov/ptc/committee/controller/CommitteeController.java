@@ -10,6 +10,7 @@ import org.springframework.web.bind.annotation.RestController;
 import rw.gov.ptc.committee.component.CompositionRules;
 import rw.gov.ptc.committee.dto.AppointMany;
 import rw.gov.ptc.committee.dto.Appointment;
+import rw.gov.ptc.committee.dto.ChangeRole;
 import rw.gov.ptc.committee.dto.CheckRequest;
 import rw.gov.ptc.committee.dto.CreateCommittee;
 import rw.gov.ptc.committee.dto.EndRequest;
@@ -152,6 +153,11 @@ public class CommitteeController {
     @PostMapping("/committees/{id}/members/batch")
     public Map<String, Object> appointMany(@PathVariable UUID id, @RequestBody AppointMany req) {
         return service.appointMany(id, req);
+    }
+
+    @PostMapping("/committees/{id}/members/{membershipId}/role")
+    public Map<String, Object> changeRole(@PathVariable UUID id, @PathVariable UUID membershipId, @RequestBody ChangeRole req) {
+        return service.changeRole(id, membershipId, req);
     }
 
     @PostMapping("/committees/{id}/members/{membershipId}/end")

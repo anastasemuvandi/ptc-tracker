@@ -531,6 +531,9 @@
     "createHelp": "Give the committee a name and schedule the start of its period. The period lasts {{months}} months and its end date is set automatically. Members are appointed after the committee is created.",
     "created": "Committee created",
     "decline": "Decline",
+    "changeRole": "Change role",
+    "changeRoleHelp": "{{name}} keeps the same seat and term; only the role changes. Cite the decision that designates the new role.",
+    "newRole": "New role",
     "endMembership": "End membership",
     "headline": "{{size}} members · quorum {{quorum}}",
     "incoming": "Incoming members",
@@ -1647,6 +1650,7 @@
     },
     "committee": {
       "appointment_ref_required": "Give the appointment reference.",
+      "role_unchanged": "This member already holds that role.",
       "chair_required": "Only the Chairperson, Vice-Chairperson or Secretary may do this.",
       "inactive": "This committee is not active.",
       "invalid": "Give the committee a name and a start date.",

@@ -4,7 +4,7 @@ import { useQuery } from '@tanstack/react-query';
 import { useTranslation } from 'react-i18next';
 import { CalendarPlus, UserPlus, Users } from 'lucide-react';
 import { committees, files, sessions } from '@/api/endpoints';
-import type { Appointment, CommitteeDetail, CommitteeRole, CompositionResult } from '@/api/types';
+import type { Appointment, CommitteeDetail, CommitteeMember, CommitteeRole, CompositionResult } from '@/api/types';
 import { useSession } from '@/hooks/useSession';
 import { useMutate } from '@/hooks/useMutate';
 import { configList, useConfig } from '@/lib/config';
@@ -46,6 +46,7 @@ function CommitteeView({ c }: { c: CommitteeDetail }) {
   const [replaceOpen, setReplaceOpen] = React.useState(false);
   const [periodOpen, setPeriodOpen] = React.useState(false);
   const [ending, setEnding] = React.useState<string | null>(null);
+  const [changing, setChanging] = React.useState<CommitteeMember | null>(null);
   const active = c.members.filter((m) => m.status === 'ACTIVE');
   return (
     <div className="grid gap-4">
@@ -101,7 +102,12 @@ function CommitteeView({ c }: { c: CommitteeDetail }) {
                         </TableCell>
                         <TableCell>{m.consecutiveTerm}</TableCell>
                         <TableCell><StatusBadge ns="committee.membershipStatus" value={m.status} /></TableCell>
-                        {isCbm && <TableCell>{m.status === 'ACTIVE' && <Button size="sm" variant="outline" onClick={() => setEnding(m.membershipId)}>{t('committee.endMembership')}</Button>}</TableCell>}
+                        {isCbm && <TableCell>{m.status === 'ACTIVE' && c.status === 'ACTIVE' && (
+                          <div className="flex flex-wrap justify-end gap-2">
+                            <Button size="sm" variant="outline" onClick={() => setChanging(m)}>{t('committee.changeRole')}</Button>
+                            <Button size="sm" variant="outline" onClick={() => setEnding(m.membershipId)}>{t('committee.endMembership')}</Button>
+                          </div>
+                        )}</TableCell>}
                       </TableRow>
                     );
                   })}
@@ -124,6 +130,7 @@ function CommitteeView({ c }: { c: CommitteeDetail }) {
       {isCbm && <AppointDialog c={c} open={appointOpen} onClose={() => setAppointOpen(false)} />}
       {isCbm && <ReplaceDialog c={c} active={active} open={replaceOpen} onClose={() => setReplaceOpen(false)} />}
       {isCbm && <EndDialog committeeId={c.id} membershipId={ending} onClose={() => setEnding(null)} />}
+      {isCbm && changing && <ChangeRoleDialog committeeId={c.id} member={changing} onClose={() => setChanging(null)} />}
       {isCbm && <NewPeriodDialog c={c} open={periodOpen} onClose={() => setPeriodOpen(false)} />}
     </div>
   );
@@ -289,6 +296,38 @@ function ReplaceDialog({ c, active, open, onClose }: { c: CommitteeDetail; activ
           <Button variant="outline" onClick={onClose}>{t('common.cancel')}</Button>
           <Button disabled={replace.isPending || reason.trim().length < 10 || outIds.length === 0
             || appointments.some((x) => x.userId && (!x.appointmentRef?.trim() || startOutside(c, x, scope === 'ALL')))} onClick={() => replace.mutate(undefined)}>{t('committee.replace')}</Button>
+        </DialogFooter>
+      </DialogContent>
+    </Dialog>
+  );
+}
+
+/** The CBM gives a seat another role; the seat, its term and consecutive-term count stay. */
+function ChangeRoleDialog({ committeeId, member, onClose }: { committeeId: string; member: CommitteeMember; onClose: () => void }) {
+  const { t } = useTranslation();
+  const [role, setRole] = React.useState<CommitteeRole>(member.role);
+  const [ref, setRef] = React.useState('');
+  const change = useMutate(() => committees.changeRole(committeeId, member.membershipId, { role, appointmentRef: ref.trim() }), {
+    invalidate: [['committee', committeeId], ['composition', committeeId]], onSuccess: onClose, success: t('common.saved'),
+  });
+  return (
+    <Dialog open onOpenChange={(o) => !o && onClose()}>
+      <DialogContent closeLabel={t('common.close')}>
+        <DialogHeader>
+          <DialogTitle>{t('committee.changeRole')}</DialogTitle>
+          <DialogDescription>{t('committee.changeRoleHelp', { name: member.fullName })}</DialogDescription>
+        </DialogHeader>
+        <div className="grid gap-3">
+          <Field id="role-new" label={t('committee.newRole')} required>
+            <SimpleSelect id="role-new" value={role} onChange={(v) => setRole(v as CommitteeRole)}
+              options={ROLES.map((r) => ({ value: r, label: t(`committee.role.${r}`) }))} />
+          </Field>
+          <Field id="role-ref" label={t('committee.appointmentRef')} required>
+            <Input id="role-ref" value={ref} onChange={(e) => setRef(e.target.value)} />
+          </Field>
+        </div>
+        <DialogFooter>
+          <Button disabled={role === member.role || !ref.trim() || change.isPending} onClick={() => change.mutate(undefined)}>{t('committee.changeRole')}</Button>
         </DialogFooter>
       </DialogContent>
     </Dialog>
