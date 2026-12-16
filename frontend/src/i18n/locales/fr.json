@@ -1791,7 +1791,8 @@
       "invalid_financing_agency": "Choisissez un des bailleurs de fonds enregistrés par le CBM.",
       "no_financing_agency": "Le CBM n'a pas encore défini votre bailleur de fonds ; demandez-lui de le faire sous Personnel de projet.",
       "signed_in_future": "La date de signature ne peut pas être dans le futur.",
-      "completion_before_signature": "La date d'achèvement initiale ne peut pas précéder la date de signature."
+      "completion_before_signature": "La date d'achèvement initiale ne peut pas précéder la date de signature.",
+      "no_access": "Vous n'avez pas accès à ce contrat."
     },
     "checklist": {
       "invalid_answer": "Réponse inconnue.",

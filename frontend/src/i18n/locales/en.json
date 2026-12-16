@@ -1791,7 +1791,8 @@
       "invalid_financing_agency": "Choose one of the financing agencies registered by the CBM.",
       "no_financing_agency": "The CBM has not set your financing agency yet; ask them to set it under Project staff.",
       "signed_in_future": "The signature date cannot be in the future.",
-      "completion_before_signature": "The original completion date cannot be before the signature date."
+      "completion_before_signature": "The original completion date cannot be before the signature date.",
+      "no_access": "You do not have access to this contract."
     },
     "checklist": {
       "invalid_answer": "Unknown answer.",

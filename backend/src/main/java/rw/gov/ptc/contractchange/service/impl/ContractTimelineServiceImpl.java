@@ -3,6 +3,7 @@ package rw.gov.ptc.contractchange.service.impl;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
 import rw.gov.ptc.auth.api.AuthPrincipal;
+import rw.gov.ptc.auth.api.InstitutionRole;
 import rw.gov.ptc.common.ApiException;
 import rw.gov.ptc.common.Time;
 import rw.gov.ptc.config.component.ConfigKeys;
@@ -10,6 +11,7 @@ import rw.gov.ptc.config.dto.ConfigSnapshot;
 import rw.gov.ptc.config.service.ConfigService;
 import rw.gov.ptc.contract.entity.Contract;
 import rw.gov.ptc.contract.repository.ContractRepository;
+import rw.gov.ptc.contract.service.ContractService;
 import rw.gov.ptc.contractchange.component.AmendmentAssessor;
 import rw.gov.ptc.contractchange.entity.AmendmentRequest;
 import rw.gov.ptc.contractchange.entity.ExtensionRequest;
@@ -42,16 +44,19 @@ public class ContractTimelineServiceImpl implements ContractTimelineService {
     private final ContractChangeService changes;
     private final ConfigService config;
     private final Access access;
+    private final ContractService contractAccess;
 
     public ContractTimelineServiceImpl(ContractRepository contracts, AmendmentRequestRepository amendments,
                                    ExtensionRequestRepository extensions, ProcFileRepository files,
-                                   ContractChangeService changes, ConfigService config, Access access) {
+                                   ContractChangeService changes, ConfigService config, Access access,
+                                   ContractService contractAccess) {
         this.contracts = contracts;
         this.amendments = amendments;
         this.extensions = extensions;
         this.files = files;
         this.changes = changes;
         this.config = config;
+        this.contractAccess = contractAccess;
         this.access = access;
     }
 
@@ -62,10 +67,11 @@ public class ContractTimelineServiceImpl implements ContractTimelineService {
     @Transactional
     public Map<String, Object> timeline(UUID contractId) {
         AuthPrincipal p = access.principal();
-        if (p.committees().isEmpty() && !access.canReadAllCommittees()) {
-            throw ApiException.forbidden("committee.no_access", "You do not have access to contracts");
+        // Committee members and read-all roles see every contract; a consultant only their own agency's.
+        if (p.committees().isEmpty() && !access.canReadAllCommittees() && !access.has(InstitutionRole.REQUESTER)) {
+            throw ApiException.forbidden("contract.no_access", "You do not have access to this contract");
         }
-        Contract c = contracts.findById(contractId).orElseThrow(() -> ApiException.notFound("Contract"));
+        Contract c = contractAccess.get(contractId);
         changes.reconcileContract(c);
         c = contracts.findById(contractId).orElseThrow();
         ConfigSnapshot cfg = config.snapshot();

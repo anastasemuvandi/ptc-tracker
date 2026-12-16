@@ -208,6 +208,9 @@ class RequestFlowTest extends IntegrationTest {
         String contract = call(actors.post_(requester, Map.of("contractRef", "CT-2026-009", "title", "Road works",
                 "procurementType", "WORKS", "currency", "RWF", "originalValue", "500000000.00",
                 "originalCompletionDate", "2027-06-30"), "/api/contracts")).get("id").asText();
+        // The consultant opens their own contract, with its timeline.
+        assertThat(call(actors.get_(requester, "/api/contracts/{id}/timeline", contract)).path("contract").path("contractRef").asText())
+                .isEqualTo("CT-2026-009");
         Actor other = actors.user(inst, Set.of(InstitutionRole.REQUESTER), false, null);
         call(actors.put_(cbm, Map.of("category", "LONG_TERM", "position", "PROJECT_MANAGER"), "/api/users/{id}/requester-access", other.userId));
         actors.login(other);
