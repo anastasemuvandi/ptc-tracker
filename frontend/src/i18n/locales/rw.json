@@ -2004,7 +2004,8 @@
       "invalid_ground": "Hitamo imwe mu mpamvu z'iyongerwa ry'igihe.",
       "extension_date_not_later": "Itariki isabwa igomba kuba nyuma y'itariki amasezerano arangiriraho ubu ({{completionDate}}).",
       "extension_ground_other_required": "Sobanura iyo mpamvu yindi.",
-      "extension_ground_other_too_long": "Sobanura impamvu mu nyuguti zitarenze {{max}}."
+      "extension_ground_other_too_long": "Sobanura impamvu mu nyuguti zitarenze {{max}}.",
+      "contract_change_in_progress": "Amasezerano {{contract}} asanzwe afite ubusabe bw'inyongera cyangwa bw'iyongerwa ry'igihe butararangira ({{reference}}). Ohereza ubu nibumara gufungwa."
     },
     "platform": {
       "not_institution_admin": "Hano hashobora gusubirwamo gusa kwemeza mu byiciro bibiri k'umuyobozi w'ikigo."

@@ -2004,7 +2004,8 @@
       "invalid_ground": "Choose one of the extension grounds.",
       "extension_date_not_later": "The requested date must be after the contract's current completion date ({{completionDate}}).",
       "extension_ground_other_required": "Describe the other ground.",
-      "extension_ground_other_too_long": "Describe the ground in at most {{max}} characters."
+      "extension_ground_other_too_long": "Describe the ground in at most {{max}} characters.",
+      "contract_change_in_progress": "Contract {{contract}} already has an amendment or extension in progress ({{reference}}). Submit this one once that is closed."
     },
     "platform": {
       "not_institution_admin": "Only an institution administrator's two-step verification can be reset here."

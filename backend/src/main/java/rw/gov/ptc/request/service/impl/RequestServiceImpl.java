@@ -469,6 +469,9 @@ public class RequestServiceImpl implements RequestService {
         if ("D".equals(r.itemType)) {
             requireExtensionFields(r);
         }
+        if (NEEDS_CONTRACT.contains(r.itemType)) {
+            requireNoChangeInProgress(r);
+        }
         if (r.committeeId == null) {
             throw ApiException.badRequest("request.committee_required", "Choose the tender committee to address the request to");
         }
@@ -570,6 +573,30 @@ public class RequestServiceImpl implements RequestService {
     }
 
     // -------------------------------------------------------------- officers
+
+    /**
+     * One amendment or extension at a time per contract: none may be submitted while another request
+     * for the same contract is submitted, or accepted with its file still open.
+     */
+    private void requireNoChangeInProgress(PtcRequest r) {
+        // Lock the contract so that two submissions for it cannot both pass the check.
+        jdbc.queryForList("SELECT id FROM contract WHERE id = ? FOR UPDATE", UUID.class, r.contractId);
+        jdbc.queryForList("""
+                SELECT x.request_number AS ref FROM ptc_request x
+                  LEFT JOIN proc_file f ON f.id = x.file_id
+                 WHERE x.contract_id = ? AND x.id <> ? AND x.item_type IN ('C', 'D')
+                   AND (x.status = 'SUBMITTED' OR (x.status = 'ACCEPTED' AND f.closed_at IS NULL))
+                UNION ALL
+                SELECT f.file_number FROM proc_file f
+                 WHERE f.contract_id = ? AND f.item_type IN ('C', 'D') AND f.closed_at IS NULL
+                   AND NOT EXISTS (SELECT 1 FROM ptc_request x WHERE x.file_id = f.id)
+                 LIMIT 1
+                """, String.class, r.contractId, r.id, r.contractId).stream().findFirst().ifPresent(ref -> {
+            throw ApiException.rule("request.contract_change_in_progress",
+                    "Another amendment or extension of this contract is in progress (" + ref + ")",
+                    Map.of("contract", r.contractRef, "reference", ref));
+        });
+    }
 
     /** The date asked for and the ground, the date after the contract's current completion date. */
     private void requireExtensionFields(PtcRequest r) {

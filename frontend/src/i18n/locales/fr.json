@@ -2004,7 +2004,8 @@
       "invalid_ground": "Choisissez l'un des motifs de prolongation.",
       "extension_date_not_later": "La date demandée doit être postérieure à la date d'achèvement actuelle du contrat ({{completionDate}}).",
       "extension_ground_other_required": "Décrivez l'autre motif.",
-      "extension_ground_other_too_long": "Décrivez le motif en {{max}} caractères au plus."
+      "extension_ground_other_too_long": "Décrivez le motif en {{max}} caractères au plus.",
+      "contract_change_in_progress": "Le contrat {{contract}} a déjà un avenant ou une prorogation en cours ({{reference}}). Soumettez celle-ci une fois le précédent clôturé."
     },
     "platform": {
       "not_institution_admin": "Seule la vérification en deux étapes d'un administrateur d'institution peut être réinitialisée ici."

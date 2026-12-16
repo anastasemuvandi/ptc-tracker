@@ -148,6 +148,14 @@ class RequestOutcomeTest extends IntegrationTest {
         ext.put("extensionGround", "UNFORESEEN_PHYSICAL_CONDITIONS");
         assertThat(call(actors.put_(requester, ext, "/api/requests/{id}", id)).get("extensionGroundOther").isNull()).isTrue();
         call(actors.post_(requester, Map.of("declarationConfirmed", true), "/api/requests/{id}/submit", id));
+        // While the extension is in progress, no amendment of the same contract may be submitted.
+        String parallel = call(actors.post_(requester, Map.of("itemType", "C", "description", "Extra drainage",
+                "contractId", contract, "committeeId", committee), "/api/requests")).get("id").asText();
+        mvc.perform(upload(requester, parallel)).andExpect(status().isOk());
+        mvc.perform(actors.post_(requester, Map.of("declarationConfirmed", true), "/api/requests/{id}/submit", parallel))
+                .andExpect(status().isUnprocessableEntity())
+                .andExpect(jsonPath("$.code").value("request.contract_change_in_progress"))
+                .andExpect(jsonPath("$.params.contract").value("CT-2026-045"));
         // Before acceptance there is nothing to exchange.
         send(sec, id, "CLARIFICATION_NEEDED", "Which months?", null).andExpect(status().isNotFound());
         String session = call(actors.post_(chair, Map.of("committeeId", committee, "kind", "ORDINARY",
@@ -280,7 +288,10 @@ class RequestOutcomeTest extends IntegrationTest {
         assertThat(done.get("messages")).hasSize(8);
         assertThat(done.get("messages").get(0).get("fromRequester").asBoolean()).isFalse();
         send(requester, id, "QUESTION", "One more", null).andExpect(status().isConflict());
-        JsonNode row = call(actors.get_(requester, "/api/requests/mine")).get(0);
+        JsonNode row = null;
+        for (JsonNode x : call(actors.get_(requester, "/api/requests/mine"))) {
+            if (id.equals(x.get("id").asText())) row = x;
+        }
         assertThat(row.get("lastMessageKind").asText()).isEqualTo("ACCEPTED");
     }
 }

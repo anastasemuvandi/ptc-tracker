@@ -338,8 +338,12 @@ class RequestFlowTest extends IntegrationTest {
         assertThat(listed.get("nextSessionNumber").asText()).isEqualTo(progress.get("nextSession").get("sessionNumber").asText());
 
         // ---- scheduling a session with its agenda: a normal file and a submitted request, all or nothing
+        // (an extension of another contract: the amendment of the first one is still in progress)
+        String contract2 = call(actors.post_(requester, Map.of("contractRef", "CT-2026-010", "title", "Bridge works",
+                "procurementType", "WORKS", "currency", "RWF", "originalValue", "300000000.00",
+                "originalCompletionDate", "2027-06-30"), "/api/contracts")).get("id").asText();
         String d = call(actors.post_(requester, Map.of("itemType", "D", "title", "Extension of 60 days",
-                "description", "Rains delayed the works", "contractId", contract, "committeeId", committee,
+                "description", "Rains delayed the works", "contractId", contract2, "committeeId", committee,
                 "requestedCompletionDate", "2099-12-31", "extensionGround", "FORCE_MAJEURE"), "/api/requests")).get("id").asText();
         mvc.perform(upload(requester, d, "rain-log.pdf", "application/pdf", PDF)).andExpect(status().isOk());
         call(actors.post_(requester, Map.of("declarationConfirmed", true), "/api/requests/{id}/submit", d));
