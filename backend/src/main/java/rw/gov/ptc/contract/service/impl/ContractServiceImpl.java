@@ -5,6 +5,7 @@ import org.springframework.transaction.annotation.Transactional;
 import rw.gov.ptc.audit.service.AuditService;
 import rw.gov.ptc.common.ApiException;
 import rw.gov.ptc.common.Enums;
+import rw.gov.ptc.common.Time;
 import rw.gov.ptc.contract.dto.ContractRequest;
 import rw.gov.ptc.contract.entity.Contract;
 import rw.gov.ptc.contract.enums.ContractStatus;
@@ -138,7 +139,12 @@ public class ContractServiceImpl implements ContractService {
             c.procurementType = req.procurementType();
         }
         // The agency is the consultant's own: it is set on registration and never changed here.
-        if (req.signedDate() != null) c.signedDate = req.signedDate();
+        if (req.signedDate() != null) {
+            if (req.signedDate().isAfter(Time.today())) {
+                throw ApiException.badRequest("contract.signed_in_future", "The signature date cannot be in the future");
+            }
+            c.signedDate = req.signedDate();
+        }
         if (req.perfSecurityRef() != null) c.perfSecurityRef = req.perfSecurityRef();
         if (req.perfSecurityAmount() != null) {
             c.perfSecurityAmount = req.perfSecurityAmount();

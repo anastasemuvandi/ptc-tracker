@@ -19,7 +19,7 @@ import { Input } from '@/components/ui/input';
 import { SimpleSelect } from '@/components/ui/select';
 import { Checkbox } from '@/components/ui/checkbox';
 import { Label } from '@/components/ui/label';
-import { daysUntil, formatDate } from '@/lib/time';
+import { daysUntil, formatDate, todayKigali } from '@/lib/time';
 import { useConfig } from '@/lib/config';
 import { Alert, AlertDescription } from '@/components/ui/alert';
 import { AGENCIES_KEY, FinancingAgenciesDialog, agencyName, useFinancingAgencies } from '@/pages/contracts/FinancingAgencies';
@@ -172,6 +172,7 @@ function ContractDialog({ agency, open, onClose }: { agency: string; open: boole
   const [c, setC] = React.useState<Partial<Contract>>({ procurementType: 'WORKS', currency: me?.institution?.defaultCurrency ?? 'RWF', isFramework: false });
   const fa = useFinancingAgencies();
   const set = <K extends keyof Contract>(k: K, v: Contract[K] | undefined) => setC((s) => ({ ...s, [k]: v }));
+  const signedInFuture = !!c.signedDate && c.signedDate > todayKigali();
   const save = useMutate(() => contracts.create(c), { invalidate: [['contracts'], AGENCIES_KEY], onSuccess: onClose, success: t('common.saved') });
   return (
     <Dialog open={open} onOpenChange={(o) => !o && onClose()}>
@@ -198,7 +199,9 @@ function ContractDialog({ agency, open, onClose }: { agency: string; open: boole
           <Field id="c-cur" label={t('common.currency')} hint={t('contracts.currencyHint')} required>
             <Input id="c-cur" maxLength={3} value={c.currency ?? ''} onChange={(e) => set('currency', e.target.value.toUpperCase())} />
           </Field>
-          <Field id="c-signed" label={t('contracts.signed')}><Input id="c-signed" type="date" value={c.signedDate ?? ''} onChange={(e) => set('signedDate', e.target.value || null)} /></Field>
+          <Field id="c-signed" label={t('contracts.signed')} error={signedInFuture ? t('errors.contract.signed_in_future') : undefined}>
+            <Input id="c-signed" type="date" max={todayKigali()} value={c.signedDate ?? ''} onChange={(e) => set('signedDate', e.target.value || null)} />
+          </Field>
           <Field id="c-comp" label={t('contracts.originalCompletion')} required>
             <Input id="c-comp" type="date" value={c.originalCompletionDate ?? ''} onChange={(e) => set('originalCompletionDate', e.target.value)} />
           </Field>
@@ -216,7 +219,7 @@ function ContractDialog({ agency, open, onClose }: { agency: string; open: boole
         </div>
         <DialogFooter>
           <Button variant="outline" onClick={onClose}>{t('common.cancel')}</Button>
-          <Button disabled={save.isPending || !c.contractRef || !c.title || !c.originalValue || !c.originalCompletionDate || c.currency?.length !== 3}
+          <Button disabled={save.isPending || signedInFuture || !c.contractRef || !c.title || !c.originalValue || !c.originalCompletionDate || c.currency?.length !== 3}
             onClick={() => save.mutate(undefined)}>{t('common.save')}</Button>
         </DialogFooter>
       </DialogContent>

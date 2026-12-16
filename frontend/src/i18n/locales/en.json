@@ -1789,7 +1789,8 @@
       "required": "This file is not linked to a registered contract, so the contract checks cannot run.",
       "financing_agency_required": "Choose the financing agency.",
       "invalid_financing_agency": "Choose one of the financing agencies registered by the CBM.",
-      "no_financing_agency": "The CBM has not set your financing agency yet; ask them to set it under Project staff."
+      "no_financing_agency": "The CBM has not set your financing agency yet; ask them to set it under Project staff.",
+      "signed_in_future": "The signature date cannot be in the future."
     },
     "checklist": {
       "invalid_answer": "Unknown answer.",

@@ -1789,7 +1789,8 @@
       "required": "Iyi dosiye ntihujwe n'amasezerano yanditswe, bityo igenzura ry'amasezerano ntirishoboka.",
       "financing_agency_required": "Hitamo umuterankunga.",
       "invalid_financing_agency": "Hitamo umwe mu baterankunga banditswe na CBM.",
-      "no_financing_agency": "CBM ntarashyiraho umuterankunga wawe; musabe abishyireho muri Abakozi b'imishinga."
+      "no_financing_agency": "CBM ntarashyiraho umuterankunga wawe; musabe abishyireho muri Abakozi b'imishinga.",
+      "signed_in_future": "Itariki y'isinywa ntishobora kuba iri imbere."
     },
     "checklist": {
       "invalid_answer": "Igisubizo kitazwi.",

@@ -193,6 +193,12 @@ class RequestFlowTest extends IntegrationTest {
         actors.login(requester);
         // Project staff see no list of the institution's users.
         mvc.perform(actors.get_(requester, "/api/users")).andExpect(status().isForbidden());
+        // A contract cannot be signed in the future.
+        mvc.perform(actors.post_(requester, Map.of("contractRef", "CT-2026-008", "title", "Road works",
+                        "procurementType", "WORKS", "currency", "RWF", "originalValue", "500000000.00",
+                        "originalCompletionDate", "2027-06-30", "signedDate", rw.gov.ptc.common.Time.today().plusDays(1).toString()),
+                        "/api/contracts"))
+                .andExpect(status().isBadRequest()).andExpect(jsonPath("$.code").value("contract.signed_in_future"));
         // The consultant registers the contracts of their financing agency.
         String contract = call(actors.post_(requester, Map.of("contractRef", "CT-2026-009", "title", "Road works",
                 "procurementType", "WORKS", "currency", "RWF", "originalValue", "500000000.00",
