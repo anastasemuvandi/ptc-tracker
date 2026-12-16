@@ -153,6 +153,10 @@ public class ContractServiceImpl implements ContractService {
         if (req.perfSecurityExpiry() != null) c.perfSecurityExpiry = req.perfSecurityExpiry();
         if (req.isFramework() != null) c.isFramework = req.isFramework();
         if (req.frameworkExpiry() != null) c.frameworkExpiry = req.frameworkExpiry();
+        if (c.signedDate != null && c.originalCompletionDate != null && c.originalCompletionDate.isBefore(c.signedDate)) {
+            throw ApiException.badRequest("contract.completion_before_signature",
+                    "The original completion date cannot be before the signature date");
+        }
         if (c.originalValue != null && c.originalValue.signum() <= 0) {
             throw ApiException.badRequest("contract.invalid_value", "Original value must be positive");
         }

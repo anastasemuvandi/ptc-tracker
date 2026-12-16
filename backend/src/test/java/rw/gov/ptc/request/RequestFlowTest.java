@@ -199,6 +199,11 @@ class RequestFlowTest extends IntegrationTest {
                         "originalCompletionDate", "2027-06-30", "signedDate", rw.gov.ptc.common.Time.today().plusDays(1).toString()),
                         "/api/contracts"))
                 .andExpect(status().isBadRequest()).andExpect(jsonPath("$.code").value("contract.signed_in_future"));
+        // Nor complete before it is signed.
+        mvc.perform(actors.post_(requester, Map.of("contractRef", "CT-2026-008", "title", "Road works",
+                        "procurementType", "WORKS", "currency", "RWF", "originalValue", "500000000.00",
+                        "originalCompletionDate", "2026-01-31", "signedDate", "2026-02-01"), "/api/contracts"))
+                .andExpect(status().isBadRequest()).andExpect(jsonPath("$.code").value("contract.completion_before_signature"));
         // The consultant registers the contracts of their financing agency.
         String contract = call(actors.post_(requester, Map.of("contractRef", "CT-2026-009", "title", "Road works",
                 "procurementType", "WORKS", "currency", "RWF", "originalValue", "500000000.00",

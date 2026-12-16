@@ -173,6 +173,7 @@ function ContractDialog({ agency, open, onClose }: { agency: string; open: boole
   const fa = useFinancingAgencies();
   const set = <K extends keyof Contract>(k: K, v: Contract[K] | undefined) => setC((s) => ({ ...s, [k]: v }));
   const signedInFuture = !!c.signedDate && c.signedDate > todayKigali();
+  const completionBeforeSignature = !!c.signedDate && !!c.originalCompletionDate && c.originalCompletionDate < c.signedDate;
   const save = useMutate(() => contracts.create(c), { invalidate: [['contracts'], AGENCIES_KEY], onSuccess: onClose, success: t('common.saved') });
   return (
     <Dialog open={open} onOpenChange={(o) => !o && onClose()}>
@@ -202,8 +203,9 @@ function ContractDialog({ agency, open, onClose }: { agency: string; open: boole
           <Field id="c-signed" label={t('contracts.signed')} error={signedInFuture ? t('errors.contract.signed_in_future') : undefined}>
             <Input id="c-signed" type="date" max={todayKigali()} value={c.signedDate ?? ''} onChange={(e) => set('signedDate', e.target.value || null)} />
           </Field>
-          <Field id="c-comp" label={t('contracts.originalCompletion')} required>
-            <Input id="c-comp" type="date" value={c.originalCompletionDate ?? ''} onChange={(e) => set('originalCompletionDate', e.target.value)} />
+          <Field id="c-comp" label={t('contracts.originalCompletion')} required
+            error={completionBeforeSignature ? t('errors.contract.completion_before_signature') : undefined}>
+            <Input id="c-comp" type="date" min={c.signedDate ?? undefined} value={c.originalCompletionDate ?? ''} onChange={(e) => set('originalCompletionDate', e.target.value)} />
           </Field>
           <Field id="c-ps-ref" label={t('contracts.perfSecurityRef')}><Input id="c-ps-ref" value={c.perfSecurityRef ?? ''} onChange={(e) => set('perfSecurityRef', e.target.value)} /></Field>
           <Field id="c-ps-amt" label={t('contracts.perfSecurityAmount')}><Input id="c-ps-amt" inputMode="decimal" value={String(c.perfSecurityAmount ?? '')} onChange={(e) => set('perfSecurityAmount', e.target.value || null)} /></Field>
@@ -219,7 +221,7 @@ function ContractDialog({ agency, open, onClose }: { agency: string; open: boole
         </div>
         <DialogFooter>
           <Button variant="outline" onClick={onClose}>{t('common.cancel')}</Button>
-          <Button disabled={save.isPending || signedInFuture || !c.contractRef || !c.title || !c.originalValue || !c.originalCompletionDate || c.currency?.length !== 3}
+          <Button disabled={save.isPending || signedInFuture || completionBeforeSignature || !c.contractRef || !c.title || !c.originalValue || !c.originalCompletionDate || c.currency?.length !== 3}
             onClick={() => save.mutate(undefined)}>{t('common.save')}</Button>
         </DialogFooter>
       </DialogContent>
