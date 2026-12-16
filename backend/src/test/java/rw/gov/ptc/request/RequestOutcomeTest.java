@@ -129,7 +129,10 @@ class RequestOutcomeTest extends IntegrationTest {
         mvc.perform(actors.put_(requester, ext, "/api/requests/{id}", id))
                 .andExpect(status().isUnprocessableEntity()).andExpect(jsonPath("$.code").value("request.extension_date_not_later"));
         ext.put("requestedCompletionDate", "2027-05-15");
-        call(actors.put_(requester, ext, "/api/requests/{id}", id));
+        // The title is not asked for: the extension is named after its contract.
+        ext.remove("title");
+        assertThat(call(actors.put_(requester, ext, "/api/requests/{id}", id)).get("title").asText())
+                .isEqualTo("Extension of contract CT-2026-045 — Earthworks");
         call(actors.post_(requester, Map.of("declarationConfirmed", true), "/api/requests/{id}/submit", id));
         // Before acceptance there is nothing to exchange.
         send(sec, id, "CLARIFICATION_NEEDED", "Which months?", null).andExpect(status().isNotFound());

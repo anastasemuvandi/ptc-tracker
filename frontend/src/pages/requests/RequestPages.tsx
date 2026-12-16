@@ -158,9 +158,12 @@ function RequestForm({ initial, onSave, saving, submitLabel }: {
           onChange={(v) => setF((s) => ({ ...s, itemType: v as ItemType, contractId: v === 'C' || v === 'D' ? s.contractId : null }))}
           options={(types.length ? types : ['B', 'C', 'D', 'H'] as ItemType[]).map((x) => ({ value: x, label: t(`requests.types.${x}`, { defaultValue: t(`itemType.${x}`) }) }))} />
       </Field>
-      <Field id="rq-title" label={t('requests.titleLabel')} required className="sm:col-span-2">
-        <Input id="rq-title" value={f.title} onChange={(e) => set('title', e.target.value)} />
-      </Field>
+      {/* An amendment or extension is named after its contract, by the server. */}
+      {!needsContract && (
+        <Field id="rq-title" label={t('requests.titleLabel')} required className="sm:col-span-2">
+          <Input id="rq-title" value={f.title} onChange={(e) => set('title', e.target.value)} />
+        </Field>
+      )}
       <Field id="rq-desc" label={t('requests.description')} hint={isExtension ? t('requests.extensionDetailsHint') : t('requests.descriptionHint')} required className="sm:col-span-2">
         <Textarea id="rq-desc" rows={5} value={f.description} onChange={(e) => set('description', e.target.value)} />
       </Field>
@@ -198,7 +201,7 @@ function RequestForm({ initial, onSave, saving, submitLabel }: {
         <Input id="rq-tender" value={f.tenderRef ?? ''} onChange={(e) => set('tenderRef', e.target.value)} />
       </Field>
       <div className="sm:col-span-2">
-        <Button type="submit" disabled={saving || dateTooEarly || !f.committeeId || !f.title.trim() || !f.description.trim()}>{submitLabel}</Button>
+        <Button type="submit" disabled={saving || dateTooEarly || !f.committeeId || (!needsContract && !f.title.trim()) || !f.description.trim()}>{submitLabel}</Button>
       </div>
     </form>
   );

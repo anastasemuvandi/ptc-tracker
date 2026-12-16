@@ -329,11 +329,13 @@ public class RequestServiceImpl implements RequestService {
         if (in.itemType() == null || !types.contains(in.itemType())) {
             throw ApiException.badRequest("request.invalid_type", "Choose a type of request", Map.of("allowed", types));
         }
-        if (blank(in.title()) || blank(in.description())) {
+        // An amendment or extension is named after its contract; other requests carry the requester's title.
+        boolean named = NEEDS_CONTRACT.contains(in.itemType());
+        if ((!named && blank(in.title())) || blank(in.description())) {
             throw ApiException.badRequest("request.invalid", "Give a title and describe the request");
         }
         r.itemType = in.itemType();
-        r.title = in.title().trim();
+        if (!named) r.title = in.title().trim();
         r.description = in.description().trim();
         // Only an amendment or extension names a contract; other types never carry one.
         if (in.contractId() == null || !NEEDS_CONTRACT.contains(r.itemType)) {
@@ -348,6 +350,7 @@ public class RequestServiceImpl implements RequestService {
                             "Choose one of the contracts of your financing agency"));
             r.contractId = in.contractId();
         }
+        if (named) r.title = contractTitle(r);
         r.tenderRef = blank(in.tenderRef()) ? null : in.tenderRef().trim();
         // An extension names the date asked for and its ground; the description is the details of the ground.
         if ("D".equals(r.itemType)) {
@@ -365,6 +368,17 @@ public class RequestServiceImpl implements RequestService {
             throw ApiException.badRequest("request.invalid_committee", "Choose one of the institution's active tender committees");
         }
         r.committeeId = in.committeeId();
+    }
+
+    /** "Extension of contract 0003 — RDAP-TLeader"; just "Extension" until the contract is chosen. */
+    private String contractTitle(PtcRequest r) {
+        String kind = "C".equals(r.itemType) ? "Amendment" : "Extension";
+        if (r.contractId == null) {
+            return kind;
+        }
+        String title = jdbc.queryForList("SELECT title FROM contract WHERE id = ?", String.class, r.contractId)
+                .stream().findFirst().orElse(null);
+        return kind + " of contract " + r.contractRef + (blank(title) ? "" : " — " + title);
     }
 
     private List<String> extensionGrounds() {
