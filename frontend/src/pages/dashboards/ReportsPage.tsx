@@ -35,10 +35,12 @@ export function ReportsPage() {
         <CardContent className="grid gap-3 pt-5 sm:grid-cols-3">
           <Field id="r-from" label={t('reports.from')}><Input id="r-from" type="date" value={from} onChange={(e) => setFrom(e.target.value)} /></Field>
           <Field id="r-to" label={t('reports.to')}><Input id="r-to" type="date" value={to} onChange={(e) => setTo(e.target.value)} /></Field>
-          <Field id="r-c" label={t('common.committee')}>
-            <SimpleSelect id="r-c" value={committeeId} onChange={setCommitteeId} allowEmpty emptyLabel={t('common.allCommittees')}
-              options={(cs.data ?? []).map((c) => ({ value: c.id, label: c.name }))} />
-          </Field>
+          {(cs.data?.length ?? 0) > 1 && (
+            <Field id="r-c" label={t('common.committee')}>
+              <SimpleSelect id="r-c" value={committeeId} onChange={setCommitteeId} allowEmpty emptyLabel={t('common.allCommittees')}
+                options={(cs.data ?? []).map((c) => ({ value: c.id, label: c.name }))} />
+            </Field>
+          )}
         </CardContent>
       </Card>
       <QueryState query={q}>

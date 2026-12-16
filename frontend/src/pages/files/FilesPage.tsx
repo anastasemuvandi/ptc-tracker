@@ -77,8 +77,11 @@ export function FilesPage() {
       {view === 'requests' ? <RequestInbox /> : (<>
       <Card className="mb-4">
         <CardContent className="grid gap-3 pt-4 sm:grid-cols-2 lg:grid-cols-4">
-          <SimpleSelect value={f.committeeId} onChange={(v) => set('committeeId', v)} allowEmpty emptyLabel={t('common.allCommittees')}
-            options={(cs.data ?? []).map((c) => ({ value: c.id, label: c.name }))} />
+          {/* A member sees only their own committee: no choice to make. */}
+          {(cs.data?.length ?? 0) > 1 && (
+            <SimpleSelect value={f.committeeId} onChange={(v) => set('committeeId', v)} allowEmpty emptyLabel={t('common.allCommittees')}
+              options={(cs.data ?? []).map((c) => ({ value: c.id, label: c.name }))} />
+          )}
           <SimpleSelect value={f.type} onChange={(v) => set('type', v)} allowEmpty emptyLabel={t('files.allTypes')}
             options={TYPES.map((x) => ({ value: x, label: `${x} — ${t(`itemType.${x}`)}` }))} />
           <SimpleSelect value={f.stage} onChange={(v) => set('stage', v)} allowEmpty emptyLabel={t('files.allStages')}
