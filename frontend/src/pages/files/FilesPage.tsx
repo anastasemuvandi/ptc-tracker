@@ -26,8 +26,9 @@ export function FilesPage() {
   const { t, i18n } = useTranslation();
   const { isOfficerAnywhere, hasRole } = useSession();
   const [params, setParams] = useSearchParams();
-  // Officers and read-all roles also see the requests addressed to the committee, in their own tab.
-  const seesRequests = isOfficerAnywhere || hasRole('CBM', 'READ_ONLY');
+  // Read-all roles see the requests addressed to the committees in their own tab;
+  // officers, who receive them, have a Requests page in the sidebar instead.
+  const seesRequests = !isOfficerAnywhere && hasRole('CBM', 'READ_ONLY');
   const view = seesRequests && params.get('view') === 'requests' ? 'requests' : 'files';
   const waiting = useQuery({ queryKey: ['requests', 'inbox', 'SUBMITTED'], queryFn: () => requests.inbox('SUBMITTED'), enabled: seesRequests });
   const f = {

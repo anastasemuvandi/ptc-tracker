@@ -72,6 +72,7 @@
     "users": "Utilisateurs",
     "guide": "Guide de l'utilisateur",
     "myRequests": "Mes demandes",
+    "requests": "Demandes",
     "projectStaff": "Personnel de projet"
   },
   "auth": {

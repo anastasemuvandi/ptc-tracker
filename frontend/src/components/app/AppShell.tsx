@@ -4,11 +4,12 @@ import { useTranslation } from 'react-i18next';
 import { useQuery } from '@tanstack/react-query';
 import {
   Bell, Building2, CalendarDays, ClipboardList, FileStack, Gauge, LayoutDashboard, LogOut, Menu, ScrollText,
-  Settings, ShieldCheck, SlidersHorizontal, Users, Landmark, BarChart3, FileSignature, BookOpen, Send, UserCheck } from 'lucide-react';
+  Settings, ShieldCheck, SlidersHorizontal, Users, Landmark, BarChart3, FileSignature, BookOpen, Send, UserCheck, Inbox } from 'lucide-react';
 import { useSession } from '@/hooks/useSession';
-import { notifications } from '@/api/endpoints';
+import { notifications, requests } from '@/api/endpoints';
 import { Sheet, SheetContent, SheetTitle } from '@/components/ui/sheet';
 import { Button } from '@/components/ui/button';
+import { Badge } from '@/components/ui/badge';
 import { LANGUAGES, setLanguage } from '@/i18n';
 import { ConnectivityBar } from './ConnectivityBar';
 import { cn } from '@/lib/utils';
@@ -17,11 +18,20 @@ interface NavItem {
   to: string;
   label: string;
   icon: React.ComponentType<{ className?: string }>;
+  /** A count shown beside the label, such as the requests waiting. */
+  badge?: number;
 }
 
 function useNav(): NavItem[] {
   const { t } = useTranslation();
   const { me, hasRole, isOfficerAnywhere, isAdminOnly } = useSession();
+  // Requests waiting to be received by the committee's officers.
+  const waiting = useQuery({
+    queryKey: ['requests', 'inbox', 'SUBMITTED'],
+    queryFn: () => requests.inbox('SUBMITTED'),
+    enabled: isOfficerAnywhere,
+    refetchInterval: 60_000,
+  });
   const items: NavItem[] = [];
   if (!me) return items;
   if (hasRole('PLATFORM_ADMIN')) {
@@ -41,10 +51,13 @@ function useNav(): NavItem[] {
   if (inCommittee || readsAll) {
     items.push({ to: '/sessions', label: t('nav.sessions'), icon: CalendarDays });
     items.push({ to: '/files', label: t('nav.files'), icon: FileStack });
+    // Chair, Vice-Chair and Secretary receive the requests addressed to their committee.
+    if (isOfficerAnywhere) {
+      items.push({ to: '/requests/inbox', label: t('nav.requests'), icon: Inbox, badge: waiting.data?.length });
+    }
     items.push({ to: '/contracts', label: t('nav.contracts'), icon: FileSignature });
     items.push({ to: '/committees', label: t('nav.committees'), icon: Users });
   }
-  // Requests addressed to the committee are a tab of the Files register.
   if (hasRole('REQUESTER')) {
     items.push({ to: '/requests', label: t('nav.myRequests'), icon: Send });
     // Project staff register the contracts of their financing agency.
@@ -72,7 +85,7 @@ function useNav(): NavItem[] {
 function NavList({ items, onNavigate }: { items: NavItem[]; onNavigate?: () => void }) {
   return (
     <nav className="flex flex-col gap-1">
-      {items.map(({ to, label, icon: Icon }) => (
+      {items.map(({ to, label, icon: Icon, badge }) => (
         <NavLink
           key={to}
           to={to}
@@ -84,7 +97,8 @@ function NavList({ items, onNavigate }: { items: NavItem[]; onNavigate?: () => v
           }
         >
           <Icon className="h-4 w-4" aria-hidden />
-          {label}
+          <span className="flex-1">{label}</span>
+          {!!badge && <Badge variant="warning">{badge}</Badge>}
         </NavLink>
       ))}
     </nav>

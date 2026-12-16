@@ -83,7 +83,18 @@ export function MyRequestsPage() {
   );
 }
 
-/** Requests addressed to the committee, shown in the Files register: those waiting first, any status on demand. */
+/** The officers' Requests page: the requests addressed to their committee. */
+export function RequestInboxPage() {
+  const { t } = useTranslation();
+  return (
+    <div>
+      <PageHeader title={t('requests.inboxTitle')} />
+      <RequestInbox />
+    </div>
+  );
+}
+
+/** Requests addressed to the committee: those waiting first, any status on demand. */
 export function RequestInbox() {
   const { t } = useTranslation();
   const [status, setStatus] = React.useState('SUBMITTED');
