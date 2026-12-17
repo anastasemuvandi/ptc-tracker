@@ -26,6 +26,7 @@ import { daysUntil, formatDate, formatInstant, todayKigali } from '@/lib/time';
 import { CompositionIssues } from './CompositionIssues';
 import { PeriodLabel } from './PeriodLabel';
 import { CommitteeStatusBadge } from './CommitteeStatusBadge';
+import { CommitteeCountdown } from './CommitteeCountdown';
 import { EligibleStaff } from './EligibleStaff';
 
 const ROLES: CommitteeRole[] = ['CHAIRPERSON', 'VICE_CHAIRPERSON', 'SECRETARY', 'MEMBER'];
@@ -55,6 +56,7 @@ function CommitteeView({ c }: { c: CommitteeDetail }) {
         subtitle={t('committee.headline', { size: c.size, quorum: c.quorumRequired })}
         actions={<>
           <CommitteeStatusBadge c={c} />
+          <CommitteeCountdown c={c} />
           {isCbm && c.status === 'ACTIVE' && <>
             <Button onClick={() => setAppointOpen(true)}><UserPlus className="h-4 w-4" aria-hidden />{t('committee.appoint')}</Button>
             <Button variant="outline" onClick={() => setReplaceOpen(true)}><Users className="h-4 w-4" aria-hidden />{t('committee.replace')}</Button>

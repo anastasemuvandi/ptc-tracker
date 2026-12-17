@@ -640,7 +640,13 @@
     "namesFromSettings": "Names are kept in Settings › Committee names.",
     "nameUsedUntil": "The current committee of this name runs until {{date}}; the new period starts after it.",
     "startAfterPrevious": "Start on or after {{date}}, once the previous committee of this name has ended.",
-    "manageNames": "Committee names"
+    "manageNames": "Committee names",
+    "countdown": {
+      "startsIn": "Starts in {{time}}",
+      "started": "Started {{time}} ago",
+      "endsIn": "Period ends in {{time}}",
+      "ended": "Period ended {{time}} ago"
+    }
   },
   "composition": {
     "blocked": "Blocked",

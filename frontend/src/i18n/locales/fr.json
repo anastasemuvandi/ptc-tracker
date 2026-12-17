@@ -640,7 +640,13 @@
     "namesFromSettings": "Les noms sont gérés dans Paramètres › Noms des comités.",
     "nameUsedUntil": "Le comité actuel de ce nom court jusqu'au {{date}} ; le nouveau mandat commence après.",
     "startAfterPrevious": "Commencez le {{date}} ou après, une fois le comité précédent de ce nom terminé.",
-    "manageNames": "Noms des comités"
+    "manageNames": "Noms des comités",
+    "countdown": {
+      "startsIn": "Commence dans {{time}}",
+      "started": "A commencé il y a {{time}}",
+      "endsIn": "Le mandat se termine dans {{time}}",
+      "ended": "Mandat terminé depuis {{time}}"
+    }
   },
   "composition": {
     "blocked": "Bloquant",

@@ -640,7 +640,13 @@
     "namesFromSettings": "Amazina acungirwa muri Igenamiterere › Amazina ya komite.",
     "nameUsedUntil": "Komite iriho y’iri zina izarangira ku wa {{date}}; manda nshya itangira nyuma yaho.",
     "startAfterPrevious": "Tangira ku wa {{date}} cyangwa nyuma yaho, komite ibanziriza y’iri zina imaze kurangira.",
-    "manageNames": "Amazina ya komite"
+    "manageNames": "Amazina ya komite",
+    "countdown": {
+      "startsIn": "Izatangira mu {{time}}",
+      "started": "Yatangiye hashize {{time}}",
+      "endsIn": "Manda izarangira mu {{time}}",
+      "ended": "Manda yarangiye hashize {{time}}"
+    }
   },
   "composition": {
     "blocked": "Birabujijwe",

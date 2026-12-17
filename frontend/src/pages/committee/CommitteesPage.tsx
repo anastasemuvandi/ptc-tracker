@@ -17,6 +17,7 @@ import { Input } from '@/components/ui/input';
 import { formatDate, nextDay, periodEnd } from '@/lib/time';
 import { PeriodLabel } from './PeriodLabel';
 import { CommitteeStatusBadge } from './CommitteeStatusBadge';
+import { CommitteeCountdown } from './CommitteeCountdown';
 import { SimpleSelect } from '@/components/ui/select';
 import { Alert, AlertDescription } from '@/components/ui/alert';
 
@@ -41,6 +42,7 @@ export function CommitteesPage() {
                       <CommitteeStatusBadge c={c} />
                     </div>
                     <p className="text-sm">{t('committee.period')}: <PeriodLabel period={c.currentPeriod} /></p>
+                    <CommitteeCountdown c={c} className="self-start" />
                   </CardHeader>
                   <CardContent className="grid gap-1 text-sm">
                     <p>{t('committee.membersOfSize', { members: c.activeMembers, size: c.size })}</p>
