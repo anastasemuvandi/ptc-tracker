@@ -2041,7 +2041,8 @@
       "extension_date_not_later": "La date demandée doit être postérieure à la date d'achèvement actuelle du contrat ({{completionDate}}).",
       "extension_ground_other_required": "Décrivez l'autre motif.",
       "extension_ground_other_too_long": "Décrivez le motif en {{max}} caractères au plus.",
-      "contract_change_in_progress": "Le contrat {{contract}} a déjà un avenant ou une prorogation en cours ({{reference}}). Soumettez celle-ci une fois le précédent clôturé."
+      "contract_change_in_progress": "Le contrat {{contract}} a déjà un avenant ou une prorogation en cours ({{reference}}). Soumettez celle-ci une fois le précédent clôturé.",
+      "decision_issued": "Le comité a rendu sa décision : envoyez-la plutôt au demandeur."
     },
     "platform": {
       "not_institution_admin": "Seule la vérification en deux étapes d'un administrateur d'institution peut être réinitialisée ici."
@@ -2203,7 +2204,8 @@
         "DOCUMENTS_NEEDED": "Le comité demande d'autres documents : ouvrez la demande et ajoutez-les.",
         "APPROVED": "Approuvée : ouvrez-la pour accepter la décision ou poser une question.",
         "NOT_APPROVED": "Non approuvée : ouvrez-la pour lire les motifs, puis acceptez ou posez une question.",
-        "ANSWER": "Le comité a répondu à votre question : acceptez la décision ou posez une autre question."
+        "ANSWER": "Le comité a répondu à votre question : acceptez la décision ou posez une autre question.",
+        "DECISION": "Le comité a envoyé sa décision : ouvrez-la pour accepter la décision ou poser une question."
       }
     },
     "documentsOptional": "Aucun document justificatif n'est requis pour ce type de demande ; vous pouvez tout de même joindre des documents internes.",
@@ -2231,7 +2233,8 @@
         "ANSWER": "Réponse du comité",
         "REPLY": "Réponse du demandeur",
         "QUESTION": "Question sur la décision",
-        "ACCEPTED": "Décision acceptée"
+        "ACCEPTED": "Décision acceptée",
+        "DECISION": "Décision du comité"
       },
       "yourAnswer": "Votre réponse",
       "addedDocuments": "Documents de cette réponse",
@@ -2241,17 +2244,22 @@
       "question": "Demander une clarification",
       "questionHint": "Posez votre question avant d'accepter si la décision n'est pas claire. Le comité répond par écrit.",
       "askClarification": "Envoyer ma question",
-      "outcomeAfterVote": "Approuvée ou non approuvée peut être transmise une fois que le comité a voté et émis sa recommandation.",
+      "outcomeAfterVote": "Une fois que le comité a voté et rendu sa décision, vous envoyez ici cette décision au demandeur.",
       "send": "Que transmettre",
       "messageLabel": {
         "CLARIFICATION_NEEDED": "Question au demandeur",
-        "DOCUMENTS_NEEDED": "Documents demandés (note facultative)",
-        "APPROVED": "Message (facultatif)",
-        "NOT_APPROVED": "Motifs"
+        "DOCUMENTS_NEEDED": "Documents demandés (note facultative)"
       },
       "sendToRequester": "Transmettre au demandeur",
       "answer": "Réponse",
-      "sendAnswer": "Envoyer la réponse"
+      "sendAnswer": "Envoyer la réponse",
+      "decisionReady": "Le comité a voté et rendu sa décision : envoyez-la au demandeur.",
+      "coveringNote": "Note d'accompagnement (facultative)",
+      "coveringNoteHint": "La décision est envoyée telle que votée ; ajoutez au besoin des indications pratiques pour le demandeur.",
+      "sendDecision": "Envoyer la décision au demandeur",
+      "sendDecisionConfirm": "Envoyer la décision du comité au demandeur ? Elle ne pourra plus être modifiée.",
+      "decidedIn": "décidée en séance {{session}}",
+      "issuedOn": "rendue le {{date}}"
     },
     "contractRequiredHint": "Un avenant ou une prolongation concerne l'un des contrats de votre bailleur de fonds : choisissez-le.",
     "noContractsYet": "Votre bailleur de fonds n'a encore aucun contrat enregistré.",

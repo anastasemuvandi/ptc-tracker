@@ -192,7 +192,7 @@ class RequestOutcomeTest extends IntegrationTest {
                 .andExpect(status().isUnprocessableEntity()).andExpect(jsonPath("$.code").value("extension.from_request"));
 
         // ---- no outcome before the committee has voted and issued its recommendation
-        send(sec, id, "APPROVED", null, null)
+        send(sec, id, "DECISION", null, null)
                 .andExpect(status().isUnprocessableEntity()).andExpect(jsonPath("$.code").value("request.recommendation_not_issued"));
         // A member is not an officer; the requester cannot speak for the committee.
         send(member, id, "DOCUMENTS_NEEDED", null, null).andExpect(status().isForbidden());
@@ -253,7 +253,10 @@ class RequestOutcomeTest extends IntegrationTest {
         // Voted and issued (written directly here).
         Owner.jdbc().update("UPDATE decision SET status = 'ISSUED', issued_at = now(), issued_by = ? WHERE id = ?",
                 chair.userId, decision);
-        assertThat(call(actors.get_(sec, "/api/requests/{id}", id)).get("exchange").get("recommendationIssued").asBoolean()).isTrue();
+        JsonNode exchange = call(actors.get_(sec, "/api/requests/{id}", id)).get("exchange");
+        assertThat(exchange.get("recommendationIssued").asBoolean()).isTrue();
+        assertThat(exchange.get("issuedDecision").get("recommendationCode").asText()).isEqualTo("GRANT_EXTENSION");
+        assertThat(exchange.get("issuedDecision").get("recommendationText").asText()).isEqualTo("Accepted for 30 of the 45 days");
         // Not the CBM's: the file goes back to the requester.
         mvc.perform(actors.post_(sec, Map.of(), "/api/decisions/{id}/submit-to-cbm", decision))
                 .andExpect(status().isUnprocessableEntity()).andExpect(jsonPath("$.code").value("decision.answer_requester"));
@@ -261,18 +264,23 @@ class RequestOutcomeTest extends IntegrationTest {
         mvc.perform(actors.post_(cbm, Map.of("response", "APPROVED"), "/api/decisions/{id}/cbm-response", decision))
                 .andExpect(status().isUnprocessableEntity()).andExpect(jsonPath("$.code").value("decision.answer_requester"));
 
-        send(sec, id, "NOT_APPROVED", " ", null)
-                .andExpect(status().isBadRequest()).andExpect(jsonPath("$.code").value("request.reason_required"));
+        // The outcome is the issued decision: it is not chosen again by hand, and the vote is over, so no more asks.
+        send(sec, id, "NOT_APPROVED", "No", null)
+                .andExpect(status().isBadRequest()).andExpect(jsonPath("$.code").value("request.message_kind"));
+        send(sec, id, "APPROVED", null, null)
+                .andExpect(status().isBadRequest()).andExpect(jsonPath("$.code").value("request.message_kind"));
+        send(sec, id, "CLARIFICATION_NEEDED", "One more thing", null)
+                .andExpect(status().isUnprocessableEntity()).andExpect(jsonPath("$.code").value("request.decision_issued"));
         assertThat(Owner.jdbc().queryForObject("SELECT current_completion_date::text FROM contract WHERE id = ?",
                 String.class, UUID.fromString(contract))).isEqualTo("2027-03-31");
-        send(sec, id, "APPROVED", "Extension of 30 days granted", null).andExpect(status().isOk());
+        send(sec, id, "DECISION", "Please update the works schedule", null).andExpect(status().isOk());
         assertThat(stage(requester, id)).isEqualTo("SENT_TO_REQUESTER");
         // Sending the outcome makes the extension take effect: the committee's date, not the requested one.
         assertThat(Owner.jdbc().queryForObject("SELECT current_completion_date::text FROM contract WHERE id = ?",
                 String.class, UUID.fromString(contract))).isEqualTo("2027-04-30");
         assertThat(Owner.jdbc().queryForObject("SELECT status FROM extension_request WHERE file_id = ?",
                 String.class, UUID.fromString(fileId))).isEqualTo("APPROVED");
-        assertThat(Owner.jdbc().queryForObject("SELECT count(*) FROM notification WHERE user_id = ? AND kind = 'REQUEST_OUTCOME_APPROVED'",
+        assertThat(Owner.jdbc().queryForObject("SELECT count(*) FROM notification WHERE user_id = ? AND kind = 'REQUEST_OUTCOME_DECISION'",
                 Integer.class, requester.userId)).isEqualTo(1);
 
         // ---- the requester asks, an officer answers, the requester accepts
@@ -287,6 +295,10 @@ class RequestOutcomeTest extends IntegrationTest {
         assertThat(done.get("exchange").get("state").asText()).isEqualTo("DONE");
         assertThat(done.get("messages")).hasSize(8);
         assertThat(done.get("messages").get(0).get("fromRequester").asBoolean()).isFalse();
+        JsonNode sent = done.get("messages").get(4);
+        assertThat(sent.get("kind").asText()).isEqualTo("DECISION");
+        assertThat(sent.get("decision").get("recommendationCode").asText()).isEqualTo("GRANT_EXTENSION");
+        assertThat(sent.has("decisionId")).isFalse();
         send(requester, id, "QUESTION", "One more", null).andExpect(status().isConflict());
         JsonNode row = null;
         for (JsonNode x : call(actors.get_(requester, "/api/requests/mine"))) {

@@ -35,8 +35,8 @@ public class IssuedDecisions {
 
     /**
      * What makes an issued recommendation take effect: the CBM's approval, or, for a file
-     * from a project staff request, the outcome sent to the requester. Keys: respondedAt,
-     * notApproved (the requester was told it is not approved).
+     * from a project staff request, the decision sent to the requester. Keys: respondedAt,
+     * notApproved (only for earlier messages that told the requester it was not approved).
      */
     public Optional<Map<String, Object>> confirmation(UUID decisionId) {
         Optional<Map<String, Object>> cbm = latestCbmResponse(decisionId)
@@ -47,7 +47,7 @@ public class IssuedDecisions {
         }
         return jdbc.queryForList("""
                 SELECT kind, created_at FROM request_message
-                 WHERE decision_id = ? AND kind IN ('APPROVED', 'NOT_APPROVED')
+                 WHERE decision_id = ? AND kind IN ('DECISION', 'APPROVED', 'NOT_APPROVED')
                  ORDER BY created_at DESC LIMIT 1
                 """, decisionId).stream().map(Rows::camel)
                 .map(r -> Map.of("respondedAt", r.get("createdAt"), "notApproved", "NOT_APPROVED".equals(r.get("kind"))))

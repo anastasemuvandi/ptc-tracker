@@ -2041,7 +2041,8 @@
       "extension_date_not_later": "The requested date must be after the contract's current completion date ({{completionDate}}).",
       "extension_ground_other_required": "Describe the other ground.",
       "extension_ground_other_too_long": "Describe the ground in at most {{max}} characters.",
-      "contract_change_in_progress": "Contract {{contract}} already has an amendment or extension in progress ({{reference}}). Submit this one once that is closed."
+      "contract_change_in_progress": "Contract {{contract}} already has an amendment or extension in progress ({{reference}}). Submit this one once that is closed.",
+      "decision_issued": "The committee has issued its decision: send it to the requester instead."
     },
     "platform": {
       "not_institution_admin": "Only an institution administrator's two-step verification can be reset here."
@@ -2203,7 +2204,8 @@
         "DOCUMENTS_NEEDED": "The committee needs more documents: open it and add them.",
         "APPROVED": "Approved: open it to accept the outcome or ask about it.",
         "NOT_APPROVED": "Not approved: open it to read the reasons, then accept or ask about it.",
-        "ANSWER": "The committee answered your question: accept the outcome or ask again."
+        "ANSWER": "The committee answered your question: accept the outcome or ask again.",
+        "DECISION": "The committee sent its decision: open it to accept the outcome or ask about it."
       }
     },
     "documentsOptional": "No supporting document is needed for this type of request; you may still attach internal documents.",
@@ -2231,7 +2233,8 @@
         "ANSWER": "Committee's answer",
         "REPLY": "Requester's answer",
         "QUESTION": "Question about the outcome",
-        "ACCEPTED": "Outcome accepted"
+        "ACCEPTED": "Outcome accepted",
+        "DECISION": "Committee decision"
       },
       "yourAnswer": "Your answer",
       "addedDocuments": "Documents for this answer",
@@ -2241,17 +2244,22 @@
       "question": "Ask for a clarification",
       "questionHint": "Ask before accepting if the outcome is unclear. The committee answers in writing.",
       "askClarification": "Send my question",
-      "outcomeAfterVote": "Approved or not approved can be sent once the committee has voted and issued its recommendation.",
+      "outcomeAfterVote": "Once the committee has voted and issued its decision, you send that decision to the requester here.",
       "send": "What to send",
       "messageLabel": {
         "CLARIFICATION_NEEDED": "Question to the requester",
-        "DOCUMENTS_NEEDED": "Documents needed (optional note)",
-        "APPROVED": "Message (optional)",
-        "NOT_APPROVED": "Reasons"
+        "DOCUMENTS_NEEDED": "Documents needed (optional note)"
       },
       "sendToRequester": "Send to the requester",
       "answer": "Answer",
-      "sendAnswer": "Send the answer"
+      "sendAnswer": "Send the answer",
+      "decisionReady": "The committee has voted and issued its decision: send it to the requester.",
+      "coveringNote": "Covering note (optional)",
+      "coveringNoteHint": "The decision is sent as voted; add any practical guidance for the requester.",
+      "sendDecision": "Send the decision to the requester",
+      "sendDecisionConfirm": "Send the committee's decision to the requester? It cannot be changed afterwards.",
+      "decidedIn": "decided in session {{session}}",
+      "issuedOn": "issued {{date}}"
     },
     "contractRequiredHint": "An amendment or extension is about one of your financing agency's contracts: choose it.",
     "noContractsYet": "Your financing agency has no registered contract yet.",

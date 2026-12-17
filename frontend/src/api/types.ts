@@ -907,7 +907,7 @@ export interface RequestDocumentRow {
   /** Set when added in answer to the committee's ask. */
   messageId?: Uuid | null;
 }
-export type RequestMessageKind = 'APPROVED' | 'NOT_APPROVED' | 'CLARIFICATION_NEEDED' | 'DOCUMENTS_NEEDED' | 'ANSWER'
+export type RequestMessageKind = 'DECISION' | 'APPROVED' | 'NOT_APPROVED' | 'CLARIFICATION_NEEDED' | 'DOCUMENTS_NEEDED' | 'ANSWER'
   | 'REPLY' | 'QUESTION' | 'ACCEPTED';
 export interface RequestMessageRow {
   id: Uuid;
@@ -916,6 +916,20 @@ export interface RequestMessageRow {
   createdAt: IsoInstant;
   authorName: string;
   fromRequester: boolean;
+  /** DECISION: the committee's issued decision that was sent. */
+  decision?: RequestDecision;
+}
+/** An issued committee decision as the requester is told of it. */
+export interface RequestDecision {
+  itemType: ItemType;
+  recommendationCode: string;
+  recommendationText: string;
+  votesFor: number;
+  votesAgainst: number;
+  votesAbstained: number;
+  issuedAt: IsoInstant | null;
+  sessionNumber: string | null;
+  sessionAt: IsoInstant | null;
 }
 /** Whose turn it is once the request is a file. */
 export type RequestTurn = 'COMMITTEE' | 'REQUESTER_REPLY' | 'REQUESTER_DECISION' | 'OFFICER_ANSWER' | 'DONE';
@@ -924,6 +938,8 @@ export interface RequestExchange {
   lastKind: RequestMessageKind | null;
   openAskId: Uuid | null;
   recommendationIssued: boolean;
+  /** The file's latest issued decision, the one sent to the requester. */
+  issuedDecision: RequestDecision | null;
 }
 export interface RequestDetail {
   id: Uuid;

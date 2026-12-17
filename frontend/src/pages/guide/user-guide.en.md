@@ -172,7 +172,7 @@ While the committee works on it, the request page shows its exchange with you un
 
 - **Clarification needed:** the committee asks a question. Write your answer and *Send my answer*. You may add documents too.
 - **More documents needed:** add the documents the committee asks for, tick the declaration (internal documents only, never bid content) and *Send my answer*. The file goes back to the committee.
-- **Approved** or **Not approved** (with the reasons): the committee's outcome. *Accept the outcome*, which closes the file, or first ask for a clarification in writing. The committee answers, and you then accept or ask again.
+- **Committee decision**: the recommendation the committee voted and issued, with its text and the vote count. *Accept the outcome*, which closes the file, or first ask for a clarification in writing. The committee answers, and you then accept or ask again.
 
 When you sign in, your home page shows your requests: how many need your action (drafts, returned requests, and questions, document requests or outcomes from the committee), are with the committee, are in progress or are closed, and for each one a progress bar from submission to closure with the session it is on.
 
@@ -184,8 +184,8 @@ Chairpersons, Vice-Chairpersons and Secretaries open **Requests** in the sidebar
 
 A file from a request is answered to the requester, not to the CBM. Under **Committee and requester** on the request page, any of the three officers can:
 
-- ask for a **clarification** (a written question) or for **more documents**, at any point of the review and without a vote. The file waits for the requester, then comes back to the committee with the answer;
-- once the committee has voted and the recommendation is issued, send the outcome: **Approved**, or **Not approved** with the reasons;
+- ask for a **clarification** (a written question) or for **more documents**, at any point of the review before the decision, without a vote. The file waits for the requester, then comes back to the committee with the answer;
+- once the committee has voted and issued its decision, *Send the decision to the requester*. The decision goes exactly as voted: the recommendation, its text and the vote count. You only add an optional covering note. For an amendment or extension, sending it makes the decision take effect on the contract;
 - answer the requester's questions about the outcome. The file closes when the requester accepts it.
 
 Only the three officers can create or change sessions. Ordinary members can read the schedule and ask for a file to be tabled.

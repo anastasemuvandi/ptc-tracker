@@ -7,9 +7,11 @@ import java.util.Set;
  * request is a file. Values match the database CHECK constraint.
  */
 public enum RequestMessageKind {
-    /** Officer: the issued recommendation approves the request. */
+    /** Officer: sends the committee's issued decision (its voted recommendation), with an optional note. */
+    DECISION,
+    /** Earlier outcome, chosen by hand: approved. Kept for messages sent before DECISION; no longer sent. */
     APPROVED,
-    /** Officer: the issued recommendation does not approve it, with reasons. */
+    /** Earlier outcome, chosen by hand: not approved, with reasons. Kept for earlier messages; no longer sent. */
     NOT_APPROVED,
     /** Officer, without a vote: a written question to the requester. */
     CLARIFICATION_NEEDED,
@@ -24,8 +26,8 @@ public enum RequestMessageKind {
     /** Requester: accepts the outcome, which closes the file. */
     ACCEPTED;
 
-    public static final Set<RequestMessageKind> OUTCOMES = Set.of(APPROVED, NOT_APPROVED);
+    public static final Set<RequestMessageKind> OUTCOMES = Set.of(DECISION, APPROVED, NOT_APPROVED);
     public static final Set<RequestMessageKind> ASKS = Set.of(CLARIFICATION_NEEDED, DOCUMENTS_NEEDED);
     /** What the requester may accept or ask about. */
-    public static final Set<RequestMessageKind> ANSWERABLE = Set.of(APPROVED, NOT_APPROVED, ANSWER);
+    public static final Set<RequestMessageKind> ANSWERABLE = Set.of(DECISION, APPROVED, NOT_APPROVED, ANSWER);
 }

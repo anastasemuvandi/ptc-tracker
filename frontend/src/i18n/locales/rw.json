@@ -2041,7 +2041,8 @@
       "extension_date_not_later": "Itariki isabwa igomba kuba nyuma y'itariki amasezerano arangiriraho ubu ({{completionDate}}).",
       "extension_ground_other_required": "Sobanura iyo mpamvu yindi.",
       "extension_ground_other_too_long": "Sobanura impamvu mu nyuguti zitarenze {{max}}.",
-      "contract_change_in_progress": "Amasezerano {{contract}} asanzwe afite ubusabe bw'inyongera cyangwa bw'iyongerwa ry'igihe butararangira ({{reference}}). Ohereza ubu nibumara gufungwa."
+      "contract_change_in_progress": "Amasezerano {{contract}} asanzwe afite ubusabe bw'inyongera cyangwa bw'iyongerwa ry'igihe butararangira ({{reference}}). Ohereza ubu nibumara gufungwa.",
+      "decision_issued": "Komite yatanze icyemezo cyayo: ahubwo cyoherereze usaba."
     },
     "platform": {
       "not_institution_admin": "Hano hashobora gusubirwamo gusa kwemeza mu byiciro bibiri k'umuyobozi w'ikigo."
@@ -2203,7 +2204,8 @@
         "DOCUMENTS_NEEDED": "Komite ikeneye izindi nyandiko: fungura uzongere.",
         "APPROVED": "Byemejwe: fungura wemere icyemezo cyangwa ubaze.",
         "NOT_APPROVED": "Ntibyemejwe: fungura usome impamvu, hanyuma wemere cyangwa ubaze.",
-        "ANSWER": "Komite yasubije ikibazo cyawe: emera icyemezo cyangwa wongere ubaze."
+        "ANSWER": "Komite yasubije ikibazo cyawe: emera icyemezo cyangwa wongere ubaze.",
+        "DECISION": "Komite yohereje icyemezo cyayo: gifungure ucyemere cyangwa ubaze ikibazo."
       }
     },
     "documentsOptional": "Ubu bwoko bw'ubusabe ntibusaba inyandiko zishyigikira; ushobora ariko kongeraho inyandiko z'imbere mu kigo.",
@@ -2231,7 +2233,8 @@
         "ANSWER": "Igisubizo cya komite",
         "REPLY": "Igisubizo cy’usaba",
         "QUESTION": "Ikibazo ku cyemezo",
-        "ACCEPTED": "Icyemezo cyemewe"
+        "ACCEPTED": "Icyemezo cyemewe",
+        "DECISION": "Icyemezo cya komite"
       },
       "yourAnswer": "Igisubizo cyawe",
       "addedDocuments": "Inyandiko z’iki gisubizo",
@@ -2241,17 +2244,22 @@
       "question": "Saba ibisobanuro",
       "questionHint": "Baza mbere yo kwemera niba icyemezo kidasobanutse. Komite isubiza mu nyandiko.",
       "askClarification": "Ohereza ikibazo cyanjye",
-      "outcomeAfterVote": "Byemejwe cyangwa ntibyemejwe byoherezwa komite imaze gutora no gutanga inama yayo.",
+      "outcomeAfterVote": "Komite imaze gutora no gutanga icyemezo cyayo, icyo cyemezo ucyoherereza usaba hano.",
       "send": "Icyo wohereza",
       "messageLabel": {
         "CLARIFICATION_NEEDED": "Ikibazo ku usaba",
-        "DOCUMENTS_NEEDED": "Inyandiko zikenewe (icyitonderwa si ngombwa)",
-        "APPROVED": "Ubutumwa (si ngombwa)",
-        "NOT_APPROVED": "Impamvu"
+        "DOCUMENTS_NEEDED": "Inyandiko zikenewe (icyitonderwa si ngombwa)"
       },
       "sendToRequester": "Oherereza usaba",
       "answer": "Igisubizo",
-      "sendAnswer": "Ohereza igisubizo"
+      "sendAnswer": "Ohereza igisubizo",
+      "decisionReady": "Komite yatoye kandi yatanze icyemezo cyayo: cyoherereze usaba.",
+      "coveringNote": "Ubutumwa buherekeza (si ngombwa)",
+      "coveringNoteHint": "Icyemezo cyoherezwa uko cyatowe; ongeraho amabwiriza y’ingirakamaro ku usaba niba ari ngombwa.",
+      "sendDecision": "Ohereza icyemezo ku usaba",
+      "sendDecisionConfirm": "Ohereza icyemezo cya komite ku usaba? Ntikizongera guhinduka.",
+      "decidedIn": "cyafatiwe mu nama {{session}}",
+      "issuedOn": "cyatanzwe ku wa {{date}}"
     },
     "contractRequiredHint": "Ivugurura cyangwa iyongerwa ry’igihe bireba amwe mu masezerano y’umuterankunga wawe: yahitemo.",
     "noContractsYet": "Umuterankunga wawe ntaranditsweho amasezerano.",

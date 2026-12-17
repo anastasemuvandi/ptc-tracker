@@ -238,11 +238,17 @@ public class RequestServiceImpl implements RequestService {
     private List<Map<String, Object>> messageRows(UUID requestId) {
         return Rows.camel(jdbc.queryForList("""
                 SELECT m.id, m.kind, m.message, m.created_at, u.full_name AS author_name,
-                       (m.author_id = r.requester_id) AS from_requester
+                       (m.author_id = r.requester_id) AS from_requester, m.decision_id
                   FROM request_message m JOIN app_user u ON u.id = m.author_id
                   JOIN ptc_request r ON r.id = m.request_id
                  WHERE m.request_id = ? ORDER BY m.created_at, m.id
-                """, requestId));
+                """, requestId)).stream().map(row -> {
+            Object decisionId = row.remove("decisionId");
+            if (row.get("kind").equals(RequestMessageKind.DECISION.name()) && decisionId != null) {
+                row.put("decision", decisionSummary(UUID.fromString(decisionId.toString())));
+            }
+            return row;
+        }).toList();
     }
 
     /**
@@ -260,7 +266,9 @@ public class RequestServiceImpl implements RequestService {
         out.put("state", turn(r, last));
         out.put("lastKind", last == null ? null : last.kind);
         out.put("openAskId", last != null && RequestMessageKind.ASKS.contains(last.kind) ? last.id : null);
-        out.put("recommendationIssued", issuedDecision(r.fileId).isPresent());
+        Optional<UUID> issued = issuedDecision(r.fileId);
+        out.put("recommendationIssued", issued.isPresent());
+        out.put("issuedDecision", issued.map(this::decisionSummary).orElse(null));
         return out;
     }
 
@@ -279,6 +287,16 @@ public class RequestServiceImpl implements RequestService {
             return "OFFICER_ANSWER";
         }
         return "REQUESTER_DECISION";
+    }
+
+    /** What the requester is told of a decision: the recommendation, its text, the vote and where it was taken. */
+    private Map<String, Object> decisionSummary(UUID decisionId) {
+        return Rows.camel(jdbc.queryForMap("""
+                SELECT d.item_type, d.recommendation_code, d.recommendation_text, d.votes_for, d.votes_against,
+                       d.votes_abstained, d.issued_at, s.session_number, s.scheduled_at AS session_at
+                  FROM decision d LEFT JOIN committee_session s ON s.id = d.session_id
+                 WHERE d.id = ?
+                """, decisionId));
     }
 
     /** The file's latest issued recommendation, the one an outcome reports. */
@@ -790,16 +808,20 @@ public class RequestServiceImpl implements RequestService {
         m.message = text;
         m.authorId = access.userId();
         switch (kind) {
-            case APPROVED, NOT_APPROVED -> {
+            // The outcome is the committee's issued decision, never chosen again by hand.
+            case APPROVED, NOT_APPROVED -> throw ApiException.badRequest("request.message_kind",
+                    "Send the committee's issued decision");
+            case DECISION -> {
                 requireTurn(turn, "COMMITTEE");
                 m.decisionId = issuedDecision(f.id).orElseThrow(() -> ApiException.rule("request.recommendation_not_issued",
                         "The committee's recommendation must be voted and issued before the outcome is sent"));
-                if (kind == RequestMessageKind.NOT_APPROVED) {
-                    requireText(text, "request.reason_required", "Give the reasons");
-                }
             }
             case CLARIFICATION_NEEDED, DOCUMENTS_NEEDED -> {
                 requireTurn(turn, "COMMITTEE");
+                if (issuedDecision(f.id).isPresent()) {
+                    throw ApiException.rule("request.decision_issued",
+                            "The committee has issued its decision: send it to the requester");
+                }
                 if (kind == RequestMessageKind.CLARIFICATION_NEEDED) {
                     requireText(text, "request.message_required", "Write the question");
                 }
@@ -832,7 +854,7 @@ public class RequestServiceImpl implements RequestService {
         messages.saveAndFlush(m);
         audit.record("REQUEST_" + kind.name(), "request_message", m.id, null, m);
         switch (kind) {
-            case APPROVED, NOT_APPROVED -> stages.move(f, FileStages.SENT_TO_REQUESTER, "Outcome sent to the requester");
+            case DECISION -> stages.move(f, FileStages.SENT_TO_REQUESTER, "Decision sent to the requester");
             case CLARIFICATION_NEEDED, DOCUMENTS_NEEDED -> stages.move(f, FileStages.AWAITING_REQUESTER,
                     kind == RequestMessageKind.CLARIFICATION_NEEDED ? "Clarification asked of the requester"
                             : "More documents asked of the requester");
@@ -842,7 +864,7 @@ public class RequestServiceImpl implements RequestService {
             }
         }
         // For a file from a request, sending the outcome is what makes an amendment or extension take effect.
-        if ((kind == RequestMessageKind.APPROVED || kind == RequestMessageKind.NOT_APPROVED) && f.contractId != null
+        if (kind == RequestMessageKind.DECISION && f.contractId != null
                 && NEEDS_CONTRACT.contains(f.itemType)) {
             contractChanges.reconcileContractById(f.contractId);
         }
@@ -855,8 +877,10 @@ public class RequestServiceImpl implements RequestService {
         String dedupe = m.kind.name() + ":" + m.id;
         String text = m.message == null ? "" : m.message;
         switch (m.kind) {
-            case APPROVED, NOT_APPROVED -> notifications.notify(r.requesterId, "REQUEST_OUTCOME_" + m.kind.name(),
-                    List.of(r.requestNumber, r.title, text), link, "ptc_request", r.id, dedupe);
+            case DECISION -> notifications.notify(r.requesterId, "REQUEST_OUTCOME_DECISION",
+                    List.of(r.requestNumber, r.title, recommendationText(m.decisionId), text), link, "ptc_request", r.id, dedupe);
+            case APPROVED, NOT_APPROVED -> {
+            }
             case CLARIFICATION_NEEDED, DOCUMENTS_NEEDED -> notifications.notify(r.requesterId, "REQUEST_" + m.kind.name(),
                     List.of(r.requestNumber, r.title, text), link, "ptc_request", r.id, dedupe);
             case ANSWER -> notifications.notify(r.requesterId, "REQUEST_ANSWERED",
@@ -872,6 +896,10 @@ public class RequestServiceImpl implements RequestService {
                 }
             }
         }
+    }
+
+    private String recommendationText(UUID decisionId) {
+        return jdbc.queryForObject("SELECT recommendation_text FROM decision WHERE id = ?", String.class, decisionId);
     }
 
     private static void requireTurn(String turn, String expected) {

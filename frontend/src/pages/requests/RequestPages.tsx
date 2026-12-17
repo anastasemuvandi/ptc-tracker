@@ -4,7 +4,7 @@ import { useQuery } from '@tanstack/react-query';
 import { useTranslation } from 'react-i18next';
 import { Download, FilePlus2, Paperclip, Search, Trash2, Upload, X } from 'lucide-react';
 import { committees, contracts, identity, requests } from '@/api/endpoints';
-import type { ItemType, RequestDetail, RequestDocumentRow, RequestInput, RequestMessageKind, RequestRow } from '@/api/types';
+import type { ItemType, RequestDecision, RequestDetail, RequestDocumentRow, RequestInput, RequestMessageKind, RequestRow } from '@/api/types';
 import { useSession } from '@/hooks/useSession';
 import { useMutate } from '@/hooks/useMutate';
 import { useErrorText } from '@/hooks/useErrorText';
@@ -43,7 +43,7 @@ const STEP_COLOR: Record<string, string> = {
   CLOSED: 'bg-emerald-600',
 };
 /** The latest message leaves the requester something to do. */
-const REQUESTER_TURN: RequestMessageKind[] = ['CLARIFICATION_NEEDED', 'DOCUMENTS_NEEDED', 'APPROVED', 'NOT_APPROVED', 'ANSWER'];
+const REQUESTER_TURN: RequestMessageKind[] = ['CLARIFICATION_NEEDED', 'DOCUMENTS_NEEDED', 'DECISION', 'APPROVED', 'NOT_APPROVED', 'ANSWER'];
 
 function formatSize(bytes: number): string {
   return bytes >= 1024 * 1024 ? `${(bytes / (1024 * 1024)).toFixed(1)} MB` : `${Math.max(1, Math.round(bytes / 1024))} KB`;
@@ -594,6 +594,22 @@ function ReturnDialog({ r, open, onClose }: { r: RequestDetail; open: boolean; o
  * Officers ask for a clarification or documents, or send the outcome of the issued
  * recommendation; the requester answers, asks about the outcome, or accepts it.
  */
+/** The committee's decision as voted and issued: recommendation, its text and the vote. */
+function DecisionSummary({ d, className }: { d: RequestDecision; className?: string }) {
+  const { t, i18n } = useTranslation();
+  return (
+    <div className={`rounded-md border-l-4 border-violet-600 bg-muted/40 p-3 text-sm ${className ?? ''}`}>
+      <p className="font-semibold">{t(`recommendation.${d.recommendationCode}`, { defaultValue: d.recommendationCode })}</p>
+      <p className="mt-1 whitespace-pre-wrap">{d.recommendationText}</p>
+      <p className="mt-2 text-xs text-muted-foreground">
+        {t('voting.tally', { for: d.votesFor, against: d.votesAgainst, abstained: d.votesAbstained })}
+        {d.sessionNumber && <> · {t('requests.exchange.decidedIn', { session: d.sessionNumber })}</>}
+        {d.issuedAt && <> · {t('requests.exchange.issuedOn', { date: formatInstant(d.issuedAt, i18n.language) })}</>}
+      </p>
+    </div>
+  );
+}
+
 function ExchangeCard({ r, decides }: { r: RequestDetail; decides: boolean }) {
   const { t, i18n } = useTranslation();
   const ex = r.exchange!;
@@ -606,15 +622,16 @@ function ExchangeCard({ r, decides }: { r: RequestDetail; decides: boolean }) {
   });
   const added = r.documents.filter((d) => ex.openAskId && d.messageId === ex.openAskId);
   const lastAsk = [...r.messages].reverse().find((m) => m.kind === 'CLARIFICATION_NEEDED' || m.kind === 'DOCUMENTS_NEEDED');
-  const officerKinds: RequestMessageKind[] = ['CLARIFICATION_NEEDED', 'DOCUMENTS_NEEDED',
-    ...(ex.recommendationIssued ? ['APPROVED', 'NOT_APPROVED'] as RequestMessageKind[] : [])];
-  const needsText = kind === 'CLARIFICATION_NEEDED' || kind === 'NOT_APPROVED';
+  // Before the decision the committee may only ask; once it is issued, it sends that decision.
+  const officerKinds: RequestMessageKind[] = ['CLARIFICATION_NEEDED', 'DOCUMENTS_NEEDED'];
+  const needsText = kind === 'CLARIFICATION_NEEDED';
+  const decisionReady = decides && ex.state === 'COMMITTEE' && !!ex.issuedDecision;
   return (
     <Card className={(r.mine && ['REQUESTER_REPLY', 'REQUESTER_DECISION'].includes(ex.state))
       || (decides && ['COMMITTEE', 'OFFICER_ANSWER'].includes(ex.state)) ? 'border-primary' : undefined}>
       <CardHeader>
         <CardTitle>{t('requests.exchange.title')}</CardTitle>
-        <p className="text-sm text-muted-foreground">{t(`requests.exchange.state.${ex.state}`)}</p>
+        <p className="text-sm text-muted-foreground">{decisionReady ? t('requests.exchange.decisionReady') : t(`requests.exchange.state.${ex.state}`)}</p>
       </CardHeader>
       <CardContent className="grid gap-4">
         {r.messages.length > 0 && (
@@ -625,6 +642,7 @@ function ExchangeCard({ r, decides }: { r: RequestDetail; decides: boolean }) {
                   <span className="font-medium">{t(`requests.exchange.kind.${m.kind}`)}</span>
                   <span className="text-xs text-muted-foreground">{m.authorName} · {formatInstant(m.createdAt, i18n.language)}</span>
                 </p>
+                {m.decision && <DecisionSummary d={m.decision} className="mt-2" />}
                 {m.message && <p className="mt-1 whitespace-pre-wrap">{m.message}</p>}
               </li>
             ))}
@@ -674,10 +692,26 @@ function ExchangeCard({ r, decides }: { r: RequestDetail; decides: boolean }) {
           </div>
         )}
 
-        {/* Officers: ask without a vote, or send the outcome of the issued recommendation. */}
-        {decides && ex.state === 'COMMITTEE' && (
+        {/* Officers: once the decision is issued, send it to the requester as it was voted. */}
+        {decisionReady && (
           <div className="grid gap-3">
-            {!ex.recommendationIssued && <p className="text-sm text-muted-foreground">{t('requests.exchange.outcomeAfterVote')}</p>}
+            <DecisionSummary d={ex.issuedDecision!} />
+            <Field id="ex-note" label={t('requests.exchange.coveringNote')} hint={t('requests.exchange.coveringNoteHint')}>
+              <Textarea id="ex-note" value={text} onChange={(e) => setText(e.target.value)} />
+            </Field>
+            <div>
+              <Button disabled={send.isPending}
+                onClick={() => window.confirm(t('requests.exchange.sendDecisionConfirm')) && send.mutate({ kind: 'DECISION', message: text.trim() || undefined })}>
+                {t('requests.exchange.sendDecision')}
+              </Button>
+            </div>
+          </div>
+        )}
+
+        {/* Officers, before the decision: ask the requester, without a vote. */}
+        {decides && ex.state === 'COMMITTEE' && !ex.issuedDecision && (
+          <div className="grid gap-3">
+            <p className="text-sm text-muted-foreground">{t('requests.exchange.outcomeAfterVote')}</p>
             <Field id="ex-kind" label={t('requests.exchange.send')}>
               <SimpleSelect id="ex-kind" value={kind} onChange={(v) => setKind(v as RequestMessageKind)}
                 options={officerKinds.map((k) => ({ value: k, label: t(`requests.exchange.kind.${k}`) }))} />
