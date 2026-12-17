@@ -71,7 +71,6 @@ public class ReminderScannerImpl implements ReminderScanner {
         contracts(today, cfg);
         termExpiry(today, cfg);
         upcomingSessions();
-        pendingDeclarations();
         minutesAwaitingAcknowledgement(today);
     }
 
@@ -249,23 +248,6 @@ public class ReminderScannerImpl implements ReminderScanner {
             send(members, "SESSION_UPCOMING", List.of((String) s.get("session_number"), iso(local.toLocalDate()),
                             (String) s.get("name"), TIME.format(local)), "/n/session/" + id, "committee_session", id,
                     "session:" + id + ":upcoming:" + at.getEpochSecond());
-        }
-    }
-
-    void pendingDeclarations() {
-        for (Map<String, Object> p : jdbc.queryForList("""
-                SELECT ai.id AS agenda_item_id, a.user_id, f.file_number, s.session_number
-                  FROM committee_session s
-                  JOIN agenda_item ai ON ai.session_id = s.id AND ai.file_id IS NOT NULL AND ai.status = 'PENDING'
-                  JOIN proc_file f ON f.id = ai.file_id
-                  JOIN attendance a ON a.session_id = s.id AND a.status = 'PRESENT'
-                 WHERE s.status = 'IN_PROGRESS'
-                   AND NOT EXISTS (SELECT 1 FROM coi_declaration d WHERE d.agenda_item_id = ai.id AND d.user_id = a.user_id)
-                """)) {
-            UUID item = (UUID) p.get("agenda_item_id");
-            send(List.of((UUID) p.get("user_id")), "DECLARATION_PENDING",
-                    List.of((String) p.get("file_number"), (String) p.get("session_number")),
-                    "/n/declaration/" + item, "agenda_item", item, "coi:" + item);
         }
     }
 

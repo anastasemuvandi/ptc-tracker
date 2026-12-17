@@ -46,8 +46,10 @@ final class MeetingFixture {
         absent = user(db, "Eve Absent");
         cbm = user(db, "Frank Budget");
         db.update("INSERT INTO user_role (id, user_id, institution_id, role) VALUES (?, ?, ?, 'CBM')", Ids.newId(), cbm, institution);
-        db.update("INSERT INTO committee (id, institution_id, name, code, size) VALUES (?, ?, 'Tender Committee A', ?, 5)",
+        db.update("INSERT INTO committee_name (id, institution_id, name, code) VALUES (?, ?, 'Tender Committee A', ?)",
                 committee, institution, abbr + "-A");
+        db.update("INSERT INTO committee (id, institution_id, name_id, name, code, size) VALUES (?, ?, ?, 'Tender Committee A', ?, 5)",
+                committee, institution, committee, abbr + "-A");
         seat(db, chair, "CHAIRPERSON");
         seat(db, secretary, "SECRETARY");
         seat(db, dissenter, "MEMBER");

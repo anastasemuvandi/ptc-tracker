@@ -12,15 +12,16 @@ import rw.gov.ptc.committee.dto.AppointMany;
 import rw.gov.ptc.committee.dto.Appointment;
 import rw.gov.ptc.committee.dto.ChangeRole;
 import rw.gov.ptc.committee.dto.CreateCommittee;
-import rw.gov.ptc.committee.dto.NewPeriod;
 import rw.gov.ptc.committee.dto.Replacement;
 import rw.gov.ptc.committee.dto.UpdateCommittee;
 import rw.gov.ptc.committee.entity.Committee;
+import rw.gov.ptc.committee.entity.CommitteeName;
 import rw.gov.ptc.committee.entity.CommitteePeriod;
 import rw.gov.ptc.committee.entity.Membership;
 import rw.gov.ptc.committee.entity.MembershipReplacement;
 import rw.gov.ptc.committee.enums.CommitteeStatus;
 import rw.gov.ptc.committee.enums.MembershipStatus;
+import rw.gov.ptc.committee.repository.CommitteeNameRepository;
 import rw.gov.ptc.committee.repository.CommitteePeriodRepository;
 import rw.gov.ptc.committee.repository.CommitteeRepository;
 import rw.gov.ptc.committee.repository.MembershipReplacementRepository;
@@ -32,12 +33,11 @@ import rw.gov.ptc.config.component.ConfigKeys;
 import rw.gov.ptc.config.dto.ConfigSnapshot;
 import rw.gov.ptc.config.service.ConfigService;
 import rw.gov.ptc.security.Access;
+import rw.gov.ptc.tenancy.TenantContext;
 
-import java.text.Normalizer;
 import java.time.Instant;
 import java.time.LocalDate;
 import java.util.ArrayList;
-import java.util.Arrays;
 import java.util.HashMap;
 import java.util.HashSet;
 import java.util.LinkedHashMap;
@@ -56,6 +56,7 @@ public class CommitteeServiceImpl implements CommitteeService {
     private final MembershipRepository memberships;
     private final MembershipReplacementRepository replacements;
     private final CommitteePeriodRepository periods;
+    private final CommitteeNameRepository names;
     private final CompositionRules rules;
     private final ConfigService config;
     private final AuditService audit;
@@ -65,12 +66,13 @@ public class CommitteeServiceImpl implements CommitteeService {
 
     public CommitteeServiceImpl(CommitteeRepository committees, MembershipRepository memberships,
                             MembershipReplacementRepository replacements, CommitteePeriodRepository periods,
-                            CompositionRules rules, ConfigService config, AuditService audit, IdentityAdmin identity,
+                            CommitteeNameRepository names, CompositionRules rules, ConfigService config, AuditService audit, IdentityAdmin identity,
                             Access access, JdbcTemplate jdbc) {
         this.committees = committees;
         this.memberships = memberships;
         this.replacements = replacements;
         this.periods = periods;
+        this.names = names;
         this.rules = rules;
         this.config = config;
         this.audit = audit;
@@ -86,25 +88,52 @@ public class CommitteeServiceImpl implements CommitteeService {
 
     // ------------------------------------------------------------ committees
 
+    /**
+     * The CBM picks a committee name and the start of the period. Committees of one
+     * name never overlap: the new period must start after the latest one ends. The
+     * new committee takes the size of the previous one of its name; if that one has
+     * already ended, its Secretary, open files and pending requests come over now
+     * (otherwise when it ends).
+     */
     @Override
     @Transactional
     public Committee create(CreateCommittee req) {
         access.requireCbm();
-        if (blank(req.name()) || req.periodStart() == null) {
-            throw ApiException.badRequest("committee.invalid", "Name and start date are required");
+        if (req.nameId() == null || req.periodStart() == null) {
+            throw ApiException.badRequest("committee.invalid", "Choose the committee name and the start date");
         }
-        String name = cleanName(req.name());
-        if (committees.existsByNameIgnoreCase(name)) {
-            throw nameTaken(name);
+        // One creation per name at a time, so two cannot both pass the overlap check.
+        if (jdbc.queryForList("SELECT id FROM committee_name WHERE id = ? FOR UPDATE", UUID.class, req.nameId()).isEmpty()) {
+            throw ApiException.notFound("Committee name");
+        }
+        CommitteeName n = names.findById(req.nameId()).orElseThrow(() -> ApiException.notFound("Committee name"));
+        Committee previous = null;
+        LocalDate previousEnd = null;
+        for (Committee other : committees.findByNameIdOrderByCreatedAtAsc(n.id)) {
+            Optional<CommitteePeriod> p = currentPeriod(other.id);
+            LocalDate end = p.map(x -> x.closedOn != null ? x.closedOn : x.endsOn).orElse(null);
+            if (end != null && (previousEnd == null || end.isAfter(previousEnd))) {
+                previous = other;
+                previousEnd = end;
+            }
+        }
+        if (previousEnd != null && !req.periodStart().isAfter(previousEnd)) {
+            throw ApiException.rule("committee.period_overlap",
+                    "\"" + n.name + "\" runs until " + previousEnd + "; the next committee of that name must start after it",
+                    Map.of("name", n.name, "previousEnd", previousEnd, "earliestStart", previousEnd.plusDays(1)));
         }
         Committee c = new Committee();
-        c.name = name;
-        c.code = uniqueCode(name);
-        c.size = defaultSize(config.snapshot());
+        c.nameId = n.id;
+        c.name = n.name;
+        c.code = n.code;
+        c.size = previous != null ? previous.size : defaultSize(config.snapshot());
         c.createdBy = access.userId();
-        save(c);
+        committees.saveAndFlush(c);
         audit.created("committee", c.id, c);
         openPeriod(c, req.periodStart(), null);
+        if (previous != null && previous.status == CommitteeStatus.ENDED) {
+            handOver(previous, c);
+        }
         return c;
     }
 
@@ -117,13 +146,6 @@ public class CommitteeServiceImpl implements CommitteeService {
             throw ApiException.conflict("concurrent_modification", "Reload and try again");
         }
         var before = audit.snapshot(c);
-        if (!blank(req.name())) {
-            String name = cleanName(req.name());
-            if (committees.existsByNameIgnoreCaseAndIdNot(name, id)) {
-                throw nameTaken(name);
-            }
-            c.name = name;
-        }
         if (req.size() != null && req.size() != c.size) {
             checkSize(req.size(), config.snapshot());
             int active = memberships.findByCommitteeIdAndStatusOrderByRoleAsc(id, MembershipStatus.ACTIVE).size();
@@ -136,52 +158,19 @@ public class CommitteeServiceImpl implements CommitteeService {
         }
         if (req.regulatorAuthRef() != null) c.regulatorAuthRef = req.regulatorAuthRef();
         if (req.regulatorAuthDate() != null) c.regulatorAuthDate = req.regulatorAuthDate();
-        save(c);
+        committees.saveAndFlush(c);
         audit.updated("committee", c.id, before, c);
         return c;
     }
 
-    private static String cleanName(String name) {
-        return name.trim().replaceAll("\\s+", " ");
+    /** The committees created from the same name (its periods), this one included. */
+    private List<UUID> lineage(Committee c) {
+        return committees.findByNameIdOrderByCreatedAtAsc(c.nameId).stream().map(x -> x.id).toList();
     }
 
-    private static ApiException nameTaken(String name) {
-        return new ApiException(org.springframework.http.HttpStatus.CONFLICT, "committee.name_taken",
-                "A committee named \"" + name + "\" already exists", Map.of("name", name));
-    }
-
-    /** The unique index also catches a name taken by a concurrent request. */
-    private void save(Committee c) {
-        try {
-            committees.saveAndFlush(c);
-        } catch (DataIntegrityViolationException e) {
-            if (String.valueOf(e.getMostSpecificCause().getMessage()).contains("uq_committee_name")) {
-                throw nameTaken(c.name);
-            }
-            throw e;
-        }
-    }
-
-    /**
-     * Short code used in session numbers (PTCA 2026/014), derived from the
-     * name: the initials of three or more words, otherwise the words joined;
-     * a number is appended when another committee of the institution has it.
-     */
-    private String uniqueCode(String name) {
-        List<String> words = Arrays.stream(Normalizer.normalize(name, Normalizer.Form.NFD)
-                        .replaceAll("\\p{M}", "").toUpperCase().split("[^A-Z0-9]+"))
-                .filter(w -> !w.isEmpty()).toList();
-        String base = words.size() >= 3
-                ? String.join("", words.stream().map(w -> Character.isDigit(w.charAt(0)) ? w : w.substring(0, 1)).toList())
-                : String.join("", words);
-        base = base.isEmpty() ? "PTC" : base.substring(0, Math.min(base.length(), 10));
-        Set<String> taken = new HashSet<>();
-        committees.findAll().forEach(other -> taken.add(other.code));
-        String code = base;
-        for (int n = 2; taken.contains(code); n++) {
-            code = base + n;
-        }
-        return code;
+    /** A person's earlier seats on this committee and the earlier committees of its name, latest first. */
+    private List<Membership> previousSeats(Committee c, UUID userId) {
+        return memberships.findByCommitteeIdInAndUserIdOrderByTermEndDesc(lineage(c), userId);
     }
 
     /** New committees take the smallest standard size; the CBM does not choose it. */
@@ -203,46 +192,8 @@ public class CommitteeServiceImpl implements CommitteeService {
         return periods.findByCommitteeIdOrderByStartsOnDesc(committeeId);
     }
 
-    @Override
-    @Transactional
-    public CommitteePeriod reappoint(UUID committeeId, NewPeriod req) {
-        access.requireCbm();
-        Committee c = get(committeeId);
-        if (c.status != CommitteeStatus.ACTIVE) {
-            throw ApiException.rule("committee.inactive", "The committee is dissolved");
-        }
-        if (req.startsOn() == null) {
-            throw ApiException.badRequest("committee.period_start_required", "Choose the date the new period starts");
-        }
-        if (req.startsOn().isAfter(Time.today())) {
-            throw ApiException.rule("committee.period_future", "Start the new period on or after its start date");
-        }
-        return openPeriod(c, req.startsOn(), req.appointmentRef());
-    }
-
-    /**
-     * Each appointment of the committee opens a period; its end follows from
-     * the configured period length. A period still running is closed the day
-     * before the new one starts. Seats of the old period end, except the
-     * Secretary's (the procurement officer is a permanent member), which
-     * continues into the new period. Past members may be appointed again.
-     */
+    /** A committee has one period, opened when it is created; its end follows from the configured length. */
     private CommitteePeriod openPeriod(Committee c, LocalDate start, String appointmentRef) {
-        Optional<CommitteePeriod> current = currentPeriod(c.id);
-        if (current.isPresent()) {
-            CommitteePeriod p = current.get();
-            if (!start.isAfter(p.startsOn)) {
-                throw ApiException.rule("committee.period_overlap",
-                        "A new period must start after the current one (" + p.startsOn + ")",
-                        Map.of("currentStart", p.startsOn));
-            }
-            if (p.closedOn == null && !start.isAfter(p.endsOn)) {
-                var before = audit.snapshot(p);
-                p.closedOn = start.minusDays(1);
-                periods.saveAndFlush(p);
-                audit.updated("committee_period", p.id, before, p);
-            }
-        }
         CommitteePeriod p = new CommitteePeriod();
         p.committeeId = c.id;
         p.startsOn = start;
@@ -251,17 +202,88 @@ public class CommitteeServiceImpl implements CommitteeService {
         p.openedBy = access.userId();
         periods.saveAndFlush(p);
         audit.created("committee_period", p.id, p);
-        for (Membership m : active(c.id)) {
-            if ("SECRETARY".equals(m.role)) {
-                endMembership(m, MembershipStatus.ENDED, "Continues into the committee period starting " + start, null);
-                Membership next = newMembership(c, new Appointment(m.userId, m.role, start, m.appointmentRef, null));
-                audit.record("APPOINT", "committee_membership", next.id, null, next);
-                AfterCommit.run(() -> identity.membershipChanged(next.userId));
-            } else {
-                endMembership(m, MembershipStatus.ENDED, "Committee period ended", null);
+        return p;
+    }
+
+    static final String PERIOD_ENDED = "Committee period ended";
+
+    @Override
+    @Transactional
+    public int endExpiredPeriods(LocalDate today) {
+        int ended = 0;
+        for (Committee c : committees.findByStatus(CommitteeStatus.ACTIVE)) {
+            Optional<CommitteePeriod> p = currentPeriod(c.id);
+            LocalDate end = p.map(x -> x.closedOn != null ? x.closedOn : x.endsOn).orElse(null);
+            if (end == null || !end.isBefore(today)) {
+                continue;
+            }
+            var before = audit.snapshot(c);
+            for (Membership m : active(c.id)) {
+                endMembership(m, MembershipStatus.ENDED, PERIOD_ENDED, null);
+            }
+            c.status = CommitteeStatus.ENDED;
+            committees.saveAndFlush(c);
+            audit.record("STATUS_CHANGE", "committee", c.id, before, c);
+            ended++;
+            // The next committee of the name, if already created, takes over.
+            for (Committee next : committees.findByNameIdOrderByCreatedAtAsc(c.nameId)) {
+                if (next.status == CommitteeStatus.ACTIVE
+                        && currentPeriod(next.id).map(x -> x.startsOn.isAfter(end)).orElse(false)) {
+                    handOver(c, next);
+                    break;
+                }
             }
         }
-        return p;
+        return ended;
+    }
+
+    /**
+     * The next committee of a name takes over from the one whose period ended: its
+     * permanent Secretary (unless the new committee already has one or the person
+     * sits elsewhere), its open files (recorded as reassignments) with their pending
+     * table requests, and the requests addressed to it that are not settled.
+     */
+    private void handOver(Committee from, Committee to) {
+        UUID actor = TenantContext.userOrNull();
+        // The permanent Secretary continues.
+        boolean hasSecretary = active(to.id).stream().anyMatch(m -> "SECRETARY".equals(m.role));
+        List<Membership> secretaries = memberships.findByCommitteeIdAndRoleOrderByTermEndDesc(from.id, "SECRETARY");
+        if (!hasSecretary && !secretaries.isEmpty()) {
+            Membership last = secretaries.get(0);
+            boolean seatedElsewhere = !memberships.findByUserIdAndStatus(last.userId, MembershipStatus.ACTIVE).isEmpty();
+            if (!seatedElsewhere) {
+                LocalDate start = currentPeriod(to.id).map(p -> p.startsOn).orElse(Time.today());
+                if (start.isBefore(Time.today())) {
+                    start = Time.today();
+                }
+                Membership next = newMembership(to, new Appointment(last.userId, "SECRETARY", start, last.appointmentRef, null));
+                audit.record("APPOINT", "committee_membership", next.id, null, next);
+                AfterCommit.run(() -> identity.membershipChanged(next.userId));
+            }
+        }
+        // Open files continue with the next committee.
+        String reason = "The period of " + from.name + " ended; the file continues with the next committee of that name";
+        for (UUID fileId : jdbc.queryForList("SELECT id FROM proc_file WHERE committee_id = ? AND closed_at IS NULL",
+                UUID.class, from.id)) {
+            jdbc.update("""
+                    INSERT INTO file_reassignment (id, institution_id, file_id, from_committee_id, to_committee_id, reason, performed_by)
+                    VALUES (?, ?, ?, ?, ?, ?, ?)
+                    """, rw.gov.ptc.common.Ids.newId(), from.institutionId, fileId, from.id, to.id, reason, actor);
+            jdbc.update("UPDATE proc_file SET committee_id = ?, version = version + 1 WHERE id = ?", to.id, fileId);
+            jdbc.update("UPDATE table_request SET committee_id = ? WHERE file_id = ? AND committee_id = ? AND status = 'PENDING'",
+                    to.id, fileId, from.id);
+            audit.record("REASSIGN", "proc_file", fileId, Map.of("committeeId", from.id), Map.of("committeeId", to.id));
+        }
+        // Requests not yet settled, and those whose file moved, are now addressed to the next committee.
+        for (UUID requestId : jdbc.queryForList("""
+                SELECT id FROM ptc_request
+                 WHERE committee_id = ?
+                   AND (status IN ('DRAFT', 'SUBMITTED', 'RETURNED')
+                        OR file_id IN (SELECT id FROM proc_file WHERE committee_id = ?))
+                """, UUID.class, from.id, to.id)) {
+            jdbc.update("UPDATE ptc_request SET committee_id = ?, version = version + 1 WHERE id = ?", to.id, requestId);
+            audit.record("UPDATE", "ptc_request", requestId, Map.of("committeeId", from.id), Map.of("committeeId", to.id));
+        }
     }
 
     private void checkSize(int size, ConfigSnapshot cfg) {
@@ -304,7 +326,7 @@ public class CommitteeServiceImpl implements CommitteeService {
         for (Appointment a : appointments) {
             validateAppointment(a);
             LocalDate start = a.termStart() != null ? a.termStart() : defaultTermStart(committeeId);
-            List<Membership> previous = memberships.findByCommitteeIdAndUserIdOrderByTermEndDesc(committeeId, a.userId());
+            List<Membership> previous = previousSeats(c, a.userId());
             seats.add(new CompositionRules.Seat(a.userId(), a.role(), CompositionRules.consecutiveTerm(previous, start), true));
         }
         return rules.evaluate(c, seats, config.snapshot());
@@ -391,10 +413,10 @@ public class CommitteeServiceImpl implements CommitteeService {
         m.role = a.role();
         m.termStart = start;
         m.termEnd = end;
-        m.consecutiveTerm = CompositionRules.consecutiveTerm(
-                memberships.findByCommitteeIdAndUserIdOrderByTermEndDesc(c.id, a.userId()), start);
+        // Consecutive terms count across the committees of the same name (Article 5).
+        m.consecutiveTerm = CompositionRules.consecutiveTerm(previousSeats(c, a.userId()), start);
         m.appointmentRef = blank(a.appointmentRef()) ? null : a.appointmentRef().trim();
-        m.appointedBy = access.userId();
+        m.appointedBy = TenantContext.userOrNull();
         memberships.saveAndFlush(m);
         return m;
     }
@@ -538,11 +560,7 @@ public class CommitteeServiceImpl implements CommitteeService {
                 endMembership(m, MembershipStatus.REPLACED, r.reason, r.id);
             }
         }
-        // Replacing every member is a new appointment of the committee
-        // (unless its current period only started today).
-        CommitteePeriod period = "ALL".equals(req.scope())
-                && currentPeriod(committeeId).map(p -> p.startsOn.isBefore(Time.today())).orElse(true)
-                ? openPeriod(c, Time.today(), null) : null;
+        // The committee keeps its period: a new period is a new committee of the same name.
         List<Membership> appointed = new ArrayList<>();
         for (Appointment a : appointments) {
             Membership m = newMembership(c, a);
@@ -554,7 +572,6 @@ public class CommitteeServiceImpl implements CommitteeService {
         Map<String, Object> out = new LinkedHashMap<>();
         out.put("replacement", r);
         out.put("appointed", appointed);
-        out.put("period", period);
         out.put("warnings", result.warnings());
         return out;
     }
@@ -590,7 +607,8 @@ public class CommitteeServiceImpl implements CommitteeService {
         jdbc.query("""
                 SELECT DISTINCT m.user_id, c.name
                   FROM committee_membership m JOIN committee c ON c.id = m.committee_id
-                 WHERE m.status = 'ACTIVE' AND c.status = 'ACTIVE' AND c.id <> ?
+                 WHERE m.status = 'ACTIVE' AND c.status = 'ACTIVE'
+                   AND c.name_id <> (SELECT name_id FROM committee WHERE id = ?)
                  ORDER BY c.name
                 """, rs -> {
             seatsElsewhere.computeIfAbsent(rs.getObject("user_id", UUID.class), k -> new ArrayList<>()).add(rs.getString("name"));

@@ -69,7 +69,7 @@ class RequestFlowTest extends IntegrationTest {
         UUID inst = TestActors.newInstitution("RQ");
         Actor admin = actors.login(actors.user(inst, Set.of(InstitutionRole.INSTITUTION_ADMIN), false, null));
         Actor cbm = actors.login(actors.user(inst, Set.of(InstitutionRole.CBM), false, null));
-        UUID committee = UUID.fromString(call(actors.post_(cbm, Map.of("name", "PTC A", "periodStart", Time.today().toString()),
+        UUID committee = UUID.fromString(call(actors.post_(cbm, actors.committee(cbm, "PTC A", Time.today()),
                 "/api/committees")).get("id").asText());
         Actor chair = actors.user(inst, Set.of(), false, null);
         Actor sec = actors.user(inst, Set.of(), true, null);
@@ -78,7 +78,7 @@ class RequestFlowTest extends IntegrationTest {
         actors.login(chair);
         actors.login(sec);
         // A second committee, whose officers see nothing addressed to the first.
-        UUID committeeB = UUID.fromString(call(actors.post_(cbm, Map.of("name", "PTC B", "periodStart", Time.today().toString()),
+        UUID committeeB = UUID.fromString(call(actors.post_(cbm, actors.committee(cbm, "PTC B", Time.today()),
                 "/api/committees")).get("id").asText());
         Actor chairB = actors.user(inst, Set.of(), false, null);
         call(actors.post_(cbm, Map.of("appointmentRef", "PTC/APPT/2026/01", "userId", chairB.userId, "role", "CHAIRPERSON"), "/api/committees/{id}/members", committeeB));
@@ -272,6 +272,12 @@ class RequestFlowTest extends IntegrationTest {
         assertThat(inbox.get(0).get("documentCount").asInt()).isEqualTo(1);
         assertThat(inbox.get(0).get("committeeCode").asText()).isEqualTo(call(actors.get_(sec, "/api/committees/{id}", committee)).get("code").asText());
         assertThat(call(actors.get_(cbm, "/api/requests/inbox"))).hasSize(1);
+        // The CBM dashboard counts it as awaiting acceptance and lists it.
+        JsonNode cbmDash = call(actors.get_(cbm, "/api/dashboard/cbm"));
+        assertThat(cbmDash.get("requestCounts").get("awaiting").asInt()).isEqualTo(1);
+        assertThat(cbmDash.get("requestCounts").get("total").asInt()).isEqualTo(1);
+        assertThat(cbmDash.get("requestsByType").get(0).get("itemType").asText()).isEqualTo("C");
+        assertThat(cbmDash.get("requestsAwaiting").get(0).get("id").asText()).isEqualTo(id);
         // The other committee's officers neither see it nor decide on it.
         assertThat(call(actors.get_(chairB, "/api/requests/inbox"))).isEmpty();
         mvc.perform(actors.get_(chairB, "/api/requests/{id}", id)).andExpect(status().isNotFound());

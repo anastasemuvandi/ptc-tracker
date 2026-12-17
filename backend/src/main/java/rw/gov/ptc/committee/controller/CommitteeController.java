@@ -14,7 +14,6 @@ import rw.gov.ptc.committee.dto.ChangeRole;
 import rw.gov.ptc.committee.dto.CheckRequest;
 import rw.gov.ptc.committee.dto.CreateCommittee;
 import rw.gov.ptc.committee.dto.EndRequest;
-import rw.gov.ptc.committee.dto.NewPeriod;
 import rw.gov.ptc.committee.dto.Replacement;
 import rw.gov.ptc.committee.dto.UpdateCommittee;
 import rw.gov.ptc.committee.entity.Committee;
@@ -71,6 +70,7 @@ public class CommitteeController {
     private Map<String, Object> summary(Committee c) {
         Map<String, Object> m = new LinkedHashMap<>();
         m.put("id", c.id);
+        m.put("nameId", c.nameId);
         m.put("name", c.name);
         m.put("code", c.code);
         m.put("size", c.size);
@@ -113,11 +113,6 @@ public class CommitteeController {
     @PutMapping("/committees/{id}")
     public Committee update(@PathVariable UUID id, @RequestBody UpdateCommittee req) {
         return service.update(id, req);
-    }
-
-    @PostMapping("/committees/{id}/periods")
-    public Map<String, Object> reappoint(@PathVariable UUID id, @RequestBody NewPeriod req) {
-        return period(service.reappoint(id, req));
     }
 
     @GetMapping("/committees/{id}/composition")

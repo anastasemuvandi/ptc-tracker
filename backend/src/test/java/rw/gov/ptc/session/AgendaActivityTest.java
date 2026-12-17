@@ -71,7 +71,7 @@ class AgendaActivityTest extends IntegrationTest {
         actors = new TestActors(mvc, json, identity, mailer);
         UUID inst = TestActors.newInstitution("AG");
         Actor cbm = actors.login(actors.user(inst, Set.of(InstitutionRole.CBM), false, null));
-        UUID committee = UUID.fromString(call(actors.post_(cbm, Map.of("name", "PTC A", "periodStart", Time.today().toString()),
+        UUID committee = UUID.fromString(call(actors.post_(cbm, actors.committee(cbm, "PTC A", Time.today()),
                 "/api/committees")).get("id").asText());
         Actor chair = actors.user(inst, Set.of(), false, null);
         Actor sec = actors.user(inst, Set.of(), true, null);
@@ -94,6 +94,14 @@ class AgendaActivityTest extends IntegrationTest {
                 .andExpect(status().isUnprocessableEntity()).andExpect(jsonPath("$.code").value("agenda.activity_unknown"));
         call(actors.post_(sec, Map.of("itemType", "B", "fileId", fileB, "activities", List.of("DOCUMENT_REVIEW")), "/api/sessions/{id}/agenda", first));
         call(actors.post_(sec, Map.of("itemType", "A", "fileId", fileA, "activities", List.of("A1", "A2")), "/api/sessions/{id}/agenda", first));
+        // The files register shows the session each file is scheduled for (for its countdown).
+        String firstNumber = call(actors.get_(sec, "/api/sessions/{id}", first)).get("session").get("sessionNumber").asText();
+        for (JsonNode row : call(actors.get_(sec, "/api/files"))) {
+            if (row.get("id").asText().equals(fileA)) {
+                assertThat(row.get("nextSessionNumber").asText()).isEqualTo(firstNumber);
+                assertThat(row.get("nextSessionAt").isNull()).isFalse();
+            }
+        }
         String review = activity(sec, first, fileB, "DOCUMENT_REVIEW").get("id").asText();
         String a1 = activity(sec, first, fileA, "A1").get("id").asText();
         String a2 = activity(sec, first, fileA, "A2").get("id").asText();

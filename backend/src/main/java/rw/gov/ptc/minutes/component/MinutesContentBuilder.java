@@ -179,11 +179,13 @@ public class MinutesContentBuilder {
         item.put("procurementMethod", (String) ai.get("procurement_method"));
         item.put("status", (String) ai.get("status"));
 
+        // Only interests are listed: every other member present has none, by default.
+        item.put("onFile", fileId != null);
         ArrayNode declarations = item.putArray("declarations");
         for (Map<String, Object> d : jdbc.queryForList("""
                 SELECT u.full_name, d.has_interest, d.interest_kind, d.details
                   FROM coi_declaration d JOIN app_user u ON u.id = d.user_id
-                 WHERE d.agenda_item_id = ? ORDER BY u.full_name
+                 WHERE d.agenda_item_id = ? AND d.has_interest ORDER BY u.full_name
                 """, itemId)) {
             declarations.add(mapper.valueToTree(Rows.camel(d)));
         }

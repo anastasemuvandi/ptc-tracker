@@ -10,6 +10,7 @@ import rw.gov.ptc.common.ApiException;
 import rw.gov.ptc.common.Enums;
 import rw.gov.ptc.common.Time;
 import rw.gov.ptc.security.Access;
+import rw.gov.ptc.tenancy.TenantContext;
 import rw.gov.ptc.session.component.SessionAccess;
 import rw.gov.ptc.session.dto.ApologyRequest;
 import rw.gov.ptc.session.dto.CheckIn;
@@ -22,12 +23,14 @@ import rw.gov.ptc.session.enums.AttendanceStatus;
 import rw.gov.ptc.session.enums.SessionStatus;
 import rw.gov.ptc.session.repository.AbsenceApologyRepository;
 import rw.gov.ptc.session.repository.AttendanceRepository;
+import rw.gov.ptc.session.repository.CommitteeSessionRepository;
 import rw.gov.ptc.session.service.AttendanceService;
 
 import java.time.Duration;
 import java.time.Instant;
 import java.time.LocalDate;
 import java.util.LinkedHashMap;
+import java.util.List;
 import java.util.Map;
 import java.util.UUID;
 
@@ -39,16 +42,18 @@ public class AttendanceServiceImpl implements AttendanceService {
     private final AbsenceApologyRepository apologies;
     private final MembershipRepository memberships;
     private final SessionAccess sessions;
+    private final CommitteeSessionRepository sessionRepo;
     private final AuditService audit;
     private final Access access;
 
     public AttendanceServiceImpl(AttendanceRepository attendance, AbsenceApologyRepository apologies,
-                             MembershipRepository memberships, SessionAccess sessions, AuditService audit,
-                             Access access) {
+                             MembershipRepository memberships, SessionAccess sessions,
+                             CommitteeSessionRepository sessionRepo, AuditService audit, Access access) {
         this.attendance = attendance;
         this.apologies = apologies;
         this.memberships = memberships;
         this.sessions = sessions;
+        this.sessionRepo = sessionRepo;
         this.audit = audit;
         this.access = access;
     }
@@ -56,6 +61,9 @@ public class AttendanceServiceImpl implements AttendanceService {
     @Override
     @Transactional
     public void presumePresent(CommitteeSession s) {
+        if (s.attendancePresumedAt == null) {
+            s.attendancePresumedAt = Instant.now();
+        }
         LocalDate day = Time.localDate(s.scheduledAt);
         for (Membership m : memberships.findByCommitteeIdAndStatusOrderByRoleAsc(s.committeeId, MembershipStatus.ACTIVE)) {
             if (m.termStart.isAfter(day) || m.termEnd.isBefore(day)
@@ -67,10 +75,25 @@ public class AttendanceServiceImpl implements AttendanceService {
             a.membershipId = m.id;
             a.userId = m.userId;
             a.status = AttendanceStatus.PRESENT;
-            a.recordedBy = access.userId();
+            // The officer who opens the session; nobody when the job presumes it at the start time.
+            a.recordedBy = TenantContext.userOrNull();
             attendance.saveAndFlush(a);
             audit.created("attendance", a.id, a);
         }
+    }
+
+    @Override
+    @Transactional
+    public int presumeAtScheduledStart(Instant now) {
+        List<CommitteeSession> due = sessionRepo
+                .findByStatusAndAttendancePresumedAtIsNullAndScheduledAtLessThanEqual(SessionStatus.PLANNED, now);
+        for (CommitteeSession s : due) {
+            var before = audit.snapshot(s);
+            presumePresent(s);
+            sessionRepo.saveAndFlush(s);
+            audit.record("ATTENDANCE_PRESUMED", "committee_session", s.id, before, s);
+        }
+        return due.size();
     }
 
     @Override

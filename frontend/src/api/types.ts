@@ -170,10 +170,12 @@ export interface CommitteePeriod {
 }
 export interface CommitteeSummary {
   id: Uuid;
+  /** The committee name (Settings) it was created from; committees of one name are told apart by period. */
+  nameId: Uuid;
   name: string;
   code: string;
   size: number;
-  status: 'ACTIVE' | 'DISSOLVED';
+  status: 'ACTIVE' | 'ENDED' | 'DISSOLVED';
   regulatorAuthRef: string | null;
   regulatorAuthDate: IsoDate | null;
   activeMembers: number;
@@ -181,6 +183,14 @@ export interface CommitteeSummary {
   myRole: CommitteeRole | null;
   currentPeriod: CommitteePeriod | null;
   version?: number;
+}
+/** A committee name kept by the CBM in Settings, with its committees (one per period). */
+export interface CommitteeName {
+  id: Uuid;
+  name: string;
+  code: string;
+  version: number;
+  committees: { id: Uuid; status: CommitteeSummary['status']; startsOn: IsoDate | null; endsOn: IsoDate | null }[];
 }
 export interface CommitteeMember {
   membershipId: Uuid;
@@ -254,6 +264,9 @@ export interface FileRow {
   committeeCode: string;
   committeeName: string;
   bidValidityExpiry: IsoDate | null;
+  /** The earliest planned or ongoing session with the file on its agenda (list only). */
+  nextSessionNumber?: string | null;
+  nextSessionAt?: IsoInstant | null;
 }
 export interface StageHistoryRow {
   fromStage: string | null;
@@ -498,8 +511,9 @@ export type DeclarationView = 'FULL' | 'MEMBER' | 'SUMMARY';
 export interface DeclarationState {
   view: DeclarationView;
   declarations: Declaration[];
-  pendingMembers: { userId: Uuid; fullName: string }[];
-  summary: { declared: number; withInterest: number; noInterest: number; pending: number };
+  /** Present members who declared nothing: no interest, by default. */
+  presumedNone: { userId: Uuid; fullName: string }[];
+  summary: { declared: number; withInterest: number; noInterest: number };
 }
 export type DecisionStatus = 'DRAFT' | 'VOTING' | 'ADOPTED' | 'NOT_ADOPTED' | 'ISSUED';
 export interface DecisionSummary {

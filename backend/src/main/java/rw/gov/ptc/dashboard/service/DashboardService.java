@@ -16,7 +16,8 @@ public interface DashboardService {
 
     Map<String, Object> chair(UUID committeeId);
 
-    Map<String, Object> cbm();
+    /** The institution overview; with a committee, every section covers only that committee. */
+    Map<String, Object> cbm(UUID committeeId);
 
     Map<String, Object> summary(LocalDate from, LocalDate to, UUID committeeId);
 

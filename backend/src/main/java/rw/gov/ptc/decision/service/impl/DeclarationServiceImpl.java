@@ -78,19 +78,19 @@ public class DeclarationServiceImpl implements DeclarationService {
                   FROM coi_declaration d JOIN app_user u ON u.id = d.user_id
                  WHERE d.agenda_item_id = ? ORDER BY u.full_name
                 """, item.id));
-        List<Map<String, Object>> pendingMembers = pending(item);
+        // Present members who declared nothing have no interest, by default.
+        List<Map<String, Object>> presumedNone = undeclared(item);
         long withInterest = rows.stream().filter(r -> Boolean.TRUE.equals(r.get("hasInterest"))).count();
         Map<String, Object> summary = new LinkedHashMap<>();
         summary.put("declared", rows.size());
         summary.put("withInterest", withInterest);
-        summary.put("noInterest", rows.size() - withInterest);
-        summary.put("pending", pendingMembers.size());
+        summary.put("noInterest", rows.size() - withInterest + presumedNone.size());
 
         Map<String, Object> out = new LinkedHashMap<>();
         if (role.isEmpty()) {
             out.put("view", "SUMMARY");
             out.put("declarations", List.of());
-            out.put("pendingMembers", List.of());
+            out.put("presumedNone", List.of());
         } else {
             if (!role.get().isOfficer()) {
                 UUID me = access.userId();
@@ -98,14 +98,14 @@ public class DeclarationServiceImpl implements DeclarationService {
             }
             out.put("view", role.get().isOfficer() ? "FULL" : "MEMBER");
             out.put("declarations", rows);
-            out.put("pendingMembers", pendingMembers);
+            out.put("presumedNone", presumedNone);
         }
         out.put("summary", summary);
         return out;
     }
 
-    @Override
-    public List<Map<String, Object>> pending(AgendaItem item) {
+    /** Present members who have made no declaration on the item. */
+    private List<Map<String, Object>> undeclared(AgendaItem item) {
         return Rows.camel(jdbc.queryForList("""
                 SELECT a.membership_id, a.user_id, u.full_name
                   FROM attendance a JOIN app_user u ON u.id = a.user_id

@@ -51,9 +51,9 @@ public class DashboardController {
     }
 
     @GetMapping("/api/dashboard/cbm")
-    public Map<String, Object> cbm() {
+    public Map<String, Object> cbm(@RequestParam(required = false) UUID committeeId) {
         access.requireAny(InstitutionRole.CBM, InstitutionRole.READ_ONLY, InstitutionRole.INSTITUTION_ADMIN);
-        return dashboards.cbm();
+        return dashboards.cbm(committeeId);
     }
 
     @GetMapping("/api/reports/summary")

@@ -72,7 +72,7 @@ class SessionDecisionFlowTest extends IntegrationTest {
         Actor cbm = actors.login(actors.user(inst, Set.of(InstitutionRole.CBM), false, null));
 
         // ---- constitution (before members sign in: appointment bumps tokens)
-        UUID committee = UUID.fromString(call(actors.post_(cbm, Map.of("name", "PTC A", "periodStart", Time.today().toString()),
+        UUID committee = UUID.fromString(call(actors.post_(cbm, actors.committee(cbm, "PTC A", Time.today()),
                 "/api/committees")).get("id").asText());
         Actor chair = actors.user(inst, Set.of(), false, null);
         Actor vice = actors.user(inst, Set.of(), false, null);
@@ -259,16 +259,16 @@ class SessionDecisionFlowTest extends IntegrationTest {
         String decisionId = decision.get("id").asText();
         assertThat(decision.get("configSnapshot").get("values").get("voting.rule")).isNotNull();
 
-        // ---- conflict of interest: step-up required; one member declares an interest
-        mvc.perform(actors.post_(m1, Map.of("hasInterest", false), "/api/agenda-items/{id}/declarations", item))
+        // ---- conflict of interest: none by default; a member with one declares it, with step-up
+        Map<String, Object> interest = Map.of("hasInterest", true, "interestKind", "INDIRECT",
+                "details", "Spouse employed by a likely bidder");
+        mvc.perform(actors.post_(m2, interest, "/api/agenda-items/{id}/declarations", item))
                 .andExpect(status().isUnauthorized()).andExpect(jsonPath("$.code").value("auth.step_up_required"));
-        mvc.perform(actors.post_(chair, Map.of(), "/api/decisions/{id}/open-voting", decisionId))
-                .andExpect(status().isUnprocessableEntity()).andExpect(jsonPath("$.code").value("decision.declarations_pending"));
+        JsonNode before = call(actors.get_(sec, "/api/agenda-items/{id}/declarations", item));
+        assertThat(before.get("presumedNone").size()).isEqualTo(4);
+        assertThat(before.get("summary").get("noInterest").asInt()).isEqualTo(4);
         for (Actor a : List.of(chair, sec, m1, m2)) {
             actors.stepUp(a);
-        }
-        for (Actor a : List.of(chair, sec, m1)) {
-            call(actors.post_(a, Map.of("hasInterest", false), "/api/agenda-items/{id}/declarations", item));
         }
         call(actors.post_(m2, Map.of("hasInterest", true, "interestKind", "INDIRECT",
                 "details", "Spouse employed by a likely bidder"), "/api/agenda-items/{id}/declarations", item));
@@ -279,14 +279,16 @@ class SessionDecisionFlowTest extends IntegrationTest {
         assertThat(full.toString()).contains("Spouse employed by a likely bidder");
         JsonNode asMember = call(actors.get_(m1, "/api/agenda-items/{id}/declarations", item));
         assertThat(asMember.get("view").asText()).isEqualTo("MEMBER");
-        assertThat(asMember.get("declarations").size()).isEqualTo(4);
+        assertThat(asMember.get("declarations").size()).isEqualTo(1);
+        assertThat(asMember.get("presumedNone").size()).isEqualTo(3);
         assertThat(asMember.toString()).doesNotContain("Spouse employed");
         assertThat(call(actors.get_(m2, "/api/agenda-items/{id}/declarations", item)).toString()).contains("Spouse employed");
         JsonNode asCbm = call(actors.get_(cbm, "/api/agenda-items/{id}/declarations", item));
         assertThat(asCbm.get("view").asText()).isEqualTo("SUMMARY");
         assertThat(asCbm.get("declarations").size()).isZero();
-        assertThat(asCbm.get("pendingMembers").size()).isZero();
-        assertThat(asCbm.get("summary").get("declared").asInt()).isEqualTo(4);
+        assertThat(asCbm.get("presumedNone").size()).isZero();
+        assertThat(asCbm.get("summary").get("declared").asInt()).isEqualTo(1);
+        assertThat(asCbm.get("summary").get("noInterest").asInt()).isEqualTo(3);
         assertThat(asCbm.get("summary").get("withInterest").asInt()).isEqualTo(1);
         assertThat(asCbm.toString()).doesNotContain("Spouse employed");
         mvc.perform(actors.get_(cbm, "/api/declarations/export").param("sessionId", sessionId))

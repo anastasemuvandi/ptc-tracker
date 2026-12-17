@@ -1,7 +1,11 @@
 package rw.gov.ptc.committee.dto;
 
 import java.time.LocalDate;
+import java.util.UUID;
 
-/** The CBM names the committee and schedules the start of its first period; the end follows from the period length. */
-public record CreateCommittee(String name, LocalDate periodStart) {
+/**
+ * The CBM picks one of the institution's committee names and the start of the
+ * committee's period; the end follows from the period length.
+ */
+public record CreateCommittee(UUID nameId, LocalDate periodStart) {
 }

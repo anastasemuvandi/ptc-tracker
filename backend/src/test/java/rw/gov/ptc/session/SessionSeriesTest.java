@@ -68,7 +68,7 @@ class SessionSeriesTest extends IntegrationTest {
         actors = new TestActors(mvc, json, identity, mailer);
         UUID inst = TestActors.newInstitution("SR");
         Actor cbm = actors.login(actors.user(inst, Set.of(InstitutionRole.CBM), false, null));
-        UUID committee = UUID.fromString(call(actors.post_(cbm, Map.of("name", "PTC S", "periodStart", Time.today().toString()),
+        UUID committee = UUID.fromString(call(actors.post_(cbm, actors.committee(cbm, "PTC S", Time.today()),
                 "/api/committees")).get("id").asText());
         Actor chair = actors.user(inst, Set.of(), false, null);
         Actor vice = actors.user(inst, Set.of(), false, null);
@@ -128,5 +128,11 @@ class SessionSeriesTest extends IntegrationTest {
                         "/api/sessions/series"))
                 .andExpect(status().isUnprocessableEntity()).andExpect(jsonPath("$.code").value("session.short_notice_reason_required"));
         assertThat(call(actors.get_(chair, "/api/sessions?committeeId=" + committee)).size()).isEqualTo(list.size());
+
+        // The committee meets within its period; after it, the next committee of the name does.
+        java.time.Instant afterPeriod = Time.today().plusYears(3).atTime(9, 0).atZone(java.time.ZoneId.of("Africa/Kigali")).toInstant();
+        mvc.perform(actors.post_(chair, Map.of("committeeId", committee, "kind", "ORDINARY", "scheduledAt", afterPeriod.toString()),
+                        "/api/sessions"))
+                .andExpect(status().isUnprocessableEntity()).andExpect(jsonPath("$.code").value("session.outside_period"));
     }
 }

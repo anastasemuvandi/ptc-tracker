@@ -4,7 +4,6 @@ import rw.gov.ptc.decision.dto.DeclarationRequest;
 import rw.gov.ptc.decision.entity.CoiDeclaration;
 import rw.gov.ptc.session.entity.AgendaItem;
 
-import java.util.List;
 import java.util.Map;
 import java.util.UUID;
 
@@ -20,8 +19,6 @@ public interface DeclarationService {
 
     Map<String, Object> list(UUID agendaItemId);
 
-    /** Present members who have not yet declared on this item. */
-    List<Map<String, Object>> pending(AgendaItem item);
 
     CoiDeclaration declare(UUID agendaItemId, DeclarationRequest req);
 

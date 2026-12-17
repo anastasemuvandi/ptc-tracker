@@ -177,14 +177,15 @@ public class MinutesDocxRenderer {
             if (has(item, "procurementMethod")) line("Method", item.path("procurementMethod").asText());
 
             JsonNode decl = item.path("declarations");
-            if (decl.size() > 0) {
+            if (item.path("onFile").asBoolean() || decl.size() > 0) {
                 sub("Declarations of interest");
                 for (JsonNode d : decl) {
-                    para(d.path("fullName").asText() + ": " + (d.path("hasInterest").asBoolean()
-                            ? "declared a " + d.path("interestKind").asText("").toLowerCase() + " interest — "
-                            + d.path("details").asText() + ". Excluded from the discussion and vote on this file."
-                            : "no interest declared."), false, false);
+                    para(d.path("fullName").asText() + ": declared a " + d.path("interestKind").asText("").toLowerCase()
+                            + " interest — " + d.path("details").asText() + ". Excluded from the discussion and vote on this file.",
+                            false, false);
                 }
+                para(decl.size() == 0 ? "No member present declared an interest in this file."
+                        : "No other member present declared an interest.", false, false);
             }
 
             JsonNode acts = item.path("activities");

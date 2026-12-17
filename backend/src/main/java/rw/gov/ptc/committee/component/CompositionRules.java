@@ -227,11 +227,16 @@ public class CompositionRules {
         return 1;
     }
 
-    /** Names of the other active committees where the user holds an active seat. */
+    /**
+     * Names of the other active committees where the user holds an active seat. Committees
+     * of the same name do not count: their periods never overlap (the next one may be
+     * prepared while the current one runs out).
+     */
     private List<String> otherCommittees(UUID userId, UUID committeeId) {
         return jdbc.queryForList("""
                 SELECT DISTINCT c.name FROM committee_membership m JOIN committee c ON c.id = m.committee_id
-                 WHERE m.user_id = ? AND m.status = 'ACTIVE' AND c.status = 'ACTIVE' AND c.id <> ?
+                 WHERE m.user_id = ? AND m.status = 'ACTIVE' AND c.status = 'ACTIVE'
+                   AND c.name_id <> (SELECT name_id FROM committee WHERE id = ?)
                  ORDER BY c.name
                 """, String.class, userId, committeeId);
     }

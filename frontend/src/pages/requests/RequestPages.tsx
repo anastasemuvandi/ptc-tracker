@@ -1,8 +1,8 @@
 import * as React from 'react';
-import { Link, useNavigate, useParams } from 'react-router-dom';
+import { Link, useNavigate, useParams, useSearchParams } from 'react-router-dom';
 import { useQuery } from '@tanstack/react-query';
 import { useTranslation } from 'react-i18next';
-import { Download, FilePlus2, Paperclip, Trash2, Upload } from 'lucide-react';
+import { Download, FilePlus2, Paperclip, Search, Trash2, Upload, X } from 'lucide-react';
 import { committees, contracts, identity, requests } from '@/api/endpoints';
 import type { ItemType, RequestDetail, RequestDocumentRow, RequestInput, RequestMessageKind, RequestRow } from '@/api/types';
 import { useSession } from '@/hooks/useSession';
@@ -23,12 +23,25 @@ import { Alert, AlertDescription, AlertTitle } from '@/components/ui/alert';
 import { Dialog, DialogContent, DialogFooter, DialogHeader, DialogTitle, DialogDescription } from '@/components/ui/dialog';
 import { Table, TableBody, TableCell, TableHead, TableHeader, TableRow } from '@/components/ui/table';
 import { toast } from '@/components/ui/toast';
+import { CountdownChip } from '@/components/domain/CountdownChip';
+import { REQUEST_STANDINGS, filterRequests } from '@/lib/requestFilter';
+import { committeeLabels, fromSummary } from '@/lib/committeeLabel';
 
 const EDITABLE = ['DRAFT', 'RETURNED'];
 /** What a requester follows once the request is a file: the committee answers the requester, not the CBM. */
 const PROGRESS = ['RECEIVED', 'SCHEDULED', 'UNDER_REVIEW', 'RECOMMENDATION_ISSUED', 'SENT_TO_REQUESTER', 'CLOSED'];
 /** Stages outside the requester's path, shown at the step they belong to. */
 const STEP_OF: Record<string, string> = { AWAITING_REQUESTER: 'UNDER_REVIEW', SUBMITTED_TO_CBM: 'RECOMMENDATION_ISSUED' };
+/** One colour per step, shared by the dashboard bars, their legend and the progress card. */
+const STEP_COLOR: Record<string, string> = {
+  SUBMITTED: 'bg-slate-500',
+  RECEIVED: 'bg-sky-600',
+  SCHEDULED: 'bg-indigo-500',
+  UNDER_REVIEW: 'bg-amber-500',
+  RECOMMENDATION_ISSUED: 'bg-violet-600',
+  SENT_TO_REQUESTER: 'bg-teal-600',
+  CLOSED: 'bg-emerald-600',
+};
 /** The latest message leaves the requester something to do. */
 const REQUESTER_TURN: RequestMessageKind[] = ['CLARIFICATION_NEEDED', 'DOCUMENTS_NEEDED', 'APPROVED', 'NOT_APPROVED', 'ANSWER'];
 
@@ -62,6 +75,12 @@ function RequestTable({ list, showRequester }: { list: RequestRow[]; showRequest
               <TableCell>
                 <StatusBadge ns="requests.status" value={r.status} />
                 {r.fileNumber && <span className="ml-2 text-xs text-muted-foreground">{r.fileNumber} · {t(`stage.${r.fileStage}`)}</span>}
+                {r.nextSessionAt && r.fileStage !== 'CLOSED' && (
+                  <span className="mt-1 flex flex-wrap items-center gap-1.5 text-xs text-muted-foreground">
+                    {t('sessions.session')} {r.nextSessionNumber}
+                    <CountdownChip scheduledAt={r.nextSessionAt} />
+                  </span>
+                )}
               </TableCell>
             </TableRow>
           ))}
@@ -78,7 +97,56 @@ export function MyRequestsPage() {
     <div>
       <PageHeader title={t('requests.mineTitle')} subtitle={t('requests.mineSubtitle')}
         actions={<Button asChild><Link to="/requests/new"><FilePlus2 className="h-4 w-4" aria-hidden />{t('requests.new')}</Link></Button>} />
-      <QueryState query={q} empty={(d) => d.length === 0}>{(list) => <RequestTable list={list} showRequester={false} />}</QueryState>
+      <QueryState query={q} empty={(d) => d.length === 0}>{(list) => <FilteredRequests list={list} />}</QueryState>
+    </div>
+  );
+}
+
+/** Search box, standing and type filters over the requester's own requests (standing and type kept in the URL). */
+function FilteredRequests({ list }: { list: RequestRow[] }) {
+  const { t } = useTranslation();
+  const [params, setParams] = useSearchParams();
+  const [search, setSearch] = React.useState('');
+  const standing = params.get('standing') ?? '';
+  const type = params.get('type') ?? '';
+  const setParam = (key: string, value: string) => setParams((p) => {
+    const next = new URLSearchParams(p);
+    if (value) next.set(key, value); else next.delete(key);
+    return next;
+  }, { replace: true });
+  const types = [...new Set(list.map((r) => r.itemType))].sort();
+  const shown = filterRequests(list, { search, standing, type });
+  const filtered = !!(search.trim() || standing || type);
+  return (
+    <div className="grid gap-3">
+      <div className="flex flex-wrap items-end gap-3">
+        <div className="relative min-w-[14rem] flex-1">
+          <Search className="pointer-events-none absolute left-3 top-1/2 h-4 w-4 -translate-y-1/2 text-muted-foreground" aria-hidden />
+          <Input type="search" className="pl-9" aria-label={t('requests.filter.search')} placeholder={t('requests.filter.search')}
+            value={search} onChange={(e) => setSearch(e.target.value)} />
+        </div>
+        <div className="w-48">
+          <label htmlFor="rq-standing" className="sr-only">{t('common.status')}</label>
+          <SimpleSelect id="rq-standing" value={standing} onChange={(v) => setParam('standing', v)}
+            allowEmpty emptyLabel={t('requests.allStatuses')}
+            options={REQUEST_STANDINGS.map((x) => ({ value: x, label: t(`requests.filter.standing.${x}`) }))} />
+        </div>
+        <div className="w-56">
+          <label htmlFor="rq-type" className="sr-only">{t('requests.filter.type')}</label>
+          <SimpleSelect id="rq-type" value={type} onChange={(v) => setParam('type', v)}
+            allowEmpty emptyLabel={t('requests.filter.allTypes')}
+            options={types.map((x) => ({ value: x, label: `${x} · ${t(`itemType.${x}`)}` }))} />
+        </div>
+        {filtered && (
+          <Button variant="ghost" size="sm" onClick={() => { setSearch(''); setParams({}, { replace: true }); }}>
+            <X className="h-4 w-4" aria-hidden />{t('requests.filter.clear')}
+          </Button>
+        )}
+      </div>
+      {filtered && <p className="text-sm text-muted-foreground" aria-live="polite">{t('requests.filter.count', { shown: shown.length, total: list.length })}</p>}
+      {shown.length === 0
+        ? <p className="rounded-lg border p-6 text-center text-sm text-muted-foreground">{t('requests.filter.none')}</p>
+        : <RequestTable list={shown} showRequester={false} />}
     </div>
   );
 }
@@ -348,8 +416,9 @@ function ProgressCard({ r }: { r: RequestDetail }) {
       <CardContent className="grid gap-3">
         <ol className="grid gap-2 sm:grid-cols-3">
           {PROGRESS.map((s, i) => (
-            <li key={s} className={`rounded-md border px-3 py-2 text-sm ${i <= at ? 'border-primary bg-primary/5 font-medium' : 'text-muted-foreground'}`}
+            <li key={s} className={`flex items-center gap-2 rounded-md border px-3 py-2 text-sm ${i <= at ? 'border-primary bg-primary/5 font-medium' : 'text-muted-foreground'}`}
               aria-current={i === at ? 'step' : undefined}>
+              <span className={`h-2.5 w-2.5 shrink-0 rounded-full ${i <= at ? STEP_COLOR[s] : 'bg-muted'}`} aria-hidden />
               {i + 1}. {t(`stage.${s}`)}
             </li>
           ))}
@@ -357,7 +426,10 @@ function ProgressCard({ r }: { r: RequestDetail }) {
         {returned && <Alert variant="warning"><AlertDescription>{t('stage.RETURNED_FOR_CORRECTION')}</AlertDescription></Alert>}
         {file.stage === 'AWAITING_REQUESTER' && <Alert variant="warning"><AlertDescription>{t('stage.AWAITING_REQUESTER')}</AlertDescription></Alert>}
         {file.nextSession && (
-          <p className="text-sm">{t('requests.nextSession', { session: file.nextSession.sessionNumber, date: formatInstant(file.nextSession.scheduledAt, i18n.language) })}</p>
+          <div className="flex flex-wrap items-center gap-2">
+            <p className="text-sm">{t('requests.nextSession', { session: file.nextSession.sessionNumber, date: formatInstant(file.nextSession.scheduledAt, i18n.language) })}</p>
+            {file.stage !== 'CLOSED' && <CountdownChip scheduledAt={file.nextSession.scheduledAt} />}
+          </div>
         )}
       </CardContent>
     </Card>
@@ -470,7 +542,7 @@ function AcceptDialog({ r, open, onClose }: { r: RequestDetail; open: boolean; o
           ) : (
             <Field id="ac-committee" label={t('common.committee')} required>
               <SimpleSelect id="ac-committee" value={committeeId} onChange={setCommitteeId} placeholder={t('common.choose')}
-                options={mine.map((c) => ({ value: c.id, label: c.name }))} />
+                options={committeeLabels(mine.map(fromSummary))} />
             </Field>
           )}
           <p className="text-sm"><span className="text-muted-foreground">{t('requests.contractRef')}:</span>{' '}
@@ -675,6 +747,8 @@ export function FileRequestCard({ fileId }: { fileId: string }) {
 /** Where a request stands, from submission to the file's closure. */
 const JOURNEY = ['SUBMITTED', 'RECEIVED', 'SCHEDULED', 'UNDER_REVIEW', 'RECOMMENDATION_ISSUED', 'SENT_TO_REQUESTER', 'CLOSED'];
 
+const stepLabel = (t: (k: string) => string, s: string) => (s === 'SUBMITTED' ? t('requests.status.SUBMITTED') : t(`stage.${s}`));
+
 function journeyStep(r: RequestRow): number {
   if (r.status === 'SUBMITTED') return 0;
   if (r.status !== 'ACCEPTED' || !r.fileStage) return -1;
@@ -715,6 +789,15 @@ export function RequesterDashboard() {
               ))}
             </div>
             {active.length === 0 && <p className="text-sm text-muted-foreground">{t('requests.dash.none')}</p>}
+            {active.some((r) => journeyStep(r) >= 0) && (
+              <ul className="flex flex-wrap gap-x-4 gap-y-1 text-xs text-muted-foreground" aria-label={t('requests.dash.legend')}>
+                {JOURNEY.map((s) => (
+                  <li key={s} className="flex items-center gap-1.5">
+                    <span className={`h-2.5 w-2.5 rounded-full ${STEP_COLOR[s]}`} aria-hidden />{stepLabel(t, s)}
+                  </li>
+                ))}
+              </ul>
+            )}
             {active.map((r) => {
               const step = journeyStep(r);
               return (
@@ -731,9 +814,9 @@ export function RequesterDashboard() {
                     {step >= 0 && (
                       <ol className="flex gap-1" aria-label={t('requests.progress')}>
                         {JOURNEY.map((s, i) => (
-                          <li key={s} className={`h-2 flex-1 rounded-full ${i <= step ? 'bg-primary' : 'bg-muted'}`}
-                            title={s === 'SUBMITTED' ? t('requests.status.SUBMITTED') : t(`stage.${s}`)} aria-current={i === step ? 'step' : undefined}>
-                            <span className="sr-only">{s === 'SUBMITTED' ? t('requests.status.SUBMITTED') : t(`stage.${s}`)}</span>
+                          <li key={s} className={`h-2 flex-1 rounded-full ${i <= step ? STEP_COLOR[s] : 'bg-muted'}`}
+                            title={stepLabel(t, s)} aria-current={i === step ? 'step' : undefined}>
+                            <span className="sr-only">{stepLabel(t, s)}</span>
                           </li>
                         ))}
                       </ol>

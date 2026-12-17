@@ -24,8 +24,9 @@ public final class Fixtures {
         owner.update("INSERT INTO app_user (id, institution_id, email, full_name, status) VALUES (?, ?, ?, ?, 'ACTIVE')",
                 user, inst, abbreviation.toLowerCase() + "-" + user + "@example.rw", "User " + abbreviation);
         UUID committee = Ids.newId();
-        owner.update("INSERT INTO committee (id, institution_id, name, code, size) VALUES (?, ?, 'PTC A', 'PTC-A', 5)",
-                committee, inst);
+        owner.update("INSERT INTO committee_name (id, institution_id, name, code) VALUES (?, ?, 'PTC A', 'PTC-A')", committee, inst);
+        owner.update("INSERT INTO committee (id, institution_id, name_id, name, code, size) VALUES (?, ?, ?, 'PTC A', 'PTC-A', 5)",
+                committee, inst, committee);
         owner.update("""
                 INSERT INTO committee_membership (id, institution_id, committee_id, user_id, role, term_start, term_end)
                 VALUES (?, ?, ?, ?, 'CHAIRPERSON', current_date - 10, current_date + 700)

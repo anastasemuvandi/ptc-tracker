@@ -96,11 +96,15 @@ The CBM constitutes committees and decides on their recommendations, but is neve
 
 ### Creating a committee
 
-Under **Committees**, create a committee by giving its **name** (e.g. "PTC A") and the **date its period starts**. The name must differ from that of every other committee of your institution, including dissolved ones. The start may be today, in the past or in the future; the period lasts 3 years and its end date is set automatically (the form shows it). Members you appoint before a scheduled start begin their term on that date. The short code used in session numbers (e.g. "PTCA 2026/014") is derived from the name.
+Committees are created from **committee names**, which you keep under **Settings › Committee names** (e.g. "PTC A", "PTC B"). Each name is unique in your institution, ignoring case and spacing, and gets a short code used in session numbers (e.g. "PTCA 2026/014"). Correcting a name renames every committee created from it; a name can be deleted only while no committee has been created from it.
 
-A committee is appointed for a **period** of three years (configurable). The committee keeps its name across periods: when it is appointed again, choose *New period* on the committee page, and the period history is kept under *Periods*. Replacing all members also starts a new period. A badge warns when the period is about to end or has ended.
+Under **Committees**, choose *New committee*, pick the **name** and the **date its period starts**. The start may be today, in the past or in the future; the period lasts 3 years (configurable) and its end date is set automatically (the form shows it). Members you appoint before a scheduled start begin their term on that date.
 
-Members' terms end with the period they are appointed in. When a new period starts, members' seats end, except the Secretary's: the procurement officer is a permanent member and continues automatically. Anyone from the past committee may be appointed again, within the limits of Article 5 of the 2020 order:
+Each period is a separate committee. Committees sharing a name are told apart by their period, and **two committees of the same name are never active at the same time**: a new committee of a name must start after the previous one's period ends (the form shows the earliest start). Until then the new one is shown as *Upcoming*. Sessions are scheduled only within the committee's period. A badge warns when the period is about to end or has ended. The committee page lists all the periods of its name under *Periods*.
+
+When a period ends, the committee ends automatically that night: members' seats end, and the next committee of the same name, if it has been created, takes over. Its open files and pending requests move to it, and the Secretary continues there automatically, since the procurement officer is a permanent member (unless that committee already has a Secretary). Replacing all members does not start a new period: they serve the rest of the current one.
+
+Members' terms end with the period they are appointed in. Anyone from the previous committee of the same name may be appointed again, within the limits of Article 5 of the 2020 order:
 
 - **A term is renewable only once.** Appointing someone to a third consecutive term is refused.
 - **More than half of the members may not serve two consecutive terms.** At a renewal, at most half of the seats may go to members continuing from the previous term: 2 of 5, 3 of 7, 1 of 3. The rest must go to new people. The Secretary, a permanent member, is not counted.
@@ -224,7 +228,7 @@ Activities not completed are offered at the top of the committee's next session 
 
 ### Attendance and quorum
 
-When the session is started, **every member is recorded present by default**, except those who sent an apology beforehand (their absence fills in automatically). The Chairperson, Vice-Chairperson or Secretary then records who is missing: **absent with permission**, **on leave** or **absent (unjustified)**; officers cannot mark someone else present. A member marked absent who is in fact there (for example one who apologised and came anyway) opens the session and taps **I am present** next to their name. Absences without notice are flagged. The quorum panel updates with every mark:
+When the session's scheduled time arrives (or earlier, if an officer starts it first), **every member is recorded present by default**, even if nobody has started the session yet, except those who sent an apology beforehand (their absence fills in automatically). The Chairperson, Vice-Chairperson or Secretary then records who is missing: **absent with permission**, **on leave** or **absent (unjustified)**; officers cannot mark someone else present. A member marked absent who is in fact there (for example one who apologised and came anyway) opens the session and taps **I am present** next to their name. Absences without notice are flagged. The quorum panel updates with every mark:
 
 - *Quorum not met:* shows how many more members are needed.
 - *Exactly at quorum:* shown in a separate warning colour. One person leaving would break quorum.
@@ -236,9 +240,9 @@ Quorum is 3/5 of the committee's own size by default (3 of 5, or 5 of 7). Check-
 
 ### Taking a decision on an agenda item
 
-1. Open the item. Every present member declares any conflict of interest first (see *Committee members*).
+1. Open the item. Members present have no conflict of interest by default; anyone who has one declares it first (see *Committee members*).
 2. Draft the recommendation: choose the outcome from the list for that item type and write the recommendation text. For an award, add the recommended bidder reference and contract value.
-3. *Open voting.* This is only possible when quorum is met and every present member has declared. The required number of votes is shown: 3/5 of the members **present** by default, after removing members who declared an interest. For example, with 5 present and 1 interest declared, 4 may vote and 3 votes are required.
+3. *Open voting.* This is only possible when quorum is met. The required number of votes is shown: 3/5 of the members **present** by default, after removing members who declared an interest. For example, with 5 present and 1 interest declared, 4 may vote and 3 votes are required.
 4. Members vote. *Close voting*: the recommendation is **adopted** when the votes in favour reach the required number, otherwise **not adopted**.
 5. The Chairperson, Vice-Chairperson or Secretary **issues** the adopted recommendation, confirming with a code from the authenticator app. Then *submit to CBM*, or, for a file from a request, *Send the outcome to the requester*.
 
@@ -260,7 +264,7 @@ On a file's page choose *Request tabling* and give your reason. The Chairperson 
 
 ### Declaring a conflict of interest
 
-Before an item is discussed, every member present declares whether they have any direct or indirect interest in it, for example a relative working for a bidder. Open the agenda item: **No interest** is already selected, so if that is true just confirm it, otherwise choose *I have an interest*. You are asked for a code from your authenticator app (or your password). If you declare an interest, describe it and say whether it is direct or indirect. You are then **excluded** from that item's discussion and vote, and the number of votes required is recalculated without you. Declarations are logged and appear in the minutes.
+Every member present has **no conflict of interest by default**: you do nothing unless you have one. If you have a direct or indirect interest in an item, for example a relative working for a bidder, open the agenda item before the vote opens and choose *I have an interest*. Say whether it is direct or indirect, describe it and confirm with a code from your authenticator app (or your password). You are then **excluded** from that item's discussion and vote, and the number of votes required is recalculated without you. Declared interests are logged and appear in the minutes, which state that no other member present declared one.
 
 ### Voting
 
@@ -348,12 +352,12 @@ The system checks deadlines throughout the working day and sends each reminder *
 | Escalated amendment running short of time | Committee officers, procurement officer and CBM |
 | Contract completion approaching; framework expiry or annual evaluation due | Committee officers, procurement officer and CBM |
 | Committee term expiring | The member and the CBM |
-| Upcoming session; conflict-of-interest declaration pending | Committee members |
+| Upcoming session | Committee members |
 | Minutes awaiting your acknowledgement | Members who were present |
 
 ### Dashboards
 
-- **My dashboard** (everyone except the CBM): your files, your upcoming sessions, declarations you still owe and your attendance record.
+- **My dashboard** (everyone except the CBM): your files, your upcoming sessions, votes waiting for you and your attendance record.
 - **Committee dashboard** (officers): workload per procurement officer, overdue files by stage and type, quorum risk for upcoming sessions, turnaround per type, bid validity expiring soon, and contracts approaching their amendment ceiling.
 - **CBM dashboard:** the CBM's only dashboard and home page: all committees, every committee's upcoming sessions, recommendations awaiting your decision, composition compliance, term expiries, workload across committees and contracts approaching their amendment ceiling.
 
@@ -380,7 +384,7 @@ Read-only users can open everything in their institution but change nothing. The
 | Asked to "confirm your identity" in the middle of work | Normal for votes, declarations and issuing a recommendation. Enter the current app code; your action continues on its own. |
 | The file list in *Add agenda item* is empty | The committee has no open file of that type. Use *Register a new file of this type*, or check that the file was assigned to this committee and is not closed. |
 | "Agenda item type must match the file" | Choose the item type equal to the file's own type. Other matters must come as a type H referral from the CBM. |
-| Cannot open voting | Quorum must be met and every present member must have declared their interests. The item page shows who is missing. |
+| Cannot open voting | Quorum must be met. The session page shows how many more members are needed. |
 | Vote or declaration blocked while offline | By design: legally significant acts need a live connection. Reconnect and try again. |
 | "Someone else changed this record" | Another person saved the same record first. Reload the page and repeat your change. |
 | Appointment refused | Read the message: it names the rule (excluded office, procurement-officer majority, role already filled, size reached or term limit). |

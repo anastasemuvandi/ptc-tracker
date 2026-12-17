@@ -85,7 +85,7 @@ export function TermLanding() {
   const { membershipId = '' } = useParams();
   const { me, hasRole } = useSession();
   const own = me?.committees.find((c) => c.membershipId === membershipId);
-  const cbm = useQuery({ queryKey: ['dashboard', 'cbm'], queryFn: dashboards.cbm, enabled: !own && hasRole('CBM') });
+  const cbm = useQuery({ queryKey: ['dashboard', 'cbm', ''], queryFn: () => dashboards.cbm(), enabled: !own && hasRole('CBM') });
   const row = ((cbm.data?.termExpiries as Record<string, unknown>[] | undefined) ?? []).find((r) => r.membershipId === membershipId);
   const termEnd = own?.termEnd ?? (row?.termEnd as string | undefined);
   return (

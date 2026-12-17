@@ -5,7 +5,6 @@ import rw.gov.ptc.committee.dto.AppointMany;
 import rw.gov.ptc.committee.dto.Appointment;
 import rw.gov.ptc.committee.dto.ChangeRole;
 import rw.gov.ptc.committee.dto.CreateCommittee;
-import rw.gov.ptc.committee.dto.NewPeriod;
 import rw.gov.ptc.committee.dto.Replacement;
 import rw.gov.ptc.committee.dto.UpdateCommittee;
 import rw.gov.ptc.committee.entity.Committee;
@@ -33,8 +32,12 @@ public interface CommitteeService {
 
     List<CommitteePeriod> periods(UUID committeeId);
 
-    /** Reappoint the committee for a new period (same name, new dates). */
-    CommitteePeriod reappoint(UUID committeeId, NewPeriod req);
+    /**
+     * Ends every active committee whose period has run its course (status ENDED,
+     * seats ended); the next committee of the same name, if created, takes over
+     * its Secretary, open files and pending requests. Returns how many ended.
+     */
+    int endExpiredPeriods(java.time.LocalDate today);
 
     List<Membership> active(UUID committeeId);
 

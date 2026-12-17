@@ -11,6 +11,7 @@ import { Button } from '@/components/ui/button';
 import { Card, CardContent } from '@/components/ui/card';
 import { SimpleSelect } from '@/components/ui/select';
 import { formatInstant } from '@/lib/time';
+import { CountdownChip } from '@/components/domain/CountdownChip';
 import { cn } from '@/lib/utils';
 
 export function SessionsPage() {
@@ -168,6 +169,7 @@ function SessionItem({ s }: { s: SessionRow }) {
           <span className="text-sm">{formatInstant(s.scheduledAt, i18n.language)}</span>
           <span className="text-sm text-muted-foreground">{t(`sessions.kind.${s.kind}`)}</span>
           {s.agendaCount !== undefined && <span className="text-sm">{t('sessions.agendaCount', { count: s.agendaCount })}</span>}
+          {s.status === 'PLANNED' && <CountdownChip scheduledAt={s.scheduledAt} className="ml-auto" />}
         </Link>
       </Card>
     </li>

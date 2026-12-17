@@ -15,7 +15,9 @@ import { SimpleSelect } from '@/components/ui/select';
 import { Table, TableBody, TableCell, TableHead, TableHeader, TableRow } from '@/components/ui/table';
 import { Checkbox } from '@/components/ui/checkbox';
 import { Label } from '@/components/ui/label';
+import { CountdownChip } from '@/components/domain/CountdownChip';
 import { formatDate } from '@/lib/time';
+import { committeeLabels, fromSummary } from '@/lib/committeeLabel';
 
 const TYPES: ItemType[] = ['A', 'B', 'C', 'D', 'E', 'F', 'G', 'H', 'I'];
 const STAGES = ['RECEIVED', 'SCHEDULED', 'UNDER_REVIEW', 'AWAITING_REQUESTER', 'RECOMMENDATION_ISSUED', 'SUBMITTED_TO_CBM',
@@ -81,7 +83,7 @@ export function FilesPage() {
           {/* A member sees only their own committee: no choice to make. */}
           {(cs.data?.length ?? 0) > 1 && (
             <SimpleSelect value={f.committeeId} onChange={(v) => set('committeeId', v)} allowEmpty emptyLabel={t('common.allCommittees')}
-              options={(cs.data ?? []).map((c) => ({ value: c.id, label: c.name }))} />
+              options={committeeLabels((cs.data ?? []).map(fromSummary))} />
           )}
           <SimpleSelect value={f.type} onChange={(v) => set('type', v)} allowEmpty emptyLabel={t('files.allTypes')}
             options={TYPES.map((x) => ({ value: x, label: `${x} — ${t(`itemType.${x}`)}` }))} />
@@ -123,7 +125,14 @@ export function FilesPage() {
                     <TableCell className="max-w-xs truncate">{r.title}</TableCell>
                     <TableCell>{r.contractRef ?? r.tenderRef ?? '—'}</TableCell>
                     <TableCell>{r.officerName ?? '—'}</TableCell>
-                    <TableCell>{t(`stage.${r.stage}`, { defaultValue: r.stage })}</TableCell>
+                    <TableCell>
+                      {t(`stage.${r.stage}`, { defaultValue: r.stage })}
+                      {r.stage === 'SCHEDULED' && r.nextSessionAt && (
+                        <span className="mt-1 block" title={`${t('sessions.session')} ${r.nextSessionNumber ?? ''}`}>
+                          <CountdownChip scheduledAt={r.nextSessionAt} />
+                        </span>
+                      )}
+                    </TableCell>
                     <TableCell>{formatDate(r.dateReceived, i18n.language)}</TableCell>
                     <TableCell>
                       {formatDate(r.targetDate, i18n.language)} {r.overdue && <Badge variant="destructive">{t('files.overdue')}</Badge>}

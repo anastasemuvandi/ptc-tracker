@@ -47,7 +47,8 @@
       "WITHDRAWN": "Byakuweho"
     },
     "forCommittee": "Komite: {{committee}}",
-    "change": "Hindura"
+    "change": "Hindura",
+    "deleted": "Byasibwe"
   },
   "nav": {
     "audit": "Igitabo cy'igenzura",
@@ -339,7 +340,19 @@
     },
     "chooseCommittee": "Hitamo komite urebe inama zayo.",
     "committeeMembers_one": "Umunyamuryango {{count}}",
-    "committeeMembers_other": "Abanyamuryango {{count}}"
+    "committeeMembers_other": "Abanyamuryango {{count}}",
+    "countdown": {
+      "startsIn": "Inama itangira mu",
+      "late": "Isaha yateganyijwe yarenze — inama ntiratangira",
+      "days": "iminsi",
+      "hours": "amasaha",
+      "minutes": "iminota",
+      "seconds": "amasegonda",
+      "in": "Itangira mu {{time}}",
+      "lateBy": "Isaha yarenzeho {{time}}",
+      "compactDays": "iminsi {{d}} amasaha {{h}} iminota {{m}}",
+      "compact": "amasaha {{h}} iminota {{m}} amasegonda {{s}}"
+    }
   },
   "agenda": {
     "adminKindLabel": "Ingingo y'imbere",
@@ -368,19 +381,16 @@
   "coi": {
     "details": "Imiterere y'inyungu",
     "exclusionNotice": "Uzakurwa mu biganiro no mu itora kuri iyi dosiye, kandi umubare w'amajwi ukenewe uzongera kubarwa.",
-    "explanation": "Mbere y'uko iyi dosiye ifungurwa, buri munyamuryango witabiriye atangaza inyungu yose ataziguye cyangwa iziguye.",
+    "explanation": "Mu buryo busanzwe, buri munyamuryango uhari nta nyungu afite muri iyi dosiye. Umunyamuryango ufite inyungu itaziguye cyangwa iziguye ayimenyekanisha mbere y'amatora, hanyuma ntiyitabira impaka n'amatora.",
     "export": "Manura amatangazo",
     "haveInterest": "Mfite inyungu",
     "interest": "Inyungu ({{kind}})",
     "kind": "Ubwoko bw'inyungu",
-    "noInterest": "Nta nyungu mfite",
     "none": "Nta nyungu",
     "offlineBlocked": "Nta murandasi. Itangazo rigomba kwemezwa na seriveri, ntirishobora kwandikwa nta murandasi.",
-    "pending": "Ntaratangaza",
-    "question": "Hari inyungu ufite itaziguye cyangwa iziguye muri iyi dosiye?",
     "recorded": "Itangazo ryawe ryanditswe",
     "status": "Amatangazo",
-    "submit": "Andika itangazo ryanjye",
+    "submit": "Menyekanisha inyungu yanjye",
     "title": "Inyungu bwite",
     "youDeclaredInterest": "Watangaje ko ufite inyungu, ukaba utari muri iyi ngingo",
     "youDeclaredNone": "Watangaje ko nta nyungu ufite",
@@ -389,12 +399,12 @@
       "INDIRECT": "Iziguye"
     },
     "summary": "Incamake y'amatangazo",
-    "summaryNone_one": "Umunyamuryango {{count}} yatangaje ko nta nyungu afite",
-    "summaryNone_other": "Abanyamuryango {{count}} batangaje ko nta nyungu bafite",
+    "summaryNone_one": "Umunyamuryango {{count}} nta nyungu",
+    "summaryNone_other": "Abanyamuryango {{count}} nta nyungu",
     "summaryInterest_one": "Umunyamuryango {{count}} yatangaje ko afite inyungu",
     "summaryInterest_other": "Abanyamuryango {{count}} batangaje ko bafite inyungu",
-    "summaryPending_one": "{{count}} ntaratangaza",
-    "summaryPending_other": "{{count}} ntibaratangaza"
+    "defaultNone": "Nta nyungu (mu buryo busanzwe)",
+    "youHaveNoneDefault": "Nta nyungu ufite muri iyi dosiye (mu buryo busanzwe). Niba ufite inyungu itaziguye cyangwa iziguye, yimenyekanishe mbere y'uko amatora afungurwa."
   },
   "decision": {
     "bidderRef": "Upiganwa watoranyijwe (nimero)",
@@ -412,7 +422,7 @@
     "notAdoptedHelp": "Icyifuzo nticyabonye amajwi ahagije. Gishobora kongera kwandikwa mu yindi nama.",
     "openVoting": "Fungura itora",
     "noQuorumToVote": "Inama ntifite umubare ngombwa: amatora azafungurwa abanyamuryango bahagije bahari.",
-    "openVotingHelp": "Abanyamuryango bose bitabiriye bagomba kuba batangaje inyungu bwite mbere y'uko itora rifungurwa.",
+    "openVotingHelp": "Abanyamuryango bahari baratora, uretse abamenyekanishije inyungu muri iyi dosiye.",
     "recommendation": "Icyifuzo",
     "saveDraft": "Bika umushinga",
     "structuredFromFile": "Isesengura ry'ivugururwa cyangwa ryo kongera igihe riri muri dosiye ryometse kuri iki cyemezo.",
@@ -529,7 +539,7 @@
     "code": "Kode",
     "consecutiveTerm": "Manda ikurikiranye",
     "create": "Kora komite",
-    "createHelp": "Ha komite izina kandi ushyireho itariki manda yayo itangiriraho. Manda imara amezi {{months}} kandi itariki irangiriraho ishyirwaho ubwayo. Abanyamuryango bashyirwaho komite imaze gukorwa.",
+    "createHelp": "Hitamo izina rya komite n'itariki manda yayo izatangiriraho. Manda imara amezi {{months}} kandi itariki irangiriraho ishyirwaho ubwayo. Abagize komite bashyirwaho nyuma yo kuyirema.",
     "created": "Komite yakozwe",
     "decline": "Anga",
     "changeRole": "Hindura inshingano",
@@ -572,7 +582,6 @@
     "appointSelected": "Shyiraho abahiswemo ({{count}})",
     "appointedMany": "Abagize komite {{count}} bashyizweho",
     "termEnd": "Iherezo rya manda",
-    "termEndNewPeriod": "Iherezo rya manda nshya ya {{committee}}, itangiye uyu munsi; ntirihindurwa.",
     "termEndPeriod": "Iherezo rya manda ya {{committee}}; ntirihindurwa.",
     "termEndsIn_one": "Irangira mu munsi {{count}}",
     "termEndsIn_other": "Irangira mu minsi {{count}}",
@@ -593,7 +602,9 @@
     },
     "status": {
       "ACTIVE": "Irakora",
-      "DISSOLVED": "Yasheshwe"
+      "DISSOLVED": "Yasheshwe",
+      "ENDED": "Cyarangiye",
+      "UPCOMING": "Kizatangira"
     },
     "membershipStatus": {
       "ACTIVE": "Ari mu nshingano",
@@ -606,16 +617,12 @@
       "DECLINED": "Byanzwe"
     },
     "period": "Igihe cya manda",
-    "periods": "Ibihe bya manda",
     "periodStart": "Itangira rya manda",
     "periodStartHint": "Manda irangira ubwayo nyuma y'amezi {{months}}.",
-    "newPeriod": "Manda nshya",
-    "newPeriodHelp": "Ongera ushyireho {{name}} kuri manda nshya. Komite igumana izina ryayo; manda iriho irangira ku munsi ubanziriza. Imyanya y'abanyamuryango irarangira, uretse iy'Umunyamabanga ikomeza. Uwari muri komite ishize ashobora kongera gushyirwaho.",
     "noPeriod": "Nta manda yanditswe",
     "periodLapsed": "Manda yarangiye",
     "periodEndsIn_one": "Irangira mu munsi {{count}}",
     "periodEndsIn_other": "Irangira mu minsi {{count}}",
-    "nameUniqueHint": "Rigomba gutandukana n'izina rya buri yindi komite y'ikigo, harimo n'izasheshwe.",
     "periodEndsOn": "Irangira ubwayo ku wa {{date}} (amezi {{months}}).",
     "settings": "Igenamiterere",
     "settingsHelp": "Hindura izina rya komite, ingano yayo (igena kworumu) n'uruhushya rw'urwego rugenzura. Impinduka zandikwa mu bubiko bw'igenzura.",
@@ -624,7 +631,16 @@
     "sizeOption_one": "Umunyamuryango {{count}}",
     "sizeOption_other": "Abanyamuryango {{count}}",
     "noMembers": "Nta munyamuryango urashyirwa muri iyi komite.",
-    "noMembersCbm": "Nta munyamuryango urashyirwaho. Hitamo abantu mu bakozi bemerewe bari hepfo, cyangwa ukoreshe Shyiraho umunyamuryango."
+    "noMembersCbm": "Nta munyamuryango urashyirwaho. Hitamo abantu mu bakozi bemerewe bari hepfo, cyangwa ukoreshe Shyiraho umunyamuryango.",
+    "periodsOfName": "Manda",
+    "periodsOfNameHelp": "Komite zitwa “{{name}}”, imwe kuri buri manda. Manda zazo ntizigera zihurirana.",
+    "nameInSettings": "Izina rya komite ricungirwa muri Igenamiterere › Amazina ya komite.",
+    "noNames": "Nta zina rya komite riranditswe.",
+    "goToNames": "Ryongere muri Igenamiterere.",
+    "namesFromSettings": "Amazina acungirwa muri Igenamiterere › Amazina ya komite.",
+    "nameUsedUntil": "Komite iriho y’iri zina izarangira ku wa {{date}}; manda nshya itangira nyuma yaho.",
+    "startAfterPrevious": "Tangira ku wa {{date}} cyangwa nyuma yaho, komite ibanziriza y’iri zina imaze kurangira.",
+    "manageNames": "Amazina ya komite"
   },
   "composition": {
     "blocked": "Birabujijwe",
@@ -1181,8 +1197,6 @@
     "cbmTitle": "Incamake y'ikigo",
     "chairTitle": "Imbonerahamwe ya komite",
     "committees": "Komite n'iyubahirizwa ry'imiterere yazo",
-    "declarationNeeded": "Itangazo rirakenewe mbere yo gufungura dosiye",
-    "declare": "Tangaza",
     "myAttendance": "Ubwitabire bwanjye",
     "myFiles": "Dosiye zanjye",
     "mySessions": "Inama zanjye ziri imbere",
@@ -1271,9 +1285,22 @@
       "admins": "Abayobozi",
       "kind": "Ubwoko",
       "location": "Aho izabera",
-      "agendaCount": "Ingingo ku murongo w’ibyigwa"
+      "agendaCount": "Ingingo ku murongo w’ibyigwa",
+      "awaiting": "Bitegereje kwemerwa",
+      "returned": "Byasubijwe ubisaba",
+      "inProgress": "Birakorwaho",
+      "total": "Byose",
+      "requestNumber": "Ubusabe",
+      "requesterName": "Ubisaba",
+      "submittedAt": "Byoherejwe",
+      "startsIn": "Itangira mu"
     },
-    "upcomingSessions": "Inama ziteganyijwe (komite zose)"
+    "upcomingSessions": "Inama ziteganyijwe (komite zose)",
+    "requests": "Ubusabe bw'abakozi b'umushinga",
+    "requestsByType": "Ukurikije ubwoko",
+    "requestsAwaiting": "Bitegereje ko komite ibwemera",
+    "committeeFilter": "Komite",
+    "upcomingSessionsOne": "Inama ziteganyijwe"
   },
   "reports": {
     "attendance": "Ubwitabire kuri buri munyamuryango",
@@ -1654,7 +1681,7 @@
       "role_unchanged": "Uyu munyamuryango asanzwe afite izo nshingano.",
       "chair_required": "Perezida, Visi-Perezida cyangwa Umunyamabanga ni bo bonyine bashobora gukora ibi.",
       "inactive": "Iyi komite ntikora.",
-      "invalid": "Ha komite izina n'itariki itangiriraho.",
+      "invalid": "Hitamo izina rya komite n’itariki itangiriraho.",
       "invalid_appointment": "Ishyirwaho ntiryuzuye.",
       "invalid_renewal": "Iyi manda ntishobora kongerwa.",
       "term_outside_period": "Manda igomba gutangira muri manda ya komite.",
@@ -1669,10 +1696,7 @@
       "replacement_single": "Hitamo abanyamuryango basimburwa.",
       "size_below_members": "Ingano ntishobora kujya munsi y'umubare w'abanyamuryango bari mu nshingano.",
       "size_not_allowed": "Iyi ngano ya komite ntiyemewe ({{allowed}}).",
-      "period_overlap": "Manda nshya igomba gutangira nyuma y'iriho.",
-      "period_future": "Manda nshya ntishobora gutangira mu gihe kizaza.",
-      "name_taken": "Indi komite y'ikigo isanzwe yitwa “{{name}}”.",
-      "period_start_required": "Hitamo itariki manda nshya itangiriraho.",
+      "period_overlap": "Komite “{{name}}” izarangira ku wa {{previousEnd}}; komite ikurikira y’iryo zina igomba gutangira ku wa {{earliestStart}} cyangwa nyuma yaho.",
       "chairperson_required": "Perezida cyangwa Umunyamabanga ni bo bonyine bashobora gukora ibi."
     },
     "composition": {
@@ -1705,7 +1729,8 @@
       "not_planned": "Inama iteganyijwe ni yo yonyine ishobora guhindurwa.",
       "short_notice_reason_required": "Iyi tariki iri mu gihe cyo gutumiza: tanga impamvu yo gutumiza mu gihe gito.",
       "activities_unrecorded": "Andika buri gikorwa ko cyakozwe cyangwa kitakozwe mbere yo gusoza inama.",
-      "same_day": "Komite isanganywe inama {{sessionNumber}} uwo munsi. Komite ikora inama imwe ku munsi: hitamo indi tariki cyangwa wongere ingingo ku murongo w’ibyigwa by’iyo nama."
+      "same_day": "Komite isanganywe inama {{sessionNumber}} uwo munsi. Komite ikora inama imwe ku munsi: hitamo indi tariki cyangwa wongere ingingo ku murongo w’ibyigwa by’iyo nama.",
+      "outside_period": "Inama igomba kuba muri manda ya komite (kuva ku wa {{from}} kugeza ku wa {{to}})."
     },
     "agenda": {
       "duplicate": "Iyi dosiye isanzwe iri ku murongo w'ibyigwa.",
@@ -1741,7 +1766,6 @@
     },
     "decision": {
       "award_details_required": "Gutanga isoko bisaba nimero y'upiganwa n'agaciro k'amasezerano.",
-      "declarations_pending": "Hari abanyamuryango bitabiriye batarakora itangazo.",
       "exists": "Iyi ngingo isanzwe ifite icyemezo.",
       "extension_request_missing": "Banza wandike ubusabe bwo kongera igihe muri dosiye.",
       "invalid_code": "Iki cyifuzo ntikiboneka kuri ubu bwoko bw'ingingo.",
@@ -2034,6 +2058,11 @@
       "name_required": "Tanga izina ry’umuterankunga.",
       "code_fixed": "Kode y’umuterankunga wanditswe ntishobora guhinduka.",
       "has_consultants": "Hari abanditswe kuri uyu muterankunga bafite umwanya w’umujyanama; banza uhindure umwanya wabo."
+    },
+    "committee_name": {
+      "taken": "Izina rya komite “{{name}}” rirasanzwe.",
+      "required": "Andika izina rya komite.",
+      "in_use": "Hari komite zaremwe hakoreshejwe “{{name}}”; ntirishobora gusibwa."
     }
   },
   "guide": {
@@ -2162,6 +2191,7 @@
       "returnedHint": "Bwagusubijwe: bufungure, ubukosore hanyuma wongere ubwohereze.",
       "draftHint": "Umushinga: omekaho inyandiko hanyuma ubwohereze.",
       "awaitingCommittee": "Bitegereje ko komite ibwemera",
+      "legend": "Intambwe",
       "answerHint": {
         "CLARIFICATION_NEEDED": "Komite irabaza: fungura usubize.",
         "DOCUMENTS_NEEDED": "Komite ikeneye izindi nyandiko: fungura uzongere.",
@@ -2222,7 +2252,23 @@
     "currentCompletion": "Itariki amasezerano arangiriraho ubu: {{date}}.",
     "extensionDetailsHint": "Sobanura impamvu y'iyongerwa ry'igihe: ibyabaye, igihe byabereye, n'uko bitinza imirimo.",
     "groundOther": "Indi mpamvu",
-    "groundOtherHint": "Sobanura impamvu mu magambo make (inyuguti zitarenze {{max}}). Ibisobanuro birambuye bishyire mu bisobanuro."
+    "groundOtherHint": "Sobanura impamvu mu magambo make (inyuguti zitarenze {{max}}). Ibisobanuro birambuye bishyire mu bisobanuro.",
+    "filter": {
+      "search": "Shakisha ukoresheje nimero, umutwe, dosiye, amasezerano cyangwa inama",
+      "type": "Ubwoko",
+      "allTypes": "Ubwoko bwose",
+      "clear": "Siba ibyatoranyijwe",
+      "count": "{{shown}} kuri {{total}} z’ubusabe",
+      "none": "Nta busabe buhuye n’ibyo washakishije.",
+      "standing": {
+        "DRAFT": "Umushinga",
+        "SUBMITTED": "Byoherejwe",
+        "RETURNED": "Byansubijwe",
+        "IN_PROGRESS": "Birakorwaho",
+        "CLOSED": "Byarangiye",
+        "WITHDRAWN": "Byakuweho"
+      }
+    }
   },
   "fileDocuments": {
     "title": "Inyandiko zasuzumwe",
@@ -2264,5 +2310,17 @@
     "agencyHint": "Umujyanama yandika amasezerano uyu muterankunga atera inkunga, kandi agasaba ivugurura cyangwa iyongerwa ry’igihe byayo.",
     "noAgency": "Umuterankunga ntagaragajwe",
     "employeePosition": "{{position}} (umukozi)"
+  },
+  "committeeNames": {
+    "title": "Amazina ya komite",
+    "help": "Komite ziremwa hakoreshejwe aya mazina, imwe kuri buri manda. Komite zihuje izina zitandukanywa na manda zazo, kandi manda zazo ntizigera zihurirana.",
+    "new": "Izina rishya rya komite",
+    "placeholder": "urugero: Komite y’amasoko A",
+    "add": "Ongeraho",
+    "code": "Kode {{code}} (nimero z’inama)",
+    "rename": "Hindura izina {{name}}",
+    "delete": "Siba {{name}}",
+    "renameHint": "Komite zaremwe hakoreshejwe iri zina zifata izina rikosowe; nimero z’inama zigumana kode yazo.",
+    "unused": "Nta komite iraremwa hakoreshejwe iri zina."
   }
 }

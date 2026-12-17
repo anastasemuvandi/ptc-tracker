@@ -15,5 +15,10 @@ public interface MembershipRepository extends JpaRepository<Membership, UUID> {
 
     List<Membership> findByCommitteeIdAndUserIdOrderByTermEndDesc(UUID committeeId, UUID userId);
 
+    /** A person's seats on several committees (the periods of one committee name), latest first. */
+    List<Membership> findByCommitteeIdInAndUserIdOrderByTermEndDesc(java.util.Collection<UUID> committeeIds, UUID userId);
+
+    List<Membership> findByCommitteeIdAndRoleOrderByTermEndDesc(UUID committeeId, String role);
+
     List<Membership> findByUserIdAndStatus(UUID userId, MembershipStatus status);
 }

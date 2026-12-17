@@ -96,7 +96,7 @@ class RemindersAndDashboardsTest extends IntegrationTest {
             assertThat((List<?>) m.get("myFiles")).isNotEmpty();
             assertThat((List<?>) m.get("myAttendance")).hasSize(1);
             assertThatThrownBy(() -> dashboards.chair(f.committee)).isInstanceOf(ApiException.class);
-            assertThatThrownBy(() -> dashboards.cbm()).isInstanceOf(ApiException.class);
+            assertThatThrownBy(() -> dashboards.cbm(null)).isInstanceOf(ApiException.class);
         });
         f.as(f.chair, () -> {
             Map<String, Object> c = dashboards.chair(f.committee);
@@ -111,7 +111,7 @@ class RemindersAndDashboardsTest extends IntegrationTest {
                     .contains("Claire Dissent");
         });
         f.as(f.cbm, () -> {
-            Map<String, Object> c = dashboards.cbm();
+            Map<String, Object> c = dashboards.cbm(null);
             assertThat(c.toString()).contains(f.abbr + "-A").doesNotContain(otherCommittee);
             assertThat((List<?>) c.get("pendingRecommendations")).hasSize(2);
             // The CBM's only dashboard also lists every committee's coming sessions.
@@ -119,6 +119,16 @@ class RemindersAndDashboardsTest extends IntegrationTest {
             @SuppressWarnings("unchecked")
             Map<String, Object> committee = ((List<Map<String, Object>>) c.get("committees")).get(0);
             assertThat((List<Object>) committee.get("complianceIssues")).contains("composition.no_vice_chairperson");
+            assertThat((List<?>) c.get("committeeOptions")).hasSize(1);
+
+            // Narrowed to one committee: its own data; another committee's id matches nothing here.
+            Map<String, Object> one = dashboards.cbm(f.committee);
+            assertThat((List<?>) one.get("committees")).hasSize(1);
+            assertThat((List<?>) one.get("pendingRecommendations")).hasSize(2);
+            Map<String, Object> none = dashboards.cbm(other.committeeId());
+            assertThat((List<?>) none.get("committees")).isEmpty();
+            assertThat((List<?>) none.get("pendingRecommendations")).isEmpty();
+            assertThat((List<?>) none.get("committeeOptions")).as("the selector still offers every committee").hasSize(1);
         });
     }
 }

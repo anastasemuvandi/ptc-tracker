@@ -2,14 +2,15 @@ import * as React from 'react';
 import { Link, useParams } from 'react-router-dom';
 import { useQuery, useQueryClient } from '@tanstack/react-query';
 import { useTranslation } from 'react-i18next';
-import { CheckCircle2, ChevronRight, FileDown, FileText, Plus, Trash2, WifiOff } from 'lucide-react';
+import { CheckCircle2, ChevronRight, Clock, FileDown, FileText, Plus, Trash2, WifiOff } from 'lucide-react';
 import { sessions, files, decisions, requests } from '@/api/endpoints';
 import type { AttendanceStatus, ItemType, SessionDetail } from '@/api/types';
 import { submitQueueable } from '@/lib/outbox';
 import { liveQuorum } from '@/lib/quorum';
-import { formatInstant } from '@/lib/time';
+import { countdown, formatInstant } from '@/lib/time';
 import { useErrorText } from '@/hooks/useErrorText';
 import { useMutate } from '@/hooks/useMutate';
+import { useNow } from '@/hooks/useNow';
 import { useOnline } from '@/hooks/useOnline';
 import { useSession } from '@/hooks/useSession';
 import { ItemTypeBadge, PageHeader, QueryState, StatusBadge } from '@/components/app/common';
@@ -96,6 +97,8 @@ function SessionView({ detail }: { detail: SessionDetail }) {
           <AlertDescription>{t('sessions.convenedShortNotice', { reason: session.shortNoticeReason ?? '' })}</AlertDescription>
         </Alert>
       )}
+
+      {session.status === 'PLANNED' && <StartCountdown scheduledAt={session.scheduledAt} />}
 
       <div className="sticky top-14 z-20 -mx-3 mb-4 bg-background/95 px-3 py-2 backdrop-blur sm:static sm:mx-0 sm:p-0">
         <QuorumIndicator quorum={quorum} />
@@ -413,6 +416,28 @@ function FromRequestForm({ detail, onDone, onCancel }: { detail: SessionDetail; 
         <Button disabled={!chosen || activities.length === 0 || schedule.isPending}
           onClick={() => schedule.mutate(undefined)}>{t('agenda.acceptAndAdd')}</Button>
       </DialogFooter>
+    </div>
+  );
+}
+
+/** Live time left before a planned session's scheduled start; once it has passed, how late the opening is. */
+function StartCountdown({ scheduledAt }: { scheduledAt: string }) {
+  const { t } = useTranslation();
+  const c = countdown(scheduledAt, useNow());
+  const units: [number, string][] = [[c.days, 'days'], [c.hours, 'hours'], [c.minutes, 'minutes'], [c.seconds, 'seconds']];
+  return (
+    <div className={`mb-3 flex flex-wrap items-center gap-3 rounded-lg border px-4 py-3 ${c.past ? 'border-warning bg-warning/10' : 'bg-card'}`}
+      role="timer" aria-live="off">
+      <Clock className={`h-5 w-5 shrink-0 ${c.past ? 'text-warning-foreground' : 'text-primary'}`} aria-hidden />
+      <p className="flex-1 text-sm font-medium">{t(c.past ? 'sessions.countdown.late' : 'sessions.countdown.startsIn')}</p>
+      <ol className="flex gap-2">
+        {units.map(([n, unit]) => (
+          <li key={unit} className="min-w-[3.25rem] rounded-md bg-muted px-2 py-1 text-center">
+            <span className="block text-xl font-semibold tabular-nums">{String(n).padStart(2, '0')}</span>
+            <span className="block text-[11px] text-muted-foreground">{t(`sessions.countdown.${unit}`)}</span>
+          </li>
+        ))}
+      </ol>
     </div>
   );
 }

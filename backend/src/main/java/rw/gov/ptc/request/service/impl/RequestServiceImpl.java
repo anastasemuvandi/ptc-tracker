@@ -403,9 +403,14 @@ public class RequestServiceImpl implements RequestService {
         return extensionGrounds();
     }
 
+    /** Active and its period has started: a committee scheduled to follow one of the same name is not yet addressable. */
+    private static final String IN_SERVICE = """
+            c.status = 'ACTIVE' AND EXISTS (SELECT 1 FROM committee_period cp
+                WHERE cp.committee_id = c.id AND cp.starts_on <= (now() AT TIME ZONE 'Africa/Kigali')::date)""";
+
     private boolean activeCommittee(UUID committeeId) {
         return Boolean.TRUE.equals(jdbc.queryForObject(
-                "SELECT EXISTS (SELECT 1 FROM committee WHERE id = ? AND status = 'ACTIVE')", Boolean.class, committeeId));
+                "SELECT EXISTS (SELECT 1 FROM committee c WHERE c.id = ? AND " + IN_SERVICE + ")", Boolean.class, committeeId));
     }
 
     @Override
@@ -415,8 +420,8 @@ public class RequestServiceImpl implements RequestService {
                 SELECT c.id, c.code, c.name,
                        (SELECT u.full_name FROM committee_membership m JOIN app_user u ON u.id = m.user_id
                          WHERE m.committee_id = c.id AND m.status = 'ACTIVE' AND m.role = 'CHAIRPERSON' LIMIT 1) AS chairperson_name
-                  FROM committee c WHERE c.status = 'ACTIVE' ORDER BY c.code
-                """));
+                  FROM committee c WHERE %s ORDER BY c.code
+                """.formatted(IN_SERVICE)));
     }
 
     @Override

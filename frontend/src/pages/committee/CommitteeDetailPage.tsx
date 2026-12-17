@@ -2,8 +2,8 @@ import * as React from 'react';
 import { Link, useParams } from 'react-router-dom';
 import { useQuery } from '@tanstack/react-query';
 import { useTranslation } from 'react-i18next';
-import { CalendarPlus, UserPlus, Users } from 'lucide-react';
-import { committees, files, sessions } from '@/api/endpoints';
+import { UserPlus, Users } from 'lucide-react';
+import { committeeNames, committees, files, sessions } from '@/api/endpoints';
 import type { Appointment, CommitteeDetail, CommitteeMember, CommitteeRole, CompositionResult } from '@/api/types';
 import { useSession } from '@/hooks/useSession';
 import { useMutate } from '@/hooks/useMutate';
@@ -22,9 +22,10 @@ import { Label } from '@/components/ui/label';
 import { Alert, AlertDescription, AlertTitle } from '@/components/ui/alert';
 import { Table, TableBody, TableCell, TableHead, TableHeader, TableRow } from '@/components/ui/table';
 import { Tabs, TabsContent, TabsList, TabsTrigger } from '@/components/ui/tabs';
-import { daysUntil, formatDate, formatInstant, periodEnd, todayKigali } from '@/lib/time';
+import { daysUntil, formatDate, formatInstant, todayKigali } from '@/lib/time';
 import { CompositionIssues } from './CompositionIssues';
 import { PeriodLabel } from './PeriodLabel';
+import { CommitteeStatusBadge } from './CommitteeStatusBadge';
 import { EligibleStaff } from './EligibleStaff';
 
 const ROLES: CommitteeRole[] = ['CHAIRPERSON', 'VICE_CHAIRPERSON', 'SECRETARY', 'MEMBER'];
@@ -39,12 +40,12 @@ function CommitteeView({ c }: { c: CommitteeDetail }) {
   const { t, i18n } = useTranslation();
   const { hasRole, committeeRole } = useSession();
   const isCbm = hasRole('CBM');
+  const readsAll = hasRole('READ_ONLY', 'INSTITUTION_ADMIN');
   const myRole = committeeRole(c.id);
   const isChair = myRole === 'CHAIRPERSON' || myRole === 'VICE_CHAIRPERSON' || myRole === 'SECRETARY';
   const composition = useQuery({ queryKey: ['composition', c.id], queryFn: () => committees.composition(c.id) });
   const [appointOpen, setAppointOpen] = React.useState(false);
   const [replaceOpen, setReplaceOpen] = React.useState(false);
-  const [periodOpen, setPeriodOpen] = React.useState(false);
   const [ending, setEnding] = React.useState<string | null>(null);
   const [changing, setChanging] = React.useState<CommitteeMember | null>(null);
   const active = c.members.filter((m) => m.status === 'ACTIVE');
@@ -52,10 +53,12 @@ function CommitteeView({ c }: { c: CommitteeDetail }) {
     <div className="grid gap-4">
       <PageHeader title={c.name}
         subtitle={t('committee.headline', { size: c.size, quorum: c.quorumRequired })}
-        actions={isCbm && <>
-          <Button onClick={() => setAppointOpen(true)}><UserPlus className="h-4 w-4" aria-hidden />{t('committee.appoint')}</Button>
-          <Button variant="outline" onClick={() => setReplaceOpen(true)}><Users className="h-4 w-4" aria-hidden />{t('committee.replace')}</Button>
-          <Button variant="outline" onClick={() => setPeriodOpen(true)}><CalendarPlus className="h-4 w-4" aria-hidden />{t('committee.newPeriod')}</Button>
+        actions={<>
+          <CommitteeStatusBadge c={c} />
+          {isCbm && c.status === 'ACTIVE' && <>
+            <Button onClick={() => setAppointOpen(true)}><UserPlus className="h-4 w-4" aria-hidden />{t('committee.appoint')}</Button>
+            <Button variant="outline" onClick={() => setReplaceOpen(true)}><Users className="h-4 w-4" aria-hidden />{t('committee.replace')}</Button>
+          </>}
         </>} />
       <p className="text-sm">{t('committee.period')}: <PeriodLabel period={c.currentPeriod} />
         {c.currentPeriod?.appointmentRef && <span className="text-muted-foreground"> · {c.currentPeriod.appointmentRef}</span>}</p>
@@ -65,7 +68,7 @@ function CommitteeView({ c }: { c: CommitteeDetail }) {
           <TabsTrigger value="members">{t('committee.members')}</TabsTrigger>
           <TabsTrigger value="composition">{t('composition.title')}</TabsTrigger>
           {(isChair || isCbm) && <TabsTrigger value="requests">{t('committee.tableRequests')}</TabsTrigger>}
-          <TabsTrigger value="periods">{t('committee.periods')}</TabsTrigger>
+          {(isCbm || readsAll) && <TabsTrigger value="periods">{t('committee.periodsOfName')}</TabsTrigger>}
           {isCbm && <TabsTrigger value="replacements">{t('committee.replacements')}</TabsTrigger>}
           {isCbm && <TabsTrigger value="settings">{t('committee.settings')}</TabsTrigger>}
         </TabsList>
@@ -123,7 +126,7 @@ function CommitteeView({ c }: { c: CommitteeDetail }) {
           <Card><CardContent className="pt-5"><QueryState query={composition}>{(r) => <CompositionIssues result={r} />}</QueryState></CardContent></Card>
         </TabsContent>
         {(isChair || isCbm) && <TabsContent value="requests"><TableRequests committeeId={c.id} canDecide={isChair} /></TabsContent>}
-        <TabsContent value="periods"><Periods c={c} /></TabsContent>
+        {(isCbm || readsAll) && <TabsContent value="periods"><NamePeriods c={c} /></TabsContent>}
         {isCbm && <TabsContent value="replacements"><Replacements committeeId={c.id} /></TabsContent>}
         {isCbm && <TabsContent value="settings"><SettingsForm key={`${c.id}-${c.version}`} c={c} activeCount={active.length} /></TabsContent>}
       </Tabs>
@@ -131,18 +134,13 @@ function CommitteeView({ c }: { c: CommitteeDetail }) {
       {isCbm && <ReplaceDialog c={c} active={active} open={replaceOpen} onClose={() => setReplaceOpen(false)} />}
       {isCbm && <EndDialog committeeId={c.id} membershipId={ending} onClose={() => setEnding(null)} />}
       {isCbm && changing && <ChangeRoleDialog committeeId={c.id} member={changing} onClose={() => setChanging(null)} />}
-      {isCbm && <NewPeriodDialog c={c} open={periodOpen} onClose={() => setPeriodOpen(false)} />}
     </div>
   );
 }
 
-/**
- * A seat starts within the committee period and ends with it. When all members
- * are replaced, a new period opens today, so seats start today at the earliest.
- */
-function termWindow(c: CommitteeDetail, newPeriod = false): { from: string; to?: string } {
+/** A seat starts within the committee period and ends with it (replacements included). */
+function termWindow(c: CommitteeDetail): { from: string; to?: string } {
   const today = todayKigali();
-  if (newPeriod) return { from: today };
   const p = c.currentPeriod && !c.currentPeriod.closedOn ? c.currentPeriod : null;
   return p ? { from: p.startsOn, to: p.endsOn } : { from: today };
 }
@@ -153,19 +151,18 @@ function defaultStart(c: CommitteeDetail): string {
   return from > today ? from : today;
 }
 
-function startOutside(c: CommitteeDetail, a: Appointment, newPeriod = false): boolean {
-  const { from, to } = termWindow(c, newPeriod);
+function startOutside(c: CommitteeDetail, a: Appointment): boolean {
+  const { from, to } = termWindow(c);
   return !a.termStart || a.termStart < from || (!!to && a.termStart > to);
 }
 
-function AppointmentFields({ c, value, onChange, idPrefix, newPeriod = false }: {
-  c: CommitteeDetail; value: Appointment; onChange: (a: Appointment) => void; idPrefix: string; newPeriod?: boolean;
+function AppointmentFields({ c, value, onChange, idPrefix }: {
+  c: CommitteeDetail; value: Appointment; onChange: (a: Appointment) => void; idPrefix: string;
 }) {
   const { t, i18n } = useTranslation();
-  const cfg = useConfig();
-  const { from, to } = termWindow(c, newPeriod);
-  // The seat ends with the period: the open one, or the one a full replacement opens today.
-  const end = newPeriod ? periodEnd(from, Number(cfg.data?.values['committee.periodMonths'] ?? 36)) : to;
+  const { from, to } = termWindow(c);
+  // The seat ends with the committee's period.
+  const end = to;
   const candidates = useQuery({ queryKey: ['candidates', c.id], queryFn: () => committees.candidates(c.id) });
   return (
     <div className="grid gap-3 sm:grid-cols-2">
@@ -187,13 +184,13 @@ function AppointmentFields({ c, value, onChange, idPrefix, newPeriod = false }: 
         <Input id={`${idPrefix}-ref`} value={value.appointmentRef ?? ''} onChange={(e) => onChange({ ...value, appointmentRef: e.target.value })} />
       </Field>
       <Field id={`${idPrefix}-start`} label={t('committee.termStart')}
-        error={startOutside(c, value, newPeriod)
+        error={startOutside(c, value)
           ? (to ? t('committee.termStartWithin', { from: formatDate(from, i18n.language), to: formatDate(to, i18n.language) })
             : t('committee.termStartFrom', { from: formatDate(from, i18n.language) }))
           : undefined}>
         <Input id={`${idPrefix}-start`} type="date" min={from} max={to} value={value.termStart} onChange={(e) => onChange({ ...value, termStart: e.target.value })} />
       </Field>
-      <Field id={`${idPrefix}-end`} label={t('committee.termEnd')} hint={t(newPeriod ? 'committee.termEndNewPeriod' : 'committee.termEndPeriod', { committee: c.name })}>
+      <Field id={`${idPrefix}-end`} label={t('committee.termEnd')} hint={t('committee.termEndPeriod', { committee: c.name })}>
         <Input id={`${idPrefix}-end`} readOnly aria-readonly="true" tabIndex={-1} className="cursor-not-allowed bg-muted text-muted-foreground"
           value={end ? formatDate(end, i18n.language) : '—'} />
       </Field>
@@ -285,7 +282,7 @@ function ReplaceDialog({ c, active, open, onClose }: { c: CommitteeDetail; activ
           <p className="text-sm font-medium">{t('committee.incoming')}</p>
           {appointments.map((a, i) => (
             <div key={i} className="rounded-md border p-3">
-              <AppointmentFields c={c} value={a} idPrefix={`rp${i}`} newPeriod={scope === 'ALL'} onChange={(v) => setAppointments((s) => s.map((x, j) => (j === i ? v : x)))} />
+              <AppointmentFields c={c} value={a} idPrefix={`rp${i}`} onChange={(v) => setAppointments((s) => s.map((x, j) => (j === i ? v : x)))} />
             </div>
           ))}
           <Button variant="outline" className="justify-self-start" onClick={() => setAppointments((s) => [...s, { userId: '', role: 'MEMBER', termStart: scope === 'ALL' ? todayKigali() : defaultStart(c) }])}>
@@ -295,7 +292,7 @@ function ReplaceDialog({ c, active, open, onClose }: { c: CommitteeDetail; activ
         <DialogFooter>
           <Button variant="outline" onClick={onClose}>{t('common.cancel')}</Button>
           <Button disabled={replace.isPending || reason.trim().length < 10 || outIds.length === 0
-            || appointments.some((x) => x.userId && (!x.appointmentRef?.trim() || startOutside(c, x, scope === 'ALL')))} onClick={() => replace.mutate(undefined)}>{t('committee.replace')}</Button>
+            || appointments.some((x) => x.userId && (!x.appointmentRef?.trim() || startOutside(c, x)))} onClick={() => replace.mutate(undefined)}>{t('committee.replace')}</Button>
         </DialogFooter>
       </DialogContent>
     </Dialog>
@@ -345,22 +342,29 @@ function EndDialog({ committeeId, membershipId, onClose }: { committeeId: string
   );
 }
 
-function Periods({ c }: { c: CommitteeDetail }) {
+/** The committees created from this committee's name, one per period, with links between them. */
+function NamePeriods({ c }: { c: CommitteeDetail }) {
   const { t } = useTranslation();
+  const names = useQuery({ queryKey: ['committee-names'], queryFn: committeeNames.list });
+  const periods = names.data?.find((n) => n.id === c.nameId)?.committees ?? [];
   return (
     <Card>
+      <CardHeader><CardDescription>{t('committee.periodsOfNameHelp', { name: c.name })}</CardDescription></CardHeader>
       <Table>
         <TableHeader>
           <TableRow>
             <TableHead>{t('committee.period')}</TableHead>
-            <TableHead>{t('committee.appointmentRef')}</TableHead>
+            <TableHead>{t('common.status')}</TableHead>
           </TableRow>
         </TableHeader>
         <TableBody>
-          {c.periods.map((p) => (
-            <TableRow key={p.id}>
-              <TableCell><PeriodLabel period={p} /></TableCell>
-              <TableCell>{p.appointmentRef ?? '—'}</TableCell>
+          {periods.map((p) => (
+            <TableRow key={p.id} className={p.id === c.id ? 'bg-primary/5 font-medium' : undefined}>
+              <TableCell>
+                {p.id === c.id ? <PeriodText p={p} />
+                  : <Link className="text-primary underline-offset-4 hover:underline" to={`/committees/${p.id}`}><PeriodText p={p} /></Link>}
+              </TableCell>
+              <TableCell><CommitteeStatusBadge c={{ status: p.status, currentPeriod: p.startsOn ? { startsOn: p.startsOn } : null }} /></TableCell>
             </TableRow>
           ))}
         </TableBody>
@@ -369,36 +373,9 @@ function Periods({ c }: { c: CommitteeDetail }) {
   );
 }
 
-/** Reappoint the committee: same name, a new period ending automatically. */
-function NewPeriodDialog({ c, open, onClose }: { c: CommitteeDetail; open: boolean; onClose: () => void }) {
-  const { t } = useTranslation();
-  const cfg = useConfig();
-  const months = Number(cfg.data?.values['committee.periodMonths'] ?? 36);
-  const [startsOn, setStartsOn] = React.useState(todayKigali());
-  const [appointmentRef, setAppointmentRef] = React.useState('');
-  const save = useMutate(() => committees.reappoint(c.id, { startsOn, appointmentRef: appointmentRef || undefined }), {
-    invalidate: [['committee', c.id], ['committees']], onSuccess: onClose, success: t('common.saved'),
-  });
-  return (
-    <Dialog open={open} onOpenChange={(o) => !o && onClose()}>
-      <DialogContent closeLabel={t('common.close')}>
-        <DialogHeader>
-          <DialogTitle>{t('committee.newPeriod')}</DialogTitle>
-          <DialogDescription>{t('committee.newPeriodHelp', { name: c.name })}</DialogDescription>
-        </DialogHeader>
-        <div className="grid gap-3">
-          <Field id="np-start" label={t('committee.periodStart')} hint={t('committee.periodStartHint', { months })} required>
-            <Input id="np-start" type="date" value={startsOn} onChange={(e) => setStartsOn(e.target.value)} />
-          </Field>
-          <Field id="np-ref" label={t('committee.appointmentRef')}><Input id="np-ref" value={appointmentRef} onChange={(e) => setAppointmentRef(e.target.value)} /></Field>
-        </div>
-        <DialogFooter>
-          <Button variant="outline" onClick={onClose}>{t('common.cancel')}</Button>
-          <Button disabled={!startsOn || save.isPending} onClick={() => save.mutate(undefined)}>{t('committee.newPeriod')}</Button>
-        </DialogFooter>
-      </DialogContent>
-    </Dialog>
-  );
+function PeriodText({ p }: { p: { startsOn: string | null; endsOn: string | null } }) {
+  const { i18n } = useTranslation();
+  return <>{formatDate(p.startsOn, i18n.language)} – {formatDate(p.endsOn, i18n.language)}</>;
 }
 
 /** Sizes the rules allow: a standard size, or from the minimum up to the smallest standard one (small institutions). */
@@ -410,39 +387,34 @@ function allowedSizes(values: Record<string, unknown> | undefined): { sizes: num
   return { sizes: [...new Set([...small, ...standard])].sort((a, b) => a - b), standard, minimum };
 }
 
-/** The CBM changes the committee's name, size and regulator authorisation. */
+/** The CBM changes the committee's size and regulator authorisation; names are kept in Settings. */
 function SettingsForm({ c, activeCount }: { c: CommitteeDetail; activeCount: number }) {
   const { t } = useTranslation();
   const cfg = useConfig();
   const { sizes, standard, minimum } = allowedSizes(cfg.data?.values);
   const options = [...new Set([...sizes, c.size])].sort((a, b) => a - b);
-  const [name, setName] = React.useState(c.name);
   const [size, setSize] = React.useState(String(c.size));
   const [authRef, setAuthRef] = React.useState(c.regulatorAuthRef ?? '');
   const [authDate, setAuthDate] = React.useState(c.regulatorAuthDate ?? '');
   const tooSmall = Number(size) < activeCount;
   const save = useMutate(() => committees.update(c.id, {
-    name: name.trim(),
     size: Number(size),
     regulatorAuthRef: authRef.trim() || undefined,
     regulatorAuthDate: authDate || undefined,
     version: c.version,
   }), { invalidate: [['committee', c.id], ['committees'], ['composition', c.id]], success: t('common.saved') });
   const reset = () => {
-    setName(c.name);
     setSize(String(c.size));
     setAuthRef(c.regulatorAuthRef ?? '');
     setAuthDate(c.regulatorAuthDate ?? '');
   };
-  const changed = name.trim() !== c.name || Number(size) !== c.size
+  const changed = Number(size) !== c.size
     || authRef.trim() !== (c.regulatorAuthRef ?? '') || authDate !== (c.regulatorAuthDate ?? '');
   return (
     <Card>
       <CardHeader><CardDescription>{t('committee.settingsHelp')}</CardDescription></CardHeader>
       <CardContent className="grid max-w-2xl gap-3">
-        <Field id="cs-name" label={t('common.name')} hint={t('committee.nameUniqueHint')} required>
-          <Input id="cs-name" value={name} onChange={(e) => setName(e.target.value)} />
-        </Field>
+        <p className="text-sm text-muted-foreground">{t('committee.nameInSettings')}</p>
         <Field id="cs-size" label={t('committee.size')}
           hint={t('committee.sizeHint', { sizes: standard.join(', '), minimum })}
           error={tooSmall ? t('committee.sizeBelowMembers', { count: activeCount }) : undefined}>
@@ -458,7 +430,7 @@ function SettingsForm({ c, activeCount }: { c: CommitteeDetail; activeCount: num
           </Field>
         </div>
         <div className="flex gap-2">
-          <Button disabled={!changed || !name.trim() || tooSmall || save.isPending} onClick={() => save.mutate(undefined)}>{t('common.save')}</Button>
+          <Button disabled={!changed || tooSmall || save.isPending} onClick={() => save.mutate(undefined)}>{t('common.save')}</Button>
           <Button variant="outline" disabled={!changed || save.isPending} onClick={reset}>{t('common.cancel')}</Button>
         </div>
       </CardContent>

@@ -18,10 +18,14 @@ import java.util.UUID;
 public interface AttendanceService {
 
     /**
-     * When a session opens, every member seated that day who has no mark yet
-     * (no apology) is presumed present. Officers then record the absences.
+     * When a session's scheduled start comes (or it opens earlier), every member
+     * seated that day who has no mark yet (no apology, no absence recorded) is
+     * presumed present. Officers then record the absences. Done once per session.
      */
     void presumePresent(CommitteeSession s);
+
+    /** Presumes presence for every planned session of the current institution whose start has come; returns how many. */
+    int presumeAtScheduledStart(java.time.Instant now);
 
     /** An officer records a member's absence; a member records their own presence by checking in. */
     Map<String, Object> mark(UUID sessionId, UUID membershipId, Mark req);

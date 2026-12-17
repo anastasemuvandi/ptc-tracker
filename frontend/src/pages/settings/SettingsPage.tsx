@@ -18,13 +18,16 @@ import { Alert, AlertDescription } from '@/components/ui/alert';
 import { Badge } from '@/components/ui/badge';
 import { toast } from '@/components/ui/toast';
 import { MfaEnrolment } from '@/pages/auth/MfaEnrolment';
+import { CommitteeNamesCard } from './CommitteeNamesCard';
 
 export function SettingsPage() {
   const { t } = useTranslation();
+  const { hasRole } = useSession();
   return (
     <div className="grid max-w-2xl gap-4">
       <PageHeader title={t('settings.title')} />
       <ProfileCard />
+      {hasRole('CBM') && <CommitteeNamesCard />}
       <NotificationsCard />
       <SecurityCard />
     </div>

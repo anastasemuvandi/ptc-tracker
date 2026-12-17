@@ -66,7 +66,7 @@ class ActivityMinutesAndDocumentsTest extends IntegrationTest {
         actors = new TestActors(mvc, json, identity, mailer);
         UUID inst = TestActors.newInstitution("AM");
         Actor cbm = actors.login(actors.user(inst, Set.of(InstitutionRole.CBM), false, null));
-        UUID committee = UUID.fromString(call(actors.post_(cbm, Map.of("name", "PTC M", "periodStart", Time.today().toString()),
+        UUID committee = UUID.fromString(call(actors.post_(cbm, actors.committee(cbm, "PTC M", Time.today()),
                 "/api/committees")).get("id").asText());
         Actor chair = actors.user(inst, Set.of(), false, null);
         Actor sec = actors.user(inst, Set.of(), true, null);

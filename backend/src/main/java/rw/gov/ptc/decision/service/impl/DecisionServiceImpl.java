@@ -119,7 +119,6 @@ public class DecisionServiceImpl implements DecisionService {
         Vote mine = d == null ? null : votes.findByDecisionIdAndUserId(d.id, me).orElse(null);
         out.put("myVote", mine);
         out.put("canVote", d != null && d.status == DecisionStatus.VOTING && mine == null && eligibleVoter(s, item, me));
-        out.put("pendingDeclarations", role.isEmpty() ? List.of() : declarations.pending(item));
         // A file from a request goes back to the requester, not to the CBM.
         out.put("requestId", item.fileId == null ? null : jdbc.queryForList(
                 "SELECT id FROM ptc_request WHERE file_id = ?", UUID.class, item.fileId).stream().findFirst().orElse(null));
@@ -287,12 +286,7 @@ public class DecisionServiceImpl implements DecisionService {
                     Map.of("present", q.present(), "required", q.required(), "needed", q.needed()));
         }
         AgendaItem item = items.findById(d.agendaItemId).orElseThrow();
-        List<Map<String, Object>> pending = declarations.pending(item);
-        if (!pending.isEmpty()) {
-            throw ApiException.rule("decision.declarations_pending",
-                    "Every member present must declare any interest before the vote",
-                    Map.of("members", pending.stream().map(m -> m.get("fullName")).toList()));
-        }
+        // No interest is the default: only members who declared one are excluded from the vote.
         Threshold t = threshold(s, item, config.fromStored(d.configSnapshot));
         if (t.eligible() <= 0) {
             throw ApiException.rule("decision.no_eligible_voters", "No member present is eligible to vote on this file");

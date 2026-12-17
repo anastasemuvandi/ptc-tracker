@@ -146,6 +146,28 @@ public class TestActors {
                 .contentType(MediaType.APPLICATION_JSON).content(json.writeValueAsString(body == null ? Map.of() : body));
     }
 
+    /**
+     * The body of POST /api/committees for a committee of this name: registers the
+     * committee name in Settings first if the institution does not have it yet.
+     */
+    public Map<String, Object> committee(Actor cbm, String name, Object periodStart) throws Exception {
+        return Map.of("nameId", committeeName(cbm, name).toString(), "periodStart", periodStart.toString());
+    }
+
+    /** The id of the institution's committee name, created if missing. */
+    public UUID committeeName(Actor cbm, String name) throws Exception {
+        for (JsonNode n : body(mvc.perform(get_(cbm, "/api/committee-names")).andReturn())) {
+            if (n.get("name").asText().equalsIgnoreCase(name.trim())) {
+                return UUID.fromString(n.get("id").asText());
+            }
+        }
+        MvcResult r = mvc.perform(post_(cbm, Map.of("name", name), "/api/committee-names")).andReturn();
+        if (r.getResponse().getStatus() != 200) {
+            throw new IllegalStateException("Committee name not created: " + r.getResponse().getContentAsString());
+        }
+        return UUID.fromString(body(r).get("id").asText());
+    }
+
     public JsonNode body(MvcResult r) throws Exception {
         String s = r.getResponse().getContentAsString();
         return s.isEmpty() ? json.nullNode() : json.readTree(s);

@@ -13,7 +13,10 @@ public interface CommitteeRepository extends JpaRepository<Committee, UUID> {
 
     long countByStatus(CommitteeStatus status);
 
-    boolean existsByNameIgnoreCase(String name);
+    /** Every committee created from a name (its periods), oldest first. */
+    List<Committee> findByNameIdOrderByCreatedAtAsc(UUID nameId);
 
-    boolean existsByNameIgnoreCaseAndIdNot(String name, UUID id);
+    List<Committee> findByStatus(CommitteeStatus status);
+
+    long countByNameId(UUID nameId);
 }

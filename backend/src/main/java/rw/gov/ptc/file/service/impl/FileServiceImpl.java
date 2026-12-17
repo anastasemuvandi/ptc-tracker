@@ -111,11 +111,17 @@ public class FileServiceImpl implements FileService {
                        p.procurement_type, p.procurement_method, p.procurement_officer_id, u.full_name AS officer_name,
                        p.stage, p.date_received, p.target_date,
                        (p.closed_at IS NULL AND p.target_date < ?) AS overdue,
-                       p.committee_id, c.code AS committee_code, c.name AS committee_name, p.bid_validity_expiry, p.created_at, p.version
+                       p.committee_id, c.code AS committee_code, c.name AS committee_name, p.bid_validity_expiry, p.created_at, p.version,
+                       ns.session_number AS next_session_number, ns.scheduled_at AS next_session_at
                   FROM proc_file p
                   JOIN committee c ON c.id = p.committee_id
                   LEFT JOIN contract k ON k.id = p.contract_id
                   LEFT JOIN app_user u ON u.id = p.procurement_officer_id
+                  -- The earliest planned or ongoing session with the file on its agenda.
+                  LEFT JOIN LATERAL (SELECT s.session_number, s.scheduled_at
+                                       FROM agenda_item a JOIN committee_session s ON s.id = a.session_id
+                                      WHERE a.file_id = p.id AND s.status IN ('PLANNED', 'IN_PROGRESS')
+                                      ORDER BY s.scheduled_at LIMIT 1) ns ON true
                  WHERE 1 = 1
                 """);
         List<Object> args = new ArrayList<>();

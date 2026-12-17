@@ -3,18 +3,22 @@ import { Link } from 'react-router-dom';
 import { useQuery } from '@tanstack/react-query';
 import { useTranslation } from 'react-i18next';
 import { Plus } from 'lucide-react';
-import { committees } from '@/api/endpoints';
+import { committeeNames, committees } from '@/api/endpoints';
+import type { CommitteeSummary } from '@/api/types';
 import { useSession } from '@/hooks/useSession';
 import { useMutate } from '@/hooks/useMutate';
 import { useConfig } from '@/lib/config';
-import { PageHeader, QueryState, StatusBadge } from '@/components/app/common';
+import { PageHeader, QueryState } from '@/components/app/common';
 import { Card, CardContent, CardHeader, CardTitle } from '@/components/ui/card';
 import { Button } from '@/components/ui/button';
 import { Dialog, DialogContent, DialogFooter, DialogHeader, DialogTitle, DialogDescription } from '@/components/ui/dialog';
 import { Field } from '@/components/ui/field';
 import { Input } from '@/components/ui/input';
-import { formatDate, periodEnd } from '@/lib/time';
+import { formatDate, nextDay, periodEnd } from '@/lib/time';
 import { PeriodLabel } from './PeriodLabel';
+import { CommitteeStatusBadge } from './CommitteeStatusBadge';
+import { SimpleSelect } from '@/components/ui/select';
+import { Alert, AlertDescription } from '@/components/ui/alert';
 
 export function CommitteesPage() {
   const { t } = useTranslation();
@@ -28,13 +32,13 @@ export function CommitteesPage() {
       <QueryState query={q} empty={(d) => d.length === 0}>
         {(list) => (
           <div className="grid gap-3 sm:grid-cols-2 lg:grid-cols-3">
-            {list.map((c) => (
-              <Card key={c.id} className="hover:border-primary">
+            {sortCommittees(list).map((c) => (
+              <Card key={c.id} className={c.status === 'ACTIVE' ? 'hover:border-primary' : 'opacity-80 hover:border-primary'}>
                 <Link to={`/committees/${c.id}`} className="block">
                   <CardHeader>
                     <div className="flex items-center justify-between gap-2">
                       <CardTitle>{c.name}</CardTitle>
-                      <StatusBadge ns="committee.status" value={c.status} />
+                      <CommitteeStatusBadge c={c} />
                     </div>
                     <p className="text-sm">{t('committee.period')}: <PeriodLabel period={c.currentPeriod} /></p>
                   </CardHeader>
@@ -55,15 +59,38 @@ export function CommitteesPage() {
   );
 }
 
-/** The CBM names the committee and schedules its start; the end date follows from the period length. */
+/** Active and upcoming committees first (by name, then period), ended ones after. */
+function sortCommittees(list: CommitteeSummary[]): CommitteeSummary[] {
+  const rank = (c: CommitteeSummary) => (c.status === 'ACTIVE' ? 0 : 1);
+  return [...list].sort((a, b) => rank(a) - rank(b) || a.name.localeCompare(b.name)
+    || (a.currentPeriod?.startsOn ?? '').localeCompare(b.currentPeriod?.startsOn ?? ''));
+}
+
+/**
+ * The CBM picks one of the committee names kept in Settings and schedules the start;
+ * the end follows from the period length. A name already used by a committee can be
+ * used again for the next period, starting after the previous one ends.
+ */
 function CreateCommitteeDialog({ open, onClose }: { open: boolean; onClose: () => void }) {
   const { t, i18n } = useTranslation();
   const cfg = useConfig();
-  const [name, setName] = React.useState('');
+  const names = useQuery({ queryKey: ['committee-names'], queryFn: committeeNames.list, enabled: open });
+  const [nameId, setNameId] = React.useState('');
   const [periodStart, setPeriodStart] = React.useState('');
   const months = Number(cfg.data?.values['committee.periodMonths'] ?? 36);
-  const create = useMutate(() => committees.create({ name: name.trim(), periodStart }),
-    { invalidate: [['committees']], onSuccess: onClose, success: t('committee.created') });
+  const chosen = names.data?.find((n) => n.id === nameId);
+  // The next committee of a name starts after the latest one ends.
+  const lastEnd = (chosen?.committees ?? []).map((c) => c.endsOn ?? '').sort().pop() || null;
+  const earliest = lastEnd ? nextDay(lastEnd) : undefined;
+  const tooEarly = !!earliest && !!periodStart && periodStart < earliest;
+  const choose = (id: string) => {
+    setNameId(id);
+    const n = names.data?.find((x) => x.id === id);
+    const end = (n?.committees ?? []).map((c) => c.endsOn ?? '').sort().pop();
+    setPeriodStart(end ? nextDay(end) : '');
+  };
+  const create = useMutate(() => committees.create({ nameId, periodStart }),
+    { invalidate: [['committees'], ['committee-names']], onSuccess: () => { setNameId(''); setPeriodStart(''); onClose(); }, success: t('committee.created') });
   return (
     <Dialog open={open} onOpenChange={(o) => !o && onClose()}>
       <DialogContent closeLabel={t('common.close')}>
@@ -71,18 +98,29 @@ function CreateCommitteeDialog({ open, onClose }: { open: boolean; onClose: () =
           <DialogTitle>{t('committee.create')}</DialogTitle>
           <DialogDescription>{t('committee.createHelp', { months })}</DialogDescription>
         </DialogHeader>
-        <div className="grid gap-3">
-          <Field id="cm-name" label={t('common.name')} hint={t('committee.nameUniqueHint')} required>
-            <Input id="cm-name" value={name} onChange={(e) => setName(e.target.value)} placeholder="PTC A" />
-          </Field>
-          <Field id="cm-start" label={t('committee.periodStart')} required
-            hint={periodStart ? t('committee.periodEndsOn', { date: formatDate(periodEnd(periodStart, months), i18n.language), months }) : t('committee.periodStartHint', { months })}>
-            <Input id="cm-start" type="date" value={periodStart} onChange={(e) => setPeriodStart(e.target.value)} />
-          </Field>
-        </div>
+        {names.data && names.data.length === 0 ? (
+          <Alert variant="warning">
+            <AlertDescription>
+              {t('committee.noNames')} <Link className="font-medium underline" to="/settings#committee-names" onClick={onClose}>{t('committee.goToNames')}</Link>
+            </AlertDescription>
+          </Alert>
+        ) : (
+          <div className="grid gap-3">
+            <Field id="cm-name" label={t('common.name')} required
+              hint={chosen && lastEnd ? t('committee.nameUsedUntil', { date: formatDate(lastEnd, i18n.language) }) : t('committee.namesFromSettings')}>
+              <SimpleSelect id="cm-name" value={nameId} onChange={choose} placeholder={t('common.choose')}
+                options={(names.data ?? []).map((n) => ({ value: n.id, label: n.name }))} />
+            </Field>
+            <Field id="cm-start" label={t('committee.periodStart')} required
+              error={tooEarly && earliest ? t('committee.startAfterPrevious', { date: formatDate(earliest, i18n.language) }) : undefined}
+              hint={periodStart ? t('committee.periodEndsOn', { date: formatDate(periodEnd(periodStart, months), i18n.language), months }) : t('committee.periodStartHint', { months })}>
+              <Input id="cm-start" type="date" min={earliest} value={periodStart} onChange={(e) => setPeriodStart(e.target.value)} />
+            </Field>
+          </div>
+        )}
         <DialogFooter>
-          <Button variant="outline" onClick={onClose}>{t('common.cancel')}</Button>
-          <Button disabled={create.isPending || !name.trim() || !periodStart} onClick={() => create.mutate(undefined)}>{t('committee.create')}</Button>
+          <Button variant="outline" asChild><Link to="/settings#committee-names" onClick={onClose}>{t('committee.manageNames')}</Link></Button>
+          <Button disabled={create.isPending || !nameId || !periodStart || tooEarly} onClick={() => create.mutate(undefined)}>{t('committee.create')}</Button>
         </DialogFooter>
       </DialogContent>
     </Dialog>

@@ -62,16 +62,6 @@ public class DashboardServiceImpl implements DashboardService {
                                            WHERE user_id = ? AND status = 'ACTIVE')
                  ORDER BY s.scheduled_at
                 """, me, me, me));
-        out.put("myPendingDeclarations", q("""
-                SELECT ai.id AS agenda_item_id, f.file_number, f.title, s.session_number, s.id AS session_id
-                  FROM committee_session s
-                  JOIN attendance a ON a.session_id = s.id AND a.user_id = ? AND a.status = 'PRESENT'
-                  JOIN agenda_item ai ON ai.session_id = s.id AND ai.file_id IS NOT NULL AND ai.status = 'PENDING'
-                  JOIN proc_file f ON f.id = ai.file_id
-                 WHERE s.status = 'IN_PROGRESS'
-                   AND NOT EXISTS (SELECT 1 FROM coi_declaration d WHERE d.agenda_item_id = ai.id AND d.user_id = ?)
-                 ORDER BY s.scheduled_at, ai.position
-                """, me, me));
         out.put("myPendingVotes", q("""
                 SELECT d.id AS decision_id, f.file_number, f.title, s.session_number
                   FROM decision d
@@ -216,12 +206,12 @@ public class DashboardServiceImpl implements DashboardService {
     // --------------------------------------------------------------------- CBM
 
     @Override
-    public Map<String, Object> cbm() {
+    public Map<String, Object> cbm(UUID committeeId) {
         ConfigSnapshot cfg = config.snapshot();
         LocalDate today = Time.today();
         Map<String, Object> out = new LinkedHashMap<>();
         List<Map<String, Object>> committees = q("""
-                SELECT c.id, c.name, c.code, c.size, c.status, c.regulator_auth_ref,
+                SELECT c.id, c.name_id, c.name, c.code, c.size, c.status, c.regulator_auth_ref,
                        count(m.id) FILTER (WHERE m.status = 'ACTIVE') AS active_members,
                        count(m.id) FILTER (WHERE m.status = 'ACTIVE' AND u.is_procurement_officer) AS procurement_officers,
                        bool_or(m.role = 'CHAIRPERSON' AND m.status = 'ACTIVE') AS has_chair,
@@ -229,14 +219,17 @@ public class DashboardServiceImpl implements DashboardService {
                        bool_or(m.role = 'SECRETARY' AND m.status = 'ACTIVE') AS has_secretary,
                        (SELECT count(*) FROM proc_file f WHERE f.committee_id = c.id AND f.closed_at IS NULL) AS open_files,
                        (SELECT count(*) FROM proc_file f WHERE f.committee_id = c.id AND f.closed_at IS NULL
-                           AND f.target_date < ?) AS overdue_files
+                           AND f.target_date < ?) AS overdue_files,
+                       (SELECT min(starts_on) FROM committee_period cp WHERE cp.committee_id = c.id) AS period_start,
+                       (SELECT max(coalesce(closed_on, ends_on)) FROM committee_period cp WHERE cp.committee_id = c.id) AS period_end
                   FROM committee c
                   LEFT JOIN committee_membership m ON m.committee_id = c.id
                   LEFT JOIN app_user u ON u.id = m.user_id
                  WHERE c.status = 'ACTIVE'
                  GROUP BY c.id ORDER BY c.name
                 """, Date.valueOf(today));
-        int activeCommittees = committees.size();
+        // Committees of one name are successive periods, not separate committees.
+        long activeCommittees = committees.stream().map(c -> c.get("nameId")).distinct().count();
         for (Map<String, Object> c : committees) {
             List<String> issues = new ArrayList<>();
             long active = ((Number) c.get("activeMembers")).longValue();
@@ -251,7 +244,20 @@ public class DashboardServiceImpl implements DashboardService {
             c.put("complianceIssues", issues);
             c.put("compliant", issues.isEmpty());
         }
-        out.put("committees", committees);
+        // Every committee, for the selector; the sections below cover the chosen one, or all.
+        out.put("committeeOptions", committees.stream()
+                .map(c -> {
+                    Map<String, Object> o = new LinkedHashMap<>();
+                    o.put("id", c.get("id"));
+                    o.put("code", c.get("code"));
+                    o.put("name", c.get("name"));
+                    o.put("periodStart", c.get("periodStart"));
+                    o.put("periodEnd", c.get("periodEnd"));
+                    return o;
+                }).toList());
+        out.put("committeeId", committeeId);
+        out.put("committees", committeeId == null ? committees
+                : committees.stream().filter(c -> committeeId.equals(c.get("id"))).toList());
         out.put("pendingRecommendations", q("""
                 SELECT d.id AS decision_id, d.item_type, d.recommendation_code, d.recommendation_text, d.issued_at,
                        f.id AS file_id, f.file_number, f.title, s.session_number, c.code AS committee_code, c.name AS committee_name,
@@ -264,8 +270,9 @@ public class DashboardServiceImpl implements DashboardService {
                    AND NOT EXISTS (SELECT 1 FROM cbm_response r WHERE r.decision_id = d.id
                                     AND r.responded_at >= d.issued_at)
                    AND NOT EXISTS (SELECT 1 FROM ptc_request q WHERE q.file_id = d.file_id)
+                   AND (CAST(? AS uuid) IS NULL OR c.id = ?)
                  ORDER BY d.issued_at
-                """));
+                """, committeeId, committeeId));
         out.put("termExpiries", q("""
                 SELECT m.id AS membership_id, u.full_name, m.role, m.term_end, c.code AS committee_code, c.name AS committee_name,
                        m.consecutive_term, m.term_end - ?::date AS days_left
@@ -273,15 +280,40 @@ public class DashboardServiceImpl implements DashboardService {
                   JOIN app_user u ON u.id = m.user_id
                   JOIN committee c ON c.id = m.committee_id
                  WHERE m.status = 'ACTIVE' AND m.term_end <= ?
+                   AND (CAST(? AS uuid) IS NULL OR m.committee_id = ?)
                  ORDER BY m.term_end
-                """, Date.valueOf(today), Date.valueOf(today.plusDays(cfg.getInt(ConfigKeys.TERM_EXPIRY_ALERT_DAYS)))));
+                """, Date.valueOf(today), Date.valueOf(today.plusDays(cfg.getInt(ConfigKeys.TERM_EXPIRY_ALERT_DAYS))),
+                committeeId, committeeId));
         out.put("workloadByCommittee", q("""
                 SELECT c.code AS committee_code, c.name AS committee_name, f.item_type, count(*) AS open_files
                   FROM proc_file f JOIN committee c ON c.id = f.committee_id
-                 WHERE f.closed_at IS NULL
+                 WHERE f.closed_at IS NULL AND (CAST(? AS uuid) IS NULL OR f.committee_id = ?)
                  GROUP BY c.code, c.name, f.item_type ORDER BY c.name, f.item_type
-                """));
-        out.put("contractsNearCeiling", contractsNearCeiling(null, cfg));
+                """, committeeId, committeeId));
+        out.put("contractsNearCeiling", contractsNearCeiling(committeeId, cfg));
+        // Requests from project staff; drafts stay the requester's own and are not counted.
+        out.put("requestCounts", q(REQUEST_COUNTS + """
+                  FROM ptc_request r LEFT JOIN proc_file p ON p.id = r.file_id
+                 WHERE (CAST(? AS uuid) IS NULL OR r.committee_id = ?)
+                """, committeeId, committeeId).get(0));
+        out.put("requestsByType", q(REQUEST_COUNTS + """
+                       , r.item_type
+                  FROM ptc_request r LEFT JOIN proc_file p ON p.id = r.file_id
+                 WHERE r.status IN ('SUBMITTED', 'RETURNED', 'ACCEPTED')
+                   AND (CAST(? AS uuid) IS NULL OR r.committee_id = ?)
+                 GROUP BY r.item_type ORDER BY r.item_type
+                """, committeeId, committeeId));
+        out.put("requestsAwaiting", q("""
+                SELECT r.id, r.request_number, r.item_type, r.title, u.full_name AS requester_name,
+                       c.name AS committee_name, r.submitted_at,
+                       (now()::date - (r.submitted_at AT TIME ZONE 'Africa/Kigali')::date) AS days_waiting
+                  FROM ptc_request r
+                  JOIN app_user u ON u.id = r.requester_id
+                  LEFT JOIN committee c ON c.id = r.committee_id
+                 WHERE r.status = 'SUBMITTED' AND (CAST(? AS uuid) IS NULL OR r.committee_id = ?)
+                 ORDER BY r.submitted_at
+                 LIMIT 50
+                """, committeeId, committeeId));
         // Every committee's coming sessions (the CBM has no seat, so no personal dashboard).
         out.put("upcomingSessions", q("""
                 SELECT s.id, s.session_number, s.kind, s.scheduled_at, s.location, s.status,
@@ -289,11 +321,21 @@ public class DashboardServiceImpl implements DashboardService {
                        (SELECT count(*) FROM agenda_item ai WHERE ai.session_id = s.id) AS agenda_count
                   FROM committee_session s JOIN committee c ON c.id = s.committee_id
                  WHERE s.status IN ('PLANNED', 'IN_PROGRESS') AND s.scheduled_at > now() - interval '1 day'
+                   AND (CAST(? AS uuid) IS NULL OR s.committee_id = ?)
                  ORDER BY s.scheduled_at
                  LIMIT 50
-                """));
+                """, committeeId, committeeId));
         return out;
     }
+
+    /** Requests by where they stand; the caller appends FROM (aliases r and p), WHERE and GROUP BY. */
+    private static final String REQUEST_COUNTS = """
+            SELECT count(*) FILTER (WHERE r.status = 'SUBMITTED') AS awaiting,
+                   count(*) FILTER (WHERE r.status = 'RETURNED') AS returned,
+                   count(*) FILTER (WHERE r.status = 'ACCEPTED' AND p.closed_at IS NULL) AS in_progress,
+                   count(*) FILTER (WHERE r.status = 'ACCEPTED' AND p.closed_at IS NOT NULL) AS closed,
+                   count(*) FILTER (WHERE r.status IN ('SUBMITTED', 'RETURNED', 'ACCEPTED')) AS total
+            """;
 
     // ----------------------------------------------------------------- reports
 

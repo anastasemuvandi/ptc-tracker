@@ -141,8 +141,11 @@ for key, roles, po in [("cbm", ["CBM"], False), ("chair", [], False), ("vice", [
 
 cbm = onboard("cbm", people["cbm"][1])
 check("CBM had mandatory MFA enrolment", cbm.secret is not None)
-committee = cbm.call("POST", "/api/committees", {"name": "PTC A", "periodStart": date.today().isoformat()})
+name_id = cbm.call("POST", "/api/committee-names", {"name": "PTC A"})["id"]
+committee = cbm.call("POST", "/api/committees", {"nameId": name_id, "periodStart": date.today().isoformat()})
 cid = committee["id"]
+r = cbm.call("POST", "/api/committees", {"nameId": name_id, "periodStart": date.today().isoformat()}, expect=(422,))
+check("committees of one name never overlap", r["code"] == "committee.period_overlap")
 today = date.today().isoformat()
 r = cbm.call("POST", f"/api/committees/{cid}/members", {"userId": people["cbm"][0], "role": "MEMBER",
                                                          "termStart": today, "appointmentRef": "PTC/APPT/2026/01"}, expect=(422,))

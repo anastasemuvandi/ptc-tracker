@@ -16,6 +16,8 @@ declare const self: ServiceWorkerGlobalScope;
  *    stay readable offline, while online they are always current (committee
  *    members and eligibility change with every appointment)
  *  - /api/auth/**: never cached (network only)
+ *  - document downloads (/api/files/{id}/documents/{docId}) and minutes .docx:
+ *    never cached (the list of a file's documents is)
  * Only GET responses are cached. Responses never contain tokens; the access
  * token travels in the request header and is not part of the cache key.
  */
@@ -42,13 +44,23 @@ registerRoute(
   ({ url, request }) =>
     request.method === 'GET' &&
     /^\/api\/(files|sessions|agenda-items|decisions|contracts|me|dashboard|committees)(\/|$)/.test(url.pathname) &&
-    !url.pathname.endsWith('/docx'),
+    !url.pathname.endsWith('/docx') &&
+    // Review document downloads are never kept on the device (the server says no-store; Workbox ignores it).
+    !/\/documents\/[^/]+$/.test(url.pathname),
   new NetworkFirst({
     cacheName: 'ptc-working-data',
     networkTimeoutSeconds: 6,
     plugins: [ok, new ExpirationPlugin({ maxEntries: 400, maxAgeSeconds: 14 * 24 * 3600 })],
   }),
 );
+
+// Earlier versions cached review document downloads: drop any such copy.
+self.addEventListener('activate', (event) => {
+  event.waitUntil(caches.open('ptc-working-data').then(async (cache) => {
+    const keys = await cache.keys();
+    await Promise.all(keys.filter((r) => /\/documents\/[^/]+$/.test(new URL(r.url).pathname)).map((r) => cache.delete(r)));
+  }));
+});
 
 // Signing out on a shared device clears cached working data.
 self.addEventListener('message', (event) => {

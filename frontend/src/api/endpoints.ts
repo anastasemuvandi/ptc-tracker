@@ -135,14 +135,20 @@ export const platform = {
 };
 
 // ------------------------------------------------------------ committees
+/** Committee names (Settings): the CBM adds, corrects and removes unused ones. */
+export const committeeNames = {
+  list: () => api.get<T.CommitteeName[]>('/api/committee-names'),
+  create: (name: string) => api.post<T.CommitteeName>('/api/committee-names', { name }),
+  rename: (id: T.Uuid, name: string, version?: number) => api.put<T.CommitteeName>(`/api/committee-names/${id}`, { name, version }),
+  remove: (id: T.Uuid) => api.del<void>(`/api/committee-names/${id}`),
+};
+
 export const committees = {
   list: () => api.get<T.CommitteeSummary[]>('/api/committees'),
-  create: (body: { name: string; periodStart: string }) =>
+  create: (body: { nameId: T.Uuid; periodStart: string }) =>
     api.post<T.CommitteeSummary>('/api/committees', body),
   get: (id: T.Uuid) => api.get<T.CommitteeDetail>(`/api/committees/${id}`),
   update: (id: T.Uuid, body: Record<string, unknown>) => api.put<T.CommitteeDetail>(`/api/committees/${id}`, body),
-  reappoint: (id: T.Uuid, body: { startsOn?: string; appointmentRef?: string }) =>
-    api.post<T.CommitteePeriod>(`/api/committees/${id}/periods`, body),
   composition: (id: T.Uuid) => api.get<T.CompositionResult>(`/api/committees/${id}/composition`),
   candidates: (id: T.Uuid) => api.get<T.Candidate[]>(`/api/committees/${id}/candidates`),
   checkAppointment: (id: T.Uuid, body: T.Appointment) =>
@@ -366,7 +372,7 @@ export const notifications = {
 export const dashboards = {
   member: () => api.get<T.Dashboard>('/api/dashboard/member'),
   chair: (committeeId: T.Uuid) => api.get<T.Dashboard>(`/api/dashboard/chair${qs({ committeeId })}`),
-  cbm: () => api.get<T.Dashboard>('/api/dashboard/cbm'),
+  cbm: (committeeId?: string) => api.get<T.Dashboard>(`/api/dashboard/cbm${qs({ committeeId })}`),
   report: (p: { from: string; to: string; committeeId?: string }) => api.get<T.Dashboard>(`/api/reports/summary${qs(p)}`),
   reportCsv: (p: { from: string; to: string; committeeId?: string }) =>
     download(`/api/reports/summary.csv${qs(p)}`, `ptc-report-${p.from}-${p.to}.csv`),

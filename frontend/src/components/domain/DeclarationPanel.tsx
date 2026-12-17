@@ -29,23 +29,20 @@ export function DeclarationPanel({ agendaItemId }: { agendaItemId: string }) {
   const errorText = useErrorText();
   const qc = useQueryClient();
   const q = useQuery({ queryKey: ['declarations', agendaItemId], queryFn: () => decisions.declarations(agendaItemId) });
-  // "No interest" is preselected; the member still confirms it themselves (with step-up),
-  // so no declaration is ever recorded on anyone's behalf.
-  const [hasInterest, setHasInterest] = React.useState<boolean | null>(false);
+  // No interest is the default; a member with an interest declares it (with step-up).
+  const [declaring, setDeclaring] = React.useState(false);
   const [kind, setKind] = React.useState('DIRECT');
   const [details, setDetails] = React.useState('');
   const [busy, setBusy] = React.useState(false);
   const key = React.useRef(newIdempotencyKey());
 
   const mine = q.data?.declarations.find((d) => d.userId === me?.id);
-  const iAmPending = q.data?.pendingMembers.some((p) => p.userId === me?.id);
+  const iAmPresumedNone = q.data?.presumedNone.some((p) => p.userId === me?.id);
 
   const submit = async () => {
-    if (hasInterest === null) return;
     setBusy(true);
     try {
-      await decisions.declare(agendaItemId, hasInterest ? { hasInterest, interestKind: kind, details } : { hasInterest },
-        { idempotencyKey: key.current });
+      await decisions.declare(agendaItemId, { hasInterest: true, interestKind: kind, details }, { idempotencyKey: key.current });
       toast({ title: t('coi.recorded'), tone: 'success' });
       key.current = newIdempotencyKey();
       void qc.invalidateQueries({ queryKey: ['declarations', agendaItemId] });
@@ -70,19 +67,14 @@ export function DeclarationPanel({ agendaItemId }: { agendaItemId: string }) {
               {mine.hasInterest ? t('coi.youDeclaredInterest') : t('coi.youDeclaredNone')} · {formatInstant(mine.declaredAt, i18n.language)}
             </AlertDescription>
           </Alert>
-        ) : iAmPending ? (
+        ) : iAmPresumedNone ? (
           <div className="grid gap-3">
-            {!online && <Alert variant="destructive"><WifiOff className="h-4 w-4" aria-hidden /><AlertDescription>{t('coi.offlineBlocked')}</AlertDescription></Alert>}
-            <div className="grid grid-cols-2 gap-2" role="radiogroup" aria-label={t('coi.question')}>
-              <Button size="lg" variant={hasInterest === false ? 'success' : 'outline'} role="radio" aria-checked={hasInterest === false} onClick={() => setHasInterest(false)}>
-                {t('coi.noInterest')}
-              </Button>
-              <Button size="lg" variant={hasInterest === true ? 'destructive' : 'outline'} role="radio" aria-checked={hasInterest === true} onClick={() => setHasInterest(true)}>
-                {t('coi.haveInterest')}
-              </Button>
-            </div>
-            {hasInterest && (
+            <Alert variant="success"><AlertDescription>{t('coi.youHaveNoneDefault')}</AlertDescription></Alert>
+            {!declaring ? (
+              <Button variant="outline" className="justify-self-start" onClick={() => setDeclaring(true)}>{t('coi.haveInterest')}</Button>
+            ) : (
               <>
+                {!online && <Alert variant="destructive"><WifiOff className="h-4 w-4" aria-hidden /><AlertDescription>{t('coi.offlineBlocked')}</AlertDescription></Alert>}
                 <Field id="coi-kind" label={t('coi.kind')}>
                   <SimpleSelect id="coi-kind" value={kind} onChange={setKind}
                     options={['DIRECT', 'INDIRECT'].map((k) => ({ value: k, label: t(`coi.kinds.${k}`) }))} />
@@ -91,11 +83,14 @@ export function DeclarationPanel({ agendaItemId }: { agendaItemId: string }) {
                   <Textarea id="coi-details" value={details} onChange={(e) => setDetails(e.target.value)} required />
                 </Field>
                 <Alert variant="warning"><AlertDescription>{t('coi.exclusionNotice')}</AlertDescription></Alert>
+                <div className="flex flex-wrap gap-2">
+                  <Button size="lg" variant="destructive" disabled={busy || !online || !details.trim()} onClick={() => void submit()}>
+                    {t('coi.submit')}
+                  </Button>
+                  <Button size="lg" variant="outline" disabled={busy} onClick={() => setDeclaring(false)}>{t('common.cancel')}</Button>
+                </div>
               </>
             )}
-            <Button size="lg" disabled={hasInterest === null || busy || !online || (hasInterest && !details.trim())} onClick={() => void submit()}>
-              {t('coi.submit')}
-            </Button>
           </div>
         ) : null}
         {q.data?.view === 'SUMMARY' && (
@@ -104,7 +99,6 @@ export function DeclarationPanel({ agendaItemId }: { agendaItemId: string }) {
             <div className="flex flex-wrap gap-2 text-sm">
               <Badge variant="success">{t('coi.summaryNone', { count: q.data.summary.noInterest })}</Badge>
               <Badge variant={q.data.summary.withInterest > 0 ? 'destructive' : 'secondary'}>{t('coi.summaryInterest', { count: q.data.summary.withInterest })}</Badge>
-              {q.data.summary.pending > 0 && <Badge variant="warning">{t('coi.summaryPending', { count: q.data.summary.pending })}</Badge>}
             </div>
           </div>
         )}
@@ -121,8 +115,8 @@ export function DeclarationPanel({ agendaItemId }: { agendaItemId: string }) {
                   {d.hasInterest && d.details && <span className="text-muted-foreground">— {d.details}</span>}
                 </li>
               ))}
-              {q.data.pendingMembers.map((p) => (
-                <li key={p.userId} className="flex items-center gap-2"><span>{p.fullName}</span><Badge variant="warning">{t('coi.pending')}</Badge></li>
+              {q.data.presumedNone.map((p) => (
+                <li key={p.userId} className="flex items-center gap-2"><span>{p.fullName}</span><Badge variant="success">{t('coi.defaultNone')}</Badge></li>
               ))}
             </ul>
           </div>

@@ -144,15 +144,35 @@ public class SessionServiceImpl implements SessionService {
         s.location = req.location();
         s.convenedAt = Instant.now();
         applyNotice(s, req.shortNoticeReason(), cfg);
+        requireWithinPeriod(c.id, s.scheduledAt);
         requireFreeDay(c.id, s.scheduledAt, null);
         int year = Time.localDate(s.scheduledAt).getYear();
-        s.sessionNumber = "%s %d/%03d".formatted(c.code, year, numbering.next("SESSION:" + c.id + ":" + year));
+        // Numbered per committee name and year: the committees of one name share the code (PTCA 2026/014).
+        s.sessionNumber = "%s %d/%03d".formatted(c.code, year, numbering.next("SESSION:" + c.nameId + ":" + year));
         s.committeeSize = c.size;
         s.configSnapshot = cfg.json();
         s.createdBy = access.userId();
         sessions.saveAndFlush(s);
         audit.created("committee_session", s.id, s);
         return s;
+    }
+
+    /** A committee meets within its period; after it, the next committee of the same name does. */
+    private void requireWithinPeriod(UUID committeeId, Instant at) {
+        List<Map<String, Object>> p = jdbc.queryForList("""
+                SELECT starts_on, coalesce(closed_on, ends_on) AS ends_on FROM committee_period
+                 WHERE committee_id = ? ORDER BY starts_on DESC LIMIT 1
+                """, committeeId);
+        if (p.isEmpty()) {
+            return;
+        }
+        LocalDate day = Time.localDate(at);
+        LocalDate from = ((java.sql.Date) p.get(0).get("starts_on")).toLocalDate();
+        LocalDate to = ((java.sql.Date) p.get(0).get("ends_on")).toLocalDate();
+        if (day.isBefore(from) || day.isAfter(to)) {
+            throw ApiException.rule("session.outside_period", "The session must fall within the committee period",
+                    Map.of("from", from.toString(), "to", to.toString()));
+        }
     }
 
     /**
@@ -206,6 +226,7 @@ public class SessionServiceImpl implements SessionService {
             s.kind = kind;
         }
         if (req.scheduledAt() != null && !req.scheduledAt().equals(s.scheduledAt)) {
+            requireWithinPeriod(s.committeeId, req.scheduledAt());
             requireFreeDay(s.committeeId, req.scheduledAt(), s.id);
             s.scheduledAt = req.scheduledAt();
             reschedule = true;

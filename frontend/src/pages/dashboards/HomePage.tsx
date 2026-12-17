@@ -1,19 +1,20 @@
 import { Link, Navigate } from 'react-router-dom';
 import { useQuery } from '@tanstack/react-query';
 import { useTranslation } from 'react-i18next';
-import { CalendarDays, Gavel, ShieldAlert, Vote } from 'lucide-react';
+import { CalendarDays, Gavel, Vote } from 'lucide-react';
 import { dashboards } from '@/api/endpoints';
 import { useSession } from '@/hooks/useSession';
 import { PageHeader, QueryState } from '@/components/app/common';
 import { Card, CardContent, CardHeader, CardTitle } from '@/components/ui/card';
 import { Button } from '@/components/ui/button';
 import { DataTable, cols } from '@/components/domain/DataTable';
+import { CountdownChip } from '@/components/domain/CountdownChip';
 import { formatInstant } from '@/lib/time';
 import { RequesterDashboard } from '@/pages/requests/RequestPages';
 
 type Row = Record<string, unknown>;
 
-/** Member dashboard: my files, my sessions, my pending declarations and votes, my attendance. */
+/** Member dashboard: my files, my sessions, my pending votes, my attendance. */
 export function HomePage() {
   const { t, i18n } = useTranslation();
   const { me, hasRole, isAdminOnly } = useSession();
@@ -39,25 +40,12 @@ export function HomePage() {
       {hasRole('REQUESTER') && <RequesterDashboard />}
       <QueryState query={q}>
         {(d) => {
-          const decl = (d.myPendingDeclarations as Row[]) ?? [];
           const votes = (d.myPendingVotes as Row[]) ?? [];
           const sessions = (d.mySessions as Row[]) ?? [];
           return (
             <>
-              {(decl.length > 0 || votes.length > 0) && (
+              {votes.length > 0 && (
                 <div className="grid gap-3 sm:grid-cols-2">
-                  {decl.map((x) => (
-                    <Card key={String(x.agendaItemId)} className="border-2 border-warning">
-                      <CardContent className="flex items-center gap-3 pt-5">
-                        <ShieldAlert className="h-8 w-8 text-warning" aria-hidden />
-                        <div className="flex-1">
-                          <p className="font-semibold">{t('dashboard.declarationNeeded')}</p>
-                          <p className="text-sm">{String(x.fileNumber)} · {t('sessions.session')} {String(x.sessionNumber)}</p>
-                        </div>
-                        <Button asChild size="lg"><Link to={`/sessions/${String(x.sessionId)}/items/${String(x.agendaItemId)}`}>{t('dashboard.declare')}</Link></Button>
-                      </CardContent>
-                    </Card>
-                  ))}
                   {votes.map((x) => (
                     <Card key={String(x.decisionId)} className="border-2 border-primary">
                       <CardContent className="flex items-center gap-3 pt-5">
@@ -85,6 +73,7 @@ export function HomePage() {
                             <span className="text-sm">{formatInstant(String(s.scheduledAt), i18n.language)}</span>
                             <span className="text-sm">{t('sessions.agendaCount', { count: Number(s.agendaCount ?? 0) })}</span>
                             {s.myApology === true && <span className="text-sm text-muted-foreground">{t('attendance.apologyReceived')}</span>}
+                            {s.status === 'PLANNED' && <CountdownChip scheduledAt={String(s.scheduledAt)} className="ml-auto" />}
                           </Link>
                         </li>
                       ))}

@@ -47,7 +47,8 @@
       "WITHDRAWN": "Withdrawn"
     },
     "forCommittee": "Committee: {{committee}}",
-    "change": "Change"
+    "change": "Change",
+    "deleted": "Deleted"
   },
   "nav": {
     "audit": "Audit log",
@@ -339,7 +340,19 @@
     },
     "chooseCommittee": "Choose a committee to see its sessions.",
     "committeeMembers_one": "{{count}} member",
-    "committeeMembers_other": "{{count}} members"
+    "committeeMembers_other": "{{count}} members",
+    "countdown": {
+      "startsIn": "Session starts in",
+      "late": "Scheduled start has passed — the session is not open yet",
+      "days": "days",
+      "hours": "hours",
+      "minutes": "min",
+      "seconds": "sec",
+      "in": "Starts in {{time}}",
+      "lateBy": "Start passed {{time}} ago",
+      "compactDays": "{{d}} d {{h}} h {{m}} min",
+      "compact": "{{h}} h {{m}} min {{s}} s"
+    }
   },
   "agenda": {
     "adminKindLabel": "Administrative item",
@@ -368,19 +381,16 @@
   "coi": {
     "details": "Nature of the interest",
     "exclusionNotice": "You will be excluded from the discussion and vote on this file, and the voting threshold will be recalculated.",
-    "explanation": "Before this file is opened, each attending member declares any direct or indirect interest.",
+    "explanation": "By default, every member present has no interest in this file. A member with a direct or indirect interest declares it before the vote and is then excluded from the discussion and vote.",
     "export": "Export declarations",
     "haveInterest": "I have an interest",
     "interest": "Interest ({{kind}})",
     "kind": "Type of interest",
-    "noInterest": "No interest",
     "none": "No interest",
     "offlineBlocked": "You are offline. A declaration must be confirmed by the server and cannot be recorded offline.",
-    "pending": "Not yet declared",
-    "question": "Do you have a direct or indirect interest in this file?",
     "recorded": "Your declaration has been recorded",
     "status": "Declarations",
-    "submit": "Record my declaration",
+    "submit": "Declare my interest",
     "title": "Conflict of interest",
     "youDeclaredInterest": "You declared an interest and are excluded from this item",
     "youDeclaredNone": "You declared no interest",
@@ -389,12 +399,12 @@
       "INDIRECT": "Indirect"
     },
     "summary": "Summary of declarations",
-    "summaryNone_one": "{{count}} member declared no interest",
-    "summaryNone_other": "{{count}} members declared no interest",
+    "summaryNone_one": "{{count}} member with no interest",
+    "summaryNone_other": "{{count}} members with no interest",
     "summaryInterest_one": "{{count}} member declared an interest",
     "summaryInterest_other": "{{count}} members declared an interest",
-    "summaryPending_one": "{{count}} not yet declared",
-    "summaryPending_other": "{{count}} not yet declared"
+    "defaultNone": "No interest (default)",
+    "youHaveNoneDefault": "You have no interest in this file (default). If you have a direct or indirect interest, declare it before the vote opens."
   },
   "decision": {
     "bidderRef": "Recommended bidder (reference)",
@@ -412,7 +422,7 @@
     "notAdoptedHelp": "The recommendation did not reach the required votes. It can be redrafted at a later session.",
     "openVoting": "Open the vote",
     "noQuorumToVote": "The session has no quorum: voting can open once enough members are present.",
-    "openVotingHelp": "All present members must have made their conflict-of-interest declaration before the vote opens.",
+    "openVotingHelp": "Members present vote, except those who declared an interest in this file.",
     "recommendation": "Recommendation",
     "saveDraft": "Save draft",
     "structuredFromFile": "The amendment or extension assessment on the file is attached to this decision.",
@@ -529,7 +539,7 @@
     "code": "Code",
     "consecutiveTerm": "Consecutive term",
     "create": "Create committee",
-    "createHelp": "Give the committee a name and schedule the start of its period. The period lasts {{months}} months and its end date is set automatically. Members are appointed after the committee is created.",
+    "createHelp": "Choose the committee name and schedule the start of its period. The period lasts {{months}} months and its end date is set automatically. Members are appointed after the committee is created.",
     "created": "Committee created",
     "decline": "Decline",
     "changeRole": "Change role",
@@ -572,7 +582,6 @@
     "appointSelected": "Appoint selected ({{count}})",
     "appointedMany": "{{count}} members appointed",
     "termEnd": "Term end",
-    "termEndNewPeriod": "End of the new {{committee}} period, opened today; it cannot be changed.",
     "termEndPeriod": "End of the {{committee}} period; it cannot be changed.",
     "termEndsIn_one": "Ends in {{count}} day",
     "termEndsIn_other": "Ends in {{count}} days",
@@ -593,7 +602,9 @@
     },
     "status": {
       "ACTIVE": "Active",
-      "DISSOLVED": "Dissolved"
+      "DISSOLVED": "Dissolved",
+      "ENDED": "Ended",
+      "UPCOMING": "Upcoming"
     },
     "membershipStatus": {
       "ACTIVE": "Active",
@@ -606,16 +617,12 @@
       "DECLINED": "Declined"
     },
     "period": "Period",
-    "periods": "Periods",
     "periodStart": "Period start",
     "periodStartHint": "The period ends automatically after {{months}} months.",
-    "newPeriod": "New period",
-    "newPeriodHelp": "Reappoint {{name}} for a new period. The committee keeps its name; the current period closes the day before. Members' seats end, except the Secretary's, which continues. Anyone from the past committee may be appointed again.",
     "noPeriod": "No period recorded",
     "periodLapsed": "Period ended",
     "periodEndsIn_one": "Ends in {{count}} day",
     "periodEndsIn_other": "Ends in {{count}} days",
-    "nameUniqueHint": "Must be different from the name of any other committee of the institution, including dissolved ones.",
     "periodEndsOn": "Ends automatically on {{date}} ({{months}} months).",
     "settings": "Settings",
     "settingsHelp": "Change the committee's name, its size (which sets the quorum) and the regulator's authorisation. Changes are recorded in the audit trail.",
@@ -624,7 +631,16 @@
     "sizeOption_one": "{{count}} member",
     "sizeOption_other": "{{count}} members",
     "noMembers": "No member has been appointed to this committee yet.",
-    "noMembersCbm": "No member has been appointed yet. Choose people from the eligible staff below, or use Appoint member."
+    "noMembersCbm": "No member has been appointed yet. Choose people from the eligible staff below, or use Appoint member.",
+    "periodsOfName": "Periods",
+    "periodsOfNameHelp": "Committees named “{{name}}”, one per period. Their periods never overlap.",
+    "nameInSettings": "The committee name is kept in Settings › Committee names.",
+    "noNames": "There are no committee names yet.",
+    "goToNames": "Add one in Settings.",
+    "namesFromSettings": "Names are kept in Settings › Committee names.",
+    "nameUsedUntil": "The current committee of this name runs until {{date}}; the new period starts after it.",
+    "startAfterPrevious": "Start on or after {{date}}, once the previous committee of this name has ended.",
+    "manageNames": "Committee names"
   },
   "composition": {
     "blocked": "Blocked",
@@ -1181,8 +1197,6 @@
     "cbmTitle": "Institution overview",
     "chairTitle": "Committee dashboard",
     "committees": "Committees and composition compliance",
-    "declarationNeeded": "Declaration needed before the file is opened",
-    "declare": "Declare",
     "myAttendance": "My attendance",
     "myFiles": "My files",
     "mySessions": "My upcoming sessions",
@@ -1271,9 +1285,22 @@
       "admins": "Administrators",
       "kind": "Kind",
       "location": "Venue",
-      "agendaCount": "Agenda items"
+      "agendaCount": "Agenda items",
+      "awaiting": "Awaiting acceptance",
+      "returned": "Returned to requester",
+      "inProgress": "In progress",
+      "total": "Total",
+      "requestNumber": "Request",
+      "requesterName": "Requester",
+      "submittedAt": "Submitted",
+      "startsIn": "Starts in"
     },
-    "upcomingSessions": "Upcoming sessions (all committees)"
+    "upcomingSessions": "Upcoming sessions (all committees)",
+    "requests": "Requests from project staff",
+    "requestsByType": "By type",
+    "requestsAwaiting": "Waiting for the committee to accept them",
+    "committeeFilter": "Committee",
+    "upcomingSessionsOne": "Upcoming sessions"
   },
   "reports": {
     "attendance": "Attendance by member",
@@ -1654,7 +1681,7 @@
       "role_unchanged": "This member already holds that role.",
       "chair_required": "Only the Chairperson, Vice-Chairperson or Secretary may do this.",
       "inactive": "This committee is not active.",
-      "invalid": "Give the committee a name and a start date.",
+      "invalid": "Choose the committee name and a start date.",
       "invalid_appointment": "The appointment is incomplete.",
       "invalid_renewal": "This membership cannot be renewed.",
       "term_outside_period": "The term must start within the committee period.",
@@ -1669,10 +1696,7 @@
       "replacement_single": "Select the members being replaced.",
       "size_below_members": "The size cannot be below the number of active members.",
       "size_not_allowed": "This committee size is not allowed ({{allowed}}).",
-      "period_overlap": "A new period must start after the current one.",
-      "period_future": "A new period cannot start in the future.",
-      "name_taken": "Another committee of the institution is already named “{{name}}”.",
-      "period_start_required": "Choose the date the new period starts.",
+      "period_overlap": "The committee “{{name}}” runs until {{previousEnd}}; the next committee of that name must start on or after {{earliestStart}}.",
       "chairperson_required": "Only the Chairperson or the Secretary may do this."
     },
     "composition": {
@@ -1705,7 +1729,8 @@
       "not_planned": "Only a planned session can be changed.",
       "short_notice_reason_required": "This is inside the notice period: give the reason for short notice.",
       "activities_unrecorded": "Record every activity as completed or not completed before closing the session.",
-      "same_day": "The committee already has session {{sessionNumber}} on that day. A committee holds one session a day: choose another date, or add the items to that session's agenda."
+      "same_day": "The committee already has session {{sessionNumber}} on that day. A committee holds one session a day: choose another date, or add the items to that session's agenda.",
+      "outside_period": "The session must fall within the committee period ({{from}} to {{to}})."
     },
     "agenda": {
       "duplicate": "This file is already on the agenda.",
@@ -1741,7 +1766,6 @@
     },
     "decision": {
       "award_details_required": "An award needs the bidder reference and contract value.",
-      "declarations_pending": "Some present members have not made their declaration yet.",
       "exists": "A decision already exists for this item.",
       "extension_request_missing": "Record the extension request on the file first.",
       "invalid_code": "This recommendation is not available for this item type.",
@@ -2034,6 +2058,11 @@
       "name_required": "Give the agency's name.",
       "code_fixed": "The code of a registered agency cannot change.",
       "has_consultants": "Some people registered under this agency hold a consultant position; change their position first."
+    },
+    "committee_name": {
+      "taken": "The committee name “{{name}}” already exists.",
+      "required": "Give the committee name.",
+      "in_use": "Committees were created from “{{name}}”; it cannot be deleted."
     }
   },
   "guide": {
@@ -2162,6 +2191,7 @@
       "returnedHint": "Returned to you: open it, correct it and submit it again.",
       "draftHint": "Draft: attach the documents and submit it.",
       "awaitingCommittee": "Waiting for the committee to accept it",
+      "legend": "Steps",
       "answerHint": {
         "CLARIFICATION_NEEDED": "The committee asks a question: open it and answer.",
         "DOCUMENTS_NEEDED": "The committee needs more documents: open it and add them.",
@@ -2222,7 +2252,23 @@
     "currentCompletion": "Current completion date on the contract: {{date}}.",
     "extensionDetailsHint": "Explain the ground for the extension: what happened, when, and how it delays the works.",
     "groundOther": "Other ground",
-    "groundOtherHint": "Describe the ground in a few words (up to {{max}} characters). Give the details in the description."
+    "groundOtherHint": "Describe the ground in a few words (up to {{max}} characters). Give the details in the description.",
+    "filter": {
+      "search": "Search by number, title, file, contract or session",
+      "type": "Type",
+      "allTypes": "All types",
+      "clear": "Clear filters",
+      "count": "{{shown}} of {{total}} requests",
+      "none": "No request matches the search or filters.",
+      "standing": {
+        "DRAFT": "Draft",
+        "SUBMITTED": "Submitted",
+        "RETURNED": "Returned to me",
+        "IN_PROGRESS": "In progress",
+        "CLOSED": "Closed",
+        "WITHDRAWN": "Withdrawn"
+      }
+    }
   },
   "fileDocuments": {
     "title": "Review documents",
@@ -2264,5 +2310,17 @@
     "agencyHint": "The consultant registers the contracts this agency finances, and requests amendments or extensions on them.",
     "noAgency": "Agency not set",
     "employeePosition": "{{position}} (employee)"
+  },
+  "committeeNames": {
+    "title": "Committee names",
+    "help": "Committees are created from these names, one per period. Committees sharing a name are told apart by their period, and their periods never overlap.",
+    "new": "New committee name",
+    "placeholder": "e.g. Public Tender Committee A",
+    "add": "Add",
+    "code": "Code {{code}} (session numbers)",
+    "rename": "Rename {{name}}",
+    "delete": "Delete {{name}}",
+    "renameHint": "The committees created from this name take the corrected name; session numbers keep their code.",
+    "unused": "No committee created from this name yet."
   }
 }

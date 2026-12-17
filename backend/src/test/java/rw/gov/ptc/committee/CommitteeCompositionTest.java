@@ -13,6 +13,8 @@ import rw.gov.ptc.auth.api.InstitutionRole;
 import rw.gov.ptc.auth.internal.TestActors.Actor;
 import rw.gov.ptc.auth.internal.TestActors;
 import rw.gov.ptc.common.Time;
+import rw.gov.ptc.committee.service.CommitteeService;
+import rw.gov.ptc.tenancy.TenantContext;
 import rw.gov.ptc.support.IntegrationTest;
 import rw.gov.ptc.support.Owner;
 import rw.gov.ptc.support.TestBeans;
@@ -39,6 +41,9 @@ class CommitteeCompositionTest extends IntegrationTest {
     @Autowired
     TestBeans.CapturingMailer mailer;
 
+    @Autowired
+    CommitteeService committees;
+
     TestActors actors;
     UUID inst;
     Actor cbm;
@@ -50,10 +55,12 @@ class CommitteeCompositionTest extends IntegrationTest {
         cbm = actors.login(actors.user(inst, Set.of(InstitutionRole.CBM), false, "CBM"));
     }
 
+    /** A committee from the name "Committee <code>" (or extra.name), starting today unless extra.periodStart. */
     private UUID committee(String code, Map<String, Object> extra) throws Exception {
-        var body = new java.util.HashMap<String, Object>(Map.of("name", "Committee " + code, "periodStart", Time.today().toString()));
-        body.putAll(extra);
-        MvcResult r = mvc.perform(actors.post_(cbm, body, "/api/committees")).andExpect(status().isOk()).andReturn();
+        String name = (String) extra.getOrDefault("name", "Committee " + code);
+        Object start = extra.getOrDefault("periodStart", Time.today().toString());
+        MvcResult r = mvc.perform(actors.post_(cbm, actors.committee(cbm, name, start), "/api/committees"))
+                .andExpect(status().isOk()).andReturn();
         return UUID.fromString(actors.body(r).get("id").asText());
     }
 
@@ -97,25 +104,41 @@ class CommitteeCompositionTest extends IntegrationTest {
     }
 
     @Test
-    void cbmGivesAUniqueNameAndSchedulesTheStart() throws Exception {
-        mvc.perform(actors.post_(cbm, Map.of("name", "PTC A"), "/api/committees"))
+    void cbmKeepsCommitteeNamesAndSchedulesTheStart() throws Exception {
+        // Names are kept in Settings, unique in the institution ignoring case and spacing.
+        UUID ptcA = actors.committeeName(cbm, "PTC A");
+        mvc.perform(actors.post_(cbm, Map.of("name", "  ptc   a "), "/api/committee-names"))
+                .andExpect(status().isConflict()).andExpect(jsonPath("$.code").value("committee_name.taken"));
+        mvc.perform(actors.post_(cbm, Map.of("name", " "), "/api/committee-names"))
+                .andExpect(status().isBadRequest()).andExpect(jsonPath("$.code").value("committee_name.required"));
+        // A code clash gets a number.
+        UUID dashed = actors.committeeName(cbm, "PTC-A");
+        Actor officer = actors.login(actors.user(inst, Set.of(), true, null));
+        mvc.perform(actors.post_(officer, Map.of("name", "PTC Z"), "/api/committee-names")).andExpect(status().isForbidden());
+
+        mvc.perform(actors.post_(cbm, Map.of("nameId", ptcA.toString()), "/api/committees"))
                 .andExpect(status().isBadRequest()).andExpect(jsonPath("$.code").value("committee.invalid"));
 
-        // The CBM only schedules the start; the end, code and size follow.
+        // The CBM picks a name and schedules the start; the end, code and size follow.
         LocalDate start = Time.today().plusDays(10);
         UUID a = committee("x", Map.of("name", "PTC A", "periodStart", start.toString()));
         JsonNode detail = actors.body(mvc.perform(actors.get_(cbm, "/api/committees/{id}", a)).andReturn());
+        assertThat(detail.get("name").asText()).isEqualTo("PTC A");
+        assertThat(detail.get("nameId").asText()).isEqualTo(ptcA.toString());
         assertThat(detail.get("code").asText()).isEqualTo("PTCA");
         assertThat(detail.get("size").asInt()).isEqualTo(5);
+        LocalDate end = start.plusYears(3).minusDays(1);
         assertThat(detail.get("currentPeriod").get("startsOn").asText()).isEqualTo(start.toString());
-        assertThat(detail.get("currentPeriod").get("endsOn").asText()).isEqualTo(start.plusYears(3).minusDays(1).toString());
+        assertThat(detail.get("currentPeriod").get("endsOn").asText()).isEqualTo(end.toString());
+        UUID b = committee("x", Map.of("name", "PTC-A"));
+        assertThat(actors.body(mvc.perform(actors.get_(cbm, "/api/committees/{id}", b)).andReturn()).get("code").asText())
+                .isEqualTo("PTCA2");
 
         // Seats appointed before a scheduled start begin with the period.
         Actor chair = actors.user(inst, Set.of(), false, null);
         JsonNode seat = actors.body(appoint(a, chair, "CHAIRPERSON")).get("membership");
         assertThat(seat.get("termStart").asText()).isEqualTo(start.toString());
-        assertThat(seat.get("termEnd").asText()).isEqualTo(start.plusYears(3).minusDays(1).toString());
-
+        assertThat(seat.get("termEnd").asText()).isEqualTo(end.toString());
         assertThat(seat.get("appointmentRef").asText()).isEqualTo("PTC/APPT/2026/01");
 
         // Every seat cites its appointment reference.
@@ -132,26 +155,37 @@ class CommitteeCompositionTest extends IntegrationTest {
         JsonNode later = actors.body(mvc.perform(actors.post_(cbm, Map.of("appointmentRef", "PTC/APPT/2026/01", "userId", early.userId, "role", "MEMBER",
                 "termStart", start.plusDays(5).toString(), "termEnd", start.plusDays(30).toString()),
                 "/api/committees/{id}/members", a)).andExpect(status().isOk()).andReturn()).get("membership");
-        assertThat(later.get("termEnd").asText()).isEqualTo(start.plusYears(3).minusDays(1).toString());
+        assertThat(later.get("termEnd").asText()).isEqualTo(end.toString());
 
-        // Unique in the institution, ignoring case and spacing, dissolved committees included.
-        mvc.perform(actors.post_(cbm, Map.of("name", "  ptc   a ", "periodStart", Time.today().toString()), "/api/committees"))
-                .andExpect(status().isConflict()).andExpect(jsonPath("$.code").value("committee.name_taken"));
-        Owner.jdbc().update("UPDATE committee SET status = 'DISSOLVED' WHERE id = ?", a);
-        mvc.perform(actors.post_(cbm, Map.of("name", "PTC A", "periodStart", Time.today().toString()), "/api/committees"))
-                .andExpect(status().isConflict()).andExpect(jsonPath("$.code").value("committee.name_taken"));
+        // Committees of one name never overlap: the next starts after the current one ends.
+        MvcResult overlap = mvc.perform(actors.post_(cbm, actors.committee(cbm, "PTC A", end), "/api/committees")).andReturn();
+        assertThat(overlap.getResponse().getStatus()).isEqualTo(422);
+        JsonNode err = actors.body(overlap);
+        assertThat(err.get("code").asText()).isEqualTo("committee.period_overlap");
+        assertThat(err.get("params").get("earliestStart").asText()).isEqualTo(end.plusDays(1).toString());
+        UUID next = committee("x", Map.of("name", "PTC A", "periodStart", end.plusDays(1).toString()));
+        JsonNode nextDetail = actors.body(mvc.perform(actors.get_(cbm, "/api/committees/{id}", next)).andReturn());
+        assertThat(nextDetail.get("code").asText()).as("the committees of a name share its code").isEqualTo("PTCA");
+        assertThat(nextDetail.get("status").asText()).isEqualTo("ACTIVE");
 
-        // A further committee needs no extra input; a code clash gets a number.
-        UUID b = committee("x", Map.of("name", "PTC-A"));
-        assertThat(actors.body(mvc.perform(actors.get_(cbm, "/api/committees/{id}", b)).andReturn()).get("code").asText())
-                .isEqualTo("PTCA2");
-        mvc.perform(actors.put_(cbm, Map.of("name", "PTC a"), "/api/committees/{id}", b))
-                .andExpect(status().isConflict()).andExpect(jsonPath("$.code").value("committee.name_taken"));
+        // Correcting a name renames its committees; codes stay. A used name cannot be deleted.
+        mvc.perform(actors.put_(cbm, Map.of("name", "PTC Alpha"), "/api/committee-names/{id}", ptcA)).andExpect(status().isOk());
+        JsonNode renamed = actors.body(mvc.perform(actors.get_(cbm, "/api/committees/{id}", a)).andReturn());
+        assertThat(renamed.get("name").asText()).isEqualTo("PTC Alpha");
+        assertThat(renamed.get("code").asText()).isEqualTo("PTCA");
+        mvc.perform(actors.delete_(cbm, "/api/committee-names/{id}", ptcA))
+                .andExpect(status().isUnprocessableEntity()).andExpect(jsonPath("$.code").value("committee_name.in_use"));
+        UUID unused = actors.committeeName(cbm, "PTC Unused");
+        mvc.perform(actors.delete_(cbm, "/api/committee-names/{id}", unused)).andExpect(status().isNoContent());
+        JsonNode names = actors.body(mvc.perform(actors.get_(cbm, "/api/committee-names")).andReturn());
+        assertThat(names).hasSize(2);
+        assertThat(names.get(0).get("committees")).hasSize(2);
+        assertThat(dashed).isNotNull();
 
         // Another institution may use the same name.
         UUID other = TestActors.newInstitution("CO");
         Actor otherCbm = actors.login(actors.user(other, Set.of(InstitutionRole.CBM), false, "CBM"));
-        mvc.perform(actors.post_(otherCbm, Map.of("name", "PTC A", "periodStart", Time.today().toString()), "/api/committees"))
+        mvc.perform(actors.post_(otherCbm, actors.committee(otherCbm, "PTC A", Time.today()), "/api/committees"))
                 .andExpect(status().isOk());
     }
 
@@ -160,14 +194,10 @@ class CommitteeCompositionTest extends IntegrationTest {
                 "/api/committees/{id}/members", committee)).andReturn();
     }
 
-    private void newPeriod(UUID committee, LocalDate start) throws Exception {
-        mvc.perform(actors.post_(cbm, Map.of("startsOn", start.toString()), "/api/committees/{id}/periods", committee))
-                .andExpect(status().isOk());
-    }
-
     @Test
     void article5AtMostHalfContinueAndTermsRenewOnce() throws Exception {
-        LocalDate first = Time.today().minusYears(2);
+        // The next committee of a name follows the one whose period ends yesterday.
+        LocalDate first = Time.today().minusYears(3);
         UUID c = committee("PTC-A", Map.of("periodStart", first.toString()));
         Actor a = actors.user(inst, Set.of(), false, null);
         Actor b = actors.user(inst, Set.of(), false, null);
@@ -177,31 +207,32 @@ class CommitteeCompositionTest extends IntegrationTest {
         }
 
         // Renewal: of 5 seats at most 2 may continue; the third is refused, a new person is not.
-        newPeriod(c, Time.today());
-        assertThat(appoint(c, a, "MEMBER").getResponse().getStatus()).isEqualTo(200);
-        assertThat(appoint(c, b, "MEMBER").getResponse().getStatus()).isEqualTo(200);
-        MvcResult third = appoint(c, d, "MEMBER");
+        // Their seats on the committee running out do not count against the one-seat rule.
+        UUID next = committee("PTC-A", Map.of("periodStart", Time.today().toString()));
+        assertThat(appoint(next, a, "MEMBER").getResponse().getStatus()).isEqualTo(200);
+        assertThat(appoint(next, b, "MEMBER").getResponse().getStatus()).isEqualTo(200);
+        MvcResult third = appoint(next, d, "MEMBER");
         assertThat(third.getResponse().getStatus()).isEqualTo(422);
         JsonNode err = actors.body(third);
         assertThat(err.get("code").asText()).isEqualTo("composition.consecutive_terms_majority");
         assertThat(err.get("params").get("max").asInt()).isEqualTo(2);
-        assertThat(appoint(c, actors.user(inst, Set.of(), false, null), "MEMBER").getResponse().getStatus()).isEqualTo(200);
+        assertThat(appoint(next, actors.user(inst, Set.of(), false, null), "MEMBER").getResponse().getStatus()).isEqualTo(200);
 
-        JsonNode carry = actors.body(mvc.perform(actors.get_(cbm, "/api/committees/{id}/composition", c)).andReturn())
+        JsonNode carry = actors.body(mvc.perform(actors.get_(cbm, "/api/committees/{id}/composition", next)).andReturn())
                 .get("carryOver");
         assertThat(carry.get("carriedOver").asInt()).isEqualTo(2);
         assertThat(carry.get("maxCarriedOver").asInt()).isEqualTo(2);
         assertThat(carry.get("minNew").asInt()).isEqualTo(3);
 
-        // A term is renewable only once: a third consecutive term is refused.
-        LocalDate p1 = Time.today().minusYears(4);
-        UUID other = committee("PTC-B", Map.of("periodStart", p1.toString()));
+        // A term is renewable only once: a third consecutive term on the same name is refused.
+        LocalDate p1 = Time.today().minusYears(6);
+        UUID b1 = committee("PTC-B", Map.of("periodStart", p1.toString()));
         Actor x = actors.user(inst, Set.of(), false, null);
-        assertThat(appointFrom(other, x, p1).getResponse().getStatus()).isEqualTo(200);
-        newPeriod(other, Time.today().minusYears(2));
-        assertThat(appointFrom(other, x, Time.today().minusYears(2)).getResponse().getStatus()).isEqualTo(200);
-        newPeriod(other, Time.today());
-        MvcResult again = appoint(other, x, "MEMBER");
+        assertThat(appointFrom(b1, x, p1).getResponse().getStatus()).isEqualTo(200);
+        UUID b2 = committee("PTC-B", Map.of("periodStart", Time.today().minusYears(3).toString()));
+        assertThat(appointFrom(b2, x, Time.today().minusYears(3)).getResponse().getStatus()).isEqualTo(200);
+        UUID b3 = committee("PTC-B", Map.of("periodStart", Time.today().toString()));
+        MvcResult again = appoint(b3, x, "MEMBER");
         assertThat(again.getResponse().getStatus()).isEqualTo(422);
         assertThat(actors.body(again).get("code").asText()).isEqualTo("composition.term_limit_reached");
     }
@@ -359,59 +390,65 @@ class CommitteeCompositionTest extends IntegrationTest {
     }
 
     @Test
-    void periodsEndAutomaticallyAndFollowEachAppointment() throws Exception {
-        String today = Time.today().toString();
-        String firstStart = Time.today().minusYears(2).toString();
-        String firstEnd = Time.today().minusYears(2).plusMonths(36).minusDays(1).toString();
-        UUID c = committee("PTC-A", Map.of("periodStart", firstStart));
-        JsonNode first = actors.body(mvc.perform(actors.get_(cbm, "/api/committees/{id}", c)).andReturn()).get("currentPeriod");
-        assertThat(first.get("endsOn").asText()).isEqualTo(firstEnd);
-
-        // Seats end with the period they start in.
+    void theNextCommitteeOfANameTakesOverWhenAPeriodEnds() throws Exception {
+        // A committee whose period ended yesterday, with seats and an open file.
+        LocalDate firstStart = Time.today().minusYears(3);
+        UUID c = committee("PTC-A", Map.of("periodStart", firstStart.toString()));
         Actor chair = actors.user(inst, Set.of(), false, null);
         Actor secretary = actors.user(inst, Set.of(), true, null);
-        assertThat(actors.body(appoint(c, chair, "CHAIRPERSON")).get("membership").get("termEnd").asText()).isEqualTo(firstEnd);
-        appoint(c, secretary, "SECRETARY");
+        assertThat(appointFrom(c, chair, firstStart).getResponse().getStatus()).isEqualTo(200);
+        assertThat(actors.body(mvc.perform(actors.post_(cbm, Map.of("appointmentRef", "PTC/APPT/2023/02", "userId", secretary.userId,
+                "role", "SECRETARY", "termStart", firstStart.toString()), "/api/committees/{id}/members", c)).andReturn())
+                .get("membership").get("termEnd").asText()).isEqualTo(Time.today().minusDays(1).toString());
+        UUID file = rw.gov.ptc.common.Ids.newId();
+        Owner.jdbc().update("""
+                INSERT INTO proc_file (id, institution_id, committee_id, file_number, item_type, title, date_received)
+                VALUES (?, ?, ?, ?, 'B', 'ToR review', current_date - 30)
+                """, file, inst, c, "F-" + inst.toString().substring(30) + "/0001");
 
-        // Replacing all members appoints the committee again from today; the Secretary stays.
-        Actor newChair = actors.user(inst, Set.of(), false, null);
-        JsonNode res = actors.body(mvc.perform(actors.post_(cbm, Map.of("scope", "ALL",
-                "reason", "The committee's mandate was withdrawn by the accounting officer",
-                "appointments", List.of(Map.of("appointmentRef", "PTC/APPT/2026/01", "userId", newChair.userId, "role", "CHAIRPERSON"))),
-                "/api/committees/{id}/replacements", c)).andExpect(status().isOk()).andReturn());
-        String secondEnd = res.get("period").get("endsOn").asText();
-        assertThat(res.get("period").get("startsOn").asText()).isEqualTo(today);
-        assertThat(secondEnd).isEqualTo(Time.today().plusMonths(36).minusDays(1).toString());
-        assertThat(res.get("appointed").get(0).get("termEnd").asText()).isEqualTo(secondEnd);
+        UUID next = committee("PTC-A", Map.of("periodStart", Time.today().toString()));
 
-        JsonNode detail = actors.body(mvc.perform(actors.get_(cbm, "/api/committees/{id}", c)).andReturn());
-        assertThat(detail.get("name").asText()).isEqualTo("Committee PTC-A");
-        assertThat(detail.get("periods")).hasSize(2);
-        assertThat(detail.get("periods").get(1).get("closedOn").asText()).isEqualTo(Time.today().minusDays(1).toString());
-        JsonNode members = detail.get("members");
-        assertThat(members).hasSize(2);
-        JsonNode sec = members.get(1);
-        assertThat(sec.get("role").asText()).isEqualTo("SECRETARY");
-        assertThat(sec.get("userId").asText()).isEqualTo(secretary.userId.toString());
-        assertThat(sec.get("termEnd").asText()).isEqualTo(secondEnd);
+        // The daily job ends it; the next committee takes over the Secretary and the open file.
+        TenantContext.runAs(new TenantContext.Scope(inst, null, false), () ->
+                assertThat(committees.endExpiredPeriods(Time.today())).isEqualTo(1));
+        JsonNode ended = actors.body(mvc.perform(actors.get_(cbm, "/api/committees/{id}", c)).andReturn());
+        assertThat(ended.get("status").asText()).isEqualTo("ENDED");
+        assertThat(ended.get("members")).isEmpty();
+        JsonNode members = actors.body(mvc.perform(actors.get_(cbm, "/api/committees/{id}", next)).andReturn()).get("members");
+        assertThat(members).hasSize(1);
+        assertThat(members.get(0).get("role").asText()).isEqualTo("SECRETARY");
+        assertThat(members.get(0).get("userId").asText()).isEqualTo(secretary.userId.toString());
+        assertThat(members.get(0).get("termStart").asText()).isEqualTo(Time.today().toString());
+        assertThat(members.get(0).get("appointmentRef").asText()).isEqualTo("PTC/APPT/2023/02");
+        assertThat(Owner.jdbc().queryForObject("SELECT committee_id FROM proc_file WHERE id = ?", UUID.class, file)).isEqualTo(next);
+        assertThat(Owner.jdbc().queryForObject("SELECT count(*) FROM file_reassignment WHERE file_id = ? AND to_committee_id = ?",
+                Integer.class, file, next)).isEqualTo(1);
+        // Run again: nothing left to end. An ended committee takes no appointments.
+        TenantContext.runAs(new TenantContext.Scope(inst, null, false), () ->
+                assertThat(committees.endExpiredPeriods(Time.today())).isZero());
+        assertThat(actors.body(appoint(c, chair, "MEMBER")).get("code").asText()).isEqualTo("committee.inactive");
 
-        // A member of the past committee may join the next one.
-        assertThat(appoint(c, chair, "MEMBER").getResponse().getStatus()).isEqualTo(200);
+        // A past member may join the next committee.
+        assertThat(appoint(next, chair, "MEMBER").getResponse().getStatus()).isEqualTo(200);
 
-        mvc.perform(actors.post_(cbm, Map.of(), "/api/committees/{id}/periods", c))
-                .andExpect(status().isBadRequest()).andExpect(jsonPath("$.code").value("committee.period_start_required"));
-        mvc.perform(actors.post_(cbm, Map.of("startsOn", Time.today().plusDays(5).toString()), "/api/committees/{id}/periods", c))
-                .andExpect(status().isUnprocessableEntity()).andExpect(jsonPath("$.code").value("committee.period_future"));
-        mvc.perform(actors.post_(cbm, Map.of("startsOn", today), "/api/committees/{id}/periods", c))
-                .andExpect(status().isUnprocessableEntity()).andExpect(jsonPath("$.code").value("committee.period_overlap"));
-        Actor officer = actors.login(actors.user(inst, Set.of(), true, null));
-        mvc.perform(actors.post_(officer, Map.of(), "/api/committees/{id}/periods", c)).andExpect(status().isForbidden());
+        // Created after the previous one has ended, the next committee takes over at once.
+        LocalDate bStart = Time.today().minusYears(3).minusDays(10);
+        UUID b1 = committee("PTC-B", Map.of("periodStart", bStart.toString()));
+        Actor bSecretary = actors.user(inst, Set.of(), true, null);
+        assertThat(appointFrom(b1, bSecretary, bStart).getResponse().getStatus()).isEqualTo(200);
+        Owner.jdbc().update("UPDATE committee_membership SET role = 'SECRETARY' WHERE committee_id = ?", b1);
+        TenantContext.runAs(new TenantContext.Scope(inst, null, false), () -> committees.endExpiredPeriods(Time.today()));
+        UUID b2 = committee("PTC-B", Map.of("periodStart", Time.today().toString()));
+        JsonNode bMembers = actors.body(mvc.perform(actors.get_(cbm, "/api/committees/{id}", b2)).andReturn()).get("members");
+        assertThat(bMembers).hasSize(1);
+        assertThat(bMembers.get(0).get("userId").asText()).isEqualTo(bSecretary.userId.toString());
     }
 
     @Test
     void onlyTheCbmConstitutesCommittees() throws Exception {
         Actor admin = actors.login(actors.user(inst, Set.of(InstitutionRole.INSTITUTION_ADMIN), false, null));
-        mvc.perform(actors.post_(admin, Map.of("name", "X", "periodStart", Time.today().toString()), "/api/committees"))
+        mvc.perform(actors.post_(admin, actors.committee(cbm, "X", Time.today()), "/api/committees"))
                 .andExpect(status().isForbidden());
+        mvc.perform(actors.post_(admin, Map.of("name", "Y"), "/api/committee-names")).andExpect(status().isForbidden());
     }
 }

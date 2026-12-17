@@ -18,6 +18,9 @@ import java.util.UUID;
 @Table(name = "committee")
 public class Committee extends TenantEntity {
 
+    /** The committee name (Settings) this committee was created from; name and code are copied from it. */
+    @Column(columnDefinition = "uuid")
+    public UUID nameId;
     public String name;
     public String code;
     public int size;

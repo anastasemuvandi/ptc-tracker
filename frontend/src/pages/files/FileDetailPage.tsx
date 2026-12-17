@@ -23,6 +23,7 @@ import { AmendmentPanel } from '@/pages/contracts/AmendmentPanel';
 import { ExtensionPanel } from '@/pages/contracts/ExtensionPanel';
 import { FileRequestCard } from '@/pages/requests/RequestPages';
 import { FileDocumentsCard } from '@/components/domain/FileDocuments';
+import { committeeLabels, fromSummary } from '@/lib/committeeLabel';
 
 export function FileDetailPage() {
   const { id = '' } = useParams();
@@ -197,7 +198,7 @@ function ReassignDialog({ file, open, onClose }: { file: FileDetail; open: boole
         <DialogHeader><DialogTitle>{t('files.reassign')}</DialogTitle></DialogHeader>
         <Field id="to" label={t('files.toCommittee')}>
           <SimpleSelect id="to" value={to} onChange={setTo} placeholder={t('common.choose')}
-            options={(cs.data ?? []).filter((c) => c.id !== file.committeeId && c.status === 'ACTIVE').map((c) => ({ value: c.id, label: c.name }))} />
+            options={committeeLabels((cs.data ?? []).filter((c) => c.id !== file.committeeId && c.status === 'ACTIVE').map(fromSummary))} />
         </Field>
         <Field id="reassign-reason" label={t('common.reason')} hint={t('files.reassignHint')} required>
           <Textarea id="reassign-reason" value={reason} onChange={(e) => setReason(e.target.value)} />

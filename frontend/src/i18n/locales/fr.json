@@ -47,7 +47,8 @@
       "WITHDRAWN": "Retiré"
     },
     "forCommittee": "Comité : {{committee}}",
-    "change": "Modifier"
+    "change": "Modifier",
+    "deleted": "Supprimé"
   },
   "nav": {
     "audit": "Journal d'audit",
@@ -339,7 +340,19 @@
     },
     "chooseCommittee": "Choisissez un comité pour voir ses séances.",
     "committeeMembers_one": "{{count}} membre",
-    "committeeMembers_other": "{{count}} membres"
+    "committeeMembers_other": "{{count}} membres",
+    "countdown": {
+      "startsIn": "La séance commence dans",
+      "late": "L'heure prévue est passée — la séance n'est pas encore ouverte",
+      "days": "jours",
+      "hours": "heures",
+      "minutes": "min",
+      "seconds": "s",
+      "in": "Commence dans {{time}}",
+      "lateBy": "Début dépassé de {{time}}",
+      "compactDays": "{{d}} j {{h}} h {{m}} min",
+      "compact": "{{h}} h {{m}} min {{s}} s"
+    }
   },
   "agenda": {
     "adminKindLabel": "Point administratif",
@@ -368,19 +381,16 @@
   "coi": {
     "details": "Nature de l'intérêt",
     "exclusionNotice": "Vous serez exclu des débats et du vote sur ce dossier, et le seuil de vote sera recalculé.",
-    "explanation": "Avant l'ouverture de ce dossier, chaque membre présent déclare tout intérêt direct ou indirect.",
+    "explanation": "Par défaut, chaque membre présent n'a aucun intérêt dans ce dossier. Un membre ayant un intérêt direct ou indirect le déclare avant le vote ; il est alors exclu de la discussion et du vote.",
     "export": "Exporter les déclarations",
     "haveInterest": "J'ai un intérêt",
     "interest": "Intérêt ({{kind}})",
     "kind": "Type d'intérêt",
-    "noInterest": "Aucun intérêt",
     "none": "Aucun intérêt",
     "offlineBlocked": "Vous êtes hors ligne. Une déclaration doit être confirmée par le serveur et ne peut être enregistrée hors ligne.",
-    "pending": "Pas encore déclaré",
-    "question": "Avez-vous un intérêt direct ou indirect dans ce dossier ?",
     "recorded": "Votre déclaration a été enregistrée",
     "status": "Déclarations",
-    "submit": "Enregistrer ma déclaration",
+    "submit": "Déclarer mon intérêt",
     "title": "Conflit d'intérêts",
     "youDeclaredInterest": "Vous avez déclaré un intérêt et êtes exclu de ce point",
     "youDeclaredNone": "Vous avez déclaré n'avoir aucun intérêt",
@@ -389,12 +399,12 @@
       "INDIRECT": "Indirect"
     },
     "summary": "Synthèse des déclarations",
-    "summaryNone_one": "{{count}} membre a déclaré n'avoir aucun intérêt",
-    "summaryNone_other": "{{count}} membres ont déclaré n'avoir aucun intérêt",
+    "summaryNone_one": "{{count}} membre sans intérêt",
+    "summaryNone_other": "{{count}} membres sans intérêt",
     "summaryInterest_one": "{{count}} membre a déclaré un intérêt",
     "summaryInterest_other": "{{count}} membres ont déclaré un intérêt",
-    "summaryPending_one": "{{count}} pas encore déclaré",
-    "summaryPending_other": "{{count}} pas encore déclarés"
+    "defaultNone": "Aucun intérêt (par défaut)",
+    "youHaveNoneDefault": "Vous n'avez aucun intérêt dans ce dossier (par défaut). Si vous avez un intérêt direct ou indirect, déclarez-le avant l'ouverture du vote."
   },
   "decision": {
     "bidderRef": "Soumissionnaire recommandé (référence)",
@@ -412,7 +422,7 @@
     "notAdoptedHelp": "La recommandation n'a pas obtenu le nombre de voix requis. Elle peut être reformulée lors d'une prochaine séance.",
     "openVoting": "Ouvrir le vote",
     "noQuorumToVote": "La séance n'a pas le quorum : le vote pourra s'ouvrir quand assez de membres seront présents.",
-    "openVotingHelp": "Tous les membres présents doivent avoir fait leur déclaration de conflit d'intérêts avant l'ouverture du vote.",
+    "openVotingHelp": "Les membres présents votent, sauf ceux qui ont déclaré un intérêt dans ce dossier.",
     "recommendation": "Recommandation",
     "saveDraft": "Enregistrer le projet",
     "structuredFromFile": "L'analyse de l'avenant ou de la prolongation figurant au dossier est jointe à cette décision.",
@@ -529,7 +539,7 @@
     "code": "Code",
     "consecutiveTerm": "Mandat consécutif",
     "create": "Créer un comité",
-    "createHelp": "Donnez un nom au comité et fixez le début de sa période. La période dure {{months}} mois et sa date de fin est fixée automatiquement. Les membres sont nommés après la création du comité.",
+    "createHelp": "Choisissez le nom du comité et la date de début de son mandat. Le mandat dure {{months}} mois et sa date de fin est fixée automatiquement. Les membres sont nommés après la création du comité.",
     "created": "Comité créé",
     "decline": "Refuser",
     "changeRole": "Changer le rôle",
@@ -572,7 +582,6 @@
     "appointSelected": "Nommer la sélection ({{count}})",
     "appointedMany": "{{count}} membres nommés",
     "termEnd": "Fin du mandat",
-    "termEndNewPeriod": "Fin de la nouvelle période de {{committee}}, ouverte aujourd'hui ; elle ne peut pas être modifiée.",
     "termEndPeriod": "Fin de la période de {{committee}} ; elle ne peut pas être modifiée.",
     "termEndsIn_one": "Se termine dans {{count}} jour",
     "termEndsIn_other": "Se termine dans {{count}} jours",
@@ -593,7 +602,9 @@
     },
     "status": {
       "ACTIVE": "Actif",
-      "DISSOLVED": "Dissous"
+      "DISSOLVED": "Dissous",
+      "ENDED": "Terminé",
+      "UPCOMING": "À venir"
     },
     "membershipStatus": {
       "ACTIVE": "En fonction",
@@ -606,16 +617,12 @@
       "DECLINED": "Refusée"
     },
     "period": "Période",
-    "periods": "Périodes",
     "periodStart": "Début de la période",
     "periodStartHint": "La période se termine automatiquement après {{months}} mois.",
-    "newPeriod": "Nouvelle période",
-    "newPeriodHelp": "Reconduire {{name}} pour une nouvelle période. Le comité garde son nom ; la période en cours se clôt la veille. Les sièges des membres prennent fin, sauf celui du secrétaire, qui continue. Tout membre du comité précédent peut être nommé à nouveau.",
     "noPeriod": "Aucune période enregistrée",
     "periodLapsed": "Période échue",
     "periodEndsIn_one": "Se termine dans {{count}} jour",
     "periodEndsIn_other": "Se termine dans {{count}} jours",
-    "nameUniqueHint": "Doit être différent du nom de tout autre comité de l'institution, y compris les comités dissous.",
     "periodEndsOn": "Se termine automatiquement le {{date}} ({{months}} mois).",
     "settings": "Paramètres",
     "settingsHelp": "Modifiez le nom du comité, sa taille (qui fixe le quorum) et l'autorisation du régulateur. Les modifications sont consignées dans la piste d'audit.",
@@ -624,7 +631,16 @@
     "sizeOption_one": "{{count}} membre",
     "sizeOption_other": "{{count}} membres",
     "noMembers": "Aucun membre n'a encore été nommé à ce comité.",
-    "noMembersCbm": "Aucun membre n'a encore été nommé. Choisissez des personnes parmi le personnel éligible ci-dessous, ou utilisez Nommer un membre."
+    "noMembersCbm": "Aucun membre n'a encore été nommé. Choisissez des personnes parmi le personnel éligible ci-dessous, ou utilisez Nommer un membre.",
+    "periodsOfName": "Mandats",
+    "periodsOfNameHelp": "Comités nommés « {{name}} », un par mandat. Leurs mandats ne se chevauchent jamais.",
+    "nameInSettings": "Le nom du comité est géré dans Paramètres › Noms des comités.",
+    "noNames": "Aucun nom de comité n'a encore été enregistré.",
+    "goToNames": "En ajouter un dans les Paramètres.",
+    "namesFromSettings": "Les noms sont gérés dans Paramètres › Noms des comités.",
+    "nameUsedUntil": "Le comité actuel de ce nom court jusqu'au {{date}} ; le nouveau mandat commence après.",
+    "startAfterPrevious": "Commencez le {{date}} ou après, une fois le comité précédent de ce nom terminé.",
+    "manageNames": "Noms des comités"
   },
   "composition": {
     "blocked": "Bloquant",
@@ -1181,8 +1197,6 @@
     "cbmTitle": "Vue d'ensemble de l'institution",
     "chairTitle": "Tableau de bord du comité",
     "committees": "Comités et conformité de la composition",
-    "declarationNeeded": "Déclaration requise avant l'ouverture du dossier",
-    "declare": "Déclarer",
     "myAttendance": "Mes présences",
     "myFiles": "Mes dossiers",
     "mySessions": "Mes prochaines séances",
@@ -1271,9 +1285,22 @@
       "admins": "Administrateurs",
       "kind": "Type",
       "location": "Lieu",
-      "agendaCount": "Points à l'ordre du jour"
+      "agendaCount": "Points à l'ordre du jour",
+      "awaiting": "En attente d'acceptation",
+      "returned": "Renvoyées au demandeur",
+      "inProgress": "En cours",
+      "total": "Total",
+      "requestNumber": "Demande",
+      "requesterName": "Demandeur",
+      "submittedAt": "Soumise le",
+      "startsIn": "Commence dans"
     },
-    "upcomingSessions": "Prochaines sessions (tous les comités)"
+    "upcomingSessions": "Prochaines sessions (tous les comités)",
+    "requests": "Demandes du personnel de projet",
+    "requestsByType": "Par type",
+    "requestsAwaiting": "En attente d'acceptation par le comité",
+    "committeeFilter": "Comité",
+    "upcomingSessionsOne": "Séances à venir"
   },
   "reports": {
     "attendance": "Présences par membre",
@@ -1654,7 +1681,7 @@
       "role_unchanged": "Ce membre occupe déjà ce rôle.",
       "chair_required": "Seuls le Président, le Vice-Président ou le Secrétaire peuvent effectuer cette action.",
       "inactive": "Ce comité n'est pas actif.",
-      "invalid": "Donnez un nom et une date de début au comité.",
+      "invalid": "Choisissez le nom du comité et une date de début.",
       "invalid_appointment": "La nomination est incomplète.",
       "invalid_renewal": "Ce mandat ne peut pas être renouvelé.",
       "term_outside_period": "Le mandat doit commencer pendant la période du comité.",
@@ -1669,10 +1696,7 @@
       "replacement_single": "Sélectionnez les membres remplacés.",
       "size_below_members": "La taille ne peut être inférieure au nombre de membres en fonction.",
       "size_not_allowed": "Cette taille de comité n'est pas autorisée ({{allowed}}).",
-      "period_overlap": "Une nouvelle période doit commencer après la période en cours.",
-      "period_future": "Une nouvelle période ne peut pas commencer dans le futur.",
-      "name_taken": "Un autre comité de l'institution porte déjà le nom « {{name}} ».",
-      "period_start_required": "Choisissez la date de début de la nouvelle période.",
+      "period_overlap": "Le comité « {{name}} » court jusqu'au {{previousEnd}} ; le comité suivant de ce nom doit commencer le {{earliestStart}} ou après.",
       "chairperson_required": "Seuls le Président ou le Secrétaire peuvent effectuer cette action."
     },
     "composition": {
@@ -1705,7 +1729,8 @@
       "not_planned": "Seule une séance planifiée peut être modifiée.",
       "short_notice_reason_required": "Cette date est dans le délai de convocation : indiquez le motif du préavis court.",
       "activities_unrecorded": "Enregistrez chaque activité comme réalisée ou non avant de clore la séance.",
-      "same_day": "Le comité a déjà la séance {{sessionNumber}} ce jour-là. Un comité tient une seule séance par jour : choisissez une autre date ou ajoutez les points à l'ordre du jour de cette séance."
+      "same_day": "Le comité a déjà la séance {{sessionNumber}} ce jour-là. Un comité tient une seule séance par jour : choisissez une autre date ou ajoutez les points à l'ordre du jour de cette séance.",
+      "outside_period": "La séance doit se tenir pendant le mandat du comité (du {{from}} au {{to}})."
     },
     "agenda": {
       "duplicate": "Ce dossier est déjà à l'ordre du jour.",
@@ -1741,7 +1766,6 @@
     },
     "decision": {
       "award_details_required": "Une attribution exige la référence du soumissionnaire et le montant du contrat.",
-      "declarations_pending": "Certains membres présents n'ont pas encore fait leur déclaration.",
       "exists": "Une décision existe déjà pour ce point.",
       "extension_request_missing": "Enregistrez d'abord la demande de prolongation dans le dossier.",
       "invalid_code": "Cette recommandation n'est pas disponible pour ce type de point.",
@@ -2034,6 +2058,11 @@
       "name_required": "Donnez le nom du bailleur.",
       "code_fixed": "Le code d'un bailleur enregistré ne peut pas changer.",
       "has_consultants": "Des personnes enregistrées sous ce bailleur occupent un poste de consultant ; changez d'abord leur poste."
+    },
+    "committee_name": {
+      "taken": "Le nom de comité « {{name}} » existe déjà.",
+      "required": "Indiquez le nom du comité.",
+      "in_use": "Des comités ont été créés à partir de « {{name}} » ; il ne peut pas être supprimé."
     }
   },
   "guide": {
@@ -2162,6 +2191,7 @@
       "returnedHint": "Renvoyée : ouvrez-la, corrigez-la et soumettez-la de nouveau.",
       "draftHint": "Brouillon : joignez les documents et soumettez-la.",
       "awaitingCommittee": "En attente d'acceptation par le comité",
+      "legend": "Étapes",
       "answerHint": {
         "CLARIFICATION_NEEDED": "Le comité pose une question : ouvrez la demande et répondez.",
         "DOCUMENTS_NEEDED": "Le comité demande d'autres documents : ouvrez la demande et ajoutez-les.",
@@ -2222,7 +2252,23 @@
     "currentCompletion": "Date d'achèvement actuelle du contrat : {{date}}.",
     "extensionDetailsHint": "Expliquez le motif de la prolongation : ce qui s'est passé, quand, et en quoi cela retarde les travaux.",
     "groundOther": "Autre motif",
-    "groundOtherHint": "Décrivez le motif en quelques mots ({{max}} caractères au plus). Donnez les détails dans la description."
+    "groundOtherHint": "Décrivez le motif en quelques mots ({{max}} caractères au plus). Donnez les détails dans la description.",
+    "filter": {
+      "search": "Rechercher par numéro, titre, dossier, contrat ou séance",
+      "type": "Type",
+      "allTypes": "Tous les types",
+      "clear": "Effacer les filtres",
+      "count": "{{shown}} sur {{total}} demandes",
+      "none": "Aucune demande ne correspond à la recherche ou aux filtres.",
+      "standing": {
+        "DRAFT": "Brouillon",
+        "SUBMITTED": "Soumise",
+        "RETURNED": "Renvoyée",
+        "IN_PROGRESS": "En cours",
+        "CLOSED": "Clôturée",
+        "WITHDRAWN": "Retirée"
+      }
+    }
   },
   "fileDocuments": {
     "title": "Documents examinés",
@@ -2264,5 +2310,17 @@
     "agencyHint": "Le consultant enregistre les contrats financés par ce bailleur et demande les avenants ou prolongations les concernant.",
     "noAgency": "Bailleur non précisé",
     "employeePosition": "{{position}} (employé)"
+  },
+  "committeeNames": {
+    "title": "Noms des comités",
+    "help": "Les comités sont créés à partir de ces noms, un par mandat. Les comités qui partagent un nom se distinguent par leur mandat, et leurs mandats ne se chevauchent jamais.",
+    "new": "Nouveau nom de comité",
+    "placeholder": "p. ex. Comité d'appel d'offres A",
+    "add": "Ajouter",
+    "code": "Code {{code}} (numéros de séance)",
+    "rename": "Renommer {{name}}",
+    "delete": "Supprimer {{name}}",
+    "renameHint": "Les comités créés à partir de ce nom prennent le nom corrigé ; les numéros de séance gardent leur code.",
+    "unused": "Aucun comité n'a encore été créé à partir de ce nom."
   }
 }

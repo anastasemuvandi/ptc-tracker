@@ -45,6 +45,19 @@ export function daysUntil(date: string, now = new Date()): number {
   return Math.round((Date.UTC(y, m - 1, d) - Date.UTC(ty, tm - 1, td)) / 86_400_000);
 }
 
+/** Time left until an instant, split for a countdown; past = the instant has gone by (parts then count the overrun). */
+export function countdown(iso: string, now = Date.now()): { past: boolean; days: number; hours: number; minutes: number; seconds: number } {
+  const diff = new Date(iso).getTime() - now;
+  const total = Math.floor(Math.abs(diff) / 1000);
+  return {
+    past: diff <= 0,
+    days: Math.floor(total / 86_400),
+    hours: Math.floor((total % 86_400) / 3600),
+    minutes: Math.floor((total % 3600) / 60),
+    seconds: total % 60,
+  };
+}
+
 /** <input type="datetime-local"> value (Kigali wall time) → UTC ISO. Kigali is UTC+2 with no DST. */
 export function kigaliLocalToIso(local: string): string {
   return new Date(`${local}:00+02:00`).toISOString();
