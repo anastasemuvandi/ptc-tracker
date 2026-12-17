@@ -62,6 +62,9 @@ public interface RequestService {
     /** With content: for the committee's reviewers, and for the requester once sent with the decision. */
     rw.gov.ptc.request.entity.RequestMinutes minutes(UUID id, UUID minutesId);
 
+    /** With content: signed minutes of a file's request, for anyone who may read the file. */
+    rw.gov.ptc.request.entity.RequestMinutes minutesForFile(UUID fileId, UUID minutesId);
+
     PtcRequest accept(UUID id, AcceptRequest req);
 
     /**

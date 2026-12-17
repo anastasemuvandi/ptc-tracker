@@ -2294,7 +2294,10 @@
       "help": "Kopi yasinywe (PDF cyangwa Word) y’inyandikomvugo y’inama yafatiwemo iki cyemezo. Usaba ashobora kuyifungura icyemezo kimaze koherezwa.",
       "declaration": "Ndemeza ko iyi nyandikomvugo idakubiyemo inyandiko z’ipiganwa, ibyatanzwe n’abapiganwa cyangwa ibiciro.",
       "attach": "Omeka inyandikomvugo yasinywe",
-      "remove": "Kuraho inyandikomvugo yasinywe"
+      "remove": "Kuraho inyandikomvugo yasinywe",
+      "ofSession": "inama {{session}}",
+      "sentOn": "yoherejwe usaba ku wa {{date}}",
+      "notSent": "yometswe na {{name}}, ntiroherezwa"
     }
   },
   "fileDocuments": {

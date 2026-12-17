@@ -415,4 +415,5 @@ export const requests = {
   send: (id: T.Uuid, body: { kind: T.RequestMessageKind; message?: string; declarationConfirmed?: boolean }) =>
     api.post<T.RequestMessageRow>(`/api/requests/${id}/messages`, body),
   forFile: (fileId: T.Uuid) => api.get<T.FileRequestSummary | null>(`/api/files/${fileId}/request`),
+  downloadFileMinutes: (fileId: T.Uuid, m: T.SignedMinutesRow) => download(`/api/files/${fileId}/signed-minutes/${m.id}`, m.fileName),
 };

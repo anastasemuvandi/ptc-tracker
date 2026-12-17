@@ -2294,7 +2294,10 @@
       "help": "Une copie signée (PDF ou Word) du procès-verbal de la séance qui a pris cette décision. Le demandeur peut l'ouvrir une fois la décision envoyée.",
       "declaration": "Je confirme que ce procès-verbal ne contient ni documents d'offre, ni soumissions de soumissionnaires, ni prix.",
       "attach": "Joindre le procès-verbal signé",
-      "remove": "Retirer le procès-verbal signé"
+      "remove": "Retirer le procès-verbal signé",
+      "ofSession": "séance {{session}}",
+      "sentOn": "envoyé au demandeur le {{date}}",
+      "notSent": "joint par {{name}}, pas encore envoyé"
     }
   },
   "fileDocuments": {

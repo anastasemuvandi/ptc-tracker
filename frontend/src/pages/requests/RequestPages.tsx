@@ -833,6 +833,28 @@ export function FileRequestCard({ fileId }: { fileId: string }) {
             </li>
           ))}
         </ul>
+        {r.signedMinutes.length > 0 && (
+          <div className="mt-4 grid gap-1">
+            <p className="text-sm font-medium">{t('requests.minutes.label')}</p>
+            <ul className="grid gap-1 text-sm">
+              {r.signedMinutes.map((m) => (
+                <li key={m.id} className="flex flex-wrap items-center gap-x-2">
+                  <button type="button" className="inline-flex items-center gap-1 text-primary underline-offset-4 hover:underline"
+                    onClick={() => void requests.downloadFileMinutes(fileId, m).catch((e) => toast({ title: errorText(e), tone: 'destructive' }))}>
+                    <Paperclip className="h-4 w-4" aria-hidden />{m.fileName}
+                  </button>
+                  <span className="text-xs text-muted-foreground">
+                    {formatSize(m.sizeBytes)}
+                    {m.sessionNumber && <> · {t('requests.minutes.ofSession', { session: m.sessionNumber })}</>}
+                    {' · '}{m.sentAt
+                      ? t('requests.minutes.sentOn', { date: formatInstant(m.sentAt, i18n.language) })
+                      : t('requests.minutes.notSent', { name: m.uploadedByName ?? '' })}
+                  </span>
+                </li>
+              ))}
+            </ul>
+          </div>
+        )}
       </CardContent>
     </Card>
   );

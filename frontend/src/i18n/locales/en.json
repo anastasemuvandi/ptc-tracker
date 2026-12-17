@@ -2294,7 +2294,10 @@
       "help": "A signed PDF or Word copy of the minutes of the session that took this decision. The requester can open it once the decision is sent.",
       "declaration": "I confirm these minutes contain no bid documents, bidder submissions or prices.",
       "attach": "Attach signed minutes",
-      "remove": "Remove the signed minutes"
+      "remove": "Remove the signed minutes",
+      "ofSession": "session {{session}}",
+      "sentOn": "sent to the requester {{date}}",
+      "notSent": "attached by {{name}}, not sent yet"
     }
   },
   "fileDocuments": {

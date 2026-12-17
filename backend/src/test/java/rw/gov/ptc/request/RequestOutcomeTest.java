@@ -299,6 +299,13 @@ class RequestOutcomeTest extends IntegrationTest {
         send(sec, id, "DECISION", "Please update the works schedule", null).andExpect(status().isOk());
         // Sent: fixed, and now the requester's to read.
         mvc.perform(actors.get_(requester, "/api/requests/{id}/minutes/{m}", id, signed)).andExpect(status().isOk());
+        // On the file page too, for anyone who may read the file (a member as well).
+        JsonNode onFile = call(actors.get_(member, "/api/files/{id}/request", fileId)).get("signedMinutes");
+        assertThat(onFile).hasSize(1);
+        assertThat(onFile.get(0).get("id").asText()).isEqualTo(signed);
+        assertThat(onFile.get(0).get("sentAt").isNull()).isFalse();
+        mvc.perform(actors.get_(member, "/api/files/{f}/signed-minutes/{m}", fileId, signed)).andExpect(status().isOk());
+        mvc.perform(actors.get_(member, "/api/files/{f}/signed-minutes/{m}", fileId, first)).andExpect(status().isNotFound());
         mvc.perform(actors.delete_(sec, "/api/requests/{id}/minutes/{m}", id, signed))
                 .andExpect(status().isUnprocessableEntity()).andExpect(jsonPath("$.code").value("request.minutes_not_now"));
         assertThat(stage(requester, id)).isEqualTo("SENT_TO_REQUESTER");

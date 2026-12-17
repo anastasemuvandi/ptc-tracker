@@ -852,8 +852,26 @@ public class RequestServiceImpl implements RequestService {
             out.put("submittedAt", r.submittedAt);
             out.put("description", r.description);
             out.put("documents", documentRows(r.id));
+            // Signed minutes of the decisions on this file: sent with a decision, or attached and waiting.
+            out.put("signedMinutes", Rows.camel(jdbc.queryForList("""
+                    SELECT m.id, m.file_name, m.size_bytes, m.uploaded_at, u.full_name AS uploaded_by_name,
+                           msg.created_at AS sent_at, s.session_number
+                      FROM request_minutes m JOIN app_user u ON u.id = m.uploaded_by
+                      LEFT JOIN request_message msg ON msg.id = m.message_id
+                      LEFT JOIN decision d ON d.id = m.decision_id
+                      LEFT JOIN committee_session s ON s.id = d.session_id
+                     WHERE m.request_id = ? ORDER BY m.uploaded_at
+                    """, r.id)));
             return out;
         }).orElse(null);
+    }
+
+    @Override
+    public RequestMinutes minutesForFile(UUID fileId, UUID minutesId) {
+        fileAccess.read(fileId);
+        UUID requestId = requests.findByFileId(fileId).map(r -> r.id).orElseThrow(() -> ApiException.notFound("Minutes"));
+        return signedMinutes.findById(minutesId).filter(m -> m.requestId.equals(requestId))
+                .orElseThrow(() -> ApiException.notFound("Minutes"));
     }
 
     // -------------------------------------------- exchange with the requester

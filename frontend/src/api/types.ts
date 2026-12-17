@@ -1019,4 +1019,6 @@ export interface FileRequestSummary {
   submittedAt: IsoInstant;
   description: string;
   documents: RequestDocumentRow[];
+  /** Signed minutes of the decisions: sent with a decision (sentAt), or attached and waiting. */
+  signedMinutes: (SignedMinutesRow & { sentAt: IsoInstant | null; sessionNumber: string | null })[];
 }

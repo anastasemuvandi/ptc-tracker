@@ -93,7 +93,8 @@ Request types come from `request.types` (default C, D, H). Numbers are `REQ-<yea
 | POST | `/api/requests/{id}/minutes` | officer of the request's committee, once its decision is issued and before it is sent: multipart `file` + `declarationConfirmed=true` (no bid documents, bidder submissions or prices; 400 `request.declaration_required`), the **signed minutes** of the session that took the decision; formats and size as request documents. One copy at a time (422 `request.minutes_attached`); otherwise 422 `request.minutes_not_now`. Shown to reviewers as `exchange.pendingMinutes{id,fileName,sizeBytes,uploadedAt,uploadedByName}` |
 | DELETE | `/api/requests/{id}/minutes/{minutesId}` | officer, before the decision is sent → 204 |
 | GET | `/api/requests/{id}/minutes/{minutesId}` | download: the committee's reviewers; the requester only once sent with the decision (the `DECISION` message carries `minutes{id,fileName,sizeBytes,uploadedAt}`) |
-| GET | `/api/files/{fileId}/request` | the request behind a file with its documents (204 when none) |
+| GET | `/api/files/{fileId}/request` | the request behind a file with its documents and `signedMinutes[{id,fileName,sizeBytes,uploadedAt,uploadedByName,sentAt,sessionNumber}]` (`sentAt` null while attached but not sent) (204 when none) |
+| GET | `/api/files/{fileId}/signed-minutes/{minutesId}` | download of those signed minutes, for anyone who may read the file |
 
 ## Committees (CBM constitutes; officers read)
 

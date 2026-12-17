@@ -126,7 +126,16 @@ public class RequestController {
 
     @GetMapping("/requests/{id}/minutes/{minutesId}")
     public ResponseEntity<byte[]> downloadMinutes(@PathVariable UUID id, @PathVariable UUID minutesId) {
-        RequestMinutes m = service.minutes(id, minutesId);
+        return minutesFile(service.minutes(id, minutesId));
+    }
+
+    /** The same signed minutes from the file page, for anyone who may read the file. */
+    @GetMapping("/files/{fileId}/signed-minutes/{minutesId}")
+    public ResponseEntity<byte[]> downloadFileMinutes(@PathVariable UUID fileId, @PathVariable UUID minutesId) {
+        return minutesFile(service.minutesForFile(fileId, minutesId));
+    }
+
+    private static ResponseEntity<byte[]> minutesFile(RequestMinutes m) {
         return ResponseEntity.ok()
                 .contentType(MediaType.parseMediaType(m.contentType))
                 .header(HttpHeaders.CONTENT_DISPOSITION,
