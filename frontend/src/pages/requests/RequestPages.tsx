@@ -4,7 +4,7 @@ import { useQuery } from '@tanstack/react-query';
 import { useTranslation } from 'react-i18next';
 import { Download, FilePlus2, Paperclip, Search, Trash2, Upload, X } from 'lucide-react';
 import { committees, contracts, identity, requests } from '@/api/endpoints';
-import type { ItemType, RequestDecision, RequestDetail, RequestDocumentRow, RequestInput, RequestMessageKind, RequestRow } from '@/api/types';
+import type { ItemType, RequestDecision, RequestDetail, SignedMinutesRow, RequestDocumentRow, RequestInput, RequestMessageKind, RequestRow } from '@/api/types';
 import { useSession } from '@/hooks/useSession';
 import { useMutate } from '@/hooks/useMutate';
 import { useErrorText } from '@/hooks/useErrorText';
@@ -610,6 +610,64 @@ function DecisionSummary({ d, className }: { d: RequestDecision; className?: str
   );
 }
 
+/** Download link for signed minutes. */
+function MinutesLink({ requestId, m, className }: { requestId: string; m: SignedMinutesRow; className?: string }) {
+  const { t } = useTranslation();
+  const errorText = useErrorText();
+  return (
+    <p className={`flex flex-wrap items-center gap-2 text-sm ${className ?? ''}`}>
+      <Paperclip className="h-4 w-4 text-muted-foreground" aria-hidden />
+      <span className="text-muted-foreground">{t('requests.minutes.label')}:</span>
+      <button type="button" className="font-medium text-primary underline-offset-2 hover:underline"
+        onClick={() => void requests.downloadMinutes(requestId, m).catch((e) => toast({ title: errorText(e), tone: 'destructive' }))}>
+        {m.fileName}
+      </button>
+      <span className="text-xs text-muted-foreground">{formatSize(m.sizeBytes)}</span>
+    </p>
+  );
+}
+
+/** Officers: the signed minutes must be attached, with the no-bid-content declaration, before the decision goes out. */
+function SignedMinutesStep({ requestId, pending }: { requestId: string; pending: SignedMinutesRow | null }) {
+  const { t, i18n } = useTranslation();
+  const inv = [['request', requestId]];
+  const inputRef = React.useRef<HTMLInputElement>(null);
+  const [declared, setDeclared] = React.useState(false);
+  const upload = useMutate((file: File) => requests.uploadMinutes(requestId, file),
+    { invalidate: inv, success: t('requests.minutes.attached'), onSuccess: () => setDeclared(false) });
+  const remove = useMutate((id: string) => requests.deleteMinutes(requestId, id), { invalidate: inv });
+  if (pending) {
+    return (
+      <div className="grid gap-1 rounded-md border p-3">
+        <div className="flex flex-wrap items-center justify-between gap-2">
+          <MinutesLink requestId={requestId} m={pending} />
+          <Button size="sm" variant="ghost" disabled={remove.isPending} aria-label={`${t('requests.minutes.remove')}: ${pending.fileName}`}
+            onClick={() => remove.mutate(pending.id)}><Trash2 className="h-4 w-4" aria-hidden /></Button>
+        </div>
+        <p className="text-xs text-muted-foreground">{t('requests.minutes.attachedBy', { name: pending.uploadedByName ?? '', date: formatInstant(pending.uploadedAt, i18n.language) })}</p>
+      </div>
+    );
+  }
+  return (
+    <div className="grid gap-2 rounded-md border border-dashed border-warning p-3">
+      <p className="text-sm font-medium">{t('requests.minutes.required')}</p>
+      <p className="text-xs text-muted-foreground">{t('requests.minutes.help')}</p>
+      <div className="flex items-start gap-2">
+        <Checkbox id="mn-declare" checked={declared} onCheckedChange={(v) => setDeclared(v === true)} />
+        <Label htmlFor="mn-declare" className="font-normal leading-snug">{t('requests.minutes.declaration')}</Label>
+      </div>
+      <input ref={inputRef} type="file" className="sr-only" aria-label={t('requests.minutes.attach')}
+        accept=".pdf,.doc,.docx,.jpg,.jpeg,.png"
+        onChange={(e) => { const f = e.target.files?.[0]; if (f) upload.mutate(f); e.target.value = ''; }} />
+      <div>
+        <Button size="sm" variant="outline" disabled={!declared || upload.isPending} onClick={() => inputRef.current?.click()}>
+          <Upload className="h-4 w-4" aria-hidden />{t('requests.minutes.attach')}
+        </Button>
+      </div>
+    </div>
+  );
+}
+
 function ExchangeCard({ r, decides }: { r: RequestDetail; decides: boolean }) {
   const { t, i18n } = useTranslation();
   const ex = r.exchange!;
@@ -643,6 +701,7 @@ function ExchangeCard({ r, decides }: { r: RequestDetail; decides: boolean }) {
                   <span className="text-xs text-muted-foreground">{m.authorName} · {formatInstant(m.createdAt, i18n.language)}</span>
                 </p>
                 {m.decision && <DecisionSummary d={m.decision} className="mt-2" />}
+                {m.minutes && <MinutesLink requestId={r.id} m={m.minutes} className="mt-2" />}
                 {m.message && <p className="mt-1 whitespace-pre-wrap">{m.message}</p>}
               </li>
             ))}
@@ -696,11 +755,12 @@ function ExchangeCard({ r, decides }: { r: RequestDetail; decides: boolean }) {
         {decisionReady && (
           <div className="grid gap-3">
             <DecisionSummary d={ex.issuedDecision!} />
+            <SignedMinutesStep requestId={r.id} pending={ex.pendingMinutes} />
             <Field id="ex-note" label={t('requests.exchange.coveringNote')} hint={t('requests.exchange.coveringNoteHint')}>
               <Textarea id="ex-note" value={text} onChange={(e) => setText(e.target.value)} />
             </Field>
             <div>
-              <Button disabled={send.isPending}
+              <Button disabled={send.isPending || !ex.pendingMinutes}
                 onClick={() => window.confirm(t('requests.exchange.sendDecisionConfirm')) && send.mutate({ kind: 'DECISION', message: text.trim() || undefined })}>
                 {t('requests.exchange.sendDecision')}
               </Button>

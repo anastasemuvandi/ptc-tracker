@@ -23,6 +23,7 @@ import rw.gov.ptc.request.dto.SubmitRequest;
 import rw.gov.ptc.request.entity.PtcRequest;
 import rw.gov.ptc.request.entity.RequestDocument;
 import rw.gov.ptc.request.entity.RequestMessage;
+import rw.gov.ptc.request.entity.RequestMinutes;
 import rw.gov.ptc.request.service.RequestService;
 
 import java.io.IOException;
@@ -107,6 +108,32 @@ public class RequestController {
                 .header("X-Content-Type-Options", "nosniff")
                 .header(HttpHeaders.CACHE_CONTROL, "private, no-store")
                 .body(d.content);
+    }
+
+    /** Officer: the signed minutes of the session that took the decision, before sending it. */
+    @PostMapping(value = "/requests/{id}/minutes", consumes = MediaType.MULTIPART_FORM_DATA_VALUE)
+    public RequestMinutes uploadMinutes(@PathVariable UUID id, @RequestParam("file") MultipartFile file,
+                                        @RequestParam(value = "declarationConfirmed", defaultValue = "false") boolean declared)
+            throws IOException {
+        return service.uploadMinutes(id, file.getOriginalFilename(), file.getContentType(), file.getBytes(), declared);
+    }
+
+    @DeleteMapping("/requests/{id}/minutes/{minutesId}")
+    public ResponseEntity<Void> deleteMinutes(@PathVariable UUID id, @PathVariable UUID minutesId) {
+        service.deleteMinutes(id, minutesId);
+        return ResponseEntity.noContent().build();
+    }
+
+    @GetMapping("/requests/{id}/minutes/{minutesId}")
+    public ResponseEntity<byte[]> downloadMinutes(@PathVariable UUID id, @PathVariable UUID minutesId) {
+        RequestMinutes m = service.minutes(id, minutesId);
+        return ResponseEntity.ok()
+                .contentType(MediaType.parseMediaType(m.contentType))
+                .header(HttpHeaders.CONTENT_DISPOSITION,
+                        ContentDisposition.attachment().filename(m.fileName, StandardCharsets.UTF_8).build().toString())
+                .header("X-Content-Type-Options", "nosniff")
+                .header(HttpHeaders.CACHE_CONTROL, "private, no-store")
+                .body(m.content);
     }
 
     @PostMapping("/requests/{id}/accept")

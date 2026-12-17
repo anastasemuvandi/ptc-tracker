@@ -2042,7 +2042,10 @@
       "extension_ground_other_required": "Sobanura iyo mpamvu yindi.",
       "extension_ground_other_too_long": "Sobanura impamvu mu nyuguti zitarenze {{max}}.",
       "contract_change_in_progress": "Amasezerano {{contract}} asanzwe afite ubusabe bw'inyongera cyangwa bw'iyongerwa ry'igihe butararangira ({{reference}}). Ohereza ubu nibumara gufungwa.",
-      "decision_issued": "Komite yatanze icyemezo cyayo: ahubwo cyoherereze usaba."
+      "decision_issued": "Komite yatanze icyemezo cyayo: ahubwo cyoherereze usaba.",
+      "minutes_required": "Omeka inyandikomvugo yasinywe y’inama mbere yo kohereza icyemezo.",
+      "minutes_attached": "Inyandikomvugo yasinywe isanzwe yometswe: banza uyikureho kugira ngo uyisimbuze.",
+      "minutes_not_now": "Inyandikomvugo yasinywe yomekwa icyemezo kimaze gutangwa, kandi ntihinduka kimaze koherezwa."
     },
     "platform": {
       "not_institution_admin": "Hano hashobora gusubirwamo gusa kwemeza mu byiciro bibiri k'umuyobozi w'ikigo."
@@ -2282,6 +2285,16 @@
         "CLOSED": "Byarangiye",
         "WITHDRAWN": "Byakuweho"
       }
+    },
+    "minutes": {
+      "label": "Inyandikomvugo yasinywe",
+      "attached": "Inyandikomvugo yasinywe yometswe",
+      "attachedBy": "Yometswe na {{name}}, {{date}}. Izoherezwa usaba hamwe n’icyemezo.",
+      "required": "Omeka inyandikomvugo yasinywe y’inama mbere yo kohereza icyemezo.",
+      "help": "Kopi yasinywe (PDF cyangwa Word) y’inyandikomvugo y’inama yafatiwemo iki cyemezo. Usaba ashobora kuyifungura icyemezo kimaze koherezwa.",
+      "declaration": "Ndemeza ko iyi nyandikomvugo idakubiyemo inyandiko z’ipiganwa, ibyatanzwe n’abapiganwa cyangwa ibiciro.",
+      "attach": "Omeka inyandikomvugo yasinywe",
+      "remove": "Kuraho inyandikomvugo yasinywe"
     }
   },
   "fileDocuments": {

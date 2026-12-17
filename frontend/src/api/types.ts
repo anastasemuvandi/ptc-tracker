@@ -918,6 +918,16 @@ export interface RequestMessageRow {
   fromRequester: boolean;
   /** DECISION: the committee's issued decision that was sent. */
   decision?: RequestDecision;
+  /** DECISION: the signed minutes of the session sent with it. */
+  minutes?: SignedMinutesRow | null;
+}
+/** Signed minutes of the session that took a decision, attached by an officer. */
+export interface SignedMinutesRow {
+  id: Uuid;
+  fileName: string;
+  sizeBytes: number;
+  uploadedAt: IsoInstant;
+  uploadedByName?: string;
 }
 /** An issued committee decision as the requester is told of it. */
 export interface RequestDecision {
@@ -940,6 +950,8 @@ export interface RequestExchange {
   recommendationIssued: boolean;
   /** The file's latest issued decision, the one sent to the requester. */
   issuedDecision: RequestDecision | null;
+  /** Reviewers: the signed minutes attached for that decision, not sent yet. */
+  pendingMinutes: SignedMinutesRow | null;
 }
 export interface RequestDetail {
   id: Uuid;

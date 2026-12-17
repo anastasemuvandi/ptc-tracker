@@ -32,10 +32,12 @@ import rw.gov.ptc.request.dto.ScheduleRequest;
 import rw.gov.ptc.request.entity.PtcRequest;
 import rw.gov.ptc.request.entity.RequestMessage;
 import rw.gov.ptc.request.entity.RequestDocument;
+import rw.gov.ptc.request.entity.RequestMinutes;
 import rw.gov.ptc.request.enums.RequestMessageKind;
 import rw.gov.ptc.request.enums.RequestStatus;
 import rw.gov.ptc.request.repository.PtcRequestRepository;
 import rw.gov.ptc.request.repository.RequestDocumentRepository;
+import rw.gov.ptc.request.repository.RequestMinutesRepository;
 import rw.gov.ptc.request.repository.RequestMessageRepository;
 import rw.gov.ptc.request.service.RequestService;
 import rw.gov.ptc.security.Access;
@@ -78,12 +80,15 @@ public class RequestServiceImpl implements RequestService {
     private final FileStages stages;
     private final RequesterAccessService consultants;
     private final ContractChangeService contractChanges;
+    private final RequestMinutesRepository signedMinutes;
 
     public RequestServiceImpl(PtcRequestRepository requests, RequestDocumentRepository documents, AppUserRepository users,
                               FileService files, FileAccess fileAccess, Numbering numbering, ConfigService config,
                               NotificationService notifications, AuditService audit, Access access, JdbcTemplate jdbc,
                               AgendaService agenda, RequestMessageRepository messages, ProcFileRepository procFiles,
-                              FileStages stages, RequesterAccessService consultants, ContractChangeService contractChanges) {
+                              FileStages stages, RequesterAccessService consultants, ContractChangeService contractChanges,
+                              RequestMinutesRepository signedMinutes) {
+        this.signedMinutes = signedMinutes;
         this.consultants = consultants;
         this.contractChanges = contractChanges;
         this.agenda = agenda;
@@ -246,6 +251,9 @@ public class RequestServiceImpl implements RequestService {
             Object decisionId = row.remove("decisionId");
             if (row.get("kind").equals(RequestMessageKind.DECISION.name()) && decisionId != null) {
                 row.put("decision", decisionSummary(UUID.fromString(decisionId.toString())));
+                row.put("minutes", jdbc.queryForList("""
+                        SELECT id, file_name, size_bytes, uploaded_at FROM request_minutes WHERE message_id = ?
+                        """, UUID.fromString(row.get("id").toString())).stream().map(Rows::camel).findFirst().orElse(null));
             }
             return row;
         }).toList();
@@ -269,6 +277,13 @@ public class RequestServiceImpl implements RequestService {
         Optional<UUID> issued = issuedDecision(r.fileId);
         out.put("recommendationIssued", issued.isPresent());
         out.put("issuedDecision", issued.map(this::decisionSummary).orElse(null));
+        // The signed minutes attached for the decision, not yet sent (reviewers only).
+        boolean reviewer = !r.requesterId.equals(access.userId());
+        out.put("pendingMinutes", !reviewer || issued.isEmpty() ? null : jdbc.queryForList("""
+                SELECT m.id, m.file_name, m.size_bytes, m.uploaded_at, u.full_name AS uploaded_by_name
+                  FROM request_minutes m JOIN app_user u ON u.id = m.uploaded_by
+                 WHERE m.request_id = ? AND m.message_id IS NULL AND m.decision_id = ?
+                """, r.id, issued.get()).stream().map(Rows::camel).findFirst().orElse(null));
         return out;
     }
 
@@ -546,18 +561,7 @@ public class RequestServiceImpl implements RequestService {
             throw ApiException.rule("request.too_many_documents", "A request takes at most " + max + " documents",
                     Map.of("max", max));
         }
-        long maxBytes = cfg.get(ConfigKeys.REQUEST_MAX_DOCUMENT_BYTES).asLong();
-        if (content == null || content.length == 0) {
-            throw ApiException.badRequest("request.document_empty", "The document is empty");
-        }
-        if (content.length > maxBytes) {
-            throw ApiException.rule("request.document_too_large", "The document is too large",
-                    Map.of("maxMb", maxBytes / (1024 * 1024)));
-        }
-        List<String> types = cfg.getStrings(ConfigKeys.REQUEST_DOCUMENT_TYPES);
-        if (contentType == null || !types.contains(contentType) || !DocumentSignatures.matches(contentType, content)) {
-            throw ApiException.rule("request.document_type", "Attach PDF, Word, Excel or image documents only");
-        }
+        checkContent(cfg, contentType, content);
         RequestDocument d = new RequestDocument();
         d.requestId = r.id;
         d.fileName = safeName(fileName);
@@ -571,6 +575,88 @@ public class RequestServiceImpl implements RequestService {
         audit.record("UPLOAD_DOCUMENT", "request_document", d.id, null,
                 Map.of("requestId", r.id, "fileName", d.fileName, "sizeBytes", d.sizeBytes, "sha256", d.sha256));
         return d;
+    }
+
+    /** Size and format limits of request documents (configured), content checked against the declared type. */
+    private static void checkContent(ConfigSnapshot cfg, String contentType, byte[] content) {
+        long maxBytes = cfg.get(ConfigKeys.REQUEST_MAX_DOCUMENT_BYTES).asLong();
+        if (content == null || content.length == 0) {
+            throw ApiException.badRequest("request.document_empty", "The document is empty");
+        }
+        if (content.length > maxBytes) {
+            throw ApiException.rule("request.document_too_large", "The document is too large",
+                    Map.of("maxMb", maxBytes / (1024 * 1024)));
+        }
+        List<String> types = cfg.getStrings(ConfigKeys.REQUEST_DOCUMENT_TYPES);
+        if (contentType == null || !types.contains(contentType) || !DocumentSignatures.matches(contentType, content)) {
+            throw ApiException.rule("request.document_type", "Attach PDF, Word, Excel or image documents only");
+        }
+    }
+
+    // ------------------------------------------------------ signed minutes
+
+    /** The request whose issued decision is waiting to be sent, for an officer of its committee. */
+    private PtcRequest decisionToSend(UUID id) {
+        PtcRequest r = requests.findById(id).filter(x -> x.status == RequestStatus.ACCEPTED && x.fileId != null)
+                .orElseThrow(() -> ApiException.notFound("Request"));
+        access.requireOfficer(r.committeeId);
+        RequestMessage last = messages.findFirstByRequestIdOrderByCreatedAtDescIdDesc(r.id).orElse(null);
+        if (!"COMMITTEE".equals(turn(r, last)) || issuedDecision(r.fileId).isEmpty()) {
+            throw ApiException.rule("request.minutes_not_now",
+                    "Signed minutes are attached once the decision is issued, before it is sent");
+        }
+        return r;
+    }
+
+    @Override
+    @Transactional
+    public RequestMinutes uploadMinutes(UUID id, String fileName, String contentType, byte[] content,
+                                        boolean declarationConfirmed) {
+        PtcRequest r = decisionToSend(id);
+        if (!declarationConfirmed) {
+            throw ApiException.badRequest("request.declaration_required",
+                    "Confirm that the documents contain no bid documents, bidder submissions or prices");
+        }
+        if (signedMinutes.findByRequestIdAndMessageIdIsNull(r.id).isPresent()) {
+            throw ApiException.rule("request.minutes_attached", "Signed minutes are already attached: remove them first");
+        }
+        checkContent(config.snapshot(), contentType, content);
+        RequestMinutes m = new RequestMinutes();
+        m.requestId = r.id;
+        m.decisionId = issuedDecision(r.fileId).orElseThrow();
+        m.fileName = safeName(fileName);
+        m.contentType = contentType;
+        m.sizeBytes = content.length;
+        m.sha256 = sha256(content);
+        m.content = content;
+        m.uploadedBy = access.userId();
+        m.declaredAt = Instant.now();
+        signedMinutes.saveAndFlush(m);
+        audit.record("UPLOAD_SIGNED_MINUTES", "request_minutes", m.id, null, Map.of("requestId", r.id,
+                "decisionId", m.decisionId, "fileName", m.fileName, "sizeBytes", m.sizeBytes, "sha256", m.sha256));
+        return m;
+    }
+
+    @Override
+    @Transactional
+    public void deleteMinutes(UUID id, UUID minutesId) {
+        PtcRequest r = decisionToSend(id);
+        RequestMinutes m = signedMinutes.findById(minutesId)
+                .filter(x -> x.requestId.equals(r.id) && x.messageId == null)
+                .orElseThrow(() -> ApiException.notFound("Minutes"));
+        signedMinutes.delete(m);
+        audit.record("DELETE", "request_minutes", m.id,
+                Map.of("requestId", r.id, "fileName", m.fileName, "sha256", m.sha256), null);
+    }
+
+    @Override
+    public RequestMinutes minutes(UUID id, UUID minutesId) {
+        PtcRequest r = readable(id);
+        boolean reviewer = !r.requesterId.equals(access.userId());
+        // The requester sees them only once sent with the decision.
+        return signedMinutes.findById(minutesId)
+                .filter(x -> x.requestId.equals(r.id) && (reviewer || x.messageId != null))
+                .orElseThrow(() -> ApiException.notFound("Minutes"));
     }
 
     @Override
@@ -807,6 +893,7 @@ public class RequestServiceImpl implements RequestService {
         m.kind = kind;
         m.message = text;
         m.authorId = access.userId();
+        RequestMinutes minutesToSend = null;
         switch (kind) {
             // The outcome is the committee's issued decision, never chosen again by hand.
             case APPROVED, NOT_APPROVED -> throw ApiException.badRequest("request.message_kind",
@@ -815,6 +902,11 @@ public class RequestServiceImpl implements RequestService {
                 requireTurn(turn, "COMMITTEE");
                 m.decisionId = issuedDecision(f.id).orElseThrow(() -> ApiException.rule("request.recommendation_not_issued",
                         "The committee's recommendation must be voted and issued before the outcome is sent"));
+                UUID decisionId = m.decisionId;
+                minutesToSend = signedMinutes.findByRequestIdAndMessageIdIsNull(r.id)
+                        .filter(x -> x.decisionId.equals(decisionId))
+                        .orElseThrow(() -> ApiException.rule("request.minutes_required",
+                                "Attach the signed minutes of the session before sending the decision"));
             }
             case CLARIFICATION_NEEDED, DOCUMENTS_NEEDED -> {
                 requireTurn(turn, "COMMITTEE");
@@ -853,6 +945,9 @@ public class RequestServiceImpl implements RequestService {
         }
         messages.saveAndFlush(m);
         audit.record("REQUEST_" + kind.name(), "request_message", m.id, null, m);
+        if (minutesToSend != null) {
+            jdbc.update("UPDATE request_minutes SET message_id = ? WHERE id = ?", m.id, minutesToSend.id);
+        }
         switch (kind) {
             case DECISION -> stages.move(f, FileStages.SENT_TO_REQUESTER, "Decision sent to the requester");
             case CLARIFICATION_NEEDED, DOCUMENTS_NEEDED -> stages.move(f, FileStages.AWAITING_REQUESTER,

@@ -49,6 +49,19 @@ public interface RequestService {
     /** With content, for download by the requester or a reviewer. */
     RequestDocument document(UUID id, UUID documentId);
 
+    /**
+     * Officer of the request's committee, once its decision is issued and before it is sent:
+     * attaches the signed minutes of the session that took it (declared free of bid content).
+     */
+    rw.gov.ptc.request.entity.RequestMinutes uploadMinutes(UUID id, String fileName, String contentType, byte[] content,
+                                                           boolean declarationConfirmed);
+
+    /** Removes the attached minutes while the decision has not been sent. */
+    void deleteMinutes(UUID id, UUID minutesId);
+
+    /** With content: for the committee's reviewers, and for the requester once sent with the decision. */
+    rw.gov.ptc.request.entity.RequestMinutes minutes(UUID id, UUID minutesId);
+
     PtcRequest accept(UUID id, AcceptRequest req);
 
     /**

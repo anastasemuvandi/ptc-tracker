@@ -2042,7 +2042,10 @@
       "extension_ground_other_required": "Décrivez l'autre motif.",
       "extension_ground_other_too_long": "Décrivez le motif en {{max}} caractères au plus.",
       "contract_change_in_progress": "Le contrat {{contract}} a déjà un avenant ou une prorogation en cours ({{reference}}). Soumettez celle-ci une fois le précédent clôturé.",
-      "decision_issued": "Le comité a rendu sa décision : envoyez-la plutôt au demandeur."
+      "decision_issued": "Le comité a rendu sa décision : envoyez-la plutôt au demandeur.",
+      "minutes_required": "Joignez le procès-verbal signé de la séance avant d'envoyer la décision.",
+      "minutes_attached": "Un procès-verbal signé est déjà joint : retirez-le d'abord pour le remplacer.",
+      "minutes_not_now": "Le procès-verbal signé se joint une fois la décision rendue et ne change plus après son envoi."
     },
     "platform": {
       "not_institution_admin": "Seule la vérification en deux étapes d'un administrateur d'institution peut être réinitialisée ici."
@@ -2282,6 +2285,16 @@
         "CLOSED": "Clôturée",
         "WITHDRAWN": "Retirée"
       }
+    },
+    "minutes": {
+      "label": "Procès-verbal signé",
+      "attached": "Procès-verbal signé joint",
+      "attachedBy": "Joint par {{name}}, {{date}}. Il part chez le demandeur avec la décision.",
+      "required": "Joignez le procès-verbal signé de la séance avant d'envoyer la décision.",
+      "help": "Une copie signée (PDF ou Word) du procès-verbal de la séance qui a pris cette décision. Le demandeur peut l'ouvrir une fois la décision envoyée.",
+      "declaration": "Je confirme que ce procès-verbal ne contient ni documents d'offre, ni soumissions de soumissionnaires, ni prix.",
+      "attach": "Joindre le procès-verbal signé",
+      "remove": "Retirer le procès-verbal signé"
     }
   },
   "fileDocuments": {

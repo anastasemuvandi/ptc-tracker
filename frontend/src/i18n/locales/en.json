@@ -2042,7 +2042,10 @@
       "extension_ground_other_required": "Describe the other ground.",
       "extension_ground_other_too_long": "Describe the ground in at most {{max}} characters.",
       "contract_change_in_progress": "Contract {{contract}} already has an amendment or extension in progress ({{reference}}). Submit this one once that is closed.",
-      "decision_issued": "The committee has issued its decision: send it to the requester instead."
+      "decision_issued": "The committee has issued its decision: send it to the requester instead.",
+      "minutes_required": "Attach the signed minutes of the session before sending the decision.",
+      "minutes_attached": "Signed minutes are already attached: remove them first to replace them.",
+      "minutes_not_now": "Signed minutes are attached once the decision is issued, and cannot change after it is sent."
     },
     "platform": {
       "not_institution_admin": "Only an institution administrator's two-step verification can be reset here."
@@ -2282,6 +2285,16 @@
         "CLOSED": "Closed",
         "WITHDRAWN": "Withdrawn"
       }
+    },
+    "minutes": {
+      "label": "Signed minutes",
+      "attached": "Signed minutes attached",
+      "attachedBy": "Attached by {{name}}, {{date}}. They go to the requester with the decision.",
+      "required": "Attach the signed minutes of the session before sending the decision.",
+      "help": "A signed PDF or Word copy of the minutes of the session that took this decision. The requester can open it once the decision is sent.",
+      "declaration": "I confirm these minutes contain no bid documents, bidder submissions or prices.",
+      "attach": "Attach signed minutes",
+      "remove": "Remove the signed minutes"
     }
   },
   "fileDocuments": {

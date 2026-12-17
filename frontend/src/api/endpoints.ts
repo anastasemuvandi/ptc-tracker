@@ -397,6 +397,15 @@ export const requests = {
   deleteDocument: (id: T.Uuid, documentId: T.Uuid) => api.del<void>(`/api/requests/${id}/documents/${documentId}`),
   downloadDocument: (id: T.Uuid, doc: T.RequestDocumentRow) =>
     download(`/api/requests/${id}/documents/${doc.id}`, doc.fileName),
+  /** Officer: the signed minutes of the session, attached before the decision is sent. */
+  uploadMinutes: (id: T.Uuid, file: File) => {
+    const form = new FormData();
+    form.append('file', file);
+    form.append('declarationConfirmed', 'true');
+    return api.post<{ id: T.Uuid }>(`/api/requests/${id}/minutes`, form);
+  },
+  deleteMinutes: (id: T.Uuid, minutesId: T.Uuid) => api.del<void>(`/api/requests/${id}/minutes/${minutesId}`),
+  downloadMinutes: (id: T.Uuid, m: T.SignedMinutesRow) => download(`/api/requests/${id}/minutes/${m.id}`, m.fileName),
   accept: (id: T.Uuid, body: { committeeId?: T.Uuid; procurementOfficerId?: T.Uuid; targetDate?: string; title?: string }) =>
     api.post<{ fileId: T.Uuid }>(`/api/requests/${id}/accept`, body),
   schedule: (id: T.Uuid, body: { sessionId: T.Uuid; activities: string[] }) =>

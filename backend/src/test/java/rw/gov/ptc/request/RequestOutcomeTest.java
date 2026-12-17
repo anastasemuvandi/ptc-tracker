@@ -67,6 +67,13 @@ class RequestOutcomeTest extends IntegrationTest {
                 .header("Authorization", "Bearer " + a.token).header("Idempotency-Key", Ids.newId().toString());
     }
 
+    private RequestBuilder uploadMinutes(Actor a, String requestId, boolean declared) {
+        return multipart("/api/requests/{id}/minutes", requestId)
+                .file(new MockMultipartFile("file", "signed-minutes.pdf", "application/pdf", PDF))
+                .param("declarationConfirmed", String.valueOf(declared))
+                .header("Authorization", "Bearer " + a.token).header("Idempotency-Key", Ids.newId().toString());
+    }
+
     private ResultActions send(Actor a, String requestId, String kind, String message, Boolean declared) throws Exception {
         Map<String, Object> body = new HashMap<>();
         body.put("kind", kind);
@@ -273,7 +280,27 @@ class RequestOutcomeTest extends IntegrationTest {
                 .andExpect(status().isUnprocessableEntity()).andExpect(jsonPath("$.code").value("request.decision_issued"));
         assertThat(Owner.jdbc().queryForObject("SELECT current_completion_date::text FROM contract WHERE id = ?",
                 String.class, UUID.fromString(contract))).isEqualTo("2027-03-31");
+        // ---- the signed minutes of the session go with the decision
+        mvc.perform(uploadMinutes(requester, id, true)).andExpect(status().isForbidden());
+        send(sec, id, "DECISION", "Please update the works schedule", null)
+                .andExpect(status().isUnprocessableEntity()).andExpect(jsonPath("$.code").value("request.minutes_required"));
+        mvc.perform(uploadMinutes(sec, id, false))
+                .andExpect(status().isBadRequest()).andExpect(jsonPath("$.code").value("request.declaration_required"));
+        String first = actors.body(mvc.perform(uploadMinutes(sec, id, true)).andExpect(status().isOk()).andReturn()).get("id").asText();
+        mvc.perform(uploadMinutes(chair, id, true))
+                .andExpect(status().isUnprocessableEntity()).andExpect(jsonPath("$.code").value("request.minutes_attached"));
+        // Replaced before sending; the requester cannot open it yet.
+        mvc.perform(actors.delete_(chair, "/api/requests/{id}/minutes/{m}", id, first)).andExpect(status().isNoContent());
+        String signed = actors.body(mvc.perform(uploadMinutes(chair, id, true)).andExpect(status().isOk()).andReturn()).get("id").asText();
+        assertThat(call(actors.get_(sec, "/api/requests/{id}", id)).get("exchange").get("pendingMinutes").get("id").asText())
+                .isEqualTo(signed);
+        assertThat(call(actors.get_(requester, "/api/requests/{id}", id)).get("exchange").get("pendingMinutes").isNull()).isTrue();
+        mvc.perform(actors.get_(requester, "/api/requests/{id}/minutes/{m}", id, signed)).andExpect(status().isNotFound());
         send(sec, id, "DECISION", "Please update the works schedule", null).andExpect(status().isOk());
+        // Sent: fixed, and now the requester's to read.
+        mvc.perform(actors.get_(requester, "/api/requests/{id}/minutes/{m}", id, signed)).andExpect(status().isOk());
+        mvc.perform(actors.delete_(sec, "/api/requests/{id}/minutes/{m}", id, signed))
+                .andExpect(status().isUnprocessableEntity()).andExpect(jsonPath("$.code").value("request.minutes_not_now"));
         assertThat(stage(requester, id)).isEqualTo("SENT_TO_REQUESTER");
         // Sending the outcome makes the extension take effect: the committee's date, not the requested one.
         assertThat(Owner.jdbc().queryForObject("SELECT current_completion_date::text FROM contract WHERE id = ?",
@@ -299,6 +326,7 @@ class RequestOutcomeTest extends IntegrationTest {
         assertThat(sent.get("kind").asText()).isEqualTo("DECISION");
         assertThat(sent.get("decision").get("recommendationCode").asText()).isEqualTo("GRANT_EXTENSION");
         assertThat(sent.has("decisionId")).isFalse();
+        assertThat(sent.get("minutes").get("fileName").asText()).isEqualTo("signed-minutes.pdf");
         send(requester, id, "QUESTION", "One more", null).andExpect(status().isConflict());
         JsonNode row = null;
         for (JsonNode x : call(actors.get_(requester, "/api/requests/mine"))) {
