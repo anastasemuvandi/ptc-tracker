@@ -28,14 +28,14 @@ export function HomePage() {
   if (cbm) return <Navigate to="/dashboard/cbm" replace />;
   if (requesterOnly) {
     return (
-      <div className="grid gap-4">
+      <div className="grid grid-cols-1 gap-4">
         <PageHeader title={t('dashboard.welcome', { name: me?.fullName ?? '' })} subtitle={me?.institution?.name} />
         <RequesterDashboard />
       </div>
     );
   }
   return (
-    <div className="grid gap-4">
+    <div className="grid grid-cols-1 gap-4">
       <PageHeader title={t('dashboard.welcome', { name: me?.fullName ?? '' })} subtitle={me?.institution?.name} />
       {hasRole('REQUESTER') && <RequesterDashboard />}
       <QueryState query={q}>

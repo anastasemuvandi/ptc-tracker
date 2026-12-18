@@ -936,7 +936,7 @@ export function RequesterDashboard() {
           [t('requests.dash.inProgress'), inProgress.length], [t('requests.dash.closed'), closed.length],
         ];
         return (
-          <section className="grid gap-3" aria-labelledby="my-requests-heading">
+          <section className="grid min-w-0 grid-cols-1 gap-3" aria-labelledby="my-requests-heading">
             <div className="flex flex-wrap items-center justify-between gap-2">
               <h2 id="my-requests-heading" className="text-lg font-semibold">{t('requests.mineTitle')}</h2>
               <div className="flex gap-2">
