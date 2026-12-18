@@ -60,13 +60,16 @@ public class SessionServiceImpl implements SessionService {
     private final rw.gov.ptc.notification.service.NotificationService notifications;
 
     private final rw.gov.ptc.decision.service.DecisionService decisionService;
+    private final rw.gov.ptc.session.service.AgendaService agendaService;
 
     public SessionServiceImpl(CommitteeSessionRepository sessions, CommitteeRepository committees,
                           SessionAccess sessionAccess, Numbering numbering, ConfigService config,
                           WorkingDayCalendar calendar, AuditService audit, Access access, JdbcTemplate jdbc,
                           ActivityService activities, AgendaActivityRepository activityRepo, AttendanceService attendance,
                               rw.gov.ptc.notification.service.NotificationService notifications,
-                              rw.gov.ptc.decision.service.DecisionService decisionService) {
+                              rw.gov.ptc.decision.service.DecisionService decisionService,
+                              @org.springframework.context.annotation.Lazy rw.gov.ptc.session.service.AgendaService agendaService) {
+        this.agendaService = agendaService;
         this.decisionService = decisionService;
         this.notifications = notifications;
         this.attendance = attendance;
@@ -164,6 +167,8 @@ public class SessionServiceImpl implements SessionService {
         s.createdBy = access.userId();
         sessions.saveAndFlush(s);
         audit.created("committee_session", s.id, s);
+        // Recommendations not adopted earlier, with no later session to go to yet, come to this one.
+        agendaService.carryNotAdopted(s.id);
         return s;
     }
 
@@ -304,6 +309,10 @@ public class SessionServiceImpl implements SessionService {
         s.status = SessionStatus.valueOf(status);
         sessions.saveAndFlush(s);
         audit.record("STATUS_CHANGE", "committee_session", s.id, before, s);
+        if (s.status == SessionStatus.HELD) {
+            // Recommendations not adopted go to the committee's next session, to be voted on again.
+            nextSession(s).ifPresent(n -> agendaService.carryNotAdopted(n.id));
+        }
         return s;
     }
 
@@ -633,6 +642,18 @@ public class SessionServiceImpl implements SessionService {
             audit.record("SESSION_ENDED_BY_NEXT", "committee_session", prev.id, before,
                     Map.of("status", "HELD", "nextSessionId", next.id, "movedItems", moved, "unfinishedActivities", unfinished));
         }
+        // Recommendations not adopted in the ended sessions come to this one.
+        agendaService.carryNotAdopted(next.id);
+    }
+
+    /** The committee's next planned or open session after this one. */
+    private java.util.Optional<CommitteeSession> nextSession(CommitteeSession s) {
+        return jdbc.queryForList("""
+                SELECT id FROM committee_session
+                 WHERE committee_id = ? AND id <> ? AND status IN ('PLANNED', 'IN_PROGRESS') AND scheduled_at >= ?
+                 ORDER BY scheduled_at LIMIT 1
+                """, UUID.class, s.committeeId, s.id, java.sql.Timestamp.from(s.scheduledAt))
+                .stream().findFirst().flatMap(sessions::findById);
     }
 
     /** Opening before the scheduled time is the officer's choice, and needs a reason; at the time it opens by itself. */

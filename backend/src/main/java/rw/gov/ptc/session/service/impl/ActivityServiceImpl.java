@@ -268,6 +268,11 @@ public class ActivityServiceImpl implements ActivityService {
     @Override
     public List<Map<String, Object>> carryOverCandidates(UUID sessionId) {
         CommitteeSession s = sessions.readable(sessionId);
+        return pendingCarryOver(s.committeeId, s.id);
+    }
+
+    @Override
+    public List<Map<String, Object>> pendingCarryOver(UUID committeeId, UUID sessionId) {
         return Rows.camel(jdbc.queryForList("""
                 SELECT a.id, a.activity_code, a.note, a.file_id, p.file_number, p.title, p.item_type,
                        cs.session_number, cs.scheduled_at
@@ -280,7 +285,7 @@ public class ActivityServiceImpl implements ActivityService {
                    AND NOT EXISTS (SELECT 1 FROM agenda_activity d WHERE d.file_id = a.file_id
                                      AND d.activity_code = a.activity_code AND d.status = 'COMPLETED')
                  ORDER BY cs.scheduled_at, p.file_number, a.position
-                """, s.committeeId, s.id));
+                """, committeeId, sessionId));
     }
 
     @Override

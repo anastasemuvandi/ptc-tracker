@@ -21,5 +21,11 @@ public interface AgendaService {
     /** Puts activities not completed in earlier sessions on this session's agenda. */
     List<AgendaActivity> carryOver(UUID sessionId, List<UUID> activityIds);
 
+    /**
+     * Puts on a session's agenda the recommendations the committee did not adopt in its earlier sessions (not yet
+     * carried over), to be voted on again. No access check: called when a session closes, ends or is created.
+     */
+    int carryNotAdopted(UUID sessionId);
+
     List<AgendaItem> reorder(UUID sessionId, List<UUID> order);
 }

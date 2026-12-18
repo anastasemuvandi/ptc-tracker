@@ -40,6 +40,9 @@ public interface ActivityService {
     /** Activities not completed in earlier sessions of this session's committee, not yet carried over. */
     List<Map<String, Object>> carryOverCandidates(UUID sessionId);
 
+    /** carryOverCandidates without the reader check, for work done by the system. */
+    List<Map<String, Object>> pendingCarryOver(UUID committeeId, UUID sessionId);
+
     /**
      * Called when voting closes on an agenda item's recommendation. Not adopted, the recommendation activity is
      * recorded as not completed with {@code outcome} (the vote) as its reason.

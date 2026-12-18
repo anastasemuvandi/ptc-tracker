@@ -41,10 +41,16 @@ public class AgendaServiceImpl implements AgendaService {
     private final rw.gov.ptc.decision.repository.DecisionRepository decisions;
     private final ActivityService activities;
     private final AgendaActivityRepository activityRepo;
+    private final rw.gov.ptc.session.repository.CommitteeSessionRepository sessionRepo;
+    private final org.springframework.jdbc.core.JdbcTemplate jdbc;
 
     public AgendaServiceImpl(AgendaItemRepository items, SessionAccess sessions, ProcFileRepository files,
                          FileStages stages, AuditService audit, rw.gov.ptc.decision.repository.DecisionRepository decisions,
-                         ActivityService activities, AgendaActivityRepository activityRepo) {
+                         ActivityService activities, AgendaActivityRepository activityRepo,
+                         rw.gov.ptc.session.repository.CommitteeSessionRepository sessionRepo,
+                         org.springframework.jdbc.core.JdbcTemplate jdbc) {
+        this.sessionRepo = sessionRepo;
+        this.jdbc = jdbc;
         this.activities = activities;
         this.activityRepo = activityRepo;
         this.items = items;
@@ -131,6 +137,40 @@ public class AgendaServiceImpl implements AgendaService {
         if (activityIds == null || activityIds.isEmpty() || !candidates.keySet().containsAll(activityIds)) {
             throw ApiException.rule("agenda.carry_over_invalid", "Choose activities still waiting to be carried over");
         }
+        return carry(s, activityIds, candidates);
+    }
+
+    @Override
+    @Transactional
+    public int carryNotAdopted(UUID sessionId) {
+        CommitteeSession s = sessionRepo.findById(sessionId).orElseThrow();
+        if (s.status != rw.gov.ptc.session.enums.SessionStatus.PLANNED
+                && s.status != rw.gov.ptc.session.enums.SessionStatus.IN_PROGRESS) {
+            return 0;
+        }
+        Map<UUID, Map<String, Object>> candidates = new HashMap<>();
+        List<UUID> ids = new ArrayList<>();
+        for (Map<String, Object> c : activities.pendingCarryOver(s.committeeId, s.id)) {
+            UUID id = (UUID) c.get("id");
+            boolean notAdopted = Boolean.TRUE.equals(jdbc.queryForObject("""
+                    SELECT EXISTS (SELECT 1 FROM agenda_activity a JOIN decision d ON d.agenda_item_id = a.agenda_item_id
+                                    WHERE a.id = ? AND d.status = 'NOT_ADOPTED' AND a.activity_code IN ('RECOMMENDATION', 'A6'))
+                    """, Boolean.class, id));
+            if (notAdopted) {
+                candidates.put(id, c);
+                ids.add(id);
+            }
+        }
+        if (ids.isEmpty()) {
+            return 0;
+        }
+        List<AgendaActivity> carried = carry(s, ids, candidates);
+        audit.record("CARRY_OVER_NOT_ADOPTED", "committee_session", s.id, null,
+                Map.of("activities", carried.stream().map(a -> a.id).toList()));
+        return carried.size();
+    }
+
+    private List<AgendaActivity> carry(CommitteeSession s, List<UUID> activityIds, Map<UUID, Map<String, Object>> candidates) {
         Map<UUID, Map<String, UUID>> byFile = new LinkedHashMap<>();
         for (UUID id : activityIds) {
             Map<String, Object> c = candidates.get(id);
