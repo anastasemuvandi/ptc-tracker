@@ -30,6 +30,7 @@ public final class ConfigKeys {
     public static final String SESSION_SERIES_MAX_MONTHS = "session.seriesMaxMonths";
     public static final String QUORUM_RULE = "quorum.rule";
     public static final String VOTING_RULE = "voting.rule";
+    public static final String VOTING_PERIOD_MINUTES = "voting.periodMinutes";
 
     // Authentication
     public static final String MFA_MEMBER_REQUIRED = "mfa.memberRequired";

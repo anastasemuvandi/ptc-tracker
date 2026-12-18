@@ -17,4 +17,6 @@ public interface DecisionRepository extends JpaRepository<Decision, UUID> {
     List<Decision> findByStatusOrderByIssuedAtAsc(DecisionStatus status);
 
     List<Decision> findBySessionId(UUID sessionId);
+
+    List<Decision> findByStatusAndVotingClosesAtLessThanEqual(DecisionStatus status, java.time.Instant at);
 }

@@ -297,6 +297,8 @@ public class DecisionServiceImpl implements DecisionService {
         d.requiredVotes = t.required();
         d.status = DecisionStatus.VOTING;
         d.votingOpenedAt = Instant.now();
+        d.votingClosesAt = d.votingOpenedAt.plus(java.time.Duration.ofMinutes(
+                Math.max(1, config.snapshot().getInt(ConfigKeys.VOTING_PERIOD_MINUTES))));
         decisions.saveAndFlush(d);
         audit.record("OPEN_VOTING", "decision", d.id, before, d);
         return d;
@@ -309,6 +311,9 @@ public class DecisionServiceImpl implements DecisionService {
         CommitteeSession s = sessions.readable(d.sessionId);
         if (d.status != DecisionStatus.VOTING) {
             throw ApiException.rule("vote.not_open", "Voting is not open on this recommendation");
+        }
+        if (d.votingClosesAt != null && !Instant.now().isBefore(d.votingClosesAt)) {
+            throw ApiException.rule("vote.period_over", "The voting period is over");
         }
         if (req.choice() == null || !CHOICES.contains(req.choice())) {
             throw ApiException.badRequest("vote.invalid_choice", "Vote for, against or abstain");
@@ -347,6 +352,10 @@ public class DecisionServiceImpl implements DecisionService {
         }
         decisions.saveAndFlush(d);
         audit.record("VOTE", "vote", v.id, null, v);
+        // Every eligible member has voted: the vote closes without waiting for the end of the period.
+        if (d.eligibleVoters != null && d.votesFor + d.votesAgainst + d.votesAbstained >= d.eligibleVoters) {
+            close(d, "CLOSE_VOTING_ALL_VOTED");
+        }
         return v;
     }
 
@@ -358,6 +367,26 @@ public class DecisionServiceImpl implements DecisionService {
         if (d.status != DecisionStatus.VOTING) {
             throw ApiException.rule("vote.not_open", "Voting is not open on this recommendation");
         }
+        // The vote runs for its period; it closes earlier only once everyone eligible has voted.
+        if (d.votingClosesAt != null && Instant.now().isBefore(d.votingClosesAt)) {
+            throw ApiException.rule("vote.period_running", "The vote closes at the end of its period",
+                    Map.of("closesAt", d.votingClosesAt.toString()));
+        }
+        return close(d, "CLOSE_VOTING");
+    }
+
+    @Override
+    @Transactional
+    public int closeDue(Instant now) {
+        List<Decision> due = decisions.findByStatusAndVotingClosesAtLessThanEqual(DecisionStatus.VOTING, now);
+        for (Decision d : due) {
+            close(d, "CLOSE_VOTING_AT_END");
+        }
+        return due.size();
+    }
+
+    /** Counts the votes cast; members who did not vote are not counted in favour. */
+    private Decision close(Decision d, String action) {
         var before = audit.snapshot(d);
         List<Vote> cast = votes.findByDecisionId(d.id);
         d.votesFor = (int) cast.stream().filter(v -> "FOR".equals(v.choice)).count();
@@ -366,7 +395,7 @@ public class DecisionServiceImpl implements DecisionService {
         d.status = d.votesFor >= d.requiredVotes ? DecisionStatus.ADOPTED : DecisionStatus.NOT_ADOPTED;
         d.votingClosedAt = Instant.now();
         decisions.saveAndFlush(d);
-        audit.record("CLOSE_VOTING", "decision", d.id, before, d);
+        audit.record(action, "decision", d.id, before, d);
         AgendaItem item = items.findById(d.agendaItemId).orElseThrow();
         item.status = AgendaItemStatus.DISCUSSED;
         items.saveAndFlush(item);

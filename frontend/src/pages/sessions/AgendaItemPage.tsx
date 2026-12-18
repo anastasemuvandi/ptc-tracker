@@ -11,6 +11,8 @@ import { useMutate } from '@/hooks/useMutate';
 import { useOnline } from '@/hooks/useOnline';
 import { ItemTypeBadge, QueryState, StatusBadge } from '@/components/app/common';
 import { DeclarationPanel } from '@/components/domain/DeclarationPanel';
+import { CountdownChip } from '@/components/domain/CountdownChip';
+import { useNow } from '@/hooks/useNow';
 import { ChecklistView } from '@/pages/evaluation/ChecklistView';
 import { ThresholdBox, VotingPanel } from '@/components/domain/VotingPanel';
 import { Card, CardContent, CardHeader, CardTitle } from '@/components/ui/card';
@@ -103,6 +105,9 @@ function DecisionBody({ state, isOfficer, isChair, itemType, quorumMet, onChange
   });
   const submit = useMutate(() => decisions.submitToCbm(d.id), { onSuccess: onChange, success: t('decision.submittedToCbm') });
   const dissents = state.votes.filter((v) => v.choice !== 'FOR');
+  const now = useNow();
+  // The vote closes by itself at the end of its period; the button is a fallback once that time has passed.
+  const periodOver = !d.votingClosesAt || new Date(d.votingClosesAt).getTime() <= now;
   return (
     <>
       <div className="rounded-md bg-muted p-3">
@@ -125,8 +130,14 @@ function DecisionBody({ state, isOfficer, isChair, itemType, quorumMet, onChange
           <Button size="lg" disabled={!online || !quorumMet || open.isPending} onClick={() => open.mutate(undefined)}>{t('decision.openVoting')}</Button>
         </>
       )}
+      {d.status === 'VOTING' && d.votingClosesAt && (
+        <div className="flex flex-wrap items-center gap-2 text-sm">
+          <CountdownChip scheduledAt={d.votingClosesAt} inKey="voting.closesIn" pastKey="voting.closing" />
+          <span className="text-muted-foreground">{t('voting.periodHelp')}</span>
+        </div>
+      )}
       {d.status === 'VOTING' && <VotingPanel state={state} onVoted={onChange} />}
-      {d.status === 'VOTING' && isOfficer && (
+      {d.status === 'VOTING' && isOfficer && periodOver && (
         <Button variant="outline" disabled={!online || close.isPending} onClick={() => window.confirm(t('decision.closeConfirm')) && close.mutate(undefined)}>
           {t('decision.closeVoting')}
         </Button>

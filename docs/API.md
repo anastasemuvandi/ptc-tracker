@@ -217,7 +217,7 @@ warnings `composition.below_size`, `composition.secretary_not_procurement_office
 | PUT | `/api/decisions/{id}` | draft edit with `version` |
 | POST | `/api/decisions/{id}/open-voting` | officer; 422 `decision.no_quorum` (declarations are not awaited: no interest is the default) |
 | POST | `/api/decisions/{id}/votes` | **step-up**; `{choice:"FOR"\|"AGAINST"\|"ABSTAIN", dissentReason?}` (reason required unless FOR) |
-| POST | `/api/decisions/{id}/close-voting` | officer → `ADOPTED`/`NOT_ADOPTED` |
+| POST | `/api/decisions/{id}/close-voting` | officer, fallback only → `ADOPTED`/`NOT_ADOPTED`. A vote runs for `voting.periodMinutes` (decision `votingClosesAt`) and closes by itself at the end (job every 15 s) or once every eligible member has voted; before that 422 `vote.period_running` `{closesAt}`. Votes after the end: 422 `vote.period_over`. Members who did not vote are not counted in favour and are listed in the minutes (`notVoted`). Closing a session with a vote open: 422 `session.voting_open` |
 | POST | `/api/decisions/{id}/issue` | Chairperson, Vice-Chairperson or Secretary, **step-up** → `ISSUED` |
 | POST | `/api/decisions/{id}/submit-to-cbm` | officer → file stage `SUBMITTED_TO_CBM`. A file from a request: 422 `decision.answer_requester` (answered to the requester, see `POST /api/requests/{id}/messages`) |
 | GET | `/api/cbm/pending` | CBM: issued recommendations awaiting response (files from a request excluded) |

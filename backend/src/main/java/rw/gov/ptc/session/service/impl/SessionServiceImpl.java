@@ -266,6 +266,13 @@ public class SessionServiceImpl implements SessionService {
             }
             case "HELD" -> {
                 if (s.status != SessionStatus.IN_PROGRESS && s.status != SessionStatus.PLANNED) throw invalidTransition(s, status);
+                // A vote under way closes at the end of its period, or once everyone eligible has voted.
+                Integer voting = jdbc.queryForObject(
+                        "SELECT count(*) FROM decision WHERE session_id = ? AND status = 'VOTING'", Integer.class, s.id);
+                if (voting != null && voting > 0) {
+                    throw ApiException.rule("session.voting_open", "Wait for the vote under way to close",
+                            Map.of("count", voting));
+                }
                 long unrecorded = activityRepo.countBySessionIdAndStatus(s.id, ActivityStatus.PLANNED);
                 if (unrecorded > 0) {
                     throw ApiException.rule("session.activities_unrecorded",

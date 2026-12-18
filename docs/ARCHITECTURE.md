@@ -33,7 +33,7 @@ docs/       this file, API.md, OPERATIONS.md
 | `file`           | Files register, stage workflow, reassignments, officer assignment, table requests. |
 | `contract`       | Contract references and the contract timeline. |
 | `session`        | Sessions (opened automatically at their scheduled start by a per-minute Quartz job, members presumed present; a cancelled session's agenda, or any single item, moves to another session), agenda (scope enforced), attendance, apologies, quorum. |
-| `decision`       | Decisions, votes, dissent, conflict-of-interest declarations, CBM responses. |
+| `decision`       | Decisions, votes (open for `voting.periodMinutes`, closed by a Quartz job every 15 s or once everyone eligible has voted), dissent, conflict-of-interest declarations, CBM responses. |
 | `evaluation`     | Type A stages A1–A6, clarification log, abnormal-price gate, cure countdown, bid validity clock; checklists for B/E/F/G. |
 | `contractchange` | Type C amendments (cumulative value, dual test, route) and type D extensions. |
 | `minutes`        | Minutes generation, acknowledgement, .docx export (Apache POI). |

@@ -310,10 +310,17 @@ class SessionDecisionFlowTest extends IntegrationTest {
                 "/api/decisions/{id}/votes", decisionId));
         mvc.perform(actors.post_(m1, Map.of("choice", "FOR"), "/api/decisions/{id}/votes", decisionId))
                 .andExpect(status().isConflict());
+        assertThat(opened.get("votingClosesAt").isNull()).isFalse();
+        // The vote runs for its period: it cannot be closed early while members still have to vote.
+        mvc.perform(actors.post_(chair, Map.of(), "/api/decisions/{id}/close-voting", decisionId))
+                .andExpect(status().isUnprocessableEntity()).andExpect(jsonPath("$.code").value("vote.period_running"));
         call(actors.post_(chair, Map.of("choice", "FOR"), "/api/decisions/{id}/votes", decisionId));
         call(actors.post_(sec, Map.of("choice", "FOR"), "/api/decisions/{id}/votes", decisionId));
 
-        JsonNode closed = call(actors.post_(sec, Map.of(), "/api/decisions/{id}/close-voting", decisionId));
+        // Every eligible member has voted: the vote closed by itself.
+        mvc.perform(actors.post_(sec, Map.of(), "/api/decisions/{id}/close-voting", decisionId))
+                .andExpect(status().isUnprocessableEntity()).andExpect(jsonPath("$.code").value("vote.not_open"));
+        JsonNode closed = call(actors.get_(sec, "/api/agenda-items/{id}/decision", item)).get("decision");
         assertThat(closed.get("status").asText()).isEqualTo("ADOPTED");
         assertThat(closed.get("votesFor").asInt()).isEqualTo(2);
         assertThat(closed.get("votesAgainst").asInt()).isEqualTo(1);

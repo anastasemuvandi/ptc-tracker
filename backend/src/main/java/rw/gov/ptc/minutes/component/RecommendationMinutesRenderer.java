@@ -133,7 +133,8 @@ public class RecommendationMinutesRenderer {
                 para(line, false);
             }
             para("Adopted with " + d.path("votesFor").asInt() + " vote(s) for, " + d.path("votesAgainst").asInt()
-                    + " against and " + d.path("votesAbstained").asInt() + " abstention(s).", false);
+                    + " against and " + d.path("votesAbstained").asInt() + " abstention(s)"
+                    + (item.path("notVoted").size() > 0 ? "; " + item.path("notVoted").size() + " member(s) did not vote." : "."), false);
 
             signatures(c, h.path("committeeCode").asText());
         }

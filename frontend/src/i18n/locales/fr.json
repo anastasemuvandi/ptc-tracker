@@ -530,7 +530,10 @@
       "FOR": "Pour",
       "AGAINST": "Contre",
       "ABSTAIN": "Abstention"
-    }
+    },
+    "closesIn": "Le vote se termine dans {{time}}",
+    "closing": "Clôture du vote…",
+    "periodHelp": "Le vote se termine à la fin de la période, ou dès que tous les membres habilités ont voté. Un membre qui n'a pas voté n'est pas compté pour."
   },
   "files": {
     "allContracts": "Tous les contrats",
@@ -1562,7 +1565,8 @@
       "request.documentTypes": "Formats de documents acceptés",
       "term.consecutiveShareBlocks": "Bloquer la reconduction au-delà de cette part",
       "request.documentsOptionalTypes": "Types sans document justificatif requis",
-      "file.maxDocuments": "Documents examinés autorisés par dossier"
+      "file.maxDocuments": "Documents examinés autorisés par dossier",
+      "voting.periodMinutes": "Durée du vote (minutes)"
     }
   },
   "audit": {
@@ -1818,7 +1822,8 @@
       "early_open_reason_required": "Indiquez pourquoi la séance s’ouvre avant l’heure prévue.",
       "postpone_reason_required": "Indiquez pourquoi la séance est reportée.",
       "postpone_started": "Des travaux de cette séance sont déjà enregistrés : reportez plutôt les points restants.",
-      "nothing_to_postpone": "La séance n’a pas d’ordre du jour à reporter : annulez-la plutôt."
+      "nothing_to_postpone": "La séance n’a pas d’ordre du jour à reporter : annulez-la plutôt.",
+      "voting_open": "Un vote est encore ouvert dans cette séance : attendez sa clôture."
     },
     "agenda": {
       "duplicate": "Ce dossier est déjà à l'ordre du jour.",
@@ -1879,7 +1884,9 @@
       "dissent_reason_required": "Indiquez vos motifs pour un vote contre ou une abstention.",
       "invalid_choice": "Choix inconnu.",
       "not_eligible": "Vous n'êtes pas habilité à voter sur ce point.",
-      "not_open": "Le vote n'est pas ouvert."
+      "not_open": "Le vote n'est pas ouvert.",
+      "period_over": "La période de vote est terminée.",
+      "period_running": "Le vote se clôt de lui-même à la fin de sa période, ou dès que tous les membres habilités ont voté."
     },
     "cbm": {
       "already_responded": "Une décision a déjà été enregistrée.",

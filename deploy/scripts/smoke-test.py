@@ -234,7 +234,8 @@ for k in ["chair", "vice", "sec"]:
     members[k].call("POST", f"/api/decisions/{d['id']}/votes", {"choice": "FOR"})
 members["m1"].call("POST", f"/api/decisions/{d['id']}/votes",
                    {"choice": "AGAINST", "dissentReason": "Drainage should be retendered as a separate lot"})
-d = sec.call("POST", f"/api/decisions/{d['id']}/close-voting")
+# Every eligible member has voted: the vote closes by itself, without waiting for its period.
+d = sec.call("GET", f"/api/agenda-items/{iid}/decision")["decision"]
 check("decision adopted 3-1", d["status"] == "ADOPTED" and d["votesFor"] == 3 and d["votesAgainst"] == 1)
 chair.step_up()
 d = chair.call("POST", f"/api/decisions/{d['id']}/issue")

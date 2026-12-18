@@ -530,7 +530,10 @@
       "FOR": "Ndabyemeye",
       "AGAINST": "Simbyemeye",
       "ABSTAIN": "Sinifashe"
-    }
+    },
+    "closesIn": "Amatora arangira mu {{time}}",
+    "closing": "Amatora arimo gusozwa…",
+    "periodHelp": "Amatora arangira igihe cyagenwe kirangiye, cyangwa abemerewe gutora bose bamaze gutora. Utatoye ntabarwa nk'ushyigikiye."
   },
   "files": {
     "allContracts": "Amasezerano yose",
@@ -1562,7 +1565,8 @@
       "request.documentTypes": "Ubwoko bw'inyandiko bwemewe",
       "term.consecutiveShareBlocks": "Hagarika gukomeza kurenze icyo gice",
       "request.documentsOptionalTypes": "Ubwoko budasaba inyandiko zishyigikira",
-      "file.maxDocuments": "Inyandiko zasuzumwe zemewe kuri buri dosiye"
+      "file.maxDocuments": "Inyandiko zasuzumwe zemewe kuri buri dosiye",
+      "voting.periodMinutes": "Igihe cyo gutora (iminota)"
     }
   },
   "audit": {
@@ -1818,7 +1822,8 @@
       "early_open_reason_required": "Vuga impamvu inama itangiye mbere y’igihe cyateganyijwe.",
       "postpone_reason_required": "Vuga impamvu inama yimuwe.",
       "postpone_started": "Hari imirimo y’iyi nama yamaze kwandikwa: imura ingingo zisigaye.",
-      "nothing_to_postpone": "Inama nta murongo w’ibyigwa ifite wo kwimura: yihagarike."
+      "nothing_to_postpone": "Inama nta murongo w’ibyigwa ifite wo kwimura: yihagarike.",
+      "voting_open": "Hari amatora agikomeje muri iyi nama: tegereza ko asozwa."
     },
     "agenda": {
       "duplicate": "Iyi dosiye isanzwe iri ku murongo w'ibyigwa.",
@@ -1879,7 +1884,9 @@
       "dissent_reason_required": "Tanga impamvu zo kutemera cyangwa kwifata.",
       "invalid_choice": "Ihitamo ritazwi.",
       "not_eligible": "Ntiwemerewe gutora kuri iyi ngingo.",
-      "not_open": "Itora ntirifunguye."
+      "not_open": "Itora ntirifunguye.",
+      "period_over": "Igihe cyo gutora cyarangiye.",
+      "period_running": "Amatora asozwa ubwayo igihe cyayo kirangiye, cyangwa abemerewe gutora bose bamaze gutora."
     },
     "cbm": {
       "already_responded": "Icyemezo cyamaze kwandikwa.",

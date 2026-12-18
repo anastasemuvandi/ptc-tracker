@@ -47,5 +47,7 @@ public abstract class IntegrationTest {
         r.add("ptc.auth.login-attempts-per-minute-per-ip", () -> "10000");
         // Tests call SessionService.openDue themselves instead of racing the minute job.
         r.add("ptc.presumed-attendance.enabled", () -> "false");
+        // Likewise DecisionService.closeDue for votes whose period has ended.
+        r.add("ptc.voting-close.enabled", () -> "false");
     }
 }

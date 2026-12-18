@@ -53,6 +53,8 @@ public class Decision extends TenantEntity {
     public JsonNode configSnapshot;
     public Instant votingOpenedAt;
     public Instant votingClosedAt;
+    /** When the vote closes by itself (set when voting opens). */
+    public Instant votingClosesAt;
     public Instant issuedAt;
     @Column(columnDefinition = "uuid")
     public UUID issuedBy;

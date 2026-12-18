@@ -225,7 +225,7 @@ public class ActivityServiceImpl implements ActivityService {
         a.status = status;
         a.note = note;
         a.recordedAt = Instant.now();
-        a.recordedBy = access.userId();
+        a.recordedBy = rw.gov.ptc.tenancy.TenantContext.userOrNull(); // none when a job closes the vote
         activities.saveAndFlush(a);
         audit.record("RECORD_ACTIVITY", "agenda_activity", a.id, before, a);
     }

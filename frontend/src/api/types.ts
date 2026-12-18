@@ -582,6 +582,8 @@ export interface Decision extends DecisionSummary {
   votesFor: number;
   votesAgainst: number;
   votesAbstained: number;
+  /** When the vote closes by itself; it closes earlier once every eligible member has voted. */
+  votingClosesAt?: IsoInstant | null;
   version: number;
 }
 export interface VoteRow {

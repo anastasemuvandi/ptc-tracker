@@ -261,6 +261,12 @@ public class MinutesDocxRenderer {
                         + (d.path("requiredVotes").isNull() ? "—" : d.path("requiredVotes").asInt())
                         + " of " + (d.path("eligibleVoters").isNull() ? "—" : d.path("eligibleVoters").asInt())
                         + " eligible members present. Result: " + result(d.path("status").asText()) + ".", false, false);
+                JsonNode notVoted = item.path("notVoted");
+                if (notVoted.size() > 0) {
+                    List<String> names = new java.util.ArrayList<>();
+                    notVoted.forEach(n -> names.add(n.asText()));
+                    line("Did not vote", String.join(", ", names));
+                }
                 JsonNode dissents = item.path("dissents");
                 if (dissents.size() > 0) {
                     sub("DISSENTING OPINIONS");

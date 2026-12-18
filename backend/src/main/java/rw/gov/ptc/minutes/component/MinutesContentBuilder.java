@@ -261,6 +261,19 @@ public class MinutesContentBuilder {
                 dn.put("reason", (String) v.get("dissent_reason"));
                 dissenters.add((String) v.get("full_name"));
             }
+            // Eligible members present who did not vote before the vote closed: not counted in favour.
+            ArrayNode notVoted = item.putArray("notVoted");
+            if (!"DRAFT".equals(d.get("status")) && !"VOTING".equals(d.get("status"))) {
+                jdbc.queryForList("""
+                        SELECT u.full_name
+                          FROM attendance a JOIN app_user u ON u.id = a.user_id
+                         WHERE a.session_id = (SELECT session_id FROM decision WHERE id = ?) AND a.status = 'PRESENT'
+                           AND NOT EXISTS (SELECT 1 FROM coi_declaration c WHERE c.agenda_item_id = ?
+                                             AND c.user_id = a.user_id AND c.has_interest)
+                           AND NOT EXISTS (SELECT 1 FROM vote v WHERE v.decision_id = ? AND v.user_id = a.user_id)
+                         ORDER BY u.full_name
+                        """, String.class, d.get("id"), itemId, d.get("id")).forEach(notVoted::add);
+            }
         }
         return item;
     }

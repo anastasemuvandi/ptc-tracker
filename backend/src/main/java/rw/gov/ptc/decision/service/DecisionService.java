@@ -30,6 +30,9 @@ public interface DecisionService {
 
     Decision closeVoting(UUID id);
 
+    /** Closes the votes whose period has ended (background job, current tenant). */
+    int closeDue(java.time.Instant now);
+
     Decision issue(UUID id);
 
     Decision submitToCbm(UUID id);

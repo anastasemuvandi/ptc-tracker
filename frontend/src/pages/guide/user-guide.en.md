@@ -281,7 +281,7 @@ Quorum is 3/5 of the committee's own size by default (3 of 5, or 5 of 7). Check-
 1. Open the item. Members present have no conflict of interest by default; anyone who has one declares it first (see *Committee members*).
 2. Draft the recommendation: choose the outcome from the list for that item type and write the recommendation text. For an award, add the recommended bidder reference and contract value.
 3. *Open voting.* This is only possible when quorum is met. The required number of votes is shown: 3/5 of the members **present** by default, after removing members who declared an interest. For example, with 5 present and 1 interest declared, 4 may vote and 3 votes are required.
-4. Members vote. *Close voting*: the recommendation is **adopted** when the votes in favour reach the required number, otherwise **not adopted**.
+4. Members vote. The vote is open for a set period, 15 minutes by default (*Voting period* in the rules under Sessions); a countdown shows the time left. It closes by itself at the end of the period, or as soon as every member who may vote has voted. The recommendation is **adopted** when the votes in favour reach the required number, otherwise **not adopted**. A member who has not voted by the end is not counted in favour, and the minutes list them under *Did not vote*. The session cannot be closed while a vote is open.
 5. The Chairperson (or the officer acting for them) **issues** the adopted recommendation, confirming with a code from the authenticator app. Then *submit to CBM*, or, for a file from a request, *Send the outcome to the requester*.
 
 ### Minutes

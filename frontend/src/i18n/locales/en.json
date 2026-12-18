@@ -530,7 +530,10 @@
       "FOR": "For",
       "AGAINST": "Against",
       "ABSTAIN": "Abstain"
-    }
+    },
+    "closesIn": "Voting closes in {{time}}",
+    "closing": "Closing the vote…",
+    "periodHelp": "The vote closes at the end of the period, or as soon as every eligible member has voted. A member who has not voted is not counted in favour."
   },
   "files": {
     "allContracts": "All contracts",
@@ -1562,7 +1565,8 @@
       "request.documentTypes": "Accepted document formats",
       "term.consecutiveShareBlocks": "Block carrying over more than that share",
       "request.documentsOptionalTypes": "Types that need no supporting document",
-      "file.maxDocuments": "Review documents allowed per file"
+      "file.maxDocuments": "Review documents allowed per file",
+      "voting.periodMinutes": "Voting period (minutes)"
     }
   },
   "audit": {
@@ -1818,7 +1822,8 @@
       "early_open_reason_required": "Say why the session opens before its scheduled time.",
       "postpone_reason_required": "Say why the session is postponed.",
       "postpone_started": "Business of this session is already recorded: postpone the remaining items instead.",
-      "nothing_to_postpone": "The session has no agenda to postpone: cancel it instead."
+      "nothing_to_postpone": "The session has no agenda to postpone: cancel it instead.",
+      "voting_open": "A vote is still open in this session: wait for it to close."
     },
     "agenda": {
       "duplicate": "This file is already on the agenda.",
@@ -1879,7 +1884,9 @@
       "dissent_reason_required": "Give your reasons for voting against or abstaining.",
       "invalid_choice": "Unknown choice.",
       "not_eligible": "You are not eligible to vote on this item.",
-      "not_open": "Voting is not open."
+      "not_open": "Voting is not open.",
+      "period_over": "The voting period is over.",
+      "period_running": "The vote closes by itself at the end of its period, or once every eligible member has voted."
     },
     "cbm": {
       "already_responded": "A decision has already been recorded.",
