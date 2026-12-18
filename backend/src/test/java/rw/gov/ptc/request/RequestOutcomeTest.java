@@ -305,6 +305,10 @@ class RequestOutcomeTest extends IntegrationTest {
         assertThat(onFile.get(0).get("id").asText()).isEqualTo(signed);
         assertThat(onFile.get(0).get("sentAt").isNull()).isFalse();
         mvc.perform(actors.get_(member, "/api/files/{f}/signed-minutes/{m}", fileId, signed)).andExpect(status().isOk());
+        UUID decidedIn = Owner.jdbc().queryForObject("SELECT session_id FROM decision WHERE id = ?", UUID.class, decision);
+        JsonNode onSession = call(actors.get_(member, "/api/sessions/{id}", decidedIn)).get("signedMinutes");
+        assertThat(onSession).hasSize(1);
+        assertThat(onSession.get(0).get("id").asText()).isEqualTo(signed);
         mvc.perform(actors.get_(member, "/api/files/{f}/signed-minutes/{m}", fileId, first)).andExpect(status().isNotFound());
         mvc.perform(actors.delete_(sec, "/api/requests/{id}/minutes/{m}", id, signed))
                 .andExpect(status().isUnprocessableEntity()).andExpect(jsonPath("$.code").value("request.minutes_not_now"));

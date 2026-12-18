@@ -314,6 +314,17 @@ public class SessionServiceImpl implements SessionService {
         out.put("myRole", access.committeeRole(s.committeeId).map(Enum::name).orElse(null));
         out.put("myApology", members.stream().filter(m -> access.userId().equals(m.get("userId")))
                 .findFirst().map(m -> m.get("apology")).orElse(null));
+        // Signed minutes attached for decisions taken in this session, to send them to requesters.
+        out.put("signedMinutes", Rows.camel(jdbc.queryForList("""
+                SELECT m.id, m.file_name, m.size_bytes, m.uploaded_at, u.full_name AS uploaded_by_name,
+                       msg.created_at AS sent_at, d.file_id, p.file_number, r.request_number
+                  FROM request_minutes m JOIN decision d ON d.id = m.decision_id
+                  JOIN app_user u ON u.id = m.uploaded_by
+                  JOIN ptc_request r ON r.id = m.request_id
+                  LEFT JOIN proc_file p ON p.id = d.file_id
+                  LEFT JOIN request_message msg ON msg.id = m.message_id
+                 WHERE d.session_id = ? ORDER BY p.file_number, m.uploaded_at
+                """, id)));
         return out;
     }
 

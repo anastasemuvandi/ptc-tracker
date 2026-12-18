@@ -228,6 +228,8 @@ function SessionView({ detail }: { detail: SessionDetail }) {
         <div className="mt-2"><Button variant="outline" asChild><Link to={`/sessions/${session.id}/minutes`}>{t('minutes.title')}</Link></Button></div>
       )}
 
+      <SignedMinutesCard detail={detail} />
+
       {isOfficer && <AddAgendaItemDialog open={addOpen} onOpenChange={setAddOpen} detail={detail} />}
     </div>
   );
@@ -439,5 +441,37 @@ function StartCountdown({ scheduledAt }: { scheduledAt: string }) {
         ))}
       </ol>
     </div>
+  );
+}
+
+/** Signed minutes attached for this session's decisions, as sent (or to be sent) to the requesters. */
+function SignedMinutesCard({ detail }: { detail: SessionDetail }) {
+  const { t, i18n } = useTranslation();
+  const errorText = useErrorText();
+  const list = detail.signedMinutes ?? [];
+  if (list.length === 0) return null;
+  return (
+    <Card className="mt-4">
+      <CardHeader><CardTitle>{t('requests.minutes.label')}</CardTitle></CardHeader>
+      <CardContent>
+        <ul className="grid gap-2 text-sm">
+          {list.map((m) => (
+            <li key={m.id} className="flex flex-wrap items-center gap-x-2">
+              <button type="button" className="inline-flex items-center gap-1 text-primary underline-offset-4 hover:underline"
+                onClick={() => void requests.downloadFileMinutes(m.fileId, m).catch((e) => toast({ title: errorText(e), tone: 'destructive' }))}>
+                <FileText className="h-4 w-4" aria-hidden />{m.fileName}
+              </button>
+              <span className="text-xs text-muted-foreground">
+                {m.fileNumber && <Link className="text-primary underline-offset-2 hover:underline" to={`/files/${m.fileId}`}>{m.fileNumber}</Link>}
+                {' · '}{m.requestNumber}
+                {' · '}{m.sentAt
+                  ? t('requests.minutes.sentOn', { date: formatInstant(m.sentAt, i18n.language) })
+                  : t('requests.minutes.notSent', { name: m.uploadedByName ?? '' })}
+              </span>
+            </li>
+          ))}
+        </ul>
+      </CardContent>
+    </Card>
   );
 }

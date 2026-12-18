@@ -494,6 +494,8 @@ export interface SessionDetail {
   quorum: Quorum;
   myRole: CommitteeRole | null;
   myApology: Apology | null;
+  /** Signed minutes attached for this session's decisions on requests (sentAt null until sent). */
+  signedMinutes: (SignedMinutesRow & { sentAt: IsoInstant | null; fileId: Uuid; fileNumber: string | null; requestNumber: string })[];
 }
 
 // ------------------------------------------------- decisions, votes, COI
