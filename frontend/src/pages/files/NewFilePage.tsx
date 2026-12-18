@@ -15,6 +15,7 @@ import { SimpleSelect } from '@/components/ui/select';
 import { Button } from '@/components/ui/button';
 import { Alert, AlertDescription } from '@/components/ui/alert';
 import { todayKigali } from '@/lib/time';
+import { TargetDateField } from '@/components/domain/TargetDateField';
 
 // An extension (D) comes only from a project staff request, which gives its date and ground.
 const TYPES: ItemType[] = ['A', 'B', 'C', 'E', 'F', 'G', 'H'];
@@ -90,9 +91,8 @@ export function NewFilePage() {
             <Field id="received" label={t('files.received')} required>
               <Input id="received" type="date" value={f.dateReceived} onChange={(e) => set('dateReceived', e.target.value)} required />
             </Field>
-            <Field id="target" label={t('files.target')} hint={t('files.targetHint')}>
-              <Input id="target" type="date" value={f.targetDate ?? ''} onChange={(e) => set('targetDate', e.target.value || undefined)} />
-            </Field>
+            <TargetDateField id="target" itemType={f.itemType} contractId={f.contractId} dateReceived={f.dateReceived}
+              value={f.targetDate ?? ''} onChange={(v) => set('targetDate', v || undefined)} hint={t('files.targetHint')} />
             {f.itemType === 'A' && (
               <Field id="validity" label={t('files.bidValidityExpiry')} hint={t('files.bidValidityHint')} required>
                 <Input id="validity" type="date" value={f.bidValidityExpiry ?? ''} onChange={(e) => set('bidValidityExpiry', e.target.value || undefined)} required />

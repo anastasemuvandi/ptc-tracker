@@ -43,6 +43,14 @@ public class FileController {
         this.config = config;
     }
 
+    /** The target-date limits of an amendment or extension on this contract; empty for other files. */
+    @GetMapping("/files/contract-target")
+    public Map<String, Object> contractTarget(@RequestParam String itemType, @RequestParam UUID contractId,
+                                              @RequestParam(required = false) java.time.LocalDate dateReceived) {
+        Map<String, Object> out = files.contractTarget(itemType, contractId, dateReceived);
+        return out == null ? Map.of() : out;
+    }
+
     @GetMapping("/files")
     public List<Map<String, Object>> list(@RequestParam(required = false) UUID committeeId,
                                           @RequestParam(required = false) String type,

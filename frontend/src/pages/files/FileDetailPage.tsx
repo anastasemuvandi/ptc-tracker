@@ -24,6 +24,7 @@ import { ExtensionPanel } from '@/pages/contracts/ExtensionPanel';
 import { FileRequestCard } from '@/pages/requests/RequestPages';
 import { FileDocumentsCard } from '@/components/domain/FileDocuments';
 import { committeeLabels, fromSummary } from '@/lib/committeeLabel';
+import { UrgentBadge } from '@/components/domain/UrgentBadge';
 
 export function FileDetailPage() {
   const { id = '' } = useParams();
@@ -86,7 +87,10 @@ function Overview({ file }: { file: FileDetail }) {
             [t('files.method'), file.procurementMethod],
             [t('files.officer'), file.officerName],
             [t('files.received'), formatDate(file.dateReceived, i18n.language)],
-            [t('files.target'), formatDate(file.targetDate, i18n.language)],
+            [t('files.target'), file.urgent
+              ? <span className="flex flex-wrap items-center gap-2">{formatDate(file.targetDate, i18n.language)} <UrgentBadge /></span>
+              : formatDate(file.targetDate, i18n.language)],
+            ...(file.contractEnd ? [[t('files.contractTarget.contractEnd'), formatDate(file.contractEnd, i18n.language)]] as [string, string][] : []),
             ...(file.itemType === 'A' ? [[t('files.bidValidityExpiry'), formatDate(file.bidValidityExpiry, i18n.language)]] as [string, string][] : []),
             ...(file.itemType === 'H' ? [[t('files.referralRef'), file.referralRef], [t('files.referralReason'), file.referralReason]] as [string, string | null][] : []),
           ]} />

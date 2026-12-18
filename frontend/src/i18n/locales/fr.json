@@ -579,7 +579,13 @@
     "type": "Type de point",
     "onlyOfficers": "Seul le Président d’un comité, ou l’officier qui agit pour lui, peut enregistrer des dossiers.",
     "tabFiles": "Dossiers",
-    "tabRequests": "Demandes"
+    "tabRequests": "Demandes",
+    "urgent": "Urgent",
+    "contractTarget": {
+      "hint": "Le contrat prend fin le {{end}} : l’échéance ne peut dépasser le {{max}} ({{margin}} jours ouvrables avant, pour le CBM et l’avenant).",
+      "urgentHint": "Le contrat prend fin le {{end}}, dans moins de {{margin}} jours ouvrables : l’échéance est cette date et le dossier est urgent.",
+      "contractEnd": "Fin du contrat"
+    }
   },
   "committee": {
     "accept": "Accepter",
@@ -1888,7 +1894,8 @@
       "title_required": "Indiquez un intitulé.",
       "wrong_item_type": "Cette action ne s'applique pas à ce type de point.",
       "contract_not_allowed": "Seuls les avenants, les prolongations et les évaluations d'accords-cadres font référence à un marché.",
-      "extension_via_request": "Une prolongation est enregistrée à partir d'une demande du personnel de projet, qui en donne la date et le motif."
+      "extension_via_request": "Une prolongation est enregistrée à partir d'une demande du personnel de projet, qui en donne la date et le motif.",
+      "target_after_contract": "L’échéance ne peut dépasser le {{max}} : le contrat prend fin le {{end}} et {{margin}} jours ouvrables sont réservés au CBM et à l’avenant."
     },
     "contract": {
       "duplicate_ref": "Un contrat avec cette référence existe déjà.",

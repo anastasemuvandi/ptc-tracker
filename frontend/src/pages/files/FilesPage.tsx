@@ -18,6 +18,7 @@ import { Label } from '@/components/ui/label';
 import { CountdownChip } from '@/components/domain/CountdownChip';
 import { formatDate } from '@/lib/time';
 import { committeeLabels, fromSummary } from '@/lib/committeeLabel';
+import { UrgentBadge } from '@/components/domain/UrgentBadge';
 
 const TYPES: ItemType[] = ['A', 'B', 'C', 'D', 'E', 'F', 'G', 'H', 'I'];
 const STAGES = ['RECEIVED', 'SCHEDULED', 'UNDER_REVIEW', 'AWAITING_REQUESTER', 'RECOMMENDATION_ISSUED', 'SUBMITTED_TO_CBM',
@@ -135,7 +136,7 @@ export function FilesPage() {
                     </TableCell>
                     <TableCell>{formatDate(r.dateReceived, i18n.language)}</TableCell>
                     <TableCell>
-                      {formatDate(r.targetDate, i18n.language)} {r.overdue && <Badge variant="destructive">{t('files.overdue')}</Badge>}
+                      {formatDate(r.targetDate, i18n.language)} {r.overdue && <Badge variant="destructive">{t('files.overdue')}</Badge>} {r.urgent && <UrgentBadge />}
                     </TableCell>
                   </TableRow>
                 ))}

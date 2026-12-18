@@ -111,6 +111,8 @@ public class FileServiceImpl implements FileService {
                        p.procurement_type, p.procurement_method, p.procurement_officer_id, u.full_name AS officer_name,
                        p.stage, p.date_received, p.target_date,
                        (p.closed_at IS NULL AND p.target_date < ?) AS overdue,
+                       (p.closed_at IS NULL AND p.item_type IN ('C', 'D')
+                            AND coalesce(k.current_completion_date, k.original_completion_date) < ?) AS urgent,
                        p.committee_id, c.code AS committee_code, c.name AS committee_name, p.bid_validity_expiry, p.created_at, p.version,
                        ns.session_number AS next_session_number, ns.scheduled_at AS next_session_at
                   FROM proc_file p
@@ -126,6 +128,7 @@ public class FileServiceImpl implements FileService {
                 """);
         List<Object> args = new ArrayList<>();
         args.add(java.sql.Date.valueOf(Time.today()));
+        args.add(java.sql.Date.valueOf(urgentCutoff(config.snapshot().getInt(ConfigKeys.WORKFLOW_CONTRACT_MARGIN_WORKING_DAYS))));
         if (!access.canReadAllCommittees()) {
             List<UUID> mine = access.principal().committees().stream().map(g -> g.committeeId()).toList();
             if (mine.isEmpty()) {
@@ -187,12 +190,11 @@ public class FileServiceImpl implements FileService {
         f.itemType = req.itemType();
         apply(f, req);
         f.dateReceived = req.dateReceived() == null ? Time.today() : req.dateReceived();
+        Map<String, Object> contractTarget = contractTarget(f.itemType, f.contractId, f.dateReceived);
         if (f.targetDate == null) {
-            var targets = config.snapshot().get(ConfigKeys.WORKFLOW_TARGET_WORKING_DAYS);
-            if (targets.has(f.itemType)) {
-                f.targetDate = calendar.addWorkingDays(f.dateReceived, targets.get(f.itemType).asInt());
-            }
+            f.targetDate = contractTarget != null ? (LocalDate) contractTarget.get("defaultTarget") : standardTarget(f.itemType, f.dateReceived);
         }
+        requireWithinContract(f.targetDate, contractTarget);
         validate(f, fromRequest);
         int year = f.dateReceived.getYear();
         f.fileNumber = "F-%d/%04d".formatted(year, numbering.next("FILE:" + year));
@@ -270,6 +272,62 @@ public class FileServiceImpl implements FileService {
         }
     }
 
+    // ------------------------------------------------------- target dates
+
+    private LocalDate standardTarget(String itemType, LocalDate received) {
+        var targets = config.snapshot().get(ConfigKeys.WORKFLOW_TARGET_WORKING_DAYS);
+        return targets.has(itemType) ? calendar.addWorkingDays(received, targets.get(itemType).asInt()) : null;
+    }
+
+    /**
+     * An amendment or extension must be decided before the contract ends: its target may not go beyond the
+     * completion date less the configured margin in working days. With fewer working days left than the margin,
+     * the target is the completion date itself and the file is urgent. Null for other files, or a contract
+     * without a completion date.
+     */
+    @Override
+    public Map<String, Object> contractTarget(String itemType, UUID contractId, LocalDate received) {
+        if (contractId == null || !("C".equals(itemType) || "D".equals(itemType))) {
+            return null;
+        }
+        LocalDate end = contracts.findById(contractId)
+                .map(k -> k.currentCompletionDate != null ? k.currentCompletionDate : k.originalCompletionDate).orElse(null);
+        if (end == null) {
+            return null;
+        }
+        int margin = config.snapshot().getInt(ConfigKeys.WORKFLOW_CONTRACT_MARGIN_WORKING_DAYS);
+        LocalDate from = received == null ? Time.today() : received;
+        boolean urgent = isUrgent(end, margin);
+        LocalDate max = urgent ? end : calendar.subtractWorkingDays(end, margin);
+        LocalDate standard = standardTarget(itemType, from);
+        LocalDate dflt = urgent || standard == null || standard.isAfter(max) ? max : standard;
+        Map<String, Object> out = new LinkedHashMap<>();
+        out.put("contractEnd", end);
+        out.put("marginDays", margin);
+        out.put("maxTarget", max);
+        out.put("defaultTarget", dflt);
+        out.put("urgent", urgent);
+        return out;
+    }
+
+    /** Fewer working days than the margin are left before the contract's completion date. */
+    private boolean isUrgent(LocalDate contractEnd, int margin) {
+        return contractEnd.isBefore(urgentCutoff(margin));
+    }
+
+    private LocalDate urgentCutoff(int margin) {
+        return calendar.addWorkingDays(Time.today(), margin);
+    }
+
+    private static void requireWithinContract(LocalDate target, Map<String, Object> contractTarget) {
+        if (target != null && contractTarget != null && target.isAfter((LocalDate) contractTarget.get("maxTarget"))) {
+            throw ApiException.rule("file.target_after_contract",
+                    "The target date must leave time before the contract ends",
+                    Map.of("max", contractTarget.get("maxTarget").toString(), "end", contractTarget.get("contractEnd").toString(),
+                            "margin", contractTarget.get("marginDays")));
+        }
+    }
+
     // -------------------------------------------------------------- detail
 
     @Override
@@ -282,6 +340,10 @@ public class FileServiceImpl implements FileService {
         out.put("officerName", f.procurementOfficerId == null ? null
                 : jdbc.queryForObject("SELECT full_name FROM app_user WHERE id = ?", String.class, f.procurementOfficerId));
         out.put("overdue", f.closedAt == null && f.targetDate != null && f.targetDate.isBefore(Time.today()));
+        // An open amendment or extension whose contract ends within the margin.
+        Map<String, Object> ct = f.closedAt == null ? contractTarget(f.itemType, f.contractId, f.dateReceived) : null;
+        out.put("urgent", ct != null && (Boolean) ct.get("urgent"));
+        out.put("contractEnd", ct == null ? null : ct.get("contractEnd"));
         out.put("allowedStages", stages.stagesFor(f.itemType));
         out.put("stageHistory", Rows.camel(jdbc.queryForList("""
                 SELECT h.from_stage, h.to_stage, h.note, h.changed_at, u.full_name AS changed_by_name
@@ -335,7 +397,11 @@ public class FileServiceImpl implements FileService {
         }
         var before = audit.snapshot(f);
         UUID officerBefore = f.procurementOfficerId;
+        LocalDate targetBefore = f.targetDate;
         apply(f, req);
+        if (f.targetDate != null && !f.targetDate.equals(targetBefore)) {
+            requireWithinContract(f.targetDate, contractTarget(f.itemType, f.contractId, f.dateReceived));
+        }
         validate(f, fromRequest(f.id));
         files.saveAndFlush(f);
         audit.updated("proc_file", f.id, before, f);

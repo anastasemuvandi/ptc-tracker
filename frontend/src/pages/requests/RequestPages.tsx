@@ -9,7 +9,7 @@ import { useSession } from '@/hooks/useSession';
 import { useMutate } from '@/hooks/useMutate';
 import { useErrorText } from '@/hooks/useErrorText';
 import { configList, useConfig } from '@/lib/config';
-import { formatDate, formatInstant, nextDay } from '@/lib/time';
+import { formatDate, formatInstant, nextDay, todayKigali } from '@/lib/time';
 import { ItemTypeBadge, PageHeader, QueryState, StatusBadge } from '@/components/app/common';
 import { Card, CardContent, CardHeader, CardTitle } from '@/components/ui/card';
 import { Button } from '@/components/ui/button';
@@ -26,6 +26,7 @@ import { toast } from '@/components/ui/toast';
 import { CountdownChip } from '@/components/domain/CountdownChip';
 import { REQUEST_STANDINGS, filterRequests } from '@/lib/requestFilter';
 import { committeeLabels, fromSummary } from '@/lib/committeeLabel';
+import { TargetDateField } from '@/components/domain/TargetDateField';
 
 const EDITABLE = ['DRAFT', 'RETURNED'];
 /** What a requester follows once the request is a file: the committee answers the requester, not the CBM. */
@@ -554,9 +555,9 @@ function AcceptDialog({ r, open, onClose }: { r: RequestDetail; open: boolean; o
             <SimpleSelect id="ac-officer" value={officerId} onChange={setOfficerId} allowEmpty emptyLabel={t('requests.noOfficer')}
               options={(users.data ?? []).filter((u) => u.isProcurementOfficer).map((u) => ({ value: u.id, label: u.fullName }))} />
           </Field>
-          <Field id="ac-target" label={t('files.target')} hint={t('requests.targetHint')}>
-            <Input id="ac-target" type="date" value={targetDate} onChange={(e) => setTargetDate(e.target.value)} />
-          </Field>
+          <TargetDateField id="ac-target" itemType={r.itemType} contractId={r.contractId}
+            dateReceived={r.submittedAt ? todayKigali(new Date(r.submittedAt)) : undefined}
+            value={targetDate} onChange={setTargetDate} hint={t('requests.targetHint')} />
         </div>
         <DialogFooter>
           <Button variant="outline" onClick={onClose}>{t('common.cancel')}</Button>

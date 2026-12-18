@@ -17,6 +17,9 @@ public interface WorkingDayCalendar {
     /** The date n working days after start (start itself not counted). */
     LocalDate addWorkingDays(LocalDate start, int n);
 
+    /** The working day n working days before end (end itself not counted). */
+    LocalDate subtractWorkingDays(LocalDate end, int n);
+
     /** Working days after from, up to and including to (0 if to <= from). */
     int workingDaysBetween(LocalDate from, LocalDate to);
 }

@@ -579,7 +579,13 @@
     "type": "Ubwoko bw'ingingo",
     "onlyOfficers": "Perezida wa komite, cyangwa umukorera, ni we wenyine ushobora kwandika amadosiye.",
     "tabFiles": "Amadosiye",
-    "tabRequests": "Ubusabe"
+    "tabRequests": "Ubusabe",
+    "urgent": "Byihutirwa",
+    "contractTarget": {
+      "hint": "Amasezerano arangira ku wa {{end}}: itariki ntarengwa ntishobora kurenga ku wa {{max}} (iminsi y’akazi {{margin}} mbere, ku bw’Umuyobozi w’Ingengo y’Imari n’inyongera ku masezerano).",
+      "urgentHint": "Amasezerano arangira ku wa {{end}}, mu minsi y’akazi iri munsi ya {{margin}}: itariki ntarengwa ni iyo kandi idosiye irihutirwa.",
+      "contractEnd": "Amasezerano arangira"
+    }
   },
   "committee": {
     "accept": "Emera",
@@ -1888,7 +1894,8 @@
       "title_required": "Tanga umutwe.",
       "wrong_item_type": "Iki gikorwa ntikireba ubu bwoko bw'ingingo.",
       "contract_not_allowed": "Inyongera ku masezerano, iyongerwa ry'igihe n'isuzuma ry'amasezerano y'ikadiri ni byo byonyine bivuga amasezerano.",
-      "extension_via_request": "Iyongerwa ry'igihe ryandikwa hashingiwe ku busabe bw'abakozi b'umushinga, butanga itariki n'impamvu."
+      "extension_via_request": "Iyongerwa ry'igihe ryandikwa hashingiwe ku busabe bw'abakozi b'umushinga, butanga itariki n'impamvu.",
+      "target_after_contract": "Itariki ntarengwa ntishobora kurenga ku wa {{max}}: amasezerano arangira ku wa {{end}} kandi iminsi y’akazi {{margin}} igenerwa Umuyobozi w’Ingengo y’Imari n’inyongera ku masezerano."
     },
     "contract": {
       "duplicate_ref": "Hari amasezerano asanzwe afite iyi nimero.",

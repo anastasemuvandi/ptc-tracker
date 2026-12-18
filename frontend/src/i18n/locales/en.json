@@ -579,7 +579,13 @@
     "type": "Item type",
     "onlyOfficers": "Only the Chairperson of a committee, or the officer acting for them, can register files.",
     "tabFiles": "Files",
-    "tabRequests": "Requests"
+    "tabRequests": "Requests",
+    "urgent": "Urgent",
+    "contractTarget": {
+      "hint": "The contract ends on {{end}}: the target may not go beyond {{max}} ({{margin}} working days before, for the CBM and the addendum).",
+      "urgentHint": "The contract ends on {{end}}, in fewer than {{margin}} working days: the target is that date and the file is urgent.",
+      "contractEnd": "Contract ends"
+    }
   },
   "committee": {
     "accept": "Accept",
@@ -1888,7 +1894,8 @@
       "title_required": "Give a title.",
       "wrong_item_type": "This action does not apply to this item type.",
       "contract_not_allowed": "Only amendments, extensions and framework evaluations refer to a contract.",
-      "extension_via_request": "An extension is registered from a project staff request, which gives its date and ground."
+      "extension_via_request": "An extension is registered from a project staff request, which gives its date and ground.",
+      "target_after_contract": "The target date may not go beyond {{max}}: the contract ends on {{end}} and {{margin}} working days are kept for the CBM and the addendum."
     },
     "contract": {
       "duplicate_ref": "A contract with this reference already exists.",

@@ -70,6 +70,20 @@ public class WorkingDayCalendarImpl implements WorkingDayCalendar {
     }
 
     @Override
+    public LocalDate subtractWorkingDays(LocalDate end, int n) {
+        Set<LocalDate> holidays = holidays(end.minusDays(n * 3L + 30), end);
+        LocalDate d = end;
+        int counted = 0;
+        while (counted < n) {
+            d = d.minusDays(1);
+            if (isWorkingDay(d, holidays)) {
+                counted++;
+            }
+        }
+        return d;
+    }
+
+    @Override
     public int workingDaysBetween(LocalDate from, LocalDate to) {
         if (!to.isAfter(from)) {
             return 0;

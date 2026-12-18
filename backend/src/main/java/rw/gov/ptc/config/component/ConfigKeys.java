@@ -48,6 +48,8 @@ public final class ConfigKeys {
     public static final String REQUEST_DOCUMENT_TYPES = "request.documentTypes";
     public static final String FILE_MAX_DOCUMENTS = "file.maxDocuments";
     public static final String WORKFLOW_TARGET_WORKING_DAYS = "workflow.targetWorkingDays";
+    /** Working days kept before a contract's completion date when an amendment or extension is targeted. */
+    public static final String WORKFLOW_CONTRACT_MARGIN_WORKING_DAYS = "workflow.contractMarginWorkingDays";
     public static final String RECOMMENDATION_CODES = "recommendation.codes";
     public static final String CHECKLIST_ITEMS = "checklist.items";
 

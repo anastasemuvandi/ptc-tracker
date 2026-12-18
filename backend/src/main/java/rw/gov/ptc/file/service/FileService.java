@@ -28,6 +28,12 @@ public interface FileService {
 
     Map<String, Object> detail(UUID id);
 
+    /**
+     * For an amendment or extension on a contract: {contractEnd, marginDays, maxTarget, defaultTarget, urgent}; the
+     * target may not go beyond maxTarget. Null for other files or a contract without a completion date.
+     */
+    Map<String, Object> contractTarget(String itemType, UUID contractId, java.time.LocalDate received);
+
     ProcFile update(UUID id, FileRequest req);
 
     ProcFile changeStage(UUID id, String toStage, String note);

@@ -195,6 +195,9 @@ export const files = {
   requestTabling: (id: T.Uuid, reason: string) => api.post<T.TableRequest>(`/api/files/${id}/table-requests`, { reason }),
   decideTableRequest: (id: T.Uuid, body: { accept: boolean; note?: string; sessionId?: T.Uuid }) =>
     api.post<T.TableRequest>(`/api/table-requests/${id}/decide`, body),
+  /** Target-date limits of an amendment or extension on this contract; {} for other files. */
+  contractTarget: (itemType: T.ItemType, contractId: T.Uuid, dateReceived?: string) =>
+    api.get<T.ContractTarget | Record<string, never>>(`/api/files/contract-target${qs({ itemType, contractId, dateReceived })}`),
   workflow: (type: T.ItemType) => api.get<T.Workflow>(`/api/workflow${qs({ type })}`),
   documents: (id: T.Uuid) => api.get<T.FileDocumentRow[]>(`/api/files/${id}/documents`),
   uploadDocument: (id: T.Uuid, file: File) => {
@@ -210,11 +213,13 @@ export const files = {
 
 /** GET /api/files/{id} nests the entity under "file"; flatten it for the UI. */
 interface RawFileDetail {
-  file: Omit<T.FileDetail, 'committeeCode' | 'committeeName' | 'contractRef' | 'officerName' | 'overdue' | 'stageHistory' | 'reassignments' | 'decisions' | 'cbmResponses' | 'allowedStages'>;
+  file: Omit<T.FileDetail, 'committeeCode' | 'committeeName' | 'contractRef' | 'officerName' | 'overdue' | 'urgent' | 'contractEnd' | 'stageHistory' | 'reassignments' | 'decisions' | 'cbmResponses' | 'allowedStages'>;
   committee: { id: T.Uuid; name: string; code: string };
   contract: T.Contract | null;
   officerName: string | null;
   overdue: boolean;
+  urgent?: boolean;
+  contractEnd?: string | null;
   allowedStages: string[];
   stageHistory: T.StageHistoryRow[];
   reassignments: { fromCommittee: string; toCommittee: string; reason: string; performedAt: string }[];
@@ -231,6 +236,8 @@ function normaliseFile(raw: RawFileDetail | T.FileDetail): T.FileDetail {
     contractRef: raw.contract?.contractRef ?? null,
     officerName: raw.officerName,
     overdue: raw.overdue,
+    urgent: raw.urgent ?? false,
+    contractEnd: raw.contractEnd ?? null,
     allowedStages: raw.allowedStages ?? [],
     stageHistory: raw.stageHistory ?? [],
     reassignments: (raw.reassignments ?? []).map((r) => ({ ...r, fromCommitteeName: r.fromCommittee, toCommitteeName: r.toCommittee })),

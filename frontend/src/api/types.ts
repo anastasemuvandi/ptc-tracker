@@ -285,6 +285,8 @@ export interface FileRow {
   dateReceived: IsoDate;
   targetDate: IsoDate | null;
   overdue: boolean;
+  /** An open amendment or extension whose contract ends within the configured margin. */
+  urgent?: boolean;
   committeeId: Uuid;
   committeeCode: string;
   committeeName: string;
@@ -300,7 +302,17 @@ export interface StageHistoryRow {
   changedAt: IsoInstant;
   changedByName?: string | null;
 }
+/** Target-date limits of an amendment or extension on a contract. */
+export interface ContractTarget {
+  contractEnd: IsoDate;
+  marginDays: number;
+  maxTarget: IsoDate;
+  defaultTarget: IsoDate;
+  urgent: boolean;
+}
 export interface FileDetail extends FileRow {
+  /** The contract's completion date, for an open amendment or extension. */
+  contractEnd?: IsoDate | null;
   referralRef: string | null;
   referralReason: string | null;
   version: number;
