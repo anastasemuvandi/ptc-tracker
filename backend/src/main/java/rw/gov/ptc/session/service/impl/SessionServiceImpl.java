@@ -59,11 +59,15 @@ public class SessionServiceImpl implements SessionService {
     private final AttendanceService attendance;
     private final rw.gov.ptc.notification.service.NotificationService notifications;
 
+    private final rw.gov.ptc.decision.service.DecisionService decisionService;
+
     public SessionServiceImpl(CommitteeSessionRepository sessions, CommitteeRepository committees,
                           SessionAccess sessionAccess, Numbering numbering, ConfigService config,
                           WorkingDayCalendar calendar, AuditService audit, Access access, JdbcTemplate jdbc,
                           ActivityService activities, AgendaActivityRepository activityRepo, AttendanceService attendance,
-                              rw.gov.ptc.notification.service.NotificationService notifications) {
+                              rw.gov.ptc.notification.service.NotificationService notifications,
+                              rw.gov.ptc.decision.service.DecisionService decisionService) {
+        this.decisionService = decisionService;
         this.notifications = notifications;
         this.attendance = attendance;
         this.activities = activities;
@@ -263,6 +267,7 @@ public class SessionServiceImpl implements SessionService {
                 s.openedAt = Instant.now();
                 // Everyone is present unless they apologised or an officer records an absence.
                 attendance.presumePresent(s);
+                endPrevious(s);
             }
             case "HELD" -> {
                 if (s.status != SessionStatus.IN_PROGRESS && s.status != SessionStatus.PLANNED) throw invalidTransition(s, status);
@@ -313,6 +318,7 @@ public class SessionServiceImpl implements SessionService {
             attendance.presumePresent(s);
             sessions.saveAndFlush(s);
             audit.record("SESSION_OPENED_AT_START", "committee_session", s.id, before, s);
+            endPrevious(s);
         }
         return due.size();
     }
@@ -574,6 +580,59 @@ public class SessionServiceImpl implements SessionService {
         out.put("moved", movedItems.size());
         out.put("agendaItemId", movedItems.get(0));
         return out;
+    }
+
+    /**
+     * When a session opens, the committee's earlier session still in progress ends. Its votes under way are closed and
+     * counted; items not yet worked on (no activity recorded, no vote) move to the new session; activities left
+     * unrecorded are recorded as not completed, so they are offered for carry-over.
+     */
+    private void endPrevious(CommitteeSession next) {
+        List<CommitteeSession> open = jdbc.queryForList("""
+                SELECT id FROM committee_session
+                 WHERE committee_id = ? AND id <> ? AND status = 'IN_PROGRESS' AND scheduled_at <= ?
+                 ORDER BY scheduled_at
+                """, UUID.class, next.committeeId, next.id, java.sql.Timestamp.from(next.scheduledAt))
+                .stream().map(id -> sessions.findById(id).orElseThrow()).toList();
+        if (open.isEmpty()) {
+            return;
+        }
+        List<UUID> members = jdbc.queryForList(
+                "SELECT user_id FROM committee_membership WHERE committee_id = ? AND status = 'ACTIVE'", UUID.class, next.committeeId);
+        for (CommitteeSession prev : open) {
+            var before = audit.snapshot(prev);
+            decisionService.closeOpenVotes(prev.id);
+            List<Map<String, Object>> untouched = jdbc.queryForList("""
+                    SELECT a.id, p.file_number, coalesce(a.admin_note, a.admin_kind) AS admin_label
+                      FROM agenda_item a LEFT JOIN proc_file p ON p.id = a.file_id
+                     WHERE a.session_id = ? AND a.status <> 'DEFERRED'
+                       AND NOT EXISTS (SELECT 1 FROM agenda_activity x WHERE x.agenda_item_id = a.id AND x.status <> 'PLANNED')
+                       AND NOT EXISTS (SELECT 1 FROM decision d WHERE d.agenda_item_id = a.id AND d.status <> 'DRAFT')
+                     ORDER BY a.position
+                    """, prev.id);
+            List<UUID> moved = new ArrayList<>();
+            for (Map<String, Object> item : untouched) {
+                UUID itemId = (UUID) item.get("id");
+                UUID movedItem = moveItem(itemId, prev, next);
+                moved.add(movedItem);
+                String label = item.get("file_number") != null ? (String) item.get("file_number")
+                        : item.get("admin_label") != null ? (String) item.get("admin_label") : "";
+                for (UUID member : members) {
+                    notifications.notify(member, "AGENDA_ITEM_MOVED", List.of(label, prev.sessionNumber, next.sessionNumber,
+                            Time.localDate(next.scheduledAt).toString()), "/sessions/" + next.id,
+                            "agenda_item", movedItem, "AGENDA_ITEM_MOVED:" + itemId + ":" + next.id);
+                }
+            }
+            int unfinished = jdbc.update("""
+                    UPDATE agenda_activity SET status = 'NOT_COMPLETED', note = ?, recorded_at = now(), version = version + 1
+                     WHERE session_id = ? AND status = 'PLANNED'
+                    """, "Not completed: the session ended when session " + next.sessionNumber + " opened", prev.id);
+            prev.status = SessionStatus.HELD;
+            prev.closedAt = Instant.now();
+            sessions.saveAndFlush(prev);
+            audit.record("SESSION_ENDED_BY_NEXT", "committee_session", prev.id, before,
+                    Map.of("status", "HELD", "nextSessionId", next.id, "movedItems", moved, "unfinishedActivities", unfinished));
+        }
     }
 
     /** Opening before the scheduled time is the officer's choice, and needs a reason; at the time it opens by itself. */

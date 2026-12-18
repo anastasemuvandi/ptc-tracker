@@ -391,6 +391,19 @@ public class DecisionServiceImpl implements DecisionService {
         return due.size() + complete.size();
     }
 
+    @Override
+    @Transactional
+    public int closeOpenVotes(UUID sessionId) {
+        int n = 0;
+        for (Decision d : decisions.findBySessionId(sessionId)) {
+            if (d.status == DecisionStatus.VOTING) {
+                close(d, "CLOSE_VOTING_SESSION_ENDED");
+                n++;
+            }
+        }
+        return n;
+    }
+
     /** Counts the votes cast; members who did not vote are not counted in favour. */
     private Decision close(Decision d, String action) {
         var before = audit.snapshot(d);
