@@ -386,7 +386,8 @@
       "help": "The session is scheduled for {{when}} and would open by itself then. Say why it opens now; the reason is kept on the session's record.",
       "reason": "Reason for opening early",
       "submit": "Open now",
-      "opened": "Opened before its scheduled time: {{reason}}"
+      "opened": "Opened before its scheduled time: {{reason}}",
+      "onlyOnDay": "It can be opened early only on its day, {{date}}."
     },
     "postpone": {
       "action": "Postpone",
@@ -1823,7 +1824,8 @@
       "postpone_reason_required": "Say why the session is postponed.",
       "postpone_started": "Business of this session is already recorded: postpone the remaining items instead.",
       "nothing_to_postpone": "The session has no agenda to postpone: cancel it instead.",
-      "voting_open": "A vote is still open in this session: wait for it to close."
+      "voting_open": "A vote is still open in this session: wait for it to close.",
+      "early_open_other_day": "A session can be opened early only on the day it is scheduled ({{date}}). To meet earlier, reschedule it."
     },
     "agenda": {
       "duplicate": "This file is already on the agenda.",

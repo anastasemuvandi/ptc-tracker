@@ -188,8 +188,10 @@ when = (datetime.now(timezone.utc) + timedelta(days=7)).isoformat()
 r = cbm.call("POST", "/api/sessions", {"committeeId": cid, "kind": "ORDINARY", "scheduledAt": when,
                                        "location": "Board room"}, expect=(403,))
 check("CBM cannot schedule sessions", True)
-s = sec.call("POST", "/api/sessions", {"committeeId": cid, "kind": "ORDINARY", "scheduledAt": when,
-                                       "location": "Board room"})
+# Later today: a session can be opened early only on its own day.
+today = (datetime.now(timezone.utc) + timedelta(minutes=5)).isoformat()
+s = sec.call("POST", "/api/sessions", {"committeeId": cid, "kind": "ORDINARY", "scheduledAt": today,
+                                       "location": "Board room", "shortNoticeReason": "Smoke test"})
 sid = s["id"]
 r = sec.call("POST", f"/api/sessions/{sid}/agenda", {"itemType": "A", "fileId": f["id"]}, expect=(422,))
 check("agenda item type must match the file type", r["code"].startswith("agenda."))

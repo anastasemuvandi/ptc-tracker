@@ -659,6 +659,11 @@ public class SessionServiceImpl implements SessionService {
     /** Opening before the scheduled time is the officer's choice, and needs a reason; at the time it opens by itself. */
     private static void openEarly(CommitteeSession s, String reason) {
         if (Instant.now().isBefore(s.scheduledAt)) {
+            // Only on the day of the session (Kigali): earlier, postpone or reschedule it instead.
+            if (!Time.today().equals(Time.localDate(s.scheduledAt))) {
+                throw ApiException.rule("session.early_open_other_day", "A session can be opened early only on its day",
+                        Map.of("date", Time.localDate(s.scheduledAt).toString()));
+            }
             if (reason == null || reason.isBlank()) {
                 throw ApiException.badRequest("session.early_open_reason_required",
                         "Say why the session opens before its scheduled time");

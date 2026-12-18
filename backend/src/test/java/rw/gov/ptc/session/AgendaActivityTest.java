@@ -112,7 +112,11 @@ class AgendaActivityTest extends IntegrationTest {
         // ---- recording happens while the session is in progress
         mvc.perform(actors.post_(sec, Map.of("status", "COMPLETED"), "/api/sessions/{id}/activities/{a}", first, review))
                 .andExpect(status().isUnprocessableEntity()).andExpect(jsonPath("$.code").value("activity.session_not_in_progress"));
-        // Opening before the scheduled time is a choice that needs a reason.
+        // Opening early is possible only on the session's day, and needs a reason.
+        mvc.perform(actors.post_(sec, Map.of("status", "IN_PROGRESS", "reason", "Members available early"), "/api/sessions/{id}/status", first))
+                .andExpect(status().isUnprocessableEntity()).andExpect(jsonPath("$.code").value("session.early_open_other_day"));
+        rw.gov.ptc.support.Owner.jdbc().update(
+                "UPDATE committee_session SET scheduled_at = now() + interval '1 minute' WHERE id = ?::uuid", first);
         mvc.perform(actors.post_(sec, Map.of("status", "IN_PROGRESS"), "/api/sessions/{id}/status", first))
                 .andExpect(status().isBadRequest()).andExpect(jsonPath("$.code").value("session.early_open_reason_required"));
         call(actors.post_(sec, Map.of("status", "IN_PROGRESS", "reason", "Members available early"), "/api/sessions/{id}/status", first));
@@ -142,6 +146,9 @@ class AgendaActivityTest extends IntegrationTest {
         call(actors.post_(sec, Map.of("status", "NOT_COMPLETED", "note", "Technical report not ready"),
                 "/api/sessions/{id}/activities/{a}", first, a2));
         call(actors.post_(sec, Map.of("status", "HELD"), "/api/sessions/{id}/status", first));
+        // It was moved to today to be opened; back on its own day for the one-session-a-day checks below.
+        rw.gov.ptc.support.Owner.jdbc().update(
+                "UPDATE committee_session SET scheduled_at = now() + interval '1 day' WHERE id = ?::uuid", first);
 
         // ---- carry-over to the next session, once
         String second = session(chair, committee, 2);

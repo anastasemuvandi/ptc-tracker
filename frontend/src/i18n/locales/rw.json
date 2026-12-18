@@ -386,7 +386,8 @@
       "help": "Inama iteganyijwe ku wa {{when}} kandi yari gutangira ubwayo icyo gihe. Vuga impamvu itangiye ubu; impamvu ibikwa mu nyandiko z’inama.",
       "reason": "Impamvu yo gutangira mbere y’igihe",
       "submit": "Tangiza ubu",
-      "opened": "Yatangiye mbere y’igihe cyateganyijwe: {{reason}}"
+      "opened": "Yatangiye mbere y’igihe cyateganyijwe: {{reason}}",
+      "onlyOnDay": "Ishobora gufungurwa mbere y'igihe gusa ku munsi wayo, {{date}}."
     },
     "postpone": {
       "action": "Kwimura",
@@ -1823,7 +1824,8 @@
       "postpone_reason_required": "Vuga impamvu inama yimuwe.",
       "postpone_started": "Hari imirimo y’iyi nama yamaze kwandikwa: imura ingingo zisigaye.",
       "nothing_to_postpone": "Inama nta murongo w’ibyigwa ifite wo kwimura: yihagarike.",
-      "voting_open": "Hari amatora agikomeje muri iyi nama: tegereza ko asozwa."
+      "voting_open": "Hari amatora agikomeje muri iyi nama: tegereza ko asozwa.",
+      "early_open_other_day": "Inama ishobora gufungurwa mbere y'igihe gusa ku munsi yateganyirijwe ({{date}}). Kugira ngo muhure mbere, ihindurire igihe."
     },
     "agenda": {
       "duplicate": "Iyi dosiye isanzwe iri ku murongo w'ibyigwa.",

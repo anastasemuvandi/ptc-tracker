@@ -10,7 +10,7 @@ import { CancelSessionDialog } from './CancelSessionDialog';
 import { MoveAgendaItemDialog } from './MoveAgendaItemDialog';
 import { PostponeDialog, movable } from './PostponeDialog';
 import { liveQuorum } from '@/lib/quorum';
-import { countdown, formatInstant } from '@/lib/time';
+import { countdown, formatDate, formatInstant, todayKigali } from '@/lib/time';
 import { useErrorText } from '@/hooks/useErrorText';
 import { useMutate } from '@/hooks/useMutate';
 import { useNow } from '@/hooks/useNow';
@@ -94,6 +94,8 @@ function SessionView({ detail }: { detail: SessionDetail }) {
     onSuccess: () => setOpenEarly(false),
   });
   const beforeStart = new Date(session.scheduledAt).getTime() > Date.now();
+  // Opening early is possible only on the session's day (Kigali).
+  const sessionDay = todayKigali() === todayKigali(new Date(session.scheduledAt));
   const removeItem = useMutate((itemId: string) => sessions.removeAgendaItem(session.id, itemId), { invalidate: [['session', session.id]] });
   const progress = activityProgress(agenda);
   const open = session.status === 'PLANNED' || session.status === 'IN_PROGRESS';
@@ -267,7 +269,10 @@ function SessionView({ detail }: { detail: SessionDetail }) {
               </p>
             )}
             {!canChair && <p className="w-full text-sm text-muted-foreground">{t('delegation.notActing')}</p>}
-            {canChair && session.status === 'PLANNED' && (
+            {canChair && session.status === 'PLANNED' && beforeStart && !sessionDay && (
+              <p className="w-full text-sm text-muted-foreground">{t('sessions.openEarly.onlyOnDay', { date: formatDate(todayKigali(new Date(session.scheduledAt)), i18n.language) })}</p>
+            )}
+            {canChair && session.status === 'PLANNED' && (!beforeStart || sessionDay) && (
               <Button disabled={openNow.isPending} onClick={() => (beforeStart ? setOpenEarly(true) : openNow.mutate(undefined))}>
                 {t('sessions.open')}
               </Button>

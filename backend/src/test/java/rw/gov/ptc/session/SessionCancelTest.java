@@ -258,6 +258,8 @@ class SessionCancelTest extends IntegrationTest {
 
         String first = session(chair, committee, 1, fileA, fileB, fileC);
         String second = session(chair, committee, 2);
+        rw.gov.ptc.support.Owner.jdbc().update(
+                "UPDATE committee_session SET scheduled_at = now() + interval '1 minute' WHERE id = ?::uuid", first);
         call(actors.post_(sec, Map.of("status", "IN_PROGRESS", "reason", "Members available early"), "/api/sessions/{id}/status", first));
         JsonNode agenda = call(actors.get_(sec, "/api/sessions/{id}", first)).get("agenda");
         String itemA = agenda.get(0).get("id").asText();

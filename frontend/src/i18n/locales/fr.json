@@ -386,7 +386,8 @@
       "help": "La séance est prévue le {{when}} et s’ouvrirait d’elle-même à ce moment. Indiquez pourquoi elle s’ouvre maintenant ; le motif est conservé au dossier de la séance.",
       "reason": "Motif de l’ouverture anticipée",
       "submit": "Ouvrir maintenant",
-      "opened": "Ouverte avant l’heure prévue : {{reason}}"
+      "opened": "Ouverte avant l’heure prévue : {{reason}}",
+      "onlyOnDay": "Elle ne peut être ouverte en avance que le jour même, le {{date}}."
     },
     "postpone": {
       "action": "Reporter",
@@ -1823,7 +1824,8 @@
       "postpone_reason_required": "Indiquez pourquoi la séance est reportée.",
       "postpone_started": "Des travaux de cette séance sont déjà enregistrés : reportez plutôt les points restants.",
       "nothing_to_postpone": "La séance n’a pas d’ordre du jour à reporter : annulez-la plutôt.",
-      "voting_open": "Un vote est encore ouvert dans cette séance : attendez sa clôture."
+      "voting_open": "Un vote est encore ouvert dans cette séance : attendez sa clôture.",
+      "early_open_other_day": "Une séance ne peut être ouverte en avance que le jour prévu ({{date}}). Pour se réunir plus tôt, reprogrammez-la."
     },
     "agenda": {
       "duplicate": "Ce dossier est déjà à l'ordre du jour.",
