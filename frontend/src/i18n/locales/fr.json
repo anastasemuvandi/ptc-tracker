@@ -1758,8 +1758,7 @@
       "replacement_single": "Sélectionnez les membres remplacés.",
       "size_below_members": "La taille ne peut être inférieure au nombre de membres en fonction.",
       "size_not_allowed": "Cette taille de comité n'est pas autorisée ({{allowed}}).",
-      "period_overlap": "Le comité « {{name}} » court jusqu'au {{previousEnd}} ; le comité suivant de ce nom doit commencer le {{earliestStart}} ou après.",
-      "chairperson_required": "Seuls le Président ou le Secrétaire peuvent effectuer cette action."
+      "period_overlap": "Le comité « {{name}} » court jusqu'au {{previousEnd}} ; le comité suivant de ce nom doit commencer le {{earliestStart}} ou après."
     },
     "composition": {
       "already_member": "Cette personne siège déjà dans ce comité.",

@@ -42,13 +42,13 @@ export function NewSessionPage() {
   const [shortNotice, setShortNotice] = React.useState<{ earliest?: string } | null>(null);
   const [reason, setReason] = React.useState('');
   const [error, setError] = React.useState<string | null>(null);
-  // Ordinary sessions only: the Chairperson may plan a weekly series instead of one session.
+  // Ordinary sessions only: the Chairperson, Vice-Chairperson or Secretary may plan a weekly series instead of one session.
   const [repeat, setRepeat] = React.useState(false);
   const [series, setSeries] = React.useState<Series>({ weekdays: [], time: '', from: '', to: '' });
   // A person sits on one committee: sessions are scheduled for the committee where the user is an officer.
   const committee = officerOf.find((c) => c.committeeId === committeeId);
-  // The Secretary may do whatever the Chairperson does.
-  const isChair = committee?.role === 'CHAIRPERSON' || committee?.role === 'SECRETARY';
+  // The Vice-Chairperson and the Secretary may do whatever the Chairperson does.
+  const isChair = committee?.role === 'CHAIRPERSON' || committee?.role === 'VICE_CHAIRPERSON' || committee?.role === 'SECRETARY';
   const recurring = repeat && kind === 'ORDINARY' && isChair;
   const seriesBody: SeriesBody | null = recurring && series.weekdays.length > 0 && series.time && series.from && series.to
     ? { committeeId, ...series, location: location || undefined }

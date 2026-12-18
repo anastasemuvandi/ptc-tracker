@@ -1758,8 +1758,7 @@
       "replacement_single": "Select the members being replaced.",
       "size_below_members": "The size cannot be below the number of active members.",
       "size_not_allowed": "This committee size is not allowed ({{allowed}}).",
-      "period_overlap": "The committee “{{name}}” runs until {{previousEnd}}; the next committee of that name must start on or after {{earliestStart}}.",
-      "chairperson_required": "Only the Chairperson or the Secretary may do this."
+      "period_overlap": "The committee “{{name}}” runs until {{previousEnd}}; the next committee of that name must start on or after {{earliestStart}}."
     },
     "composition": {
       "already_member": "This person already sits on this committee.",

@@ -1758,8 +1758,7 @@
       "replacement_single": "Hitamo abanyamuryango basimburwa.",
       "size_below_members": "Ingano ntishobora kujya munsi y'umubare w'abanyamuryango bari mu nshingano.",
       "size_not_allowed": "Iyi ngano ya komite ntiyemewe ({{allowed}}).",
-      "period_overlap": "Komite “{{name}}” izarangira ku wa {{previousEnd}}; komite ikurikira y’iryo zina igomba gutangira ku wa {{earliestStart}} cyangwa nyuma yaho.",
-      "chairperson_required": "Perezida cyangwa Umunyamabanga ni bo bonyine bashobora gukora ibi."
+      "period_overlap": "Komite “{{name}}” izarangira ku wa {{previousEnd}}; komite ikurikira y’iryo zina igomba gutangira ku wa {{earliestStart}} cyangwa nyuma yaho."
     },
     "composition": {
       "already_member": "Uyu muntu asanzwe ari muri iyi komite.",

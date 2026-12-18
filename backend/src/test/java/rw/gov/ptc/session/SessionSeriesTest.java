@@ -89,9 +89,8 @@ class SessionSeriesTest extends IntegrationTest {
                 inst, holiday);
         Map<String, Object> body = series(committee, from, to, List.of("MONDAY", "WEDNESDAY"));
 
-        // The Chairperson or the Secretary, not the Vice-Chairperson.
-        mvc.perform(actors.post_(vice, body, "/api/sessions/series"))
-                .andExpect(status().isForbidden()).andExpect(jsonPath("$.code").value("committee.chairperson_required"));
+        // The Chairperson, the Vice-Chairperson or the Secretary.
+        call(actors.post_(vice, body, "/api/sessions/series/preview"));
         call(actors.post_(sec, body, "/api/sessions/series/preview"));
 
         JsonNode preview = call(actors.post_(chair, body, "/api/sessions/series/preview"));

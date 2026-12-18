@@ -62,14 +62,6 @@ public class Access {
                         "Only the Chairperson, Vice-Chairperson or Secretary may do this"));
     }
 
-    /** The Chairperson, or the Secretary who may do whatever the Chairperson does; not the Vice-Chairperson. */
-    public void requireChairpersonOrSecretary(UUID committeeId) {
-        committeeRole(committeeId)
-                .filter(r -> r == CommitteeRole.CHAIRPERSON || r == CommitteeRole.SECRETARY)
-                .orElseThrow(() -> ApiException.forbidden("committee.chairperson_required",
-                        "Only the Chairperson or the Secretary may do this"));
-    }
-
     public CommitteeRole requireMember(UUID committeeId) {
         return committeeRole(committeeId).orElseThrow(() -> ApiException.forbidden("committee.member_required",
                 "Only members of this committee may do this"));
