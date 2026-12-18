@@ -33,7 +33,16 @@
   html {
     -webkit-tap-highlight-color: transparent;
   }
+  /*
+   * Nothing widens the page beyond the screen. A grid item's minimum width is otherwise its content's (a one-line
+   * truncated title, a wide table, a long reference), which stretches the column and makes the whole page scroll
+   * sideways on a phone or a narrow window. Long words wrap; wide tables scroll inside their own box.
+   */
+  .grid > * {
+    min-width: 0;
+  }
   body {
+    overflow-wrap: break-word;
     @apply bg-background text-foreground antialiased;
     font-family: system-ui, -apple-system, 'Segoe UI', Roboto, 'Noto Sans', sans-serif;
   }
