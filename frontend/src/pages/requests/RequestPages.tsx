@@ -627,16 +627,24 @@ function MinutesLink({ requestId, m, className }: { requestId: string; m: Signed
   );
 }
 
-/** Officers: the signed minutes must be attached, with the no-bid-content declaration, before the decision goes out. */
-function SignedMinutesStep({ requestId, pending }: { requestId: string; pending: SignedMinutesRow | null }) {
+/**
+ * Officers: minutes must go with the decision. They choose: the system generates the minutes of recommendation
+ * (for the kinds of item that have a layout, e.g. ToR review), or they upload their own signed copy.
+ */
+function SignedMinutesStep({ requestId, pending, canGenerate }: {
+  requestId: string; pending: SignedMinutesRow | null; canGenerate: boolean;
+}) {
   const { t, i18n } = useTranslation();
   const inv = [['request', requestId]];
   const inputRef = React.useRef<HTMLInputElement>(null);
+  const [mode, setMode] = React.useState<'GENERATE' | 'UPLOAD'>(canGenerate ? 'GENERATE' : 'UPLOAD');
   const [declared, setDeclared] = React.useState(false);
   const upload = useMutate((file: File) => requests.uploadMinutes(requestId, file),
     { invalidate: inv, success: t('requests.minutes.attached'), onSuccess: () => setDeclared(false) });
+  const generate = useMutate(() => requests.generateMinutes(requestId), { invalidate: inv, success: t('requests.minutes.generated') });
   const remove = useMutate((id: string) => requests.deleteMinutes(requestId, id), { invalidate: inv });
   if (pending) {
+    const generated = pending.source === 'GENERATED';
     return (
       <div className="grid gap-1 rounded-md border p-3">
         <div className="flex flex-wrap items-center justify-between gap-2">
@@ -644,26 +652,55 @@ function SignedMinutesStep({ requestId, pending }: { requestId: string; pending:
           <Button size="sm" variant="ghost" disabled={remove.isPending} aria-label={`${t('requests.minutes.remove')}: ${pending.fileName}`}
             onClick={() => remove.mutate(pending.id)}><Trash2 className="h-4 w-4" aria-hidden /></Button>
         </div>
-        <p className="text-xs text-muted-foreground">{t('requests.minutes.attachedBy', { name: pending.uploadedByName ?? '', date: formatInstant(pending.uploadedAt, i18n.language) })}</p>
+        <p className="text-xs text-muted-foreground">
+          {t(generated ? 'requests.minutes.generatedBy' : 'requests.minutes.attachedBy',
+            { name: pending.uploadedByName ?? '', date: formatInstant(pending.uploadedAt, i18n.language) })}
+        </p>
+        {generated && <p className="text-xs text-muted-foreground">{t('requests.minutes.generatedHint')}</p>}
       </div>
     );
   }
   return (
-    <div className="grid gap-2 rounded-md border border-dashed border-warning p-3">
+    <div className="grid gap-3 rounded-md border border-dashed border-warning p-3">
       <p className="text-sm font-medium">{t('requests.minutes.required')}</p>
-      <p className="text-xs text-muted-foreground">{t('requests.minutes.help')}</p>
-      <div className="flex items-start gap-2">
-        <Checkbox id="mn-declare" checked={declared} onCheckedChange={(v) => setDeclared(v === true)} />
-        <Label htmlFor="mn-declare" className="font-normal leading-snug">{t('requests.minutes.declaration')}</Label>
-      </div>
-      <input ref={inputRef} type="file" className="sr-only" aria-label={t('requests.minutes.attach')}
-        accept=".pdf,.doc,.docx,.jpg,.jpeg,.png"
-        onChange={(e) => { const f = e.target.files?.[0]; if (f) upload.mutate(f); e.target.value = ''; }} />
-      <div>
-        <Button size="sm" variant="outline" disabled={!declared || upload.isPending} onClick={() => inputRef.current?.click()}>
-          <Upload className="h-4 w-4" aria-hidden />{t('requests.minutes.attach')}
-        </Button>
-      </div>
+      {canGenerate ? (
+        <div role="radiogroup" aria-label={t('requests.minutes.how')} className="grid gap-2 sm:grid-cols-2">
+          {(['GENERATE', 'UPLOAD'] as const).map((m) => (
+            <label key={m} className={`flex cursor-pointer items-start gap-2 rounded-md border p-2 text-sm ${mode === m ? 'border-primary bg-primary/5' : ''}`}>
+              <input type="radio" name="mn-mode" className="mt-1" checked={mode === m} onChange={() => setMode(m)} />
+              <span>
+                <span className="font-medium">{t(`requests.minutes.mode.${m}`)}</span>
+                <span className="block text-xs text-muted-foreground">{t(`requests.minutes.modeHelp.${m}`)}</span>
+              </span>
+            </label>
+          ))}
+        </div>
+      ) : (
+        <p className="text-xs text-muted-foreground">{t('requests.minutes.uploadOnly')}</p>
+      )}
+      {mode === 'GENERATE' && canGenerate ? (
+        <div>
+          <Button size="sm" variant="outline" disabled={generate.isPending} onClick={() => generate.mutate(undefined)}>
+            <FilePlus2 className="h-4 w-4" aria-hidden />{t('requests.minutes.generate')}
+          </Button>
+        </div>
+      ) : (
+        <>
+          <p className="text-xs text-muted-foreground">{t('requests.minutes.help')}</p>
+          <div className="flex items-start gap-2">
+            <Checkbox id="mn-declare" checked={declared} onCheckedChange={(v) => setDeclared(v === true)} />
+            <Label htmlFor="mn-declare" className="font-normal leading-snug">{t('requests.minutes.declaration')}</Label>
+          </div>
+          <input ref={inputRef} type="file" className="sr-only" aria-label={t('requests.minutes.attach')}
+            accept=".pdf,.doc,.docx,.jpg,.jpeg,.png"
+            onChange={(e) => { const f = e.target.files?.[0]; if (f) upload.mutate(f); e.target.value = ''; }} />
+          <div>
+            <Button size="sm" variant="outline" disabled={!declared || upload.isPending} onClick={() => inputRef.current?.click()}>
+              <Upload className="h-4 w-4" aria-hidden />{t('requests.minutes.attach')}
+            </Button>
+          </div>
+        </>
+      )}
     </div>
   );
 }
@@ -755,7 +792,7 @@ function ExchangeCard({ r, decides }: { r: RequestDetail; decides: boolean }) {
         {decisionReady && (
           <div className="grid gap-3">
             <DecisionSummary d={ex.issuedDecision!} />
-            <SignedMinutesStep requestId={r.id} pending={ex.pendingMinutes} />
+            <SignedMinutesStep requestId={r.id} pending={ex.pendingMinutes} canGenerate={ex.canGenerateMinutes} />
             <Field id="ex-note" label={t('requests.exchange.coveringNote')} hint={t('requests.exchange.coveringNoteHint')}>
               <Textarea id="ex-note" value={text} onChange={(e) => setText(e.target.value)} />
             </Field>

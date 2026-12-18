@@ -118,6 +118,12 @@ public class RequestController {
         return service.uploadMinutes(id, file.getOriginalFilename(), file.getContentType(), file.getBytes(), declared);
     }
 
+    /** Officer: the system generates the minutes of recommendation and attaches them. */
+    @PostMapping("/requests/{id}/minutes/generate")
+    public RequestMinutes generateMinutes(@PathVariable UUID id) {
+        return service.generateMinutes(id);
+    }
+
     @DeleteMapping("/requests/{id}/minutes/{minutesId}")
     public ResponseEntity<Void> deleteMinutes(@PathVariable UUID id, @PathVariable UUID minutesId) {
         service.deleteMinutes(id, minutesId);

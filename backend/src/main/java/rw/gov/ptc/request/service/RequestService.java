@@ -56,6 +56,12 @@ public interface RequestService {
     rw.gov.ptc.request.entity.RequestMinutes uploadMinutes(UUID id, String fileName, String contentType, byte[] content,
                                                            boolean declarationConfirmed);
 
+    /**
+     * Officer, as for {@link #uploadMinutes}: the system generates the minutes of recommendation from the
+     * decision (for the kinds of item that have a layout) and attaches them.
+     */
+    rw.gov.ptc.request.entity.RequestMinutes generateMinutes(UUID id);
+
     /** Removes the attached minutes while the decision has not been sent. */
     void deleteMinutes(UUID id, UUID minutesId);
 

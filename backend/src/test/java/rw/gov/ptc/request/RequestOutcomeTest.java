@@ -280,7 +280,10 @@ class RequestOutcomeTest extends IntegrationTest {
                 .andExpect(status().isUnprocessableEntity()).andExpect(jsonPath("$.code").value("request.decision_issued"));
         assertThat(Owner.jdbc().queryForObject("SELECT current_completion_date::text FROM contract WHERE id = ?",
                 String.class, UUID.fromString(contract))).isEqualTo("2027-03-31");
-        // ---- the signed minutes of the session go with the decision
+        // ---- the signed minutes of the session go with the decision; extensions have no generated layout yet
+        assertThat(call(actors.get_(sec, "/api/requests/{id}", id)).get("exchange").get("canGenerateMinutes").asBoolean()).isFalse();
+        mvc.perform(actors.post_(sec, Map.of(), "/api/requests/{id}/minutes/generate", id))
+                .andExpect(status().isUnprocessableEntity()).andExpect(jsonPath("$.code").value("minutes.generation_unsupported"));
         mvc.perform(uploadMinutes(requester, id, true)).andExpect(status().isForbidden());
         send(sec, id, "DECISION", "Please update the works schedule", null)
                 .andExpect(status().isUnprocessableEntity()).andExpect(jsonPath("$.code").value("request.minutes_required"));

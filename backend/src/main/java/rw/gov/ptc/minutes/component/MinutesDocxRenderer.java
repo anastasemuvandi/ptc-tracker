@@ -50,6 +50,20 @@ public class MinutesDocxRenderer {
             "REFERRAL_REVIEW", "Review of the referred matter", "RECOMMENDATION", "Recommendation");
 
     public byte[] render(JsonNode content, byte[] template, Style style) throws IOException {
+        XWPFDocument doc = open(template, style, content.path("header").path("institutionName").asText(""),
+                content.path("disclaimer").asText());
+        new Writer(doc, style).write(content);
+        ByteArrayOutputStream out = new ByteArrayOutputStream();
+        doc.write(out);
+        doc.close();
+        return out.toByteArray();
+    }
+
+    /**
+     * A document on the institution's template (its headers, footers, page setup and styles kept, body emptied),
+     * or, without one, a plain document with the letterhead text and a footer line.
+     */
+    public static XWPFDocument open(byte[] template, Style style, String institutionName, String footer) throws IOException {
         XWPFDocument doc;
         if (template != null && template.length > 0) {
             doc = new XWPFDocument(new ByteArrayInputStream(template));
@@ -58,10 +72,8 @@ public class MinutesDocxRenderer {
             }
         } else {
             doc = new XWPFDocument();
-            JsonNode header = content.path("header");
             var h = doc.createHeader(HeaderFooterType.DEFAULT);
-            String letterhead = style.letterhead() != null && !style.letterhead().isBlank()
-                    ? style.letterhead() : header.path("institutionName").asText("");
+            String letterhead = style.letterhead() != null && !style.letterhead().isBlank() ? style.letterhead() : institutionName;
             for (String line : letterhead.split("\\r?\\n")) {
                 XWPFParagraph p = h.createParagraph();
                 p.setAlignment(ParagraphAlignment.CENTER);
@@ -70,16 +82,12 @@ public class MinutesDocxRenderer {
             var f = doc.createFooter(HeaderFooterType.DEFAULT);
             XWPFParagraph fp = f.createParagraph();
             fp.setAlignment(ParagraphAlignment.CENTER);
-            run(fp, content.path("disclaimer").asText(), false, Math.max(style.fontSize() - 2, 7), style);
+            run(fp, footer, false, Math.max(style.fontSize() - 2, 7), style);
         }
-        new Writer(doc, style).write(content);
-        ByteArrayOutputStream out = new ByteArrayOutputStream();
-        doc.write(out);
-        doc.close();
-        return out.toByteArray();
+        return doc;
     }
 
-    private static XWPFRun run(XWPFParagraph p, String text, boolean bold, int size, Style style) {
+    static XWPFRun run(XWPFParagraph p, String text, boolean bold, int size, Style style) {
         XWPFRun r = p.createRun();
         r.setText(text == null ? "" : text);
         r.setBold(bold);
@@ -88,7 +96,7 @@ public class MinutesDocxRenderer {
         return r;
     }
 
-    private static final class Writer {
+    static final class Writer {
         private final XWPFDocument doc;
         private final Style style;
 

@@ -404,6 +404,8 @@ export const requests = {
     form.append('declarationConfirmed', 'true');
     return api.post<{ id: T.Uuid }>(`/api/requests/${id}/minutes`, form);
   },
+  /** Officer: the system generates the minutes of recommendation (ToR review…) and attaches them. */
+  generateMinutes: (id: T.Uuid) => api.post<{ id: T.Uuid }>(`/api/requests/${id}/minutes/generate`),
   deleteMinutes: (id: T.Uuid, minutesId: T.Uuid) => api.del<void>(`/api/requests/${id}/minutes/${minutesId}`),
   downloadMinutes: (id: T.Uuid, m: T.SignedMinutesRow) => download(`/api/requests/${id}/minutes/${m.id}`, m.fileName),
   accept: (id: T.Uuid, body: { committeeId?: T.Uuid; procurementOfficerId?: T.Uuid; targetDate?: string; title?: string }) =>

@@ -38,6 +38,9 @@ import rw.gov.ptc.request.enums.RequestStatus;
 import rw.gov.ptc.request.repository.PtcRequestRepository;
 import rw.gov.ptc.request.repository.RequestDocumentRepository;
 import rw.gov.ptc.request.repository.RequestMinutesRepository;
+import rw.gov.ptc.minutes.dto.Download;
+import rw.gov.ptc.minutes.dto.RecommendationAddressee;
+import rw.gov.ptc.minutes.service.RecommendationMinutesService;
 import rw.gov.ptc.request.repository.RequestMessageRepository;
 import rw.gov.ptc.request.service.RequestService;
 import rw.gov.ptc.security.Access;
@@ -81,14 +84,16 @@ public class RequestServiceImpl implements RequestService {
     private final RequesterAccessService consultants;
     private final ContractChangeService contractChanges;
     private final RequestMinutesRepository signedMinutes;
+    private final RecommendationMinutesService recommendationMinutes;
 
     public RequestServiceImpl(PtcRequestRepository requests, RequestDocumentRepository documents, AppUserRepository users,
                               FileService files, FileAccess fileAccess, Numbering numbering, ConfigService config,
                               NotificationService notifications, AuditService audit, Access access, JdbcTemplate jdbc,
                               AgendaService agenda, RequestMessageRepository messages, ProcFileRepository procFiles,
                               FileStages stages, RequesterAccessService consultants, ContractChangeService contractChanges,
-                              RequestMinutesRepository signedMinutes) {
+                              RequestMinutesRepository signedMinutes, RecommendationMinutesService recommendationMinutes) {
         this.signedMinutes = signedMinutes;
+        this.recommendationMinutes = recommendationMinutes;
         this.consultants = consultants;
         this.contractChanges = contractChanges;
         this.agenda = agenda;
@@ -252,7 +257,7 @@ public class RequestServiceImpl implements RequestService {
             if (row.get("kind").equals(RequestMessageKind.DECISION.name()) && decisionId != null) {
                 row.put("decision", decisionSummary(UUID.fromString(decisionId.toString())));
                 row.put("minutes", jdbc.queryForList("""
-                        SELECT id, file_name, size_bytes, uploaded_at FROM request_minutes WHERE message_id = ?
+                        SELECT id, file_name, size_bytes, uploaded_at, source FROM request_minutes WHERE message_id = ?
                         """, UUID.fromString(row.get("id").toString())).stream().map(Rows::camel).findFirst().orElse(null));
             }
             return row;
@@ -279,8 +284,11 @@ public class RequestServiceImpl implements RequestService {
         out.put("issuedDecision", issued.map(this::decisionSummary).orElse(null));
         // The signed minutes attached for the decision, not yet sent (reviewers only).
         boolean reviewer = !r.requesterId.equals(access.userId());
+        // Whether the system can generate the minutes of recommendation for this kind of item.
+        out.put("canGenerateMinutes", reviewer && issued.isPresent()
+                && recommendationMinutes.kindFor(r.itemType).isPresent());
         out.put("pendingMinutes", !reviewer || issued.isEmpty() ? null : jdbc.queryForList("""
-                SELECT m.id, m.file_name, m.size_bytes, m.uploaded_at, u.full_name AS uploaded_by_name
+                SELECT m.id, m.file_name, m.size_bytes, m.uploaded_at, u.full_name AS uploaded_by_name, m.source
                   FROM request_minutes m JOIN app_user u ON u.id = m.uploaded_by
                  WHERE m.request_id = ? AND m.message_id IS NULL AND m.decision_id = ?
                 """, r.id, issued.get()).stream().map(Rows::camel).findFirst().orElse(null));
@@ -639,6 +647,37 @@ public class RequestServiceImpl implements RequestService {
 
     @Override
     @Transactional
+    public RequestMinutes generateMinutes(UUID id) {
+        PtcRequest r = decisionToSend(id);
+        if (signedMinutes.findByRequestIdAndMessageIdIsNull(r.id).isPresent()) {
+            throw ApiException.rule("request.minutes_attached", "Minutes are already attached: remove them first");
+        }
+        UUID decisionId = issuedDecision(r.fileId).orElseThrow();
+        AppUser requester = users.findById(r.requesterId).orElseThrow(() -> ApiException.notFound("User"));
+        ProcFile f = procFiles.findById(r.fileId).orElseThrow(() -> ApiException.notFound("File"));
+        Download doc = recommendationMinutes.generate(decisionId, new RecommendationAddressee(r.requestNumber,
+                r.submittedAt, requester.fullName, jdbc.queryForObject(
+                        "SELECT requester_position FROM app_user WHERE id = ?", String.class, requester.id),
+                f.title, f.tenderRef != null ? f.tenderRef : r.tenderRef, f.fileNumber));
+        RequestMinutes m = new RequestMinutes();
+        m.requestId = r.id;
+        m.decisionId = decisionId;
+        m.source = "GENERATED";
+        m.fileName = doc.filename();
+        m.contentType = "application/vnd.openxmlformats-officedocument.wordprocessingml.document";
+        m.sizeBytes = doc.bytes().length;
+        m.sha256 = sha256(doc.bytes());
+        m.content = doc.bytes();
+        m.uploadedBy = access.userId();
+        m.declaredAt = Instant.now();
+        signedMinutes.saveAndFlush(m);
+        audit.record("GENERATE_RECOMMENDATION_MINUTES", "request_minutes", m.id, null, Map.of("requestId", r.id,
+                "decisionId", decisionId, "fileName", m.fileName, "sizeBytes", m.sizeBytes, "sha256", m.sha256));
+        return m;
+    }
+
+    @Override
+    @Transactional
     public void deleteMinutes(UUID id, UUID minutesId) {
         PtcRequest r = decisionToSend(id);
         RequestMinutes m = signedMinutes.findById(minutesId)
@@ -854,7 +893,7 @@ public class RequestServiceImpl implements RequestService {
             out.put("documents", documentRows(r.id));
             // Signed minutes of the decisions on this file: sent with a decision, or attached and waiting.
             out.put("signedMinutes", Rows.camel(jdbc.queryForList("""
-                    SELECT m.id, m.file_name, m.size_bytes, m.uploaded_at, u.full_name AS uploaded_by_name,
+                    SELECT m.id, m.file_name, m.size_bytes, m.uploaded_at, u.full_name AS uploaded_by_name, m.source,
                            msg.created_at AS sent_at, s.session_number
                       FROM request_minutes m JOIN app_user u ON u.id = m.uploaded_by
                       LEFT JOIN request_message msg ON msg.id = m.message_id

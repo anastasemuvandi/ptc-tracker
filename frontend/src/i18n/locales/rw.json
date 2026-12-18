@@ -1959,7 +1959,8 @@
       "not_draft": "Inyandikomvugo si umushinga.",
       "not_in_review": "Inyandikomvugo ntirimo gusuzumwa.",
       "not_present": "Abanyamuryango bitabiriye ni bo bonyine bemeza inyandikomvugo.",
-      "session_cancelled": "Inama yasubitswe."
+      "session_cancelled": "Inama yasubitswe.",
+      "generation_unsupported": "Inyandikomvugo y’ubu bwoko bwa dosiye ntirashobora gukorwa na sisitemu: omeka kopi yasinywe."
     },
     "constraint": {
       "ck_abnormal_decided": "Tanga impamvu z'icyemezo.",
@@ -2290,14 +2291,28 @@
       "label": "Inyandikomvugo yasinywe",
       "attached": "Inyandikomvugo yasinywe yometswe",
       "attachedBy": "Yometswe na {{name}}, {{date}}. Izoherezwa usaba hamwe n’icyemezo.",
-      "required": "Omeka inyandikomvugo yasinywe y’inama mbere yo kohereza icyemezo.",
+      "required": "Icyemezo kijyana n’inyandikomvugo: yikore cyangwa womeke kopi yawe.",
       "help": "Kopi yasinywe (PDF cyangwa Word) y’inyandikomvugo y’inama yafatiwemo iki cyemezo. Usaba ashobora kuyifungura icyemezo kimaze koherezwa.",
       "declaration": "Ndemeza ko iyi nyandikomvugo idakubiyemo inyandiko z’ipiganwa, ibyatanzwe n’abapiganwa cyangwa ibiciro.",
       "attach": "Omeka inyandikomvugo yasinywe",
       "remove": "Kuraho inyandikomvugo yasinywe",
       "ofSession": "inama {{session}}",
       "sentOn": "yoherejwe usaba ku wa {{date}}",
-      "notSent": "yometswe na {{name}}, ntiroherezwa"
+      "notSent": "yometswe na {{name}}, ntiroherezwa",
+      "how": "Uko inyandikomvugo itangwa",
+      "generate": "Kora inyandikomvugo",
+      "generated": "Inyandikomvugo yakozwe",
+      "generatedBy": "Yakozwe na {{name}}, {{date}}. Izoherezwa usaba hamwe n’icyemezo.",
+      "generatedHint": "Yifungure uyisuzume mbere yo kohereza. Niba ushaka kohereza kopi yasinywe, yikureho hanyuma uyomeke.",
+      "uploadOnly": "Inyandikomvugo y’ubu bwoko bwa dosiye ntirashobora gukorwa na sisitemu: omeka kopi yasinywe.",
+      "mode": {
+        "GENERATE": "Kora inyandikomvugo",
+        "UPLOAD": "Omeka kopi yanjye"
+      },
+      "modeHelp": {
+        "GENERATE": "Inyandikomvugo y’icyifuzo yanditswe hashingiwe kuri iki cyemezo ku nyandiko-shingiro y’ikigo, irimo amazina n’imirimo by’abagize komite.",
+        "UPLOAD": "Kopi yasinywe (PDF cyangwa Word) wateguye."
+      }
     }
   },
   "fileDocuments": {

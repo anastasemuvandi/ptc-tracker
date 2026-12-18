@@ -1959,7 +1959,8 @@
       "not_draft": "Le procès-verbal n'est pas un projet.",
       "not_in_review": "Le procès-verbal n'est pas en relecture.",
       "not_present": "Seuls les membres présents approuvent le procès-verbal.",
-      "session_cancelled": "La séance a été annulée."
+      "session_cancelled": "La séance a été annulée.",
+      "generation_unsupported": "Le procès-verbal de ce type de dossier ne peut pas encore être généré : joignez une copie signée."
     },
     "constraint": {
       "ck_abnormal_decided": "Indiquez les motifs de la décision.",
@@ -2290,14 +2291,28 @@
       "label": "Procès-verbal signé",
       "attached": "Procès-verbal signé joint",
       "attachedBy": "Joint par {{name}}, {{date}}. Il part chez le demandeur avec la décision.",
-      "required": "Joignez le procès-verbal signé de la séance avant d'envoyer la décision.",
+      "required": "Un procès-verbal accompagne la décision : générez-le ou joignez votre propre copie.",
       "help": "Une copie signée (PDF ou Word) du procès-verbal de la séance qui a pris cette décision. Le demandeur peut l'ouvrir une fois la décision envoyée.",
       "declaration": "Je confirme que ce procès-verbal ne contient ni documents d'offre, ni soumissions de soumissionnaires, ni prix.",
       "attach": "Joindre le procès-verbal signé",
       "remove": "Retirer le procès-verbal signé",
       "ofSession": "séance {{session}}",
       "sentOn": "envoyé au demandeur le {{date}}",
-      "notSent": "joint par {{name}}, pas encore envoyé"
+      "notSent": "joint par {{name}}, pas encore envoyé",
+      "how": "Comment fournir le procès-verbal",
+      "generate": "Générer le procès-verbal",
+      "generated": "Procès-verbal généré",
+      "generatedBy": "Généré par {{name}}, {{date}}. Il part chez le demandeur avec la décision.",
+      "generatedHint": "Ouvrez-le pour le vérifier avant l'envoi. Pour envoyer plutôt une copie signée, retirez-le et joignez-la.",
+      "uploadOnly": "Le procès-verbal de ce type de dossier ne peut pas encore être généré : joignez une copie signée.",
+      "mode": {
+        "GENERATE": "Générer le procès-verbal",
+        "UPLOAD": "Joindre ma propre copie"
+      },
+      "modeHelp": {
+        "GENERATE": "Procès-verbal de recommandation rédigé à partir de cette décision sur le modèle de l'institution, avec les noms et fonctions des membres.",
+        "UPLOAD": "Une copie signée (PDF ou Word) que vous avez préparée."
+      }
     }
   },
   "fileDocuments": {

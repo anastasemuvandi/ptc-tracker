@@ -185,7 +185,11 @@ Chairpersons, Vice-Chairpersons and Secretaries open **Requests** in the sidebar
 A file from a request is answered to the requester, not to the CBM. Under **Committee and requester** on the request page, any of the three officers can:
 
 - ask for a **clarification** (a written question) or for **more documents**, at any point of the review before the decision, without a vote. The file waits for the requester, then comes back to the committee with the answer;
-- once the committee has voted and issued its decision, attach the **signed minutes** of the session (a signed PDF or Word copy, confirming it holds no bid documents, bidder submissions or prices), then *Send the decision to the requester*. The decision cannot be sent without the minutes; until it is sent you can remove the copy and attach another. The decision goes exactly as voted: the recommendation, its text and the vote count. You only add an optional covering note. For an amendment or extension, sending it makes the decision take effect on the contract;
+- once the committee has voted and issued its decision, provide the **minutes** that go with it, then *Send the decision to the requester*. Choose either:
+  - *Generate the minutes*: the system writes the minutes of recommendation from the decision on your institution's minutes template (letterhead, header and footer): the requester as addressee, the date, the subject, the reference to the request, the session and quorum, the committee's observations (the minutes of each activity and the checklist), the recommendation with the vote, and the members' names, functions and a signature column (members on leave or absent are marked). Available so far for ToR / tender document review requests; other minutes will follow.
+  - *Upload my own copy*: a signed PDF or Word copy you prepared, confirming it holds no bid documents, bidder submissions or prices.
+
+  Open the minutes to check them before sending. The decision cannot be sent without minutes; until it is sent you can remove them and generate or attach others. The decision goes exactly as voted: the recommendation, its text and the vote count. You only add an optional covering note. For an amendment or extension, sending it makes the decision take effect on the contract;
 - answer the requester's questions about the outcome. The file closes when the requester accepts it.
 
 Only the three officers can create or change sessions. Ordinary members can read the schedule and ask for a file to be tabled.
