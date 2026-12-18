@@ -588,7 +588,9 @@
     },
     "editTarget": "Modifier la date cible",
     "targetSaved": "Date cible modifiée.",
-    "editTargetHint": "La date à laquelle le comité doit avoir terminé ce dossier."
+    "editTargetHint": "La date à laquelle le comité doit avoir terminé ce dossier.",
+    "targetReasonHint": "Pourquoi la date cible change ; la raison est conservée dans l'historique du dossier.",
+    "targetChanged": "Date cible modifiée du {{from}} au {{to}}"
   },
   "committee": {
     "accept": "Accepter",
@@ -1009,7 +1011,12 @@
       "PERFORMANCE_REVIEWED": "La performance du fournisseur sur l'année a été examinée",
       "PRICES_STILL_COMPETITIVE": "Les prix restent compétitifs par rapport au marché",
       "NEED_CONTINUES": "Le besoin persiste"
-    }
+    },
+    "planned": "Le comité remplit cette liste en séance {{session}} ({{at}}), lors de l'examen du dossier.",
+    "openSession": "Ouvrir la séance",
+    "notOnAgenda": "Le comité remplit cette liste en séance : inscrivez le dossier à l'ordre du jour d'une séance.",
+    "inSession": "La séance {{session}} est en cours avec ce dossier à l'ordre du jour.",
+    "openAgendaItem": "Ouvrir le point de l'ordre du jour"
   },
   "amendment": {
     "tab": "Avenant",
@@ -1898,7 +1905,10 @@
       "wrong_item_type": "Cette action ne s'applique pas à ce type de point.",
       "contract_not_allowed": "Seuls les avenants, les prolongations et les évaluations d'accords-cadres font référence à un marché.",
       "extension_via_request": "Une prolongation est enregistrée à partir d'une demande du personnel de projet, qui en donne la date et le motif.",
-      "target_after_contract": "L’échéance ne peut dépasser le {{max}} : le contrat prend fin le {{end}} et {{margin}} jours ouvrables sont réservés au CBM et à l’avenant."
+      "target_after_contract": "L’échéance ne peut dépasser le {{max}} : le contrat prend fin le {{end}} et {{margin}} jours ouvrables sont réservés au CBM et à l’avenant.",
+      "target_reason_required": "Indiquez la raison du changement de la date cible.",
+      "target_required": "Choisissez la date cible.",
+      "target_unchanged": "C'est déjà la date cible."
     },
     "contract": {
       "duplicate_ref": "Un contrat avec cette référence existe déjà.",
@@ -1918,7 +1928,8 @@
       "invalid_answer": "Réponse inconnue.",
       "not_applicable": "Aucune liste de contrôle pour ce type de point.",
       "note_required": "Ajoutez une note pour une réponse Non.",
-      "unknown_item": "Point de contrôle inconnu."
+      "unknown_item": "Point de contrôle inconnu.",
+      "not_in_session": "La liste de contrôle se remplit pendant la séance, lorsque le dossier est à l'ordre du jour."
     },
     "evaluation": {
       "abnormal_rejection_without_exchange": "Une offre ne peut être rejetée pour prix anormal que si la demande écrite et l'analyse du comité sont toutes deux enregistrées.",

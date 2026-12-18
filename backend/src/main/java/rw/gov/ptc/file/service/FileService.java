@@ -36,6 +36,9 @@ public interface FileService {
 
     ProcFile update(UUID id, FileRequest req);
 
+    /** Changes the target date of an open file, with the reason; the contract limit applies. */
+    ProcFile changeTarget(UUID id, rw.gov.ptc.file.dto.TargetRequest req);
+
     ProcFile changeStage(UUID id, String toStage, String note);
 
     ProcFile reassign(UUID id, UUID toCommitteeId, String reason);

@@ -1,8 +1,9 @@
 import * as React from 'react';
+import { Link } from 'react-router-dom';
 import { useQuery } from '@tanstack/react-query';
 import { useTranslation } from 'react-i18next';
 import { evaluation } from '@/api/endpoints';
-import type { ChecklistItem, FileDetail } from '@/api/types';
+import type { ChecklistItem, ItemType } from '@/api/types';
 import { useSession } from '@/hooks/useSession';
 import { useMutate } from '@/hooks/useMutate';
 import { QueryState } from '@/components/app/common';
@@ -10,26 +11,49 @@ import { Card, CardContent, CardDescription, CardHeader, CardTitle } from '@/com
 import { Input } from '@/components/ui/input';
 import { Alert, AlertDescription } from '@/components/ui/alert';
 import { cn } from '@/lib/utils';
+import { formatInstant } from '@/lib/time';
 
 const ANSWERS = ['YES', 'NO', 'NOT_APPLICABLE'] as const;
 
-export function ChecklistView({ file }: { file: FileDetail }) {
-  const { t } = useTranslation();
-  const q = useQuery({ queryKey: ['checklist', file.id], queryFn: () => evaluation.checklist(file.id) });
+/**
+ * The committee's review checklist of a B, E, F or G file. It is answered in session, while the file is on the agenda
+ * of a session in progress; elsewhere it is read-only. {@code inSession}: shown on the agenda item itself.
+ */
+export function ChecklistView({ fileId, itemType, committeeId, inSession = false }: {
+  fileId: string; itemType: ItemType; committeeId: string; inSession?: boolean;
+}) {
+  const { t, i18n } = useTranslation();
+  const q = useQuery({ queryKey: ['checklist', fileId], queryFn: () => evaluation.checklist(fileId) });
   const { actsAsChair } = useSession();
-  const canEdit = actsAsChair(file.committeeId);
+  const officer = actsAsChair(committeeId);
+  const canEdit = officer && !!q.data?.editable;
+  const agenda = q.data?.agenda;
   return (
     <Card>
       <CardHeader>
-        <CardTitle>{t(`checklist.title.${file.itemType}`, { defaultValue: t('checklist.tab') })}</CardTitle>
-        <CardDescription>{t(`checklist.intro.${file.itemType}`, { defaultValue: '' })}</CardDescription>
+        <CardTitle>{t(`checklist.title.${itemType}`, { defaultValue: t('checklist.tab') })}</CardTitle>
+        <CardDescription>{t(`checklist.intro.${itemType}`, { defaultValue: '' })}</CardDescription>
       </CardHeader>
-      <CardContent>
+      <CardContent className="grid gap-3">
+        {q.data && !q.data.editable && (
+          <Alert variant="info"><AlertDescription>
+            {agenda
+              ? <>{t('checklist.planned', { session: agenda.sessionNumber, at: formatInstant(agenda.scheduledAt, i18n.language) })}{' '}
+                  <Link className="text-primary underline" to={`/sessions/${agenda.sessionId}`}>{t('checklist.openSession')}</Link></>
+              : t('checklist.notOnAgenda')}
+          </AlertDescription></Alert>
+        )}
+        {q.data?.editable && !inSession && agenda && (
+          <Alert variant="info"><AlertDescription>
+            {t('checklist.inSession', { session: agenda.sessionNumber })}{' '}
+            <Link className="text-primary underline" to={`/sessions/${agenda.sessionId}/items/${agenda.agendaItemId}`}>{t('checklist.openAgendaItem')}</Link>
+          </AlertDescription></Alert>
+        )}
         <QueryState query={q} empty={(d) => d.items.length === 0}>
           {(v) => (
             <div className="grid gap-3">
               <ul className="grid gap-3">
-                {v.items.map((it) => <ChecklistRow key={it.code} fileId={file.id} itemType={file.itemType} item={it} canEdit={canEdit} />)}
+                {v.items.map((it) => <ChecklistRow key={it.code} fileId={fileId} itemType={itemType} item={it} canEdit={canEdit} />)}
               </ul>
               <p className="text-sm text-muted-foreground">{t('checklist.progress', { done: v.summary.answered, total: v.summary.total })}</p>
               {v.summary.findings > 0 && <Alert variant="warning"><AlertDescription>{t('checklist.findings', { count: v.summary.findings })}</AlertDescription></Alert>}

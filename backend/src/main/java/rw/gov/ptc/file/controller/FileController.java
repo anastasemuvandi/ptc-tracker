@@ -19,6 +19,7 @@ import rw.gov.ptc.file.dto.ReassignRequest;
 import rw.gov.ptc.file.dto.StageRequest;
 import rw.gov.ptc.file.dto.TablingDecision;
 import rw.gov.ptc.file.dto.TablingRequest;
+import rw.gov.ptc.file.dto.TargetRequest;
 import rw.gov.ptc.file.entity.ProcFile;
 import rw.gov.ptc.file.entity.TableRequest;
 import rw.gov.ptc.file.service.FileService;
@@ -75,6 +76,11 @@ public class FileController {
     @PutMapping("/files/{id}")
     public ProcFile update(@PathVariable UUID id, @RequestBody FileRequest req) {
         return files.update(id, req);
+    }
+
+    @PostMapping("/files/{id}/target")
+    public ProcFile target(@PathVariable UUID id, @RequestBody TargetRequest req) {
+        return files.changeTarget(id, req);
     }
 
     @PostMapping("/files/{id}/stage")

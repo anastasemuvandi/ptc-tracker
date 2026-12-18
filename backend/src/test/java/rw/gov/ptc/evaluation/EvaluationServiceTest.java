@@ -251,7 +251,19 @@ class EvaluationServiceTest extends IntegrationTest {
     void checklistRequiresNoteForFindings() {
         Fixtures.Tenant t = tenant();
         UUID file = TestScopes.file(t, "B", null, null);
+        // Not on an agenda yet, then on the agenda of a planned session: not answered before the session.
+        asOfficer(t, () -> assertThat(apiError(() -> checklist.answer(file, "SPECS_NEUTRAL", "YES", null, null)).code())
+                .isEqualTo("checklist.not_in_session"));
+        Owner.jdbc().update("INSERT INTO agenda_item (id, institution_id, session_id, file_id, item_type, position) VALUES (?, ?, ?, ?, 'B', 1)",
+                rw.gov.ptc.common.Ids.newId(), t.institutionId(), t.sessionId(), file);
         asOfficer(t, () -> {
+            assertThat(apiError(() -> checklist.answer(file, "SPECS_NEUTRAL", "YES", null, null)).code())
+                    .isEqualTo("checklist.not_in_session");
+            assertThat(checklist.get(file).get("editable")).isEqualTo(false);
+        });
+        Owner.jdbc().update("UPDATE committee_session SET status = 'IN_PROGRESS', opened_at = now() WHERE id = ?", t.sessionId());
+        asOfficer(t, () -> {
+            assertThat(checklist.get(file).get("editable")).isEqualTo(true);
             ApiException e = apiError(() -> checklist.answer(file, "SPECS_NEUTRAL", "NO", null, null));
             assertThat(e.code()).isEqualTo("checklist.note_required");
             Map<String, Object> view = checklist.answer(file, "SPECS_NEUTRAL", "NO", "Brand name without 'or equivalent'", null);

@@ -317,6 +317,8 @@ export interface FileDetail extends FileRow {
   referralReason: string | null;
   version: number;
   stageHistory: StageHistoryRow[];
+  /** Changes of the target date after registration, oldest first. */
+  targetChanges?: { fromDate: IsoDate | null; toDate: IsoDate; reason: string; changedAt: IsoInstant; changedByName?: string | null }[];
   reassignments: { fromCommitteeName?: string; toCommitteeName?: string; reason: string; performedAt: IsoInstant }[];
   decisions: DecisionSummary[];
   cbmResponses: CbmResponse[];
@@ -758,6 +760,10 @@ export interface ChecklistItem {
   version: number | null;
 }
 export interface ChecklistView {
+  /** The session that reviews the file: the one in progress, else the next planned one. */
+  agenda: { sessionId: Uuid; sessionNumber: string; sessionStatus: 'PLANNED' | 'IN_PROGRESS'; scheduledAt: IsoInstant; agendaItemId: Uuid } | null;
+  /** Answered only while the file is on the agenda of a session in progress. */
+  editable: boolean;
   items: ChecklistItem[];
   summary: {
     total: number; answered: number; yes: number; no: number; notApplicable: number;

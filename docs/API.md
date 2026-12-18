@@ -151,8 +151,9 @@ warnings `composition.below_size`, `composition.secretary_not_procurement_office
 | GET | `/api/files/{id}/documents` | readers of the file → `[{id,fileName,contentType,sizeBytes,uploadedAt,uploadedByName}]` (review documents: ToR, specifications, draft tender documents) |
 | POST | `/api/files/{id}/documents` | officer of the file's committee, file open; multipart `file` + `declarationConfirmed=true` (no bid documents, bidder submissions or prices); formats and size as request documents, at most `file.maxDocuments`. 400 `file_document.declaration_required`; 422 `file_document.too_many`, `request.document_type`, `request.document_too_large`, `file.closed` |
 | GET · DELETE | `/api/files/{id}/documents/{documentId}` | download (readers) · remove (officer, file open) |
-| GET | `/api/files/{id}` | detail + `stageHistory[]`, `reassignments[]`, `decisions[]`, `cbmResponses[]`, `allowedStages[]` |
-| PUT | `/api/files/{id}` | edit with `version` |
+| GET | `/api/files/{id}` | detail + `stageHistory[]`, `targetChanges[{fromDate,toDate,reason,changedAt,changedByName}]`, `reassignments[]`, `decisions[]`, `cbmResponses[]`, `allowedStages[]` |
+| PUT | `/api/files/{id}` | edit with `version`; a new `targetDate` is refused (400 `file.target_reason_required`): use `/target` |
+| POST | `/api/files/{id}/target` | acting Chair, file open: `{targetDate,reason,version}`; kept in `targetChanges`. 400 `file.target_required`, `file.target_reason_required`, `file.target_unchanged`, `file.invalid_target`; 422 `file.target_after_contract`, `file.closed` |
 | POST | `/api/files/{id}/stage` | `{toStage,note}` |
 | POST | `/api/files/{id}/reassign` | CBM `{toCommitteeId,reason}` |
 | POST | `/api/files/{id}/officer` | CBM `{officerId,financialYear}` |
@@ -238,7 +239,7 @@ warnings `composition.below_size`, `composition.secretary_not_procurement_office
 | POST/PUT | `/api/files/{id}/due-diligence` · `/api/due-diligence/{id}` | |
 | POST/PUT | `/api/files/{id}/clarifications` · `/api/clarifications/{id}` | |
 | POST | `/api/files/{id}/evaluation/raise-rejection-of-all` | `{ground,reason}` → new type F file |
-| GET | `/api/files/{id}/checklist` / PUT `/api/files/{id}/checklist/{itemCode}` | `{answer:"YES"\|"NO"\|"NOT_APPLICABLE", note, version?}` (note required unless YES) → `{itemType, items[{code,labelKey,answer,note,answeredAt,version}], summary{total,answered,yes,no,notApplicable,complete,findings,suggestedOutcome}}` |
+| GET | `/api/files/{id}/checklist` / PUT `/api/files/{id}/checklist/{itemCode}` | `{answer:"YES"\|"NO"\|"NOT_APPLICABLE", note, version?}` (note required unless YES); answered only while the file is on the agenda of a session in progress (422 `checklist.not_in_session` `{session?}`) → `{agenda{sessionId,sessionNumber,sessionStatus,scheduledAt,agendaItemId}|null, editable, itemType, items[{code,labelKey,answer,note,answeredAt,version}], summary{total,answered,yes,no,notApplicable,complete,findings,suggestedOutcome}}` |
 
 `bidValidity = {expiry, regulatorRequestDeadline, daysToRequestDeadline, daysToExpiry, state:"OK"\|"REQUEST_DUE_SOON"\|"REQUEST_OVERDUE"\|"EXPIRING"\|"EXPIRED"\|"NOT_SET"}`
 

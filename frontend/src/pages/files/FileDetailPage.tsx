@@ -60,7 +60,7 @@ function FileView({ file }: { file: FileDetail }) {
         {special === 'evaluation' && <TabsContent value="evaluation"><EvaluationView file={file} /></TabsContent>}
         {special === 'amendment' && <TabsContent value="amendment"><AmendmentPanel file={file} /></TabsContent>}
         {special === 'extension' && <TabsContent value="extension"><ExtensionPanel file={file} /></TabsContent>}
-        {hasChecklist && <TabsContent value="checklist"><ChecklistView file={file} /></TabsContent>}
+        {hasChecklist && <TabsContent value="checklist"><ChecklistView fileId={file.id} itemType={file.itemType} committeeId={file.committeeId} /></TabsContent>}
         <TabsContent value="overview"><Overview file={file} /></TabsContent>
         <TabsContent value="history"><History file={file} /></TabsContent>
       </Tabs>
@@ -171,6 +171,14 @@ function History({ file }: { file: FileDetail }) {
               {h.note && <p>{h.note}</p>}
             </li>
           ))}
+          {(file.targetChanges ?? []).map((c, i) => (
+            <li key={`t${i}`} className="text-sm">
+              <p className="font-medium">{t('files.targetChanged', {
+                from: c.fromDate ? formatDate(c.fromDate, i18n.language) : '—', to: formatDate(c.toDate, i18n.language) })}</p>
+              <p className="text-muted-foreground">{formatInstant(c.changedAt, i18n.language)}{c.changedByName ? ` · ${c.changedByName}` : ''}</p>
+              <p>{c.reason}</p>
+            </li>
+          ))}
           {file.reassignments.map((r, i) => (
             <li key={`r${i}`} className="text-sm">
               <p className="font-medium">{t('files.reassigned', { from: r.fromCommitteeName ?? '', to: r.toCommitteeName ?? '' })}</p>
@@ -208,7 +216,8 @@ function StageDialog({ file, open, onClose }: { file: FileDetail; open: boolean;
 function TargetDialog({ file, onClose }: { file: FileDetail; onClose: () => void }) {
   const { t } = useTranslation();
   const [target, setTarget] = React.useState(file.targetDate ?? '');
-  const m = useMutate(() => files.update(file.id, { targetDate: target, version: file.version }),
+  const [reason, setReason] = React.useState('');
+  const m = useMutate(() => files.changeTarget(file.id, { targetDate: target, reason: reason.trim(), version: file.version }),
     { invalidate: [['file', file.id], ['files']], onSuccess: onClose, success: t('files.targetSaved') });
   const tooEarly = !!target && !!file.dateReceived && target < file.dateReceived;
   return (
@@ -218,9 +227,12 @@ function TargetDialog({ file, onClose }: { file: FileDetail; onClose: () => void
         <TargetDateField id="edit-target" itemType={file.itemType} contractId={file.contractId} dateReceived={file.dateReceived}
           value={target} onChange={setTarget} hint={t('files.editTargetHint')} />
         {tooEarly && <p className="text-sm text-destructive">{t('errors.file.invalid_target')}</p>}
+        <Field id="target-reason" label={t('common.reason')} hint={t('files.targetReasonHint')} required>
+          <Textarea id="target-reason" value={reason} onChange={(e) => setReason(e.target.value)} />
+        </Field>
         <DialogFooter>
           <Button variant="outline" onClick={onClose}>{t('common.cancel')}</Button>
-          <Button disabled={!target || tooEarly || target === file.targetDate || m.isPending} onClick={() => m.mutate(undefined)}>{t('common.save')}</Button>
+          <Button disabled={!target || tooEarly || target === file.targetDate || !reason.trim() || m.isPending} onClick={() => m.mutate(undefined)}>{t('common.save')}</Button>
         </DialogFooter>
       </DialogContent>
     </Dialog>

@@ -1,6 +1,7 @@
 package rw.gov.ptc.evaluation.service.impl;
 
 import com.fasterxml.jackson.databind.JsonNode;
+import org.springframework.jdbc.core.JdbcTemplate;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
 import rw.gov.ptc.audit.service.AuditService;
@@ -31,9 +32,11 @@ public class ChecklistServiceImpl implements ChecklistService {
     private final ChecklistResponseRepository responses;
     private final ConfigService config;
     private final AuditService audit;
+    private final JdbcTemplate jdbc;
 
     public ChecklistServiceImpl(FileAccess fileAccess, ChecklistResponseRepository responses, ConfigService config,
-                            AuditService audit) {
+                            AuditService audit, JdbcTemplate jdbc) {
+        this.jdbc = jdbc;
         this.fileAccess = fileAccess;
         this.responses = responses;
         this.config = config;
@@ -97,6 +100,9 @@ public class ChecklistServiceImpl implements ChecklistService {
         summary.put("suggestedOutcome", answered < codes.size() ? null
                 : no == 0 ? "AS_SUBMITTED" : "WITH_CHANGES_OR_RETURN");
         Map<String, Object> out = new LinkedHashMap<>();
+        Map<String, Object> agenda = agenda(f.id);
+        out.put("agenda", agenda);
+        out.put("editable", agenda != null && "IN_PROGRESS".equals(agenda.get("sessionStatus")));
         out.put("fileId", f.id);
         out.put("itemType", f.itemType);
         out.put("items", items);
@@ -104,10 +110,44 @@ public class ChecklistServiceImpl implements ChecklistService {
         return out;
     }
 
+    /**
+     * The session in which the committee reviews the file: the one in progress with the file on its agenda, else the
+     * next planned one. Null when the file is on no open agenda.
+     */
+    private Map<String, Object> agenda(UUID fileId) {
+        List<Map<String, Object>> rows = jdbc.queryForList("""
+                SELECT s.id AS session_id, s.session_number, s.status AS session_status, s.scheduled_at,
+                       a.id AS agenda_item_id
+                  FROM agenda_item a JOIN committee_session s ON s.id = a.session_id
+                 WHERE a.file_id = ? AND a.status <> 'DEFERRED' AND s.status IN ('IN_PROGRESS', 'PLANNED')
+                 ORDER BY (s.status = 'IN_PROGRESS') DESC, s.scheduled_at
+                 LIMIT 1
+                """, fileId);
+        if (rows.isEmpty()) {
+            return null;
+        }
+        Map<String, Object> r = rows.get(0);
+        Map<String, Object> out = new LinkedHashMap<>();
+        out.put("sessionId", r.get("session_id"));
+        out.put("sessionNumber", r.get("session_number"));
+        out.put("sessionStatus", r.get("session_status"));
+        out.put("scheduledAt", r.get("scheduled_at") instanceof java.sql.Timestamp ts ? ts.toInstant() : r.get("scheduled_at"));
+        out.put("agendaItemId", r.get("agenda_item_id"));
+        return out;
+    }
+
     @Override
     @Transactional
     public Map<String, Object> answer(UUID fileId, String itemCode, String answer, String note, Long version) {
         ProcFile f = fileAccess.write(fileId);
+        // The committee reviews the file in session: the checklist is answered while the file is on the agenda of a
+        // session in progress, not when the file is registered.
+        Map<String, Object> agenda = agenda(f.id);
+        if (agenda == null || !"IN_PROGRESS".equals(agenda.get("sessionStatus"))) {
+            throw ApiException.rule("checklist.not_in_session",
+                    "The checklist is answered during the session, while the file is on its agenda",
+                    agenda == null ? Map.of() : Map.of("session", agenda.get("sessionNumber")));
+        }
         if (!items(f).contains(itemCode)) {
             throw ApiException.badRequest("checklist.unknown_item", "Unknown checklist item", Map.of("item", itemCode));
         }

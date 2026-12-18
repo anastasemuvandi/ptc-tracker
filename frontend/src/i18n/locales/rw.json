@@ -588,7 +588,9 @@
     },
     "editTarget": "Hindura itariki ntarengwa",
     "targetSaved": "Itariki ntarengwa yahinduwe.",
-    "editTargetHint": "Itariki komite igomba kuba yarangirijeho iyi dosiye."
+    "editTargetHint": "Itariki komite igomba kuba yarangirijeho iyi dosiye.",
+    "targetReasonHint": "Impamvu itariki ntarengwa ihinduwe; ibikwa mu mateka ya dosiye.",
+    "targetChanged": "Itariki ntarengwa yavanywe kuri {{from}} ishyirwa kuri {{to}}"
   },
   "committee": {
     "accept": "Emera",
@@ -1009,7 +1011,12 @@
       "PERFORMANCE_REVIEWED": "Imikorere y'utanga serivisi mu mwaka yasuzumwe",
       "PRICES_STILL_COMPETITIVE": "Ibiciro biracyari byiza ugereranyije n'isoko",
       "NEED_CONTINUES": "Igikenewe kiracyahari"
-    }
+    },
+    "planned": "Komite yuzuza iri genzura mu nama {{session}} ({{at}}), iyo dosiye isuzumwa.",
+    "openSession": "Fungura inama",
+    "notOnAgenda": "Komite yuzuza iri genzura mu nama: shyira dosiye ku murongo w'ibyigwa by'inama.",
+    "inSession": "Inama {{session}} irimo kuba kandi iyi dosiye iri ku murongo w'ibyigwa.",
+    "openAgendaItem": "Fungura ingingo y'ibyigwa"
   },
   "amendment": {
     "tab": "Ivugururwa",
@@ -1898,7 +1905,10 @@
       "wrong_item_type": "Iki gikorwa ntikireba ubu bwoko bw'ingingo.",
       "contract_not_allowed": "Inyongera ku masezerano, iyongerwa ry'igihe n'isuzuma ry'amasezerano y'ikadiri ni byo byonyine bivuga amasezerano.",
       "extension_via_request": "Iyongerwa ry'igihe ryandikwa hashingiwe ku busabe bw'abakozi b'umushinga, butanga itariki n'impamvu.",
-      "target_after_contract": "Itariki ntarengwa ntishobora kurenga ku wa {{max}}: amasezerano arangira ku wa {{end}} kandi iminsi y’akazi {{margin}} igenerwa Umuyobozi w’Ingengo y’Imari n’inyongera ku masezerano."
+      "target_after_contract": "Itariki ntarengwa ntishobora kurenga ku wa {{max}}: amasezerano arangira ku wa {{end}} kandi iminsi y’akazi {{margin}} igenerwa Umuyobozi w’Ingengo y’Imari n’inyongera ku masezerano.",
+      "target_reason_required": "Tanga impamvu yo guhindura itariki ntarengwa.",
+      "target_required": "Hitamo itariki ntarengwa.",
+      "target_unchanged": "Iyi ni yo tariki ntarengwa isanzwe."
     },
     "contract": {
       "duplicate_ref": "Hari amasezerano asanzwe afite iyi nimero.",
@@ -1918,7 +1928,8 @@
       "invalid_answer": "Igisubizo kitazwi.",
       "not_applicable": "Nta rutonde rw'igenzura rureba ubu bwoko bw'ingingo.",
       "note_required": "Ongeraho icyitonderwa ku gisubizo Oya.",
-      "unknown_item": "Ingingo y'igenzura itazwi."
+      "unknown_item": "Ingingo y'igenzura itazwi.",
+      "not_in_session": "Igenzura ryuzuzwa mu nama, iyo dosiye iri ku murongo w'ibyigwa."
     },
     "evaluation": {
       "abnormal_rejection_without_exchange": "Ipiganwa ntirishobora kwangwa kubera igiciro kidasanzwe keretse ubusabe bwanditse n'isesengura rya komite byombi byanditswe.",

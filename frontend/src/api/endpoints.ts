@@ -187,6 +187,8 @@ export const files = {
   create: (body: T.NewFile) => api.post<T.FileDetail>('/api/files', body),
   get: async (id: T.Uuid) => normaliseFile(await api.get<RawFileDetail>(`/api/files/${id}`)),
   update: (id: T.Uuid, body: Record<string, unknown>) => api.put<T.FileDetail>(`/api/files/${id}`, body),
+  changeTarget: (id: T.Uuid, body: { targetDate: string; reason: string; version: number }) =>
+    api.post<T.FileDetail>(`/api/files/${id}/target`, body),
   setStage: (id: T.Uuid, toStage: string, note?: string) => api.post<T.FileDetail>(`/api/files/${id}/stage`, { toStage, note }),
   reassign: (id: T.Uuid, toCommitteeId: T.Uuid, reason: string) =>
     api.post<T.FileDetail>(`/api/files/${id}/reassign`, { toCommitteeId, reason }),
@@ -213,7 +215,7 @@ export const files = {
 
 /** GET /api/files/{id} nests the entity under "file"; flatten it for the UI. */
 interface RawFileDetail {
-  file: Omit<T.FileDetail, 'committeeCode' | 'committeeName' | 'contractRef' | 'officerName' | 'overdue' | 'urgent' | 'contractEnd' | 'stageHistory' | 'reassignments' | 'decisions' | 'cbmResponses' | 'allowedStages'>;
+  file: Omit<T.FileDetail, 'committeeCode' | 'committeeName' | 'contractRef' | 'officerName' | 'overdue' | 'urgent' | 'contractEnd' | 'stageHistory' | 'targetChanges' | 'reassignments' | 'decisions' | 'cbmResponses' | 'allowedStages'>;
   committee: { id: T.Uuid; name: string; code: string };
   contract: T.Contract | null;
   officerName: string | null;
@@ -222,6 +224,7 @@ interface RawFileDetail {
   contractEnd?: string | null;
   allowedStages: string[];
   stageHistory: T.StageHistoryRow[];
+  targetChanges?: T.FileDetail['targetChanges'];
   reassignments: { fromCommittee: string; toCommittee: string; reason: string; performedAt: string }[];
   decisions: T.DecisionSummary[];
   cbmResponses: T.CbmResponse[];
@@ -240,6 +243,7 @@ function normaliseFile(raw: RawFileDetail | T.FileDetail): T.FileDetail {
     contractEnd: raw.contractEnd ?? null,
     allowedStages: raw.allowedStages ?? [],
     stageHistory: raw.stageHistory ?? [],
+    targetChanges: raw.targetChanges ?? [],
     reassignments: (raw.reassignments ?? []).map((r) => ({ ...r, fromCommitteeName: r.fromCommittee, toCommitteeName: r.toCommittee })),
     decisions: raw.decisions ?? [],
     cbmResponses: raw.cbmResponses ?? [],

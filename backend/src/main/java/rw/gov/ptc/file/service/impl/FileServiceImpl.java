@@ -19,12 +19,15 @@ import rw.gov.ptc.file.component.FileStages;
 import rw.gov.ptc.file.component.Numbering;
 import rw.gov.ptc.file.dto.FileRequest;
 import rw.gov.ptc.file.dto.Filter;
+import rw.gov.ptc.file.dto.TargetRequest;
 import rw.gov.ptc.file.entity.FileReassignment;
+import rw.gov.ptc.file.entity.FileTargetChange;
 import rw.gov.ptc.file.entity.OfficerAssignment;
 import rw.gov.ptc.file.entity.ProcFile;
 import rw.gov.ptc.file.entity.TableRequest;
 import rw.gov.ptc.file.enums.TableRequestStatus;
 import rw.gov.ptc.file.repository.FileReassignmentRepository;
+import rw.gov.ptc.file.repository.FileTargetChangeRepository;
 import rw.gov.ptc.file.repository.OfficerAssignmentRepository;
 import rw.gov.ptc.file.repository.ProcFileRepository;
 import rw.gov.ptc.file.repository.TableRequestRepository;
@@ -65,13 +68,15 @@ public class FileServiceImpl implements FileService {
     private final Access access;
     private final JdbcTemplate jdbc;
     private final AgendaService agenda;
+    private final FileTargetChangeRepository targetChanges;
 
     public FileServiceImpl(ProcFileRepository files, FileStages stages,
                        FileReassignmentRepository reassignments, OfficerAssignmentRepository officerAssignments,
                        TableRequestRepository tableRequests, CommitteeRepository committees,
                        ContractRepository contracts, Numbering numbering, ConfigService config,
                        WorkingDayCalendar calendar, AuditService audit, Access access, JdbcTemplate jdbc,
-                       AgendaService agenda) {
+                       AgendaService agenda, FileTargetChangeRepository targetChanges) {
+        this.targetChanges = targetChanges;
         this.files = files;
         this.stages = stages;
         this.reassignments = reassignments;
@@ -356,6 +361,11 @@ public class FileServiceImpl implements FileService {
                   JOIN committee b ON b.id = r.to_committee_id LEFT JOIN app_user u ON u.id = r.performed_by
                  WHERE r.file_id = ? ORDER BY r.performed_at
                 """, id)));
+        out.put("targetChanges", Rows.camel(jdbc.queryForList("""
+                SELECT t.from_date, t.to_date, t.reason, t.changed_at, u.full_name AS changed_by_name
+                  FROM file_target_change t LEFT JOIN app_user u ON u.id = t.changed_by
+                 WHERE t.file_id = ? ORDER BY t.changed_at
+                """, id)));
         out.put("officerAssignments", Rows.camel(jdbc.queryForList("""
                 SELECT o.financial_year, o.assigned_at, u.full_name AS officer_name
                   FROM officer_assignment o JOIN app_user u ON u.id = o.officer_id
@@ -400,7 +410,8 @@ public class FileServiceImpl implements FileService {
         LocalDate targetBefore = f.targetDate;
         apply(f, req);
         if (f.targetDate != null && !f.targetDate.equals(targetBefore)) {
-            requireWithinContract(f.targetDate, contractTarget(f.itemType, f.contractId, f.dateReceived));
+            // A target date is changed only with its reason (changeTarget).
+            throw ApiException.badRequest("file.target_reason_required", "Give the reason for changing the target date");
         }
         validate(f, fromRequest(f.id));
         files.saveAndFlush(f);
@@ -408,6 +419,42 @@ public class FileServiceImpl implements FileService {
         if (f.procurementOfficerId != null && !f.procurementOfficerId.equals(officerBefore)) {
             recordOfficer(f, f.procurementOfficerId, financialYear(Time.today()));
         }
+        return f;
+    }
+
+    @Override
+    @Transactional
+    public ProcFile changeTarget(UUID id, TargetRequest req) {
+        ProcFile f = get(id);
+        requireEditor(f.committeeId);
+        if (req.version() != null && !req.version().equals(f.version)) {
+            throw ApiException.conflict("concurrent_modification", "Reload and try again");
+        }
+        if (f.closedAt != null) {
+            throw ApiException.rule("file.closed", "This file is closed");
+        }
+        if (req.targetDate() == null) {
+            throw ApiException.badRequest("file.target_required", "Choose the target date");
+        }
+        if (req.reason() == null || req.reason().isBlank()) {
+            throw ApiException.badRequest("file.target_reason_required", "Give the reason for changing the target date");
+        }
+        if (req.targetDate().equals(f.targetDate)) {
+            throw ApiException.badRequest("file.target_unchanged", "This is already the target date");
+        }
+        var before = audit.snapshot(f);
+        FileTargetChange c = new FileTargetChange();
+        c.fileId = f.id;
+        c.fromDate = f.targetDate;
+        c.toDate = req.targetDate();
+        c.reason = req.reason().trim();
+        c.changedBy = access.userId();
+        f.targetDate = req.targetDate();
+        requireWithinContract(f.targetDate, contractTarget(f.itemType, f.contractId, f.dateReceived));
+        validate(f, fromRequest(f.id));
+        files.saveAndFlush(f);
+        targetChanges.save(c);
+        audit.record("TARGET_CHANGE", "proc_file", f.id, before, Map.of("targetDate", c.toDate, "reason", c.reason));
         return f;
     }
 

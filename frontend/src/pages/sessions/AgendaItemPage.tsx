@@ -11,6 +11,7 @@ import { useMutate } from '@/hooks/useMutate';
 import { useOnline } from '@/hooks/useOnline';
 import { ItemTypeBadge, QueryState, StatusBadge } from '@/components/app/common';
 import { DeclarationPanel } from '@/components/domain/DeclarationPanel';
+import { ChecklistView } from '@/pages/evaluation/ChecklistView';
 import { ThresholdBox, VotingPanel } from '@/components/domain/VotingPanel';
 import { Card, CardContent, CardHeader, CardTitle } from '@/components/ui/card';
 import { Button } from '@/components/ui/button';
@@ -63,7 +64,12 @@ function ItemView({ detail, itemId }: { detail: SessionDetail; itemId: string })
       {/* 1. Conflict of interest before the file is opened */}
       <DeclarationPanel agendaItemId={item.id} />
 
-      {/* 2. Decision and vote */}
+      {/* 2. The committee's review checklist, answered in session */}
+      {item.fileId && ['B', 'E', 'F', 'G'].includes(item.itemType) && (
+        <ChecklistView fileId={item.fileId} itemType={item.itemType} committeeId={detail.session.committeeId} inSession />
+      )}
+
+      {/* 3. Decision and vote */}
       <QueryState query={state}>
         {(s) => (
           <Card>

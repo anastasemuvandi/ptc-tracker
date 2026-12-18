@@ -588,7 +588,9 @@
     },
     "editTarget": "Change the target date",
     "targetSaved": "Target date changed.",
-    "editTargetHint": "The date by which the committee should finish this file."
+    "editTargetHint": "The date by which the committee should finish this file.",
+    "targetReasonHint": "Why the target date changes; it is kept in the file's history.",
+    "targetChanged": "Target date changed from {{from}} to {{to}}"
   },
   "committee": {
     "accept": "Accept",
@@ -1009,7 +1011,12 @@
       "PERFORMANCE_REVIEWED": "Supplier performance over the year has been reviewed",
       "PRICES_STILL_COMPETITIVE": "Prices remain competitive against the market",
       "NEED_CONTINUES": "The need continues"
-    }
+    },
+    "planned": "The committee answers this checklist in session {{session}} ({{at}}), when the file is discussed.",
+    "openSession": "Open the session",
+    "notOnAgenda": "The committee answers this checklist in session: put the file on a session's agenda.",
+    "inSession": "Session {{session}} is in progress with this file on its agenda.",
+    "openAgendaItem": "Open the agenda item"
   },
   "amendment": {
     "tab": "Amendment",
@@ -1898,7 +1905,10 @@
       "wrong_item_type": "This action does not apply to this item type.",
       "contract_not_allowed": "Only amendments, extensions and framework evaluations refer to a contract.",
       "extension_via_request": "An extension is registered from a project staff request, which gives its date and ground.",
-      "target_after_contract": "The target date may not go beyond {{max}}: the contract ends on {{end}} and {{margin}} working days are kept for the CBM and the addendum."
+      "target_after_contract": "The target date may not go beyond {{max}}: the contract ends on {{end}} and {{margin}} working days are kept for the CBM and the addendum.",
+      "target_reason_required": "Give the reason for changing the target date.",
+      "target_required": "Choose the target date.",
+      "target_unchanged": "This is already the target date."
     },
     "contract": {
       "duplicate_ref": "A contract with this reference already exists.",
@@ -1918,7 +1928,8 @@
       "invalid_answer": "Unknown answer.",
       "not_applicable": "No checklist applies to this item type.",
       "note_required": "Add a note for a No answer.",
-      "unknown_item": "Unknown checklist item."
+      "unknown_item": "Unknown checklist item.",
+      "not_in_session": "The checklist is answered during the session, while the file is on its agenda."
     },
     "evaluation": {
       "abnormal_rejection_without_exchange": "A bid cannot be rejected on abnormal-price grounds unless the written request and the committee's analysis are both recorded.",

@@ -91,10 +91,24 @@ class ContractTargetTest extends IntegrationTest {
                 "contractId", roomy, "targetDate", max.toString()), "/api/files"));
         assertThat(file.get("targetDate").asText()).isEqualTo(max.toString());
         assertThat(call(actors.get_(chair, "/api/files/{id}", file.get("id").asText())).get("urgent").asBoolean()).isFalse();
-        // Changing it later follows the same limit.
-        mvc.perform(actors.put_(chair, Map.of("targetDate", end.toString(), "version", file.get("version").asLong()),
-                        "/api/files/{id}", file.get("id").asText()))
+        // Changing it later needs a reason, and follows the same limit.
+        String fid = file.get("id").asText();
+        long version = file.get("version").asLong();
+        mvc.perform(actors.put_(chair, Map.of("targetDate", max.minusDays(1).toString(), "version", version), "/api/files/{id}", fid))
+                .andExpect(status().isBadRequest()).andExpect(jsonPath("$.code").value("file.target_reason_required"));
+        mvc.perform(actors.post_(chair, Map.of("targetDate", max.minusDays(1).toString(), "reason", " ", "version", version),
+                        "/api/files/{id}/target", fid))
+                .andExpect(status().isBadRequest()).andExpect(jsonPath("$.code").value("file.target_reason_required"));
+        mvc.perform(actors.post_(chair, Map.of("targetDate", end.toString(), "reason", "More time", "version", version),
+                        "/api/files/{id}/target", fid))
                 .andExpect(status().isUnprocessableEntity()).andExpect(jsonPath("$.code").value("file.target_after_contract"));
+        call(actors.post_(chair, Map.of("targetDate", max.minusDays(1).toString(), "reason", "Earlier session", "version", version),
+                "/api/files/{id}/target", fid));
+        JsonNode changed = call(actors.get_(chair, "/api/files/{id}", fid));
+        assertThat(changed.get("file").get("targetDate").asText()).isEqualTo(max.minusDays(1).toString());
+        assertThat(changed.get("targetChanges")).hasSize(1);
+        assertThat(changed.get("targetChanges").get(0).get("fromDate").asText()).isEqualTo(max.toString());
+        assertThat(changed.get("targetChanges").get(0).get("reason").asText()).isEqualTo("Earlier session");
 
         // ---- the contract ends in 2 days: the target is the end date, and the file is urgent
         LocalDate soon = today.plusDays(2);
