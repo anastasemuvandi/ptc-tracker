@@ -62,6 +62,13 @@ class VotingPeriodTest extends IntegrationTest {
                     Ids.newId(), t.institutionId(), running, membership, user);
         }
 
+        for (Object[] act : new Object[][]{{item, "AMENDMENT_REVIEW", 1}, {item, "RECOMMENDATION", 2},
+                {item2, "AMENDMENT_REVIEW", 1}, {item2, "RECOMMENDATION", 2}}) {
+            owner.update("""
+                    INSERT INTO agenda_activity (id, institution_id, session_id, agenda_item_id, file_id, activity_code, position)
+                    VALUES (?, ?, ?, ?, ?, ?, ?)
+                    """, Ids.newId(), t.institutionId(), t.sessionId(), act[0], t.fileId(), act[1], act[2]);
+        }
         int closed = TenantContext.callAs(new TenantContext.Scope(t.institutionId(), null, false),
                 () -> decisions.closeDue(Instant.now()));
         assertThat(closed).isEqualTo(1);
@@ -73,21 +80,19 @@ class VotingPeriodTest extends IntegrationTest {
         assertThat(owner.queryForObject("SELECT status FROM agenda_item WHERE id = ?", String.class, item)).isEqualTo("DISCUSSED");
 
         // A vote still within its period in which everyone eligible has voted is closed too; adopted, it completes
-        // the file's review activity along with the recommendation. Not adopted, the activities stay to be recorded.
-        for (Object[] act : new Object[][]{{item, "AMENDMENT_REVIEW", 1}, {item, "RECOMMENDATION", 2},
-                {item2, "AMENDMENT_REVIEW", 1}, {item2, "RECOMMENDATION", 2}}) {
-            owner.update("""
-                    INSERT INTO agenda_activity (id, institution_id, session_id, agenda_item_id, file_id, activity_code, position)
-                    VALUES (?, ?, ?, ?, ?, ?, ?)
-                    """, Ids.newId(), t.institutionId(), t.sessionId(), act[0], t.fileId(), act[1], act[2]);
-        }
+        // the file's review activity along with the recommendation.
         owner.update("UPDATE decision SET votes_for = 5 WHERE id = ?", running);
         assertThat(TenantContext.callAs(new TenantContext.Scope(t.institutionId(), null, false),
                 () -> decisions.closeDue(Instant.now()))).isEqualTo(1);
         assertThat(owner.queryForObject("SELECT voting_closed_at IS NOT NULL FROM decision WHERE id = ?", Boolean.class, running)).isTrue();
         assertThat(owner.queryForList("SELECT status FROM agenda_activity WHERE agenda_item_id = ?", String.class, item2))
                 .containsOnly("COMPLETED");
-        assertThat(owner.queryForList("SELECT status FROM agenda_activity WHERE agenda_item_id = ?", String.class, item))
-                .containsOnly("PLANNED");
+        // Not adopted: the recommendation is recorded as not completed with the vote as reason; the review stays.
+        assertThat(owner.queryForObject("SELECT status FROM agenda_activity WHERE agenda_item_id = ? AND activity_code = 'AMENDMENT_REVIEW'",
+                String.class, item)).isEqualTo("PLANNED");
+        Map<String, Object> rec = owner.queryForMap(
+                "SELECT status, note FROM agenda_activity WHERE agenda_item_id = ? AND activity_code = 'RECOMMENDATION'", item);
+        assertThat(rec.get("status")).isEqualTo("NOT_COMPLETED");
+        assertThat((String) rec.get("note")).contains("2 for").contains("3 required of 5 eligible");
     }
 }

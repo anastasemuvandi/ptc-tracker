@@ -418,7 +418,10 @@ public class DecisionServiceImpl implements DecisionService {
         AgendaItem item = items.findById(d.agendaItemId).orElseThrow();
         item.status = AgendaItemStatus.DISCUSSED;
         items.saveAndFlush(item);
-        activities.votingClosed(item.id, d.status == DecisionStatus.ADOPTED);
+        activities.votingClosed(item.id, d.status == DecisionStatus.ADOPTED,
+                "Recommendation not adopted: %d for, %d against, %d abstained; %d required of %d eligible"
+                        .formatted(d.votesFor, d.votesAgainst, d.votesAbstained,
+                                d.requiredVotes == null ? 0 : d.requiredVotes, d.eligibleVoters == null ? 0 : d.eligibleVoters));
         return d;
     }
 

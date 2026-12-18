@@ -241,8 +241,14 @@ public class ActivityServiceImpl implements ActivityService {
     }
 
     @Override
-    public void votingClosed(UUID agendaItemId, boolean adopted) {
+    public void votingClosed(UUID agendaItemId, boolean adopted, String outcome) {
         if (!adopted) {
+            // The vote failed: the recommendation was not made in this session. It is offered for carry-over.
+            for (AgendaActivity a : activities.findByAgendaItemIdOrderByPositionAsc(agendaItemId)) {
+                if (a.status == ActivityStatus.PLANNED && RECOMMENDATION_CODES.contains(a.activityCode)) {
+                    mark(a, ActivityStatus.NOT_COMPLETED, outcome);
+                }
+            }
             return;
         }
         // An adopted recommendation means the committee reviewed the file: its review activity is completed with
