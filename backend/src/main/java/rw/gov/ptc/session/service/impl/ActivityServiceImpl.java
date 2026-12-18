@@ -245,8 +245,15 @@ public class ActivityServiceImpl implements ActivityService {
         if (!adopted) {
             return;
         }
+        // An adopted recommendation means the committee reviewed the file: its review activity is completed with
+        // the recommendation (minutes already written are kept). Type A evaluation stages follow the evaluation.
         for (AgendaActivity a : activities.findByAgendaItemIdOrderByPositionAsc(agendaItemId)) {
-            if (a.status == ActivityStatus.PLANNED && RECOMMENDATION_CODES.contains(a.activityCode)) {
+            if (a.status != ActivityStatus.PLANNED) {
+                continue;
+            }
+            boolean evaluationStage = files.findById(a.fileId).map(f -> "A".equals(f.itemType)).orElse(false)
+                    && !RECOMMENDATION_CODES.contains(a.activityCode);
+            if (!evaluationStage) {
                 mark(a, ActivityStatus.COMPLETED, a.note);
             }
         }
