@@ -284,7 +284,7 @@
     "location": "Lieu",
     "manage": "Gérer la séance",
     "noAgenda": "Aucun point à l'ordre du jour.",
-    "onlyOfficers": "Seuls le Président, le Vice-Président ou le Secrétaire peuvent programmer des séances.",
+    "onlyOfficers": "Seul le Président, ou l’officier qui agit pour lui, peut programmer des séances.",
     "removeItem": "Retirer le point",
     "schedule": "Programmer une séance",
     "scheduleHelp": "Les membres sont informés à la convocation.",
@@ -577,7 +577,7 @@
     "titleCol": "Intitulé",
     "toCommittee": "Nouveau comité",
     "type": "Type de point",
-    "onlyOfficers": "Seuls le Président, le Vice-Président ou le Secrétaire d'un comité peuvent enregistrer des dossiers.",
+    "onlyOfficers": "Seul le Président d’un comité, ou l’officier qui agit pour lui, peut enregistrer des dossiers.",
     "tabFiles": "Dossiers",
     "tabRequests": "Demandes"
   },
@@ -1758,7 +1758,10 @@
       "replacement_single": "Sélectionnez les membres remplacés.",
       "size_below_members": "La taille ne peut être inférieure au nombre de membres en fonction.",
       "size_not_allowed": "Cette taille de comité n'est pas autorisée ({{allowed}}).",
-      "period_overlap": "Le comité « {{name}} » court jusqu'au {{previousEnd}} ; le comité suivant de ce nom doit commencer le {{earliestStart}} ou après."
+      "period_overlap": "Le comité « {{name}} » court jusqu'au {{previousEnd}} ; le comité suivant de ce nom doit commencer le {{earliestStart}} ou après.",
+      "acting_chair_required": "Seul le Président, ou l’officier à qui il a délégué, peut effectuer cette action.",
+      "secretarial_required": "Seuls le Président, le Secrétaire ou l’officier agissant comme Président peuvent effectuer cette action.",
+      "chairperson_required": "Seul le Président peut effectuer cette action."
     },
     "composition": {
       "already_member": "Cette personne siège déjà dans ce comité.",
@@ -2140,6 +2143,15 @@
       "taken": "Le nom de comité « {{name}} » existe déjà.",
       "required": "Indiquez le nom du comité.",
       "in_use": "Des comités ont été créés à partir de « {{name}} » ; il ne peut pas être supprimé."
+    },
+    "delegation": {
+      "invalid": "Choisissez l’officier et les premier et dernier jours.",
+      "invalid_range": "Le dernier jour ne peut précéder le premier.",
+      "past": "Une délégation ne peut commencer dans le passé.",
+      "invalid_delegate": "Déléguez au Vice-Président ou au Secrétaire du comité.",
+      "overlap": "{{name}} agit déjà comme Président du {{from}} au {{to}} : une seule personne à la fois.",
+      "ended": "Cette délégation est déjà terminée.",
+      "overlap_open": "{{name}} agit déjà comme Président à partir du {{from}}, jusqu’à reprise : reprenez d’abord cette délégation."
     }
   },
   "guide": {
@@ -2433,5 +2445,42 @@
     "delete": "Supprimer {{name}}",
     "renameHint": "Les comités créés à partir de ce nom prennent le nom corrigé ; les numéros de séance gardent leur code.",
     "unused": "Aucun comité n'a encore été créé à partir de ce nom."
+  },
+  "delegation": {
+    "tab": "Président par intérim",
+    "title": "Président par intérim",
+    "help": "Les tâches d’officier (séances, dossiers, décisions, demandes) reviennent au Président. Il peut aussi les confier au Vice-Président ou au Secrétaire pour un jour, une période ou jusqu’à reprise, à une seule personne à la fois ; le Président garde tous ses droits entre-temps. Le Secrétaire garde toujours les présences, l’ordre du jour et les procès-verbaux.",
+    "none": "Aucune délégation : le Président assure les tâches d’officier.",
+    "range": "du {{from}} au {{to}}",
+    "state": {
+      "ACTIVE": "En cours",
+      "UPCOMING": "À venir",
+      "ENDED": "Terminée",
+      "REVOKED": "Révoquée"
+    },
+    "revoke": "Reprendre",
+    "revokeConfirm": "Reprendre les tâches déléguées à {{name}} ?",
+    "revoked": "Délégation reprise",
+    "new": "Déléguer les tâches d’officier",
+    "newHelp": "L’officier choisi agit comme Président ces jours-là et en est informé. Vous gardez tous vos droits et pouvez toujours tout faire vous-même.",
+    "noOfficers": "Le comité n’a ni Vice-Président ni Secrétaire à qui déléguer.",
+    "to": "Déléguer à",
+    "length": "Pour",
+    "oneDay": "Un jour",
+    "period": "Une période",
+    "day": "Jour",
+    "from": "Du",
+    "until": "Au",
+    "reason": "Motif (facultatif)",
+    "submit": "Déléguer",
+    "granted": "Tâches d’officier déléguées",
+    "notActing": "Les actes d’officier reviennent au Président, sauf délégation à vous (voir l’onglet Président par intérim du comité).",
+    "chairSends": "Le Président, ou l’officier qui agit pour lui, envoie la décision une fois le procès-verbal signé joint.",
+    "acting": "Président par intérim",
+    "actingUntil": "Vous agissez comme Président jusqu’au {{date}}",
+    "openEnded": "Jusqu’à ce que je reprenne",
+    "openEndedHint": "Sans dernier jour : elle dure jusqu’à ce que vous la repreniez. Vous gardez tous vos droits entre-temps.",
+    "openRange": "à partir du {{from}}, jusqu’à reprise",
+    "actingOpen": "Vous agissez comme Président jusqu’à ce que le Président reprenne ses fonctions"
   }
 }

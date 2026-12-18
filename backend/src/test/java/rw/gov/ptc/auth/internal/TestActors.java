@@ -136,6 +136,15 @@ public class TestActors {
         return write(put(path, vars), a, body);
     }
 
+    /** The Chairperson hands their officer work to {@code to} (Vice-Chairperson or Secretary) from today, for a month. */
+    public void delegate(Actor chair, UUID committee, Actor to) throws Exception {
+        MvcResult r = mvc.perform(post_(chair, Map.of("delegateUserId", to.userId, "startsOn", rw.gov.ptc.common.Time.today().toString(),
+                "endsOn", rw.gov.ptc.common.Time.today().plusDays(30).toString()), "/api/committees/{id}/delegations", committee)).andReturn();
+        if (r.getResponse().getStatus() != 200) {
+            throw new AssertionError("delegation refused: " + r.getResponse().getContentAsString());
+        }
+    }
+
     public MockHttpServletRequestBuilder delete_(Actor a, String path, Object... vars) {
         return delete(path, vars).header("Authorization", "Bearer " + a.token)
                 .header("Idempotency-Key", Ids.newId().toString());

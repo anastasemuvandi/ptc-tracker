@@ -56,6 +56,11 @@ class EvaluationApiTest extends IntegrationTest {
                 INSERT INTO committee_membership (id, institution_id, committee_id, user_id, role, term_start, term_end)
                 VALUES (?, ?, ?, ?, 'SECRETARY', current_date - 1, current_date + 700)
                 """, Ids.newId(), t.institutionId(), t.committeeId(), userId);
+        // Officer work is the Chairperson's unless delegated: the Secretary acts for them today.
+        Owner.jdbc().update("""
+                INSERT INTO chair_delegation (id, institution_id, committee_id, delegate_user_id, delegate_role, starts_on, ends_on, granted_by)
+                VALUES (?, ?, ?, ?, 'SECRETARY', current_date - 1, current_date + 1, ?)
+                """, Ids.newId(), t.institutionId(), t.committeeId(), userId, userId);
         JsonNode login = json.readTree(postJson("/api/auth/login", Map.of("email", email, "password", "Correct-Horse-42")));
         String challenge = login.get("challenge").asText();
         String secret = json.readTree(postJson("/api/auth/mfa/enrol/start", Map.of("challenge", challenge))).get("secret").asText();

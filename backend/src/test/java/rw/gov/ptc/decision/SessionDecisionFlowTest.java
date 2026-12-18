@@ -94,6 +94,8 @@ class SessionDecisionFlowTest extends IntegrationTest {
         for (Actor a : roles.keySet()) {
             actors.login(a);
         }
+        // Officer work is the Chairperson's; here they hand it to the Secretary.
+        actors.delegate(chair, committee, sec);
 
         // ---- the CBM keeps the register of financing agencies
         mvc.perform(actors.post_(sec, Map.of("code", "AFD", "name", "Agence Française de Développement"), "/api/financing-agencies"))

@@ -23,7 +23,7 @@ docs/       this file, API.md, OPERATIONS.md
 | `auth.api`       | The **only** auth surface the rest of the app uses: `TokenVerifier`, `AuthPrincipal`, `StepUpVerifier`, `IdentityAdmin`, `AuthMailer`. |
 | `auth.internal`  | Token issuance (RS256, nimbus), refresh rotation, JWKS + key rotation, Argon2id, TOTP, lockout, invitations, resets. Uses its own DB role `ptc_auth`. Replace this package to federate to an external IdP. |
 | `tenancy`        | `TenantContext` + `TenantAwareDataSource` (sets `app.institution_id` on every connection checkout). |
-| `security`       | Filter chain, `Access` authorisation helpers, read-only guard. |
+| `security`       | Filter chain, `Access` authorisation helpers (`requireActingChair`: the Chairperson or their delegate for today, from `chair_delegation`; `requireSecretarial`: the Secretary or the acting Chair; `requireOfficer`: officer views only), read-only guard. |
 | `idempotency`    | `Idempotency-Key` filter for all authenticated mutating `/api/**` calls. |
 | `audit`          | `AuditService` — append-only trail, same transaction as the change. |
 | `config`         | Effective-dated configuration (`ConfigService`, `ConfigSnapshot`, `ConfigKeys`). |

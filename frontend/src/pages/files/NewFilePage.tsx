@@ -25,9 +25,9 @@ export function NewFilePage() {
   const navigate = useNavigate();
   const [params] = useSearchParams();
   const presetType = params.get('type');
-  const { me } = useSession();
-  // A person sits on one committee: the file goes to the committee where the user is an officer.
-  const mine = (me?.committees ?? []).filter((c) => c.role !== 'MEMBER');
+  const { me, actsAsChair } = useSession();
+  // A person sits on one committee: the file goes to the committee where the user acts as Chairperson.
+  const mine = (me?.committees ?? []).filter((c) => actsAsChair(c.committeeId));
   const users = useQuery({ queryKey: ['users'], queryFn: identity.users });
   const cts = useQuery({ queryKey: ['contracts'], queryFn: contracts.list });
   const [f, setF] = React.useState<NewFile>({

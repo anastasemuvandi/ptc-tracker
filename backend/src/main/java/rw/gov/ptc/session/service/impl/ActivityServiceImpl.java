@@ -142,7 +142,7 @@ public class ActivityServiceImpl implements ActivityService {
 
     @Override
     public Map<String, Object> options(UUID sessionId, UUID fileId) {
-        CommitteeSession s = sessions.forOfficer(sessionId);
+        CommitteeSession s = sessions.forSecretarial(sessionId);
         ProcFile f = files.findById(fileId).filter(x -> x.committeeId.equals(s.committeeId))
                 .orElseThrow(() -> ApiException.notFound("File"));
         return Map.of("allowed", allowed(f.itemType), "outstanding", outstanding(f));
@@ -151,14 +151,14 @@ public class ActivityServiceImpl implements ActivityService {
     @Override
     public Map<String, Object> options(UUID fileId) {
         ProcFile f = files.findById(fileId).orElseThrow(() -> ApiException.notFound("File"));
-        access.requireOfficer(f.committeeId);
+        access.requireSecretarial(f.committeeId);
         return Map.of("allowed", allowed(f.itemType), "outstanding", outstanding(f));
     }
 
     @Override
     @Transactional
     public AgendaActivity record(UUID sessionId, UUID activityId, RecordActivity req) {
-        CommitteeSession s = sessions.forOfficer(sessionId);
+        CommitteeSession s = sessions.forSecretarial(sessionId);
         if (s.status != SessionStatus.IN_PROGRESS) {
             throw ApiException.rule("activity.session_not_in_progress", "Activities are recorded while the session is in progress");
         }
@@ -199,7 +199,7 @@ public class ActivityServiceImpl implements ActivityService {
     @Override
     @Transactional
     public AgendaActivity writeMinutes(UUID sessionId, UUID activityId, ActivityMinutes req) {
-        CommitteeSession s = sessions.forOfficer(sessionId);
+        CommitteeSession s = sessions.forSecretarial(sessionId);
         if (s.status != SessionStatus.IN_PROGRESS && s.status != SessionStatus.HELD) {
             throw ApiException.rule("activity.minutes_not_open", "Minutes are written once the session has opened");
         }

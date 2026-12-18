@@ -37,10 +37,10 @@ function Extension({ file, request, assessment, completion, viewGrounds, fromReq
 }) {
   const { t, i18n } = useTranslation();
   const navigate = useNavigate();
-  const { isOfficerOf } = useSession();
+  const { actsAsChair } = useSession();
   const cfg = useConfig();
   const grounds = viewGrounds ?? (cfg.data?.values['extension.grounds'] as Ground[] | undefined) ?? [];
-  const canEdit = isOfficerOf(file.committeeId) && (!request || request.status === 'OPEN');
+  const canEdit = actsAsChair(file.committeeId) && (!request || request.status === 'OPEN');
   // What the requester asked for (date, ground, details) and the date of acceptance are not the committee's to change.
   const canEditAsked = canEdit && !fromRequest;
   // The date asked for and the date received are entered once, when the extension is recorded.

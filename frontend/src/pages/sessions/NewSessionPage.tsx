@@ -33,8 +33,9 @@ export function NewSessionPage() {
   const { t, i18n } = useTranslation();
   const errorText = useErrorText();
   const navigate = useNavigate();
-  const { me } = useSession();
-  const officerOf = (me?.committees ?? []).filter((c) => c.role !== 'MEMBER');
+  const { me, actsAsChair } = useSession();
+  // Scheduling is the Chairperson's, or their delegate's.
+  const officerOf = (me?.committees ?? []).filter((c) => actsAsChair(c.committeeId));
   const [committeeId, setCommitteeId] = React.useState(officerOf[0]?.committeeId ?? '');
   const [kind, setKind] = React.useState('ORDINARY');
   const [when, setWhen] = React.useState('');
@@ -42,13 +43,12 @@ export function NewSessionPage() {
   const [shortNotice, setShortNotice] = React.useState<{ earliest?: string } | null>(null);
   const [reason, setReason] = React.useState('');
   const [error, setError] = React.useState<string | null>(null);
-  // Ordinary sessions only: the Chairperson, Vice-Chairperson or Secretary may plan a weekly series instead of one session.
+  // Ordinary sessions only: whoever schedules may plan a weekly series instead of one session.
   const [repeat, setRepeat] = React.useState(false);
   const [series, setSeries] = React.useState<Series>({ weekdays: [], time: '', from: '', to: '' });
   // A person sits on one committee: sessions are scheduled for the committee where the user is an officer.
   const committee = officerOf.find((c) => c.committeeId === committeeId);
-  // The Vice-Chairperson and the Secretary may do whatever the Chairperson does.
-  const isChair = committee?.role === 'CHAIRPERSON' || committee?.role === 'VICE_CHAIRPERSON' || committee?.role === 'SECRETARY';
+  const isChair = !!committee;
   const recurring = repeat && kind === 'ORDINARY' && isChair;
   const seriesBody: SeriesBody | null = recurring && series.weekdays.length > 0 && series.time && series.from && series.to
     ? { committeeId, ...series, location: location || undefined }

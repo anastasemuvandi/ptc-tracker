@@ -65,7 +65,7 @@ public class MinutesServiceImpl implements MinutesService {
     @Transactional
     public Minutes generate(UUID sessionId) {
         SessionRef s = session(sessionId);
-        access.requireOfficer(s.committeeId());
+        access.requireSecretarial(s.committeeId());
         if ("CANCELLED".equals(s.status())) {
             throw ApiException.rule("minutes.session_cancelled", "A cancelled session has no minutes");
         }
@@ -115,7 +115,7 @@ public class MinutesServiceImpl implements MinutesService {
     @Transactional
     public Minutes updateNotes(UUID minutesId, String notes, Long version) {
         Minutes m = load(minutesId);
-        access.requireOfficer(session(m.sessionId).committeeId());
+        access.requireSecretarial(session(m.sessionId).committeeId());
         requireNotFinal(m);
         checkVersion(m, version);
         var before = audit.snapshot(m);
@@ -131,7 +131,7 @@ public class MinutesServiceImpl implements MinutesService {
     public Minutes submitForReview(UUID minutesId) {
         Minutes m = load(minutesId);
         SessionRef s = session(m.sessionId);
-        access.requireOfficer(s.committeeId());
+        access.requireSecretarial(s.committeeId());
         if (m.status != MinutesStatus.DRAFT) {
             throw ApiException.rule("minutes.not_draft", "Only draft minutes can be submitted for review");
         }
@@ -174,7 +174,7 @@ public class MinutesServiceImpl implements MinutesService {
     @Transactional
     public Minutes finalise(UUID minutesId) {
         Minutes m = load(minutesId);
-        access.requireOfficer(session(m.sessionId).committeeId());
+        access.requireSecretarial(session(m.sessionId).committeeId());
         if (m.status != MinutesStatus.IN_REVIEW) {
             throw ApiException.rule("minutes.not_in_review", "Submit the minutes for review first");
         }

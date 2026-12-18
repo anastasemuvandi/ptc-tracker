@@ -59,6 +59,31 @@ export interface MyCommittee {
   membershipId: Uuid;
   termEnd: IsoDate;
 }
+/** What an officer may do today on a committee: officer acts (as Chairperson) and secretarial work. */
+export interface OfficerRights {
+  committeeId: Uuid;
+  role: CommitteeRole;
+  actsAsChair: boolean;
+  secretarial: boolean;
+  /** Set when the user acts as Chairperson today through a delegation. */
+  /** endsOn null: until the Chairperson takes it back. */
+  delegation: { startsOn: IsoDate; endsOn: IsoDate | null } | null;
+}
+/** The Chairperson's officer work handed to the Vice-Chairperson or the Secretary for a period. */
+export interface ChairDelegation {
+  id: Uuid;
+  delegateUserId: Uuid;
+  delegateName: string;
+  delegateRole: 'VICE_CHAIRPERSON' | 'SECRETARY';
+  startsOn: IsoDate;
+  /** null: until the Chairperson takes it back. */
+  endsOn: IsoDate | null;
+  reason: string | null;
+  grantedByName: string;
+  grantedAt: IsoInstant;
+  revokedAt: IsoInstant | null;
+  state: 'ACTIVE' | 'UPCOMING' | 'ENDED' | 'REVOKED';
+}
 export interface Me {
   id: Uuid;
   email: string;

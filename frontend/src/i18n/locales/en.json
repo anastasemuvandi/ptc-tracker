@@ -284,7 +284,7 @@
     "location": "Location",
     "manage": "Manage session",
     "noAgenda": "No items on the agenda yet.",
-    "onlyOfficers": "Only the Chairperson, Vice-Chairperson or Secretary can schedule sessions.",
+    "onlyOfficers": "Only the Chairperson, or the officer acting for them, can schedule sessions.",
     "removeItem": "Remove item",
     "schedule": "Schedule a session",
     "scheduleHelp": "Members are notified when the session is convened.",
@@ -577,7 +577,7 @@
     "titleCol": "Title",
     "toCommittee": "New committee",
     "type": "Item type",
-    "onlyOfficers": "Only the Chairperson, Vice-Chairperson or Secretary of a committee can register files.",
+    "onlyOfficers": "Only the Chairperson of a committee, or the officer acting for them, can register files.",
     "tabFiles": "Files",
     "tabRequests": "Requests"
   },
@@ -1758,7 +1758,10 @@
       "replacement_single": "Select the members being replaced.",
       "size_below_members": "The size cannot be below the number of active members.",
       "size_not_allowed": "This committee size is not allowed ({{allowed}}).",
-      "period_overlap": "The committee “{{name}}” runs until {{previousEnd}}; the next committee of that name must start on or after {{earliestStart}}."
+      "period_overlap": "The committee “{{name}}” runs until {{previousEnd}}; the next committee of that name must start on or after {{earliestStart}}.",
+      "acting_chair_required": "Only the Chairperson, or the officer the Chairperson delegated to, may do this.",
+      "secretarial_required": "Only the Chairperson, the Secretary or the officer acting as Chairperson may do this.",
+      "chairperson_required": "Only the Chairperson may do this."
     },
     "composition": {
       "already_member": "This person already sits on this committee.",
@@ -2140,6 +2143,15 @@
       "taken": "The committee name “{{name}}” already exists.",
       "required": "Give the committee name.",
       "in_use": "Committees were created from “{{name}}”; it cannot be deleted."
+    },
+    "delegation": {
+      "invalid": "Choose the officer and the first and last days.",
+      "invalid_range": "The last day must not be before the first.",
+      "past": "A delegation cannot start in the past.",
+      "invalid_delegate": "Delegate to the committee's Vice-Chairperson or Secretary.",
+      "overlap": "{{name}} already acts as Chairperson from {{from}} to {{to}}: one delegate at a time.",
+      "ended": "This delegation has already ended.",
+      "overlap_open": "{{name}} already acts as Chairperson from {{from}}, until taken back: take that back first."
     }
   },
   "guide": {
@@ -2433,5 +2445,42 @@
     "delete": "Delete {{name}}",
     "renameHint": "The committees created from this name take the corrected name; session numbers keep their code.",
     "unused": "No committee created from this name yet."
+  },
+  "delegation": {
+    "tab": "Acting Chairperson",
+    "title": "Acting Chairperson",
+    "help": "Officer work (sessions, files, decisions, requests) is the Chairperson's. The Chairperson may also hand it to the Vice-Chairperson or the Secretary for a day, a period or until taken back, one at a time; the Chairperson keeps every right meanwhile. The Secretary always keeps attendance, the agenda and the minutes.",
+    "none": "No delegation: the Chairperson does the officer work.",
+    "range": "{{from}} to {{to}}",
+    "state": {
+      "ACTIVE": "Acting now",
+      "UPCOMING": "Upcoming",
+      "ENDED": "Ended",
+      "REVOKED": "Revoked"
+    },
+    "revoke": "Take back",
+    "revokeConfirm": "Take back the officer work delegated to {{name}}?",
+    "revoked": "Delegation taken back",
+    "new": "Delegate officer work",
+    "newHelp": "The officer you choose acts as Chairperson on these days and is notified. You keep all your rights and can still do every task yourself.",
+    "noOfficers": "The committee has no Vice-Chairperson or Secretary to delegate to.",
+    "to": "Delegate to",
+    "length": "For",
+    "oneDay": "One day",
+    "period": "A period",
+    "day": "Day",
+    "from": "From",
+    "until": "Until",
+    "reason": "Reason (optional)",
+    "submit": "Delegate",
+    "granted": "Officer work delegated",
+    "notActing": "Officer acts are the Chairperson's, unless delegated to you (see the committee's Acting Chairperson tab).",
+    "chairSends": "The Chairperson, or the officer acting for them, sends the decision once the signed minutes are attached.",
+    "acting": "Acting Chair",
+    "actingUntil": "You act as Chairperson until {{date}}",
+    "openEnded": "Until I take it back",
+    "openEndedHint": "No last day: it runs until you take it back. You keep all your rights meanwhile.",
+    "openRange": "from {{from}}, until taken back",
+    "actingOpen": "You act as Chairperson until the Chairperson takes it back"
   }
 }

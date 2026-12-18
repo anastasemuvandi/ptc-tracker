@@ -284,7 +284,7 @@
     "location": "Aho izabera",
     "manage": "Gucunga inama",
     "noAgenda": "Nta ngingo iri ku murongo w'ibyigwa.",
-    "onlyOfficers": "Perezida, Visi Perezida cyangwa Umunyamabanga ni bo bonyine bategura inama.",
+    "onlyOfficers": "Perezida, cyangwa umukorera, ni we wenyine ushobora guteganya inama.",
     "removeItem": "Kuraho ingingo",
     "schedule": "Tegura inama",
     "scheduleHelp": "Abanyamuryango bamenyeshwa iyo inama itumijwe.",
@@ -577,7 +577,7 @@
     "titleCol": "Umutwe",
     "toCommittee": "Komite nshya",
     "type": "Ubwoko bw'ingingo",
-    "onlyOfficers": "Perezida, Visi-Perezida cyangwa Umunyamabanga wa komite ni bo bonyine bandika amadosiye.",
+    "onlyOfficers": "Perezida wa komite, cyangwa umukorera, ni we wenyine ushobora kwandika amadosiye.",
     "tabFiles": "Amadosiye",
     "tabRequests": "Ubusabe"
   },
@@ -1758,7 +1758,10 @@
       "replacement_single": "Hitamo abanyamuryango basimburwa.",
       "size_below_members": "Ingano ntishobora kujya munsi y'umubare w'abanyamuryango bari mu nshingano.",
       "size_not_allowed": "Iyi ngano ya komite ntiyemewe ({{allowed}}).",
-      "period_overlap": "Komite “{{name}}” izarangira ku wa {{previousEnd}}; komite ikurikira y’iryo zina igomba gutangira ku wa {{earliestStart}} cyangwa nyuma yaho."
+      "period_overlap": "Komite “{{name}}” izarangira ku wa {{previousEnd}}; komite ikurikira y’iryo zina igomba gutangira ku wa {{earliestStart}} cyangwa nyuma yaho.",
+      "acting_chair_required": "Perezida, cyangwa uwo yahaye ububasha, ni bo bonyine bashobora gukora ibi.",
+      "secretarial_required": "Perezida, Umunyamabanga cyangwa ukora nka Perezida ni bo bonyine bashobora gukora ibi.",
+      "chairperson_required": "Perezida wenyine ni we ushobora gukora ibi."
     },
     "composition": {
       "already_member": "Uyu muntu asanzwe ari muri iyi komite.",
@@ -2140,6 +2143,15 @@
       "taken": "Izina rya komite “{{name}}” rirasanzwe.",
       "required": "Andika izina rya komite.",
       "in_use": "Hari komite zaremwe hakoreshejwe “{{name}}”; ntirishobora gusibwa."
+    },
+    "delegation": {
+      "invalid": "Hitamo umuyobozi n’umunsi wa mbere n’uwa nyuma.",
+      "invalid_range": "Umunsi wa nyuma ntushobora kubanziriza uwa mbere.",
+      "past": "Ububasha ntibushobora gutangira mu gihe cyashize.",
+      "invalid_delegate": "Ha ububasha Visi-Perezida cyangwa Umunyamabanga wa komite.",
+      "overlap": "{{name}} asanzwe akora nka Perezida kuva ku wa {{from}} kugeza ku wa {{to}}: umwe gusa icyarimwe.",
+      "ended": "Ubu bubasha bwamaze kurangira.",
+      "overlap_open": "{{name}} asanzwe akora nka Perezida guhera ku wa {{from}}, kugeza bisubijwe: banza ubisubize."
     }
   },
   "guide": {
@@ -2433,5 +2445,42 @@
     "delete": "Siba {{name}}",
     "renameHint": "Komite zaremwe hakoreshejwe iri zina zifata izina rikosowe; nimero z’inama zigumana kode yazo.",
     "unused": "Nta komite iraremwa hakoreshejwe iri zina."
+  },
+  "delegation": {
+    "tab": "Perezida w’agateganyo",
+    "title": "Perezida w’agateganyo",
+    "help": "Imirimo y’abayobozi (inama, amadosiye, ibyemezo, ubusabe) ni iya Perezida. Ashobora kandi kuyiha Visi-Perezida cyangwa Umunyamabanga umunsi umwe, igihe runaka cyangwa kugeza ayisubije, umwe gusa icyarimwe; Perezida agumana uburenganzira bwe bwose. Umunyamabanga ahora akurikirana abitabiriye, umurongo w’ibyigwa n’inyandikomvugo.",
+    "none": "Nta wahawe ububasha: Perezida ni we ukora imirimo y’abayobozi.",
+    "range": "kuva ku wa {{from}} kugeza ku wa {{to}}",
+    "state": {
+      "ACTIVE": "Birakora ubu",
+      "UPCOMING": "Biri imbere",
+      "ENDED": "Byarangiye",
+      "REVOKED": "Byakuweho"
+    },
+    "revoke": "Bisubize",
+    "revokeConfirm": "Wisubize imirimo wahaye {{name}}?",
+    "revoked": "Ububasha bwasubijwe",
+    "new": "Gutanga imirimo y’abayobozi",
+    "newHelp": "Uwo uhisemo akora nka Perezida muri iyo minsi kandi arabimenyeshwa. Ugumana uburenganzira bwawe bwose kandi ushobora gukora byose ubwawe.",
+    "noOfficers": "Komite nta Visi-Perezida cyangwa Umunyamabanga ifite wo guha ububasha.",
+    "to": "Ha ububasha",
+    "length": "Igihe",
+    "oneDay": "Umunsi umwe",
+    "period": "Igihe runaka",
+    "day": "Umunsi",
+    "from": "Kuva",
+    "until": "Kugeza",
+    "reason": "Impamvu (si itegeko)",
+    "submit": "Tanga ububasha",
+    "granted": "Imirimo y’abayobozi yatanzwe",
+    "notActing": "Ibikorwa by’abayobozi ni ibya Perezida, keretse yabiguhaye (reba ahanditse Perezida w’agateganyo kuri komite).",
+    "chairSends": "Perezida, cyangwa uwo yahaye ububasha, yohereza icyemezo inyandikomvugo isinyitse imaze kwomekwaho.",
+    "acting": "Perezida w’agateganyo",
+    "actingUntil": "Ukora nka Perezida kugeza ku wa {{date}}",
+    "openEnded": "Kugeza igihe nzabisubiza",
+    "openEndedHint": "Nta munsi wa nyuma: bikomeza kugeza ubisubije. Ugumana uburenganzira bwawe bwose.",
+    "openRange": "guhera ku wa {{from}}, kugeza bisubijwe",
+    "actingOpen": "Ukora nka Perezida kugeza igihe Perezida azabisubiza"
   }
 }

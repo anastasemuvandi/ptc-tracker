@@ -607,7 +607,7 @@ public class RequestServiceImpl implements RequestService {
     private PtcRequest decisionToSend(UUID id) {
         PtcRequest r = requests.findById(id).filter(x -> x.status == RequestStatus.ACCEPTED && x.fileId != null)
                 .orElseThrow(() -> ApiException.notFound("Request"));
-        access.requireOfficer(r.committeeId);
+        access.requireSecretarial(r.committeeId);
         RequestMessage last = messages.findFirstByRequestIdOrderByCreatedAtDescIdDesc(r.id).orElse(null);
         if (!"COMMITTEE".equals(turn(r, last)) || issuedDecision(r.fileId).isEmpty()) {
             throw ApiException.rule("request.minutes_not_now",
@@ -787,7 +787,7 @@ public class RequestServiceImpl implements RequestService {
         if (in.committeeId() != null && !in.committeeId().equals(committeeId)) {
             throw ApiException.rule("request.other_committee", "This request is addressed to another committee");
         }
-        access.requireOfficer(committeeId);
+        access.requireActingChair(committeeId);
         if (r.status != RequestStatus.SUBMITTED) {
             throw ApiException.conflict("request.decided", "This request has already been decided");
         }
@@ -858,7 +858,7 @@ public class RequestServiceImpl implements RequestService {
         PtcRequest r = requests.findById(id).filter(x -> x.status != RequestStatus.DRAFT)
                 .orElseThrow(() -> ApiException.notFound("Request"));
         if (r.committeeId != null) {
-            access.requireOfficer(r.committeeId);
+            access.requireActingChair(r.committeeId);
         } else {
             requireOfficerAnywhere();
         }
@@ -938,7 +938,7 @@ public class RequestServiceImpl implements RequestService {
         if (fromRequester) {
             own(id);
         } else {
-            access.requireOfficer(r.committeeId);
+            access.requireActingChair(r.committeeId);
         }
         ProcFile f = procFiles.findById(r.fileId).orElseThrow(() -> ApiException.notFound("File"));
         RequestMessage last = messages.findFirstByRequestIdOrderByCreatedAtDescIdDesc(r.id).orElse(null);

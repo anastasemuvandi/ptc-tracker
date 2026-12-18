@@ -156,7 +156,7 @@ public class DecisionServiceImpl implements DecisionService {
     @Transactional
     public Decision draft(UUID agendaItemId, DraftRequest req) {
         AgendaItem item = declarations.item(agendaItemId);
-        CommitteeSession s = sessions.forOfficer(item.sessionId);
+        CommitteeSession s = sessions.forActingChair(item.sessionId);
         SessionAccess.requireOpen(s);
         if ("I".equals(item.itemType) || item.fileId == null) {
             throw ApiException.rule("decision.not_applicable",
@@ -187,7 +187,7 @@ public class DecisionServiceImpl implements DecisionService {
     @Transactional
     public Decision update(UUID id, DraftRequest req) {
         Decision d = get(id);
-        sessions.forOfficer(d.sessionId);
+        sessions.forActingChair(d.sessionId);
         if (d.status != DecisionStatus.DRAFT) {
             throw ApiException.rule("decision.not_draft", "Only a draft recommendation can be edited");
         }
@@ -273,7 +273,7 @@ public class DecisionServiceImpl implements DecisionService {
     @Transactional
     public Decision openVoting(UUID id) {
         Decision d = get(id);
-        CommitteeSession s = sessions.forOfficer(d.sessionId);
+        CommitteeSession s = sessions.forActingChair(d.sessionId);
         if (d.status != DecisionStatus.DRAFT) {
             throw ApiException.rule("decision.not_draft", "Voting has already been opened");
         }
@@ -354,7 +354,7 @@ public class DecisionServiceImpl implements DecisionService {
     @Transactional
     public Decision closeVoting(UUID id) {
         Decision d = get(id);
-        sessions.forOfficer(d.sessionId);
+        sessions.forActingChair(d.sessionId);
         if (d.status != DecisionStatus.VOTING) {
             throw ApiException.rule("vote.not_open", "Voting is not open on this recommendation");
         }
@@ -379,7 +379,7 @@ public class DecisionServiceImpl implements DecisionService {
     public Decision issue(UUID id) {
         Decision d = get(id);
         CommitteeSession s = sessions.readable(d.sessionId);
-        access.requireChair(s.committeeId);
+        access.requireActingChair(s.committeeId);
         if (d.status != DecisionStatus.ADOPTED) {
             throw ApiException.rule("decision.not_adopted", "Only an adopted recommendation can be issued");
         }
@@ -433,7 +433,7 @@ public class DecisionServiceImpl implements DecisionService {
     @Transactional
     public Decision submitToCbm(UUID id) {
         Decision d = get(id);
-        sessions.forOfficer(d.sessionId);
+        sessions.forActingChair(d.sessionId);
         if (d.status != DecisionStatus.ISSUED) {
             throw ApiException.rule("decision.not_issued", "Issue the recommendation first");
         }

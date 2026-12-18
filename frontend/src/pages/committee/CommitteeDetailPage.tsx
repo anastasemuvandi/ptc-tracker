@@ -28,6 +28,7 @@ import { PeriodLabel } from './PeriodLabel';
 import { CommitteeStatusBadge } from './CommitteeStatusBadge';
 import { CommitteeCountdown } from './CommitteeCountdown';
 import { EligibleStaff } from './EligibleStaff';
+import { Delegations } from './Delegations';
 
 const ROLES: CommitteeRole[] = ['CHAIRPERSON', 'VICE_CHAIRPERSON', 'SECRETARY', 'MEMBER'];
 
@@ -39,7 +40,7 @@ export function CommitteeDetailPage() {
 
 function CommitteeView({ c }: { c: CommitteeDetail }) {
   const { t, i18n } = useTranslation();
-  const { hasRole, committeeRole } = useSession();
+  const { hasRole, committeeRole, actsAsChair } = useSession();
   const isCbm = hasRole('CBM');
   const readsAll = hasRole('READ_ONLY', 'INSTITUTION_ADMIN');
   const myRole = committeeRole(c.id);
@@ -70,6 +71,7 @@ function CommitteeView({ c }: { c: CommitteeDetail }) {
           <TabsTrigger value="members">{t('committee.members')}</TabsTrigger>
           <TabsTrigger value="composition">{t('composition.title')}</TabsTrigger>
           {(isChair || isCbm) && <TabsTrigger value="requests">{t('committee.tableRequests')}</TabsTrigger>}
+          {(!!myRole || isCbm || readsAll) && <TabsTrigger value="delegations">{t('delegation.tab')}</TabsTrigger>}
           {(isCbm || readsAll) && <TabsTrigger value="periods">{t('committee.periodsOfName')}</TabsTrigger>}
           {isCbm && <TabsTrigger value="replacements">{t('committee.replacements')}</TabsTrigger>}
           {isCbm && <TabsTrigger value="settings">{t('committee.settings')}</TabsTrigger>}
@@ -127,7 +129,8 @@ function CommitteeView({ c }: { c: CommitteeDetail }) {
         <TabsContent value="composition">
           <Card><CardContent className="pt-5"><QueryState query={composition}>{(r) => <CompositionIssues result={r} />}</QueryState></CardContent></Card>
         </TabsContent>
-        {(isChair || isCbm) && <TabsContent value="requests"><TableRequests committeeId={c.id} canDecide={isChair} /></TabsContent>}
+        {(isChair || isCbm) && <TabsContent value="requests"><TableRequests committeeId={c.id} canDecide={actsAsChair(c.id)} /></TabsContent>}
+        {(!!myRole || isCbm || readsAll) && <TabsContent value="delegations"><Delegations c={c} /></TabsContent>}
         {(isCbm || readsAll) && <TabsContent value="periods"><NamePeriods c={c} /></TabsContent>}
         {isCbm && <TabsContent value="replacements"><Replacements committeeId={c.id} /></TabsContent>}
         {isCbm && <TabsContent value="settings"><SettingsForm key={`${c.id}-${c.version}`} c={c} activeCount={active.length} /></TabsContent>}

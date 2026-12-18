@@ -319,9 +319,11 @@ export function RequestPage() {
 
 function RequestView({ r }: { r: RequestDetail }) {
   const { t, i18n } = useTranslation();
-  const { me } = useSession();
-  // Only the officers of the committee the request is addressed to decide on it.
-  const decides = (me?.committees ?? []).some((c) => c.role !== 'MEMBER' && (!r.committeeId || c.committeeId === r.committeeId));
+  const { me, actsAsChair, secretarial } = useSession();
+  // The committee the request is addressed to decides on it: its Chairperson, or their delegate. The Secretary keeps
+  // the minutes, and so attaches the signed minutes.
+  const decides = (me?.committees ?? []).some((c) => (!r.committeeId || c.committeeId === r.committeeId) && actsAsChair(c.committeeId));
+  const records = !!r.committeeId && secretarial(r.committeeId);
   const editable = r.mine && EDITABLE.includes(r.status);
   const inv = [['request', r.id], ['requests']];
   const update = useMutate((v: RequestInput) => requests.update(r.id, { ...v, version: r.version }), { invalidate: inv, success: t('common.saved') });
@@ -372,8 +374,8 @@ function RequestView({ r }: { r: RequestDetail }) {
         </CardContent>
       </Card>
 
-      {r.exchange && (r.messages.length > 0 || ((decides || r.mine) && r.exchange.state !== 'DONE')) && (
-        <ExchangeCard r={r} decides={decides && !r.mine} />
+      {r.exchange && (r.messages.length > 0 || ((decides || records || r.mine) && r.exchange.state !== 'DONE')) && (
+        <ExchangeCard r={r} decides={decides && !r.mine} records={records && !r.mine} />
       )}
 
       <DocumentsCard requestId={r.id} documents={r.documents} editable={editable} />
@@ -517,7 +519,8 @@ function AcceptDialog({ r, open, onClose }: { r: RequestDetail; open: boolean; o
   const navigate = useNavigate();
   const cs = useQuery({ queryKey: ['committees'], queryFn: committees.list, enabled: open });
   const users = useQuery({ queryKey: ['users'], queryFn: identity.users, enabled: open });
-  const mine = (cs.data ?? []).filter((c) => c.status === 'ACTIVE' && c.myRole && c.myRole !== 'MEMBER'
+  const { actsAsChair } = useSession();
+  const mine = (cs.data ?? []).filter((c) => c.status === 'ACTIVE' && actsAsChair(c.id)
     && (!r.committeeId || c.id === r.committeeId));
   // The requester chose the committee; only older requests without one let the officer choose.
   const [committeeId, setCommitteeId] = React.useState(r.committeeId ?? '');
@@ -705,7 +708,7 @@ function SignedMinutesStep({ requestId, pending, canGenerate }: {
   );
 }
 
-function ExchangeCard({ r, decides }: { r: RequestDetail; decides: boolean }) {
+function ExchangeCard({ r, decides, records }: { r: RequestDetail; decides: boolean; records: boolean }) {
   const { t, i18n } = useTranslation();
   const ex = r.exchange!;
   const inv = [['request', r.id], ['requests']];
@@ -720,7 +723,7 @@ function ExchangeCard({ r, decides }: { r: RequestDetail; decides: boolean }) {
   // Before the decision the committee may only ask; once it is issued, it sends that decision.
   const officerKinds: RequestMessageKind[] = ['CLARIFICATION_NEEDED', 'DOCUMENTS_NEEDED'];
   const needsText = kind === 'CLARIFICATION_NEEDED';
-  const decisionReady = decides && ex.state === 'COMMITTEE' && !!ex.issuedDecision;
+  const decisionReady = (decides || records) && ex.state === 'COMMITTEE' && !!ex.issuedDecision;
   return (
     <Card className={(r.mine && ['REQUESTER_REPLY', 'REQUESTER_DECISION'].includes(ex.state))
       || (decides && ['COMMITTEE', 'OFFICER_ANSWER'].includes(ex.state)) ? 'border-primary' : undefined}>
@@ -792,16 +795,20 @@ function ExchangeCard({ r, decides }: { r: RequestDetail; decides: boolean }) {
         {decisionReady && (
           <div className="grid gap-3">
             <DecisionSummary d={ex.issuedDecision!} />
-            <SignedMinutesStep requestId={r.id} pending={ex.pendingMinutes} canGenerate={ex.canGenerateMinutes} />
-            <Field id="ex-note" label={t('requests.exchange.coveringNote')} hint={t('requests.exchange.coveringNoteHint')}>
-              <Textarea id="ex-note" value={text} onChange={(e) => setText(e.target.value)} />
-            </Field>
-            <div>
-              <Button disabled={send.isPending || !ex.pendingMinutes}
-                onClick={() => window.confirm(t('requests.exchange.sendDecisionConfirm')) && send.mutate({ kind: 'DECISION', message: text.trim() || undefined })}>
-                {t('requests.exchange.sendDecision')}
-              </Button>
-            </div>
+            {records && <SignedMinutesStep requestId={r.id} pending={ex.pendingMinutes} canGenerate={ex.canGenerateMinutes} />}
+            {decides ? (
+              <>
+                <Field id="ex-note" label={t('requests.exchange.coveringNote')} hint={t('requests.exchange.coveringNoteHint')}>
+                  <Textarea id="ex-note" value={text} onChange={(e) => setText(e.target.value)} />
+                </Field>
+                <div>
+                  <Button disabled={send.isPending || !ex.pendingMinutes}
+                    onClick={() => window.confirm(t('requests.exchange.sendDecisionConfirm')) && send.mutate({ kind: 'DECISION', message: text.trim() || undefined })}>
+                    {t('requests.exchange.sendDecision')}
+                  </Button>
+                </div>
+              </>
+            ) : <p className="text-sm text-muted-foreground">{t('delegation.chairSends')}</p>}
           </div>
         )}
 

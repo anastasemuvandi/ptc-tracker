@@ -106,6 +106,8 @@ class RequestOutcomeTest extends IntegrationTest {
         call(actors.post_(cbm, Map.of("appointmentRef", "PTC/APPT/2026/01", "userId", member.userId, "role", "MEMBER"), "/api/committees/{id}/members", committee));
         actors.login(chair);
         actors.login(sec);
+        // The Chairperson hands officer work to the Secretary.
+        actors.delegate(chair, committee, sec);
         actors.login(member);
         Actor requester = actors.user(inst, Set.of(InstitutionRole.REQUESTER), false, null);
         call(actors.post_(cbm, Map.of("code", "AFD", "name", "Agence Française de Développement"), "/api/financing-agencies"));

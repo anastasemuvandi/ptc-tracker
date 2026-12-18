@@ -57,15 +57,16 @@ A banner tells you when a new version of the app is available; choose *Reload* t
 
 ## Roles at a glance
 
-What you see in the menu depends on your role. A person sits on one committee only. The Secretary may do everything the Chairperson does.
+What you see in the menu depends on your role. A person sits on one committee only. Officer work is the Chairperson's; the Secretary always keeps attendance, the agenda and the minutes, and the Chairperson may hand the rest to the Vice-Chairperson or the Secretary for a day or a period (see *Acting Chairperson* below).
 
 | Role | Main tasks | Two-step verification |
 | --- | --- | --- |
 | Platform administrator | Creates institutions and invites each one's first administrator; sees operational counts only, never file content | Mandatory |
 | Institution administrator | Invites users and sets their roles; institution settings, minutes template, rules and thresholds, own holidays, audit log | Mandatory |
 | Chief Budget Manager (CBM) | Creates committees, appoints and replaces members, reassigns files and assigns their procurement officer, responds to recommendations. Never a committee member, never votes | Mandatory |
-| Chairperson / Vice-Chairperson | Register files, run sessions, decide tabling requests, open voting, issue recommendations | Mandatory |
-| Secretary (procurement officer) | Registers files, schedules sessions, records absences, records evaluation progress, drafts minutes; may also do everything the Chairperson does | Mandatory |
+| Chairperson | Register files, schedule and run sessions, decide tabling requests, open voting, issue recommendations, answer requests; may delegate this work | Mandatory |
+| Vice-Chairperson | Votes like every member; does the Chairperson's work only on the days it is delegated to them | Mandatory |
+| Secretary (procurement officer) | Records absences, builds the agenda, records activities, drafts minutes and attaches signed minutes; does the Chairperson's other work only on the days it is delegated to them | Mandatory |
 | Member | Declares interests, votes, records dissent, acknowledges minutes, asks for files to be tabled | Set by institution |
 | Read-only (internal audit) | Reads everything in the institution, including the audit log; cannot change anything | Optional |
 | Project staff (requester) | A project consultant (Project Manager, Procurement Specialist, Procurement Officer) or, where no PM consultant is available, an employee acting as PM, registered by the CBM under **Project staff** with their financing agency and an access period, who registers that agency's contracts and submits requests (ToR / tender document review, contract amendment, extension, request for a recommendation), with supporting documents where needed, and follows their progress; sees nothing else | Optional |
@@ -166,7 +167,7 @@ Before an amendment or extension request, the contract must be registered: under
 
 Under **My requests**, choose *New request*: the **tender committee** that will examine and respond to it (chosen for you when the institution has only one), the type (ToR / tender document review, contract amendment, contract extension, or request for a recommendation), a title, a description of what is requested and why, and, for a contract amendment or extension only, the **contract** it concerns, chosen from your financing agency's contracts (other types name no contract). *Save draft*, then attach the **supporting documents** (PDF, Word, Excel or images, up to 10 MB each). Attach internal documents only, such as memos, justifications and site reports: never bid documents, bidders' submissions or prices, which stay in Umucyo. Tick the declaration and *Submit to the committee*. A ToR / tender document review needs no supporting document; without attachments there is nothing to declare.
 
-The Chairperson, Vice-Chairperson or Secretary either accepts the request, which registers it as a file, or returns it with a reason. If it is returned, correct it and submit it again. Once accepted, the request shows the file number, its progress (received, scheduled, under review, recommendation issued, outcome sent to you, closed) and the session it is on. You receive a notification at each decision. You can withdraw a request until it is accepted.
+The Chairperson (or the officer acting for them) either accepts the request, which registers it as a file, or returns it with a reason. If it is returned, correct it and submit it again. Once accepted, the request shows the file number, its progress (received, scheduled, under review, recommendation issued, outcome sent to you, closed) and the session it is on. You receive a notification at each decision. You can withdraw a request until it is accepted.
 
 While the committee works on it, the request page shows its exchange with you under **Committee and requester**:
 
@@ -177,6 +178,12 @@ While the committee works on it, the request page shows its exchange with you un
 When you sign in, your home page shows your requests: how many need your action (drafts, returned requests, and questions, document requests or outcomes from the committee), are with the committee, are in progress or are closed, and for each one a progress bar from submission to closure with the session it is on.
 
 ## Committee officers: Chairperson, Vice-Chairperson, Secretary
+
+### Acting Chairperson
+
+Officer work (registering files, scheduling, opening, postponing and closing sessions, recommendations and voting, accepting and answering requests, deciding tabling requests) is the **Chairperson's**. The **Secretary** always keeps the secretarial work: attendance, the agenda, recording activities, the minutes and the signed minutes of a decision.
+
+When the Chairperson is away, they hand their work to the Vice-Chairperson or the Secretary: on the committee page, open the **Acting Chairperson** tab, choose the officer, then **One day**, **A period** with its first and last days, or **Until I take it back** (no last day), and optionally a reason, then *Delegate*. The officer is notified, and on those days acts as Chairperson: their header shows **Acting Chair**. **The Chairperson keeps every right while a delegation runs** and can still do any task themselves. Only one officer can act at a time, so periods may not overlap. The Chairperson can *Take back* a current or upcoming delegation at any time. Every member can see the delegations on that tab. If a committee has no Chairperson seated, the Vice-Chairperson acts (or, with neither, the Secretary).
 
 ### Requests from outside the committee
 
@@ -208,13 +215,13 @@ A file moves through stages: received → scheduled → under review → recomme
 
 ![A file's path: received, scheduled, under review, recommendation issued, submitted to CBM; the CBM approves (closed) or returns it to the committee](/guide/00-file-flow.png)
 
-When a member asks for a file to be tabled, the Chairperson, Vice-Chairperson or Secretary accepts or declines the request from the committee page.
+When a member asks for a file to be tabled, the Chairperson (or the officer acting for them) accepts or declines the request from the committee page.
 
 ### Scheduling a session
 
 Under **Sessions** choose *New session*: ordinary or extraordinary, date and time, and place. Session numbers (e.g. PTCA 2026/014) are assigned automatically. If the date is inside the notice period (3 working days for ordinary, 24 hours for extraordinary sessions, by default), you are warned and must record why short notice was given. A committee holds **one session a day**, of whatever kind: a date on which it already has a planned, ongoing or held session is refused (a cancelled session does not count), so add the items to that session's agenda instead. Rescheduling follows the same rule, and a recurring series skips such days.
 
-**Recurring sessions.** The Chairperson, Vice-Chairperson or Secretary can plan a weekly series of ordinary sessions: on *New session*, keep the type *Ordinary* and choose **Recurring (weekly)** under *Scheduling*. Tick the days of the week, give the time of each session and the first and last dates, then check the list of sessions to be created and choose *Schedule the series*. Holidays and days on which the committee already has a session are skipped. The sessions are created without an agenda: add items on each session's page.
+**Recurring sessions.** The Chairperson (or the officer acting for them) can plan a weekly series of ordinary sessions: on *New session*, keep the type *Ordinary* and choose **Recurring (weekly)** under *Scheduling*. Tick the days of the week, give the time of each session and the first and last dates, then check the list of sessions to be created and choose *Schedule the series*. Holidays and days on which the committee already has a session are skipped. The sessions are created without an agenda: add items on each session's page.
 
 The same page lets you choose the session's **agenda** straight away, with a toggle between **Normal activity** (the committee's open files) and **Submitted request** (requests waiting for the committee; the tab shows how many). Tick each item and its activities; for a request that concerns a contract, choose the contract. Scheduling then creates the session, accepts the chosen requests as files of the committee and puts everything on the agenda in one step; if anything is wrong, nothing is saved and you are told what to fix. You can still add items later from the session page.
 
@@ -257,7 +264,7 @@ Activities not completed are offered at the top of the committee's next session 
 
 ### Attendance and quorum
 
-When the session's scheduled time arrives, **the session opens by itself** (an officer may open it earlier with *Open session*, giving a reason, which is shown on the session page), and **every member is recorded present by default**, except those who sent an apology beforehand (their absence fills in automatically). The Chairperson, Vice-Chairperson or Secretary then records who is missing: **absent with permission**, **on leave** or **absent (unjustified)**; officers cannot mark someone else present. A member marked absent who is in fact there (for example one who apologised and came anyway) opens the session and taps **I am present** next to their name. Absences without notice are flagged. The quorum panel updates with every mark:
+When the session's scheduled time arrives, **the session opens by itself** (an officer may open it earlier with *Open session*, giving a reason, which is shown on the session page), and **every member is recorded present by default**, except those who sent an apology beforehand (their absence fills in automatically). The Chairperson or the Secretary (or the officer acting as Chairperson) then records who is missing: **absent with permission**, **on leave** or **absent (unjustified)**; officers cannot mark someone else present. A member marked absent who is in fact there (for example one who apologised and came anyway) opens the session and taps **I am present** next to their name. Absences without notice are flagged. The quorum panel updates with every mark:
 
 - *Quorum not met:* shows how many more members are needed.
 - *Exactly at quorum:* shown in a separate warning colour. One person leaving would break quorum.
@@ -273,7 +280,7 @@ Quorum is 3/5 of the committee's own size by default (3 of 5, or 5 of 7). Check-
 2. Draft the recommendation: choose the outcome from the list for that item type and write the recommendation text. For an award, add the recommended bidder reference and contract value.
 3. *Open voting.* This is only possible when quorum is met. The required number of votes is shown: 3/5 of the members **present** by default, after removing members who declared an interest. For example, with 5 present and 1 interest declared, 4 may vote and 3 votes are required.
 4. Members vote. *Close voting*: the recommendation is **adopted** when the votes in favour reach the required number, otherwise **not adopted**.
-5. The Chairperson, Vice-Chairperson or Secretary **issues** the adopted recommendation, confirming with a code from the authenticator app. Then *submit to CBM*, or, for a file from a request, *Send the outcome to the requester*.
+5. The Chairperson (or the officer acting for them) **issues** the adopted recommendation, confirming with a code from the authenticator app. Then *submit to CBM*, or, for a file from a request, *Send the outcome to the requester*.
 
 ### Minutes
 

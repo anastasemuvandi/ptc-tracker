@@ -76,6 +76,8 @@ class ActivityMinutesAndDocumentsTest extends IntegrationTest {
         call(actors.post_(cbm, Map.of("appointmentRef", "PTC/APPT/2026/01", "userId", member.userId, "role", "MEMBER"), "/api/committees/{id}/members", committee));
         actors.login(chair);
         actors.login(sec);
+        // The Chairperson hands officer work to the Secretary.
+        actors.delegate(chair, committee, sec);
         actors.login(member);
 
         String file = call(actors.post_(sec, Map.of("committeeId", committee, "itemType", "B",

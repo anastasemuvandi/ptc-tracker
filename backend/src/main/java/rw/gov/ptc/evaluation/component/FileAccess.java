@@ -34,7 +34,7 @@ public class FileAccess {
     /** Officers (Chairperson, Vice-Chairperson, Secretary) of the file's committee. */
     public ProcFile write(UUID fileId) {
         ProcFile f = files.findById(fileId).orElseThrow(() -> ApiException.notFound("File"));
-        access.requireOfficer(f.committeeId);
+        access.requireActingChair(f.committeeId);
         return f;
     }
 

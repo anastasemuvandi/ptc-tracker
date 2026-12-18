@@ -11,6 +11,7 @@ import { Sheet, SheetContent, SheetTitle } from '@/components/ui/sheet';
 import { Button } from '@/components/ui/button';
 import { Badge } from '@/components/ui/badge';
 import { LANGUAGES, setLanguage } from '@/i18n';
+import { formatDate } from '@/lib/time';
 import { ConnectivityBar } from './ConnectivityBar';
 import { cn } from '@/lib/utils';
 
@@ -107,7 +108,7 @@ function NavList({ items, onNavigate }: { items: NavItem[]; onNavigate?: () => v
 
 export function AppShell() {
   const { t, i18n } = useTranslation();
-  const { me, logout } = useSession();
+  const { me, logout, delegationOf } = useSession();
   const items = useNav();
   const [open, setOpen] = React.useState(false);
   const unread = useQuery({
@@ -140,6 +141,14 @@ export function AppShell() {
               <Users className="hidden h-3.5 w-3.5 shrink-0 sm:block" aria-hidden />
               <span className="max-w-[9rem] truncate sm:hidden">{c.name}</span>
               <span className="hidden truncate sm:inline">{c.name} · {t(`committee.role.${c.role}`)}</span>
+              {delegationOf(c.committeeId) && (
+                <span className="ml-1 whitespace-nowrap rounded bg-warning px-1 text-warning-foreground"
+                  title={delegationOf(c.committeeId)!.endsOn
+                    ? t('delegation.actingUntil', { date: formatDate(delegationOf(c.committeeId)!.endsOn, i18n.language) })
+                    : t('delegation.actingOpen')}>
+                  {t('delegation.acting')}
+                </span>
+              )}
             </span>
           ))}
           <div className="ml-auto flex items-center gap-1">

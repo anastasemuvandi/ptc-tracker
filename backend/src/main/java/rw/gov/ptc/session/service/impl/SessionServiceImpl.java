@@ -133,7 +133,7 @@ public class SessionServiceImpl implements SessionService {
         if (req.committeeId() == null) {
             throw ApiException.badRequest("session.committee_required", "Choose the committee");
         }
-        access.requireOfficer(req.committeeId());
+        access.requireActingChair(req.committeeId());
         Committee c = committees.findById(req.committeeId()).orElseThrow(() -> ApiException.notFound("Committee"));
         if (c.status != CommitteeStatus.ACTIVE) {
             throw ApiException.rule("committee.inactive", "The committee is dissolved");
@@ -214,7 +214,7 @@ public class SessionServiceImpl implements SessionService {
     @Override
     @Transactional
     public CommitteeSession update(UUID id, SessionRequest req) {
-        CommitteeSession s = sessionAccess.forOfficer(id);
+        CommitteeSession s = sessionAccess.forActingChair(id);
         if (s.status != SessionStatus.PLANNED) {
             throw ApiException.rule("session.not_planned", "Only planned sessions can be rescheduled");
         }
@@ -254,7 +254,7 @@ public class SessionServiceImpl implements SessionService {
     @Override
     @Transactional
     public CommitteeSession changeStatus(UUID id, String status, String reason) {
-        CommitteeSession s = sessionAccess.forOfficer(id);
+        CommitteeSession s = sessionAccess.forActingChair(id);
         var before = audit.snapshot(s);
         switch (status == null ? "" : status) {
             case "IN_PROGRESS" -> {
@@ -327,7 +327,7 @@ public class SessionServiceImpl implements SessionService {
      * be cancelled or postponed; an open one only postponed, and only while none of its business has been done.
      */
     private Map<String, Object> end(UUID id, CancelSession req, boolean postpone) {
-        CommitteeSession s = sessionAccess.forOfficer(id);
+        CommitteeSession s = sessionAccess.forActingChair(id);
         if (!(s.status == SessionStatus.PLANNED || (postpone && s.status == SessionStatus.IN_PROGRESS))) {
             throw invalidTransition(s, "CANCELLED");
         }
@@ -515,7 +515,7 @@ public class SessionServiceImpl implements SessionService {
     @Override
     @Transactional
     public Map<String, Object> moveAgendaItems(UUID sessionId, MoveAgendaItems req) {
-        CommitteeSession s = sessionAccess.forOfficer(sessionId);
+        CommitteeSession s = sessionAccess.forActingChair(sessionId);
         SessionAccess.requireOpen(s);
         if (req == null || req.itemIds() == null || req.itemIds().isEmpty()) {
             throw ApiException.badRequest("agenda.items_required", "Choose the agenda items to postpone");

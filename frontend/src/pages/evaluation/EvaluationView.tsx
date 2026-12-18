@@ -32,8 +32,8 @@ export function EvaluationView({ file }: { file: FileDetail }) {
 
 function Evaluation({ file, data }: { file: FileDetail; data: EvalData }) {
   const { t } = useTranslation();
-  const { isOfficerOf } = useSession();
-  const canEdit = isOfficerOf(file.committeeId);
+  const { actsAsChair } = useSession();
+  const canEdit = actsAsChair(file.committeeId);
   const [selected, setSelected] = React.useState<string>(
     data.stages.find((s) => s.status === 'IN_PROGRESS')?.code ?? data.stages.find((s) => s.status === 'NOT_STARTED')?.code ?? 'A1',
   );

@@ -99,7 +99,7 @@ public class FileServiceImpl implements FileService {
 
     // Files are the committee's own work: only its Chair, Vice-Chair or Secretary registers and edits them.
     private void requireEditor(UUID committeeId) {
-        access.requireOfficer(committeeId);
+        access.requireActingChair(committeeId);
     }
 
     // ---------------------------------------------------------------- list
@@ -460,7 +460,7 @@ public class FileServiceImpl implements FileService {
     @Transactional
     public TableRequest decideTabling(UUID requestId, boolean accept, String note, UUID sessionId) {
         TableRequest t = tableRequests.findById(requestId).orElseThrow(() -> ApiException.notFound("Request"));
-        access.requireChair(t.committeeId);
+        access.requireActingChair(t.committeeId);
         if (t.status != TableRequestStatus.PENDING) {
             throw ApiException.conflict("table_request.decided", "This request has already been decided");
         }

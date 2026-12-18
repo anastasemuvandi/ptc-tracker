@@ -85,6 +85,7 @@ class SessionCancelTest extends IntegrationTest {
         actors.login(chair);
         actors.login(sec);
         actors.login(member);
+        actors.delegate(chair, committee, sec);
         String fileA = call(actors.post_(sec, Map.of("committeeId", committee, "itemType", "B", "title", "ToR A"), "/api/files")).get("id").asText();
         String fileB = call(actors.post_(sec, Map.of("committeeId", committee, "itemType", "B", "title", "ToR B"), "/api/files")).get("id").asText();
 
@@ -173,6 +174,7 @@ class SessionCancelTest extends IntegrationTest {
         actors.login(chair);
         actors.login(sec);
         actors.login(member);
+        actors.delegate(chair, committee, sec);
         String fileA = call(actors.post_(sec, Map.of("committeeId", committee, "itemType", "B", "title", "ToR A"), "/api/files")).get("id").asText();
         String fileB = call(actors.post_(sec, Map.of("committeeId", committee, "itemType", "B", "title", "ToR B"), "/api/files")).get("id").asText();
         String fileC = call(actors.post_(sec, Map.of("committeeId", committee, "itemType", "B", "title", "ToR C"), "/api/files")).get("id").asText();
@@ -249,6 +251,7 @@ class SessionCancelTest extends IntegrationTest {
         actors.login(chair);
         actors.login(sec);
         actors.login(member);
+        actors.delegate(chair, committee, sec);
         String fileA = call(actors.post_(sec, Map.of("committeeId", committee, "itemType", "B", "title", "ToR A"), "/api/files")).get("id").asText();
         String fileB = call(actors.post_(sec, Map.of("committeeId", committee, "itemType", "B", "title", "ToR B"), "/api/files")).get("id").asText();
         String fileC = call(actors.post_(sec, Map.of("committeeId", committee, "itemType", "B", "title", "ToR C"), "/api/files")).get("id").asText();

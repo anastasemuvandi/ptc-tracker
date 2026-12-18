@@ -144,6 +144,13 @@ export const committeeNames = {
 };
 
 export const committees = {
+  /** What the signed-in officer may do today, per committee. */
+  myRights: () => api.get<T.OfficerRights[]>('/api/me/officer-rights'),
+  delegations: (id: T.Uuid) => api.get<T.ChairDelegation[]>(`/api/committees/${id}/delegations`),
+  delegate: (id: T.Uuid, body: { delegateUserId: T.Uuid; startsOn: string; endsOn?: string; reason?: string }) =>
+    api.post<T.ChairDelegation>(`/api/committees/${id}/delegations`, body),
+  revokeDelegation: (id: T.Uuid, delegationId: T.Uuid) =>
+    api.post<T.ChairDelegation>(`/api/committees/${id}/delegations/${delegationId}/revoke`, {}),
   list: () => api.get<T.CommitteeSummary[]>('/api/committees'),
   create: (body: { nameId: T.Uuid; periodStart: string }) =>
     api.post<T.CommitteeSummary>('/api/committees', body),

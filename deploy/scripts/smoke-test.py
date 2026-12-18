@@ -160,6 +160,9 @@ check("composition compliant after appointments", comp["compliant"])
 members = {k: onboard(k, people[k][1]) for k in ["chair", "vice", "sec", "m1", "m2"]}
 check("officers enrolled MFA, members did not", members["chair"].secret and not members["m1"].secret)
 sec, chair = members["sec"], members["chair"]
+# Officer work is the Chairperson's: the Secretary acts for them while the script runs.
+r = sec.call("POST", "/api/files", {"committeeId": cid, "itemType": "B", "title": "Not yet"}, expect=(403,))
+chair.call("POST", f"/api/committees/{cid}/delegations", {"delegateUserId": people["sec"][0], "startsOn": today, "endsOn": today})
 
 # The CBM keeps the agency register and registers the consultants; a consultant registers their agency's contracts.
 cbm.call("POST", "/api/financing-agencies", {"code": "RDAP", "name": "RDAP"})

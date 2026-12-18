@@ -85,7 +85,7 @@ public class AttendanceServiceImpl implements AttendanceService {
     @Override
     @Transactional
     public Map<String, Object> mark(UUID sessionId, UUID membershipId, Mark req) {
-        CommitteeSession s = sessions.forOfficer(sessionId);
+        CommitteeSession s = sessions.forSecretarial(sessionId);
         if (s.status == SessionStatus.CANCELLED) {
             throw ApiException.rule("session.closed", "This session was cancelled");
         }

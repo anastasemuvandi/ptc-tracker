@@ -2,6 +2,7 @@ import * as React from 'react';
 import { Link, useParams } from 'react-router-dom';
 import { useQuery, useQueryClient } from '@tanstack/react-query';
 import { useTranslation } from 'react-i18next';
+import { useSession } from '@/hooks/useSession';
 import { ArrowLeft } from 'lucide-react';
 import { sessions, decisions, files, contractChanges } from '@/api/endpoints';
 import { newIdempotencyKey } from '@/api/client';
@@ -31,6 +32,8 @@ function ItemView({ detail, itemId }: { detail: SessionDetail; itemId: string })
   const { t } = useTranslation();
   const item = detail.agenda.find((a) => a.id === itemId);
   const qc = useQueryClient();
+  // Recommendations are officer acts: the Chairperson's, or their delegate's.
+  const { actsAsChair } = useSession();
   const state = useQuery({
     queryKey: ['decision', itemId],
     queryFn: () => decisions.forItem(itemId),
@@ -38,8 +41,8 @@ function ItemView({ detail, itemId }: { detail: SessionDetail; itemId: string })
     refetchInterval: (q) => (q.state.data?.decision?.status === 'VOTING' ? 5_000 : false),
   });
   if (!item) return <Alert variant="destructive"><AlertDescription>{t('errors.not_found')}</AlertDescription></Alert>;
-  const isOfficer = !!detail.myRole && detail.myRole !== 'MEMBER';
-  const isChair = detail.myRole === 'CHAIRPERSON' || detail.myRole === 'VICE_CHAIRPERSON' || detail.myRole === 'SECRETARY';
+  const isOfficer = actsAsChair(detail.session.committeeId);
+  const isChair = isOfficer;
   const refresh = () => {
     void qc.invalidateQueries({ queryKey: ['decision', itemId] });
     void qc.invalidateQueries({ queryKey: ['session', detail.session.id] });

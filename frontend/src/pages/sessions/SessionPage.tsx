@@ -46,9 +46,12 @@ function SessionView({ detail }: { detail: SessionDetail }) {
   const errorText = useErrorText();
   const qc = useQueryClient();
   const online = useOnline();
-  const { me } = useSession();
+  const { me, actsAsChair, secretarial } = useSession();
   const { session, agenda, members, myRole } = detail;
   const isOfficer = !!myRole && myRole !== 'MEMBER';
+  // Officer acts are the Chairperson's (or their delegate's); the Secretary keeps attendance, agenda and activities.
+  const canChair = actsAsChair(session.committeeId);
+  const canRecord = secretarial(session.committeeId);
   const checkInOpen = session.status === 'IN_PROGRESS';
   // Marks recorded on this device (possibly still queued offline) overlay the server state.
   const [localMarks, setLocalMarks] = React.useState<Record<string, AttendanceStatus>>({});
@@ -123,7 +126,7 @@ function SessionView({ detail }: { detail: SessionDetail }) {
         <QuorumIndicator quorum={quorum} />
       </div>
 
-      {isOfficer && open && <CarryOverCard detail={detail} />}
+      {canRecord && open && <CarryOverCard detail={detail} />}
 
       {/* Agenda ---------------------------------------------------------- */}
       <Card className="mb-4">
@@ -132,7 +135,7 @@ function SessionView({ detail }: { detail: SessionDetail }) {
             <CardTitle>{t('sessions.agenda')}</CardTitle>
             {progress.total > 0 && <p className="text-sm text-muted-foreground">{t('activity.progress', { done: progress.done, total: progress.total })}</p>}
           </div>
-          {isOfficer && session.status !== 'HELD' && session.status !== 'CANCELLED' && (
+          {canRecord && session.status !== 'HELD' && session.status !== 'CANCELLED' && (
             <Button size="sm" onClick={() => setAddOpen(true)}><Plus className="h-4 w-4" aria-hidden />{t('sessions.addItem')}</Button>
           )}
         </CardHeader>
@@ -157,21 +160,21 @@ function SessionView({ detail }: { detail: SessionDetail }) {
                   {item.decisionStatus && <StatusBadge ns="decision.status" value={item.decisionStatus} />}
                   {item.itemType !== 'I' && <ChevronRight className="h-4 w-4 text-muted-foreground" aria-hidden />}
                 </Link>
-                {isOfficer && open && movable(item) && (
+                {canChair && open && movable(item) && (
                   <Button variant="ghost" size="icon" className="h-auto" aria-label={t('sessions.moveItem.action')}
                     title={t('sessions.moveItem.action')} onClick={() => setMoving(item)}>
                     <ArrowRightLeft className="h-4 w-4" aria-hidden />
                   </Button>
                 )}
-                {isOfficer && session.status === 'PLANNED' && (
+                {canRecord && session.status === 'PLANNED' && (
                   <Button variant="ghost" size="icon" className="h-auto" aria-label={t('sessions.removeItem')}
                     onClick={() => removeItem.mutate(item.id)}>
                     <Trash2 className="h-4 w-4" aria-hidden />
                   </Button>
                 )}
                 </div>
-                <ActivityList sessionId={session.id} item={item} canRecord={isOfficer && session.status === 'IN_PROGRESS'}
-                  canWriteMinutes={isOfficer && (session.status === 'IN_PROGRESS' || session.status === 'HELD')} />
+                <ActivityList sessionId={session.id} item={item} canRecord={canRecord && session.status === 'IN_PROGRESS'}
+                  canWriteMinutes={canRecord && (session.status === 'IN_PROGRESS' || session.status === 'HELD')} />
                 {item.fileId && <FileDocumentLinks fileId={item.fileId} />}
               </li>
             ))}
@@ -242,7 +245,7 @@ function SessionView({ detail }: { detail: SessionDetail }) {
                     </Button>
                   )}
                 </div>
-                {isOfficer && (
+                {canRecord && (
                   <AttendanceToggle name={m.fullName} value={status} disabled={session.status === 'CANCELLED'}
                     onChange={(s) => void mark(m.membershipId, m.fullName, s)} />
                 )}
@@ -263,19 +266,20 @@ function SessionView({ detail }: { detail: SessionDetail }) {
                 {t('sessions.opensAutomatically', { when: formatInstant(session.scheduledAt, i18n.language) })}
               </p>
             )}
-            {session.status === 'PLANNED' && (
+            {!canChair && <p className="w-full text-sm text-muted-foreground">{t('delegation.notActing')}</p>}
+            {canChair && session.status === 'PLANNED' && (
               <Button disabled={openNow.isPending} onClick={() => (beforeStart ? setOpenEarly(true) : openNow.mutate(undefined))}>
                 {t('sessions.open')}
               </Button>
             )}
-            {session.status === 'IN_PROGRESS' && <Button disabled={progress.planned > 0} onClick={() => setStatus.mutate('HELD')}>{t('sessions.close')}</Button>}
-            {session.status === 'IN_PROGRESS' && progress.planned > 0 && (
+            {canChair && session.status === 'IN_PROGRESS' && <Button disabled={progress.planned > 0} onClick={() => setStatus.mutate('HELD')}>{t('sessions.close')}</Button>}
+            {canChair && session.status === 'IN_PROGRESS' && progress.planned > 0 && (
               <p className="w-full text-sm text-muted-foreground">{t('activity.recordBeforeClosing', { count: progress.planned })}</p>
             )}
-            {open && agenda.some(movable) && (
+            {canChair && open && agenda.some(movable) && (
               <Button variant="outline" onClick={() => setPostponeOpen(true)}>{t('sessions.postpone.action')}</Button>
             )}
-            {session.status === 'PLANNED' && (
+            {canChair && session.status === 'PLANNED' && (
               <Button variant="outline" onClick={() => setCancelOpen(true)}>{t('sessions.cancel')}</Button>
             )}
             <Button variant="outline" asChild><Link to={`/sessions/${session.id}/minutes`}><FileText className="h-4 w-4" aria-hidden />{t('minutes.title')}</Link></Button>
@@ -291,8 +295,8 @@ function SessionView({ detail }: { detail: SessionDetail }) {
 
       <SignedMinutesCard detail={detail} />
 
-      {isOfficer && cancelOpen && <CancelSessionDialog detail={detail} open={cancelOpen} onClose={() => setCancelOpen(false)} />}
-      {isOfficer && <AddAgendaItemDialog open={addOpen} onOpenChange={setAddOpen} detail={detail} />}
+      {canChair && cancelOpen && <CancelSessionDialog detail={detail} open={cancelOpen} onClose={() => setCancelOpen(false)} />}
+      {canRecord && <AddAgendaItemDialog open={addOpen} onOpenChange={setAddOpen} detail={detail} />}
     </div>
   );
 }

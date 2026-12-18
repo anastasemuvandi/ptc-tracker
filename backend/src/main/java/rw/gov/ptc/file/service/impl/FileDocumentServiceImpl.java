@@ -56,7 +56,7 @@ public class FileDocumentServiceImpl implements FileDocumentService {
     /** An officer of the file's committee, while the file is open. */
     private ProcFile editable(UUID fileId) {
         ProcFile f = files.get(fileId);
-        access.requireOfficer(f.committeeId);
+        access.requireActingChair(f.committeeId);
         if (f.closedAt != null) {
             throw ApiException.rule("file.closed", "This file is closed");
         }

@@ -79,6 +79,8 @@ class AgendaActivityTest extends IntegrationTest {
         call(actors.post_(cbm, Map.of("appointmentRef", "PTC/APPT/2026/01", "userId", sec.userId, "role", "SECRETARY"), "/api/committees/{id}/members", committee));
         actors.login(chair);
         actors.login(sec);
+        // The Chairperson hands officer work to the Secretary.
+        actors.delegate(chair, committee, sec);
 
         String fileB = call(actors.post_(sec, Map.of("committeeId", committee, "itemType", "B",
                 "title", "Tender document for school construction"), "/api/files")).get("id").asText();

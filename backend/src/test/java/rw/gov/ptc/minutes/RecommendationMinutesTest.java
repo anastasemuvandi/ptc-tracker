@@ -73,6 +73,7 @@ class RecommendationMinutesTest extends IntegrationTest {
         call(actors.put_(cbm, Map.of("category", "LONG_TERM", "position", "PROJECT_MANAGER", "financingAgency", "AFD"),
                 "/api/users/{id}/requester-access", requester.userId));
         actors.login(requester);
+        actors.delegate(chair, committee, sec);
 
         String id = call(actors.post_(requester, Map.of("itemType", "B", "title", "ToR for the feasibility study",
                 "description", "Please review the attached ToR", "tenderRef", "T-2026-07", "committeeId", committee),

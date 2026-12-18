@@ -39,9 +39,17 @@ public class SessionAccess {
         return s;
     }
 
-    public CommitteeSession forOfficer(UUID sessionId) {
+    /** A session for officer acts: the Chairperson, or the officer acting for them. */
+    public CommitteeSession forActingChair(UUID sessionId) {
         CommitteeSession s = readable(sessionId);
-        access.requireOfficer(s.committeeId);
+        access.requireActingChair(s.committeeId);
+        return s;
+    }
+
+    /** A session for secretarial work (attendance, agenda, activities, minutes): the Secretary or the acting Chair. */
+    public CommitteeSession forSecretarial(UUID sessionId) {
+        CommitteeSession s = readable(sessionId);
+        access.requireSecretarial(s.committeeId);
         return s;
     }
 

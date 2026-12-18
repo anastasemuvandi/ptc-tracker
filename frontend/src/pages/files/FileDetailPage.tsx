@@ -67,9 +67,10 @@ function FileView({ file }: { file: FileDetail }) {
 
 function Overview({ file }: { file: FileDetail }) {
   const { t, i18n } = useTranslation();
-  const { hasRole, committeeRole } = useSession();
+  const { hasRole, committeeRole, actsAsChair } = useSession();
   const role = committeeRole(file.committeeId);
-  const isOfficer = !!role && role !== 'MEMBER';
+  // Recording the committee's work on a file is the Chairperson's, or their delegate's.
+  const isOfficer = actsAsChair(file.committeeId);
   const [dialog, setDialog] = React.useState<null | 'stage' | 'reassign' | 'officer' | 'table'>(null);
   return (
     <div className="grid gap-4 lg:grid-cols-3">

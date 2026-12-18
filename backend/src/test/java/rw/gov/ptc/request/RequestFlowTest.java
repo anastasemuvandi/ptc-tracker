@@ -77,6 +77,8 @@ class RequestFlowTest extends IntegrationTest {
         call(actors.post_(cbm, Map.of("appointmentRef", "PTC/APPT/2026/01", "userId", sec.userId, "role", "SECRETARY"), "/api/committees/{id}/members", committee));
         actors.login(chair);
         actors.login(sec);
+        // The Chairperson hands officer work to the Secretary.
+        actors.delegate(chair, committee, sec);
         // A second committee, whose officers see nothing addressed to the first.
         UUID committeeB = UUID.fromString(call(actors.post_(cbm, actors.committee(cbm, "PTC B", Time.today()),
                 "/api/committees")).get("id").asText());

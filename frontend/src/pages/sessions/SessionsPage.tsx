@@ -24,7 +24,7 @@ export function SessionsPage() {
 /** Committee members and officers: the sessions of their own committee(s). */
 function MySessions() {
   const { t } = useTranslation();
-  const { me, isOfficerAnywhere } = useSession();
+  const { me, actsAsChairAnywhere } = useSession();
   const [committeeId, setCommitteeId] = React.useState('');
   const q = useQuery({ queryKey: ['sessions', committeeId], queryFn: () => sessions.list({ committeeId: committeeId || undefined }) });
   const committees = me?.committees ?? [];
@@ -32,7 +32,7 @@ function MySessions() {
     <div>
       <PageHeader
         title={t('sessions.title')}
-        actions={isOfficerAnywhere && (
+        actions={actsAsChairAnywhere && (
           <Button asChild><Link to="/sessions/new"><Plus className="h-4 w-4" aria-hidden />{t('sessions.schedule')}</Link></Button>
         )}
       />

@@ -26,7 +26,7 @@ const PROC = ['WORKS', 'GOODS', 'CONSULTANCY', 'NON_CONSULTANCY'];
 
 export function FilesPage() {
   const { t, i18n } = useTranslation();
-  const { isOfficerAnywhere, hasRole } = useSession();
+  const { isOfficerAnywhere, actsAsChairAnywhere, hasRole } = useSession();
   const [params, setParams] = useSearchParams();
   // Read-all roles see the requests addressed to the committees in their own tab;
   // officers, who receive them, have a Requests page in the sidebar instead.
@@ -59,7 +59,7 @@ export function FilesPage() {
       <PageHeader
         title={t('files.title')}
         subtitle={t('files.subtitle')}
-        actions={isOfficerAnywhere && (
+        actions={actsAsChairAnywhere && (
           <Button asChild><Link to="/files/new"><Plus className="h-4 w-4" aria-hidden />{t('files.new')}</Link></Button>
         )}
       />

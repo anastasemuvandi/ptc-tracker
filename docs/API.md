@@ -23,6 +23,16 @@ where a field is monetary, or a decimal string plus a sibling currency field.
   * `409` `concurrent_modification` (reload), `constraint.<name>`
   * `422` configured rule blocks the action (`params` explain)
 * Optimistic locking: mutable resources return `version`; updates send it back.
+* Committee officer rights. Where this document says "officer", it means the
+  **acting Chairperson** (403 `committee.acting_chair_required`): the
+  Chairperson (always, even while a delegation runs); the Vice-Chairperson or
+  Secretary the Chairperson delegated to for today (a day, a period or open-ended) (`/api/committees/{id}/delegations`); with no Chairperson seated,
+  the Vice-Chairperson, and with neither, the Secretary. **Secretarial work**
+  (attendance marks, agenda items add/remove/reorder, carry-over, activity
+  options/records/minutes, session minutes, a request's signed minutes) is the
+  Secretary's or the acting Chairperson's (403 `committee.secretarial_required`).
+  Officer *views* (full declarations, dashboards, exports) stay open to all three
+  officers.
 
 ## Auth (`auth.internal`)
 
@@ -117,6 +127,10 @@ Request types come from `request.types` (default C, D, H). Numbers are `REQ-<yea
 | POST | `/api/committees/{id}/members/{membershipId}/end` | `{reason}` |
 | POST | `/api/committees/{id}/replacements` | CBM `{scope:"SINGLE"\|"ALL", reason, outgoingMembershipIds[], appointments[{userId,role,termStart,appointmentRef}]}` → `{replacement, appointed[], warnings[]}`; ALL replaces every member except the Secretary for the rest of the current period |
 | GET | `/api/committees/{id}/replacements` | history |
+| GET | `/api/committees/{id}/delegations` | readers of the committee → `[{id, delegateUserId, delegateName, delegateRole, startsOn, endsOn, reason, grantedByName, grantedAt, revokedAt, state:"ACTIVE"\|"UPCOMING"\|"ENDED"\|"REVOKED"}]` |
+| POST | `/api/committees/{id}/delegations` | the seated Chairperson only (403 `committee.chairperson_required`) `{delegateUserId, startsOn, endsOn?, reason?}` (Kigali dates, inclusive; no `endsOn`: until revoked) → delegation. The Chairperson keeps every officer act meanwhile. The delegate is the committee's active Vice-Chairperson or Secretary (422 `delegation.invalid_delegate`); 400 `delegation.invalid`, `delegation.invalid_range`; 422 `delegation.past`; one delegate at a time: 422 `delegation.overlap` `{name, from, to}`, or `delegation.overlap_open` `{name, from}` against an open-ended one. Audit `DELEGATE`; delegate notified `CHAIR_DELEGATED` (or `CHAIR_DELEGATED_OPEN`) |
+| POST | `/api/committees/{id}/delegations/{delegationId}/revoke` | the Chairperson → delegation; 409 `delegation.ended`. Audit `REVOKE`; delegate notified `CHAIR_DELEGATION_REVOKED` |
+| GET | `/api/me/officer-rights` | `[{committeeId, role, actsAsChair, secretarial, delegation:{startsOn,endsOn}\|null}]` per committee where the user holds an officer seat |
 
 Composition codes: `composition.cbm_cannot_be_member`,
 `composition.excluded_office`, `composition.procurement_officer_majority`,
@@ -163,7 +177,7 @@ warnings `composition.below_size`, `composition.secretary_not_procurement_office
 |---|---|---|
 | GET | `/api/sessions?committeeId&from&to` | list with `sessionNumber,kind,scheduledAt,status,agendaCount` |
 | POST | `/api/sessions` | officer `{committeeId,kind,scheduledAt,location,shortNoticeReason?, items?:[{fileId,activities}], requests?:[{requestId,contractId?,activities}]}`: schedules the session with its first agenda in one transaction; `requests` are accepted as files of the committee. 422 `session.short_notice_reason_required` `{earliestWithoutShortNotice}`, and agenda, activity and request errors (nothing is kept). One session a day per committee (Kigali date, any kind; cancelled sessions do not count): 422 `session.same_day` `{sessionNumber, date}`. The date must fall within the committee's period (also on reschedule): 422 `session.outside_period` `{from, to}`. Session numbers run per committee name and year, so they continue across periods |
-| POST | `/api/sessions/series/preview` | Chairperson, Vice-Chairperson or Secretary `{committeeId, weekdays:["MONDAY"…], from, to, time:"HH:mm", location?}` (Kigali dates and time) → `{sessions:[instant], skipped:[date], taken:[date]}`; chosen dates that are not working days (holidays) are skipped, and so are (`taken`) days on which the committee already has a session that is not cancelled; nothing is saved. 403 `committee.chair_required`; 400 `series.weekdays_required`, `series.invalid`, `series.invalid_range`; 422 `series.past`, `series.too_long` `{maxMonths}` (config `session.seriesMaxMonths`), `series.empty` |
+| POST | `/api/sessions/series/preview` | acting Chairperson `{committeeId, weekdays:["MONDAY"…], from, to, time:"HH:mm", location?}` (Kigali dates and time) → `{sessions:[instant], skipped:[date], taken:[date]}`; chosen dates that are not working days (holidays) are skipped, and so are (`taken`) days on which the committee already has a session that is not cancelled; nothing is saved. 403 `committee.acting_chair_required`; 400 `series.weekdays_required`, `series.invalid`, `series.invalid_range`; 422 `series.past`, `series.too_long` `{maxMonths}` (config `session.seriesMaxMonths`), `series.empty` |
 | POST | `/api/sessions/series` | same body `+ shortNoticeReason?` → `{sessions[], skipped[], taken[]}`: creates every ORDINARY session of the series, without agenda, all or nothing (errors as preview, and 422 `session.short_notice_reason_required` when the first ones fall inside the notice period) |
 | GET | `/api/sessions/activity-options?fileId` | officer of the file's committee `{allowed, outstanding}` (before a session exists) |
 | GET | `/api/sessions/{id}` | `{session, committee, agenda[] (each with activities[{id,activityCode,status,note,recordedAt,recordedByName,carriedFromId,carriedFromSession}]), members[], quorum, myRole, myApology, signedMinutes[{id,fileName,sizeBytes,uploadedAt,uploadedByName,sentAt,fileId,fileNumber,requestNumber}]}` (`signedMinutes`: the signed minutes attached for this session's decisions on requests; download with `GET /api/files/{fileId}/signed-minutes/{id}`) |

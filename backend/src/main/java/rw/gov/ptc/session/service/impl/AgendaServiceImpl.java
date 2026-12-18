@@ -58,7 +58,7 @@ public class AgendaServiceImpl implements AgendaService {
     @Override
     @Transactional
     public AgendaItem add(UUID sessionId, AddItem req) {
-        CommitteeSession s = sessions.forOfficer(sessionId);
+        CommitteeSession s = sessions.forSecretarial(sessionId);
         SessionAccess.requireOpen(s);
         AgendaItem item = insert(s, req);
         if (item.fileId != null) {
@@ -122,7 +122,7 @@ public class AgendaServiceImpl implements AgendaService {
     @Override
     @Transactional
     public List<AgendaActivity> carryOver(UUID sessionId, List<UUID> activityIds) {
-        CommitteeSession s = sessions.forOfficer(sessionId);
+        CommitteeSession s = sessions.forSecretarial(sessionId);
         SessionAccess.requireOpen(s);
         Map<UUID, Map<String, Object>> candidates = new HashMap<>();
         for (Map<String, Object> c : activities.carryOverCandidates(sessionId)) {
@@ -150,7 +150,7 @@ public class AgendaServiceImpl implements AgendaService {
     @Override
     @Transactional
     public void remove(UUID sessionId, UUID itemId) {
-        CommitteeSession s = sessions.forOfficer(sessionId);
+        CommitteeSession s = sessions.forSecretarial(sessionId);
         SessionAccess.requireOpen(s);
         AgendaItem item = items.findById(itemId).filter(i -> i.sessionId.equals(s.id))
                 .orElseThrow(() -> ApiException.notFound("Agenda item"));
@@ -171,7 +171,7 @@ public class AgendaServiceImpl implements AgendaService {
     @Override
     @Transactional
     public List<AgendaItem> reorder(UUID sessionId, List<UUID> order) {
-        CommitteeSession s = sessions.forOfficer(sessionId);
+        CommitteeSession s = sessions.forSecretarial(sessionId);
         List<AgendaItem> current = items.findBySessionIdOrderByPositionAsc(s.id);
         Set<UUID> ids = new HashSet<>(current.stream().map(i -> i.id).toList());
         if (order == null || order.size() != ids.size() || !ids.equals(new HashSet<>(order))) {
