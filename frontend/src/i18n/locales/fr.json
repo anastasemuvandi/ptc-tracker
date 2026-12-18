@@ -285,7 +285,6 @@
     "manage": "Gérer la séance",
     "noAgenda": "Aucun point à l'ordre du jour.",
     "onlyOfficers": "Seuls le Président, le Vice-Président ou le Secrétaire peuvent programmer des séances.",
-    "open": "Ouvrir la séance",
     "removeItem": "Retirer le point",
     "schedule": "Programmer une séance",
     "scheduleHelp": "Les membres sont informés à la convocation.",
@@ -370,6 +369,45 @@
       "submitMove": "Annuler et déplacer l'ordre du jour",
       "done": "Séance annulée",
       "open": "ouverte"
+    },
+    "moveItem": {
+      "action": "Déplacer vers une autre séance",
+      "title": "Déplacer un point de l’ordre du jour",
+      "help": "{{item}} quitte l’ordre du jour de cette séance, avec ses activités prévues et son projet de décision. Choisissez où il va.",
+      "rescheduleHelp": "Programmez maintenant une nouvelle séance ; le point y est déplacé.",
+      "submit": "Déplacer le point",
+      "done": "Point déplacé vers la séance {{number}}",
+      "moved": "Déplacé"
+    },
+    "opensAutomatically": "La séance s’ouvre d’elle-même à l’heure prévue ({{when}}) ; les membres sont alors présumés présents.",
+    "open": "Ouvrir la séance",
+    "openEarly": {
+      "title": "Ouvrir la séance en avance",
+      "help": "La séance est prévue le {{when}} et s’ouvrirait d’elle-même à ce moment. Indiquez pourquoi elle s’ouvre maintenant ; le motif est conservé au dossier de la séance.",
+      "reason": "Motif de l’ouverture anticipée",
+      "submit": "Ouvrir maintenant",
+      "opened": "Ouverte avant l’heure prévue : {{reason}}"
+    },
+    "postpone": {
+      "action": "Reporter",
+      "title": "Reporter la séance {{number}}",
+      "help": "Reportez toute la séance ou seulement certains de ses points. Rien n’est perdu : les points gardent leurs activités prévues et leur projet de décision.",
+      "what": "Ce qui est reporté",
+      "session": "Toute la séance",
+      "sessionHelp": "La séance est annulée et tout son ordre du jour est déplacé.",
+      "sessionStarted": "Impossible : des travaux de cette séance sont déjà enregistrés. Reportez plutôt les points restants.",
+      "items": "Certains points de l’ordre du jour",
+      "itemsHelp": "La séance se poursuit avec les autres points.",
+      "started": "Déjà commencé : reportez plutôt ses activités inachevées.",
+      "rescheduleHelp": "Programmez maintenant une nouvelle séance ; les points reportés y sont déplacés.",
+      "reason": "Motif du report",
+      "reasonOptional": "Motif (facultatif)",
+      "submitSession": "Reporter la séance",
+      "submitItems_one": "Reporter {{count}} point",
+      "submitItems_other": "Reporter {{count}} points",
+      "doneSession": "Séance reportée à {{number}}",
+      "doneItems_one": "{{count}} point reporté à la séance {{number}}",
+      "doneItems_other": "{{count}} points reportés à la séance {{number}}"
     }
   },
   "agenda": {
@@ -1758,7 +1796,11 @@
       "agenda_to_move": "Indiquez où va l'ordre du jour de la séance annulée.",
       "agenda_destination_required": "Indiquez où va l'ordre du jour de la séance annulée.",
       "no_next_session": "Le comité n'a pas de séance à venir : choisissez-en une autre ou planifiez-en une.",
-      "invalid_target": "Choisissez une séance planifiée ou ouverte du même comité."
+      "invalid_target": "Choisissez une séance planifiée ou ouverte du même comité.",
+      "early_open_reason_required": "Indiquez pourquoi la séance s’ouvre avant l’heure prévue.",
+      "postpone_reason_required": "Indiquez pourquoi la séance est reportée.",
+      "postpone_started": "Des travaux de cette séance sont déjà enregistrés : reportez plutôt les points restants.",
+      "nothing_to_postpone": "La séance n’a pas d’ordre du jour à reporter : annulez-la plutôt."
     },
     "agenda": {
       "duplicate": "Ce dossier est déjà à l'ordre du jour.",
@@ -1772,7 +1814,10 @@
       "activity_unknown": "Cette activité n'est pas disponible pour ce type de dossier.",
       "activity_done": "Cette activité est déjà réalisée pour ce dossier.",
       "carry_over_invalid": "Choisissez des activités encore en attente de report.",
-      "has_activity_record": "Des activités de ce point sont déjà enregistrées ; il ne peut pas être retiré."
+      "has_activity_record": "Des activités de ce point sont déjà enregistrées ; il ne peut pas être retiré.",
+      "move_decision": "Le vote sur ce point a commencé : il ne peut plus être déplacé.",
+      "move_recorded": "Des activités de ce point sont déjà enregistrées : reportez celles qui restent au lieu de le déplacer.",
+      "items_required": "Choisissez les points à reporter."
     },
     "attendance": {
       "conflict": "La présence de ce membre a été modifiée plus récemment par quelqu'un d'autre.",

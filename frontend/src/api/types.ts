@@ -407,6 +407,8 @@ export interface SessionRow {
   agendaCount?: number;
   shortNotice?: boolean;
   shortNoticeReason?: string | null;
+  /** Why an officer opened the session before its scheduled time. */
+  earlyOpenReason?: string | null;
   version?: number;
 }
 /** A series of ordinary sessions: the chosen weekdays at one Kigali time, from one date to another. */

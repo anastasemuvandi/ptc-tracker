@@ -226,6 +226,19 @@ A planned session can be cancelled with *Cancel session*. Its agenda is never dr
 
 Each item moves with its planned activities; a file already on the chosen session's agenda keeps that item and gains any activity it did not have. You may give a reason for cancelling. Every member is notified, with where the agenda went, and you are taken to that session.
 
+### Postponing a session or some of its items
+
+*Postpone* (in *Manage session*, planned or open sessions) offers two choices:
+
+- **The entire session**: the session is called off and its whole agenda moves. A reason is required. An open session can be postponed only while none of its business is recorded; after that, postpone the remaining items.
+- **Some agenda items**: tick the items; the session goes on with the others. Items already started (an activity recorded, or voting begun) cannot be ticked: carry their unfinished activities over instead.
+
+Then choose where they go: the next session, a session you choose, or a new session. Members are notified.
+
+### Moving one agenda item
+
+To move a single item instead, use the arrows button on its row (planned or open sessions, officers only). The same three choices apply: the next session, a session you choose, or a new session. The item takes its planned activities and draft decision with it, and members are notified. Once an activity of the item has been recorded, or voting on it has started, it can no longer be moved: carry its unfinished activities over instead. If members had already declared an interest on it, the item stays on this session's record marked *Moved*, and members declare again on the new session.
+
 ### Building the agenda
 
 *Add agenda item* has two tabs. **Normal activity** puts one of the committee's files on the agenda, as described below. **Submitted request** lists requests waiting for the committee (the tab shows how many): choose one, the contract for an amendment or extension, and the activities, then *Accept and add to agenda*; the request becomes a file of this committee and is tabled in one step. The *Schedule a session* page reminds you when requests are waiting.
@@ -242,7 +255,7 @@ Activities not completed are offered at the top of the committee's next session 
 
 ### Attendance and quorum
 
-When the session's scheduled time arrives, **the session opens by itself** (an officer may also open it earlier with *Open session*), and **every member is recorded present by default**, except those who sent an apology beforehand (their absence fills in automatically). The Chairperson, Vice-Chairperson or Secretary then records who is missing: **absent with permission**, **on leave** or **absent (unjustified)**; officers cannot mark someone else present. A member marked absent who is in fact there (for example one who apologised and came anyway) opens the session and taps **I am present** next to their name. Absences without notice are flagged. The quorum panel updates with every mark:
+When the session's scheduled time arrives, **the session opens by itself** (an officer may open it earlier with *Open session*, giving a reason, which is shown on the session page), and **every member is recorded present by default**, except those who sent an apology beforehand (their absence fills in automatically). The Chairperson, Vice-Chairperson or Secretary then records who is missing: **absent with permission**, **on leave** or **absent (unjustified)**; officers cannot mark someone else present. A member marked absent who is in fact there (for example one who apologised and came anyway) opens the session and taps **I am present** next to their name. Absences without notice are flagged. The quorum panel updates with every mark:
 
 - *Quorum not met:* shows how many more members are needed.
 - *Exactly at quorum:* shown in a separate warning colour. One person leaving would break quorum.

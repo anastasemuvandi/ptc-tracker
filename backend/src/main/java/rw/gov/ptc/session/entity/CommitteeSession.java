@@ -34,6 +34,8 @@ public class CommitteeSession extends TenantEntity {
     public boolean shortNotice;
     public String shortNoticeReason;
     public Instant openedAt;
+    /** Why an officer opened the session before its scheduled time. */
+    public String earlyOpenReason;
     /** When every member without a mark was presumed present (scheduled start, or opening if earlier). */
     public Instant attendancePresumedAt;
     public Instant closedAt;

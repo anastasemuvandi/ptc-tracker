@@ -192,7 +192,7 @@ r = sec.call("POST", f"/api/sessions/{sid}/agenda", {"itemType": "A", "fileId": 
 check("agenda item type must match the file type", r["code"].startswith("agenda."))
 item = sec.call("POST", f"/api/sessions/{sid}/agenda", {"itemType": "C", "fileId": f["id"],
                                                          "activities": ["AMENDMENT_REVIEW", "RECOMMENDATION"]})
-sec.call("POST", f"/api/sessions/{sid}/status", {"status": "IN_PROGRESS"})
+sec.call("POST", f"/api/sessions/{sid}/status", {"status": "IN_PROGRESS", "reason": "Smoke test"})
 view = sec.call("GET", f"/api/sessions/{sid}")
 by_user = {m["userId"]: m["membershipId"] for m in view["members"]}
 r = sec.call("PUT", f"/api/sessions/{sid}/attendance/{by_user[people['m1'][0]]}",

@@ -262,13 +262,32 @@ export const sessions = {
   createSeries: (body: T.SeriesBody, opts?: RequestOptions) => api.post<T.SeriesResult>('/api/sessions/series', body, opts),
   get: (id: T.Uuid) => api.get<T.SessionDetail>(`/api/sessions/${id}`),
   update: (id: T.Uuid, body: Record<string, unknown>) => api.put<T.SessionRow>(`/api/sessions/${id}`, body),
-  setStatus: (id: T.Uuid, status: string) => api.post<T.SessionRow>(`/api/sessions/${id}/status`, { status }),
+  /** {@code reason} is required to open a session before its scheduled time. */
+  setStatus: (id: T.Uuid, status: string, reason?: string) =>
+    api.post<T.SessionRow>(`/api/sessions/${id}/status`, { status, reason }),
   /** Cancels a planned session; its agenda goes to the next session, a chosen one, or a new one. */
   cancel: (id: T.Uuid, body: {
     reason?: string; agenda?: 'NEXT' | 'SESSION' | 'NEW_SESSION'; targetSessionId?: T.Uuid;
     newSession?: { scheduledAt: string; location?: string; kind?: string; shortNoticeReason?: string };
   }) => api.post<{ session: T.SessionRow; movedTo: { id: T.Uuid; sessionNumber: string } | null; moved: number }>(
     `/api/sessions/${id}/cancel`, body),
+  /** Postpones the whole session (planned, or open with nothing recorded); its agenda moves. */
+  postpone: (id: T.Uuid, body: {
+    reason: string; agenda: 'NEXT' | 'SESSION' | 'NEW_SESSION'; targetSessionId?: T.Uuid;
+    newSession?: { scheduledAt: string; location?: string; kind?: string; shortNoticeReason?: string };
+  }) => api.post<{ session: T.SessionRow; movedTo: { id: T.Uuid; sessionNumber: string } | null; moved: number }>(
+    `/api/sessions/${id}/postpone`, body),
+  /** Postpones some agenda items, together, to one session. */
+  moveAgendaItems: (id: T.Uuid, body: {
+    itemIds: T.Uuid[]; reason?: string; agenda: 'NEXT' | 'SESSION' | 'NEW_SESSION'; targetSessionId?: T.Uuid;
+    newSession?: { scheduledAt: string; location?: string; kind?: string; shortNoticeReason?: string };
+  }) => api.post<{ movedTo: { id: T.Uuid; sessionNumber: string }; moved: number }>(`/api/sessions/${id}/agenda/move`, body),
+  /** Moves one agenda item to the next session, a chosen one, or a new one. */
+  moveAgendaItem: (id: T.Uuid, itemId: T.Uuid, body: {
+    agenda: 'NEXT' | 'SESSION' | 'NEW_SESSION'; targetSessionId?: T.Uuid;
+    newSession?: { scheduledAt: string; location?: string; kind?: string; shortNoticeReason?: string };
+  }) => api.post<{ movedTo: { id: T.Uuid; sessionNumber: string }; agendaItemId: T.Uuid }>(
+    `/api/sessions/${id}/agenda/${itemId}/move`, body),
   addAgendaItem: (id: T.Uuid, body: { fileId?: T.Uuid; itemType: T.ItemType; adminKind?: string; adminNote?: string; activities?: string[] }) =>
     api.post<T.AgendaItem>(`/api/sessions/${id}/agenda`, body),
   fileActivityOptions: (fileId: T.Uuid) =>

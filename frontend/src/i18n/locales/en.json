@@ -285,7 +285,6 @@
     "manage": "Manage session",
     "noAgenda": "No items on the agenda yet.",
     "onlyOfficers": "Only the Chairperson, Vice-Chairperson or Secretary can schedule sessions.",
-    "open": "Open session",
     "removeItem": "Remove item",
     "schedule": "Schedule a session",
     "scheduleHelp": "Members are notified when the session is convened.",
@@ -370,6 +369,45 @@
       "submitMove": "Cancel and move the agenda",
       "done": "Session cancelled",
       "open": "open"
+    },
+    "moveItem": {
+      "action": "Move to another session",
+      "title": "Move an agenda item",
+      "help": "{{item}} leaves this session's agenda, with its planned activities and draft decision. Choose where it goes.",
+      "rescheduleHelp": "Schedule a new session now; the item moves there.",
+      "submit": "Move the item",
+      "done": "Item moved to session {{number}}",
+      "moved": "Moved"
+    },
+    "opensAutomatically": "The session opens by itself at its start time ({{when}}); members are then presumed present.",
+    "open": "Open session",
+    "openEarly": {
+      "title": "Open the session early",
+      "help": "The session is scheduled for {{when}} and would open by itself then. Say why it opens now; the reason is kept on the session's record.",
+      "reason": "Reason for opening early",
+      "submit": "Open now",
+      "opened": "Opened before its scheduled time: {{reason}}"
+    },
+    "postpone": {
+      "action": "Postpone",
+      "title": "Postpone session {{number}}",
+      "help": "Postpone the whole session or only some of its items. Nothing is dropped: items keep their planned activities and draft decision.",
+      "what": "What is postponed",
+      "session": "The entire session",
+      "sessionHelp": "The session is called off and its whole agenda moves.",
+      "sessionStarted": "Not possible: business of this session is already recorded. Postpone the remaining items instead.",
+      "items": "Some agenda items",
+      "itemsHelp": "The session goes on with the other items.",
+      "started": "Already started: carry its unfinished activities over instead.",
+      "rescheduleHelp": "Schedule a new session now; the postponed items move there.",
+      "reason": "Reason for postponing",
+      "reasonOptional": "Reason (optional)",
+      "submitSession": "Postpone the session",
+      "submitItems_one": "Postpone {{count}} item",
+      "submitItems_other": "Postpone {{count}} items",
+      "doneSession": "Session postponed to {{number}}",
+      "doneItems_one": "{{count}} item postponed to session {{number}}",
+      "doneItems_other": "{{count}} items postponed to session {{number}}"
     }
   },
   "agenda": {
@@ -1758,7 +1796,11 @@
       "agenda_to_move": "Say where the agenda of the cancelled session goes.",
       "agenda_destination_required": "Say where the agenda of the cancelled session goes.",
       "no_next_session": "The committee has no upcoming session: choose another or schedule one.",
-      "invalid_target": "Choose a planned or open session of the same committee."
+      "invalid_target": "Choose a planned or open session of the same committee.",
+      "early_open_reason_required": "Say why the session opens before its scheduled time.",
+      "postpone_reason_required": "Say why the session is postponed.",
+      "postpone_started": "Business of this session is already recorded: postpone the remaining items instead.",
+      "nothing_to_postpone": "The session has no agenda to postpone: cancel it instead."
     },
     "agenda": {
       "duplicate": "This file is already on the agenda.",
@@ -1772,7 +1814,10 @@
       "activity_unknown": "This activity is not available for this type of file.",
       "activity_done": "This activity is already completed for the file.",
       "carry_over_invalid": "Choose activities still waiting to be carried over.",
-      "has_activity_record": "Activities of this item are already recorded; it cannot be removed."
+      "has_activity_record": "Activities of this item are already recorded; it cannot be removed.",
+      "move_decision": "Voting on this item has started: it can no longer be moved.",
+      "move_recorded": "Activities of this item are already recorded: carry the unfinished ones over instead of moving it.",
+      "items_required": "Choose the agenda items to postpone."
     },
     "attendance": {
       "conflict": "Attendance for this member was changed more recently by someone else.",

@@ -2,11 +2,13 @@ import * as React from 'react';
 import { Link, useParams } from 'react-router-dom';
 import { useQuery, useQueryClient } from '@tanstack/react-query';
 import { useTranslation } from 'react-i18next';
-import { CheckCircle2, ChevronRight, Clock, FileDown, FileText, Plus, Trash2, WifiOff } from 'lucide-react';
+import { ArrowRightLeft, CheckCircle2, ChevronRight, Clock, FileDown, FileText, Plus, Trash2, WifiOff } from 'lucide-react';
 import { sessions, files, decisions, requests } from '@/api/endpoints';
 import type { AttendanceStatus, ItemType, SessionDetail } from '@/api/types';
 import { submitQueueable } from '@/lib/outbox';
 import { CancelSessionDialog } from './CancelSessionDialog';
+import { MoveAgendaItemDialog } from './MoveAgendaItemDialog';
+import { PostponeDialog, movable } from './PostponeDialog';
 import { liveQuorum } from '@/lib/quorum';
 import { countdown, formatInstant } from '@/lib/time';
 import { useErrorText } from '@/hooks/useErrorText';
@@ -79,7 +81,16 @@ function SessionView({ detail }: { detail: SessionDetail }) {
   };
 
   const [cancelOpen, setCancelOpen] = React.useState(false);
+  const [postponeOpen, setPostponeOpen] = React.useState(false);
+  const [moving, setMoving] = React.useState<SessionDetail['agenda'][number] | null>(null);
   const setStatus = useMutate((status: string) => sessions.setStatus(session.id, status), { invalidate: [['session', session.id]] });
+  const [openEarly, setOpenEarly] = React.useState(false);
+  const [earlyReason, setEarlyReason] = React.useState('');
+  const openNow = useMutate(() => sessions.setStatus(session.id, 'IN_PROGRESS', earlyReason.trim() || undefined), {
+    invalidate: [['session', session.id]],
+    onSuccess: () => setOpenEarly(false),
+  });
+  const beforeStart = new Date(session.scheduledAt).getTime() > Date.now();
   const removeItem = useMutate((itemId: string) => sessions.removeAgendaItem(session.id, itemId), { invalidate: [['session', session.id]] });
   const progress = activityProgress(agenda);
   const open = session.status === 'PLANNED' || session.status === 'IN_PROGRESS';
@@ -97,6 +108,12 @@ function SessionView({ detail }: { detail: SessionDetail }) {
       {session.shortNotice && (
         <Alert variant="warning" className="mb-3">
           <AlertDescription>{t('sessions.convenedShortNotice', { reason: session.shortNoticeReason ?? '' })}</AlertDescription>
+        </Alert>
+      )}
+
+      {session.earlyOpenReason && (
+        <Alert className="mb-3">
+          <AlertDescription>{t('sessions.openEarly.opened', { reason: session.earlyOpenReason })}</AlertDescription>
         </Alert>
       )}
 
@@ -136,9 +153,16 @@ function SessionView({ detail }: { detail: SessionDetail }) {
                     </span>
                     <span className="block text-xs text-muted-foreground">{t(`itemType.${item.itemType}`)}</span>
                   </span>
+                  {item.status === 'DEFERRED' && <Badge variant="outline">{t('sessions.moveItem.moved')}</Badge>}
                   {item.decisionStatus && <StatusBadge ns="decision.status" value={item.decisionStatus} />}
                   {item.itemType !== 'I' && <ChevronRight className="h-4 w-4 text-muted-foreground" aria-hidden />}
                 </Link>
+                {isOfficer && open && movable(item) && (
+                  <Button variant="ghost" size="icon" className="h-auto" aria-label={t('sessions.moveItem.action')}
+                    title={t('sessions.moveItem.action')} onClick={() => setMoving(item)}>
+                    <ArrowRightLeft className="h-4 w-4" aria-hidden />
+                  </Button>
+                )}
                 {isOfficer && session.status === 'PLANNED' && (
                   <Button variant="ghost" size="icon" className="h-auto" aria-label={t('sessions.removeItem')}
                     onClick={() => removeItem.mutate(item.id)}>
@@ -154,6 +178,29 @@ function SessionView({ detail }: { detail: SessionDetail }) {
           </ol>
         </CardContent>
       </Card>
+
+      <Dialog open={openEarly} onOpenChange={(o) => !o && setOpenEarly(false)}>
+        <DialogContent closeLabel={t('common.close')}>
+          <DialogHeader>
+            <DialogTitle>{t('sessions.openEarly.title')}</DialogTitle>
+            <DialogDescription>
+              {t('sessions.openEarly.help', { when: formatInstant(session.scheduledAt, i18n.language) })}
+            </DialogDescription>
+          </DialogHeader>
+          <Field id="early-reason" label={t('sessions.openEarly.reason')} required>
+            <Textarea id="early-reason" value={earlyReason} onChange={(e) => setEarlyReason(e.target.value)} />
+          </Field>
+          <DialogFooter>
+            <Button variant="outline" onClick={() => setOpenEarly(false)}>{t('common.close')}</Button>
+            <Button disabled={!earlyReason.trim() || openNow.isPending} onClick={() => openNow.mutate(undefined)}>
+              {t('sessions.openEarly.submit')}
+            </Button>
+          </DialogFooter>
+        </DialogContent>
+      </Dialog>
+
+      {postponeOpen && <PostponeDialog detail={detail} onClose={() => setPostponeOpen(false)} />}
+      {moving && <MoveAgendaItemDialog session={session} item={moving} onClose={() => setMoving(null)} />}
 
       {/* Attendance ------------------------------------------------------ */}
       <Card className="mb-4">
@@ -211,10 +258,22 @@ function SessionView({ detail }: { detail: SessionDetail }) {
         <Card>
           <CardHeader><CardTitle>{t('sessions.manage')}</CardTitle></CardHeader>
           <CardContent className="flex flex-wrap gap-2">
-            {session.status === 'PLANNED' && <Button onClick={() => setStatus.mutate('IN_PROGRESS')}>{t('sessions.open')}</Button>}
+            {session.status === 'PLANNED' && (
+              <p className="w-full text-sm text-muted-foreground">
+                {t('sessions.opensAutomatically', { when: formatInstant(session.scheduledAt, i18n.language) })}
+              </p>
+            )}
+            {session.status === 'PLANNED' && (
+              <Button disabled={openNow.isPending} onClick={() => (beforeStart ? setOpenEarly(true) : openNow.mutate(undefined))}>
+                {t('sessions.open')}
+              </Button>
+            )}
             {session.status === 'IN_PROGRESS' && <Button disabled={progress.planned > 0} onClick={() => setStatus.mutate('HELD')}>{t('sessions.close')}</Button>}
             {session.status === 'IN_PROGRESS' && progress.planned > 0 && (
               <p className="w-full text-sm text-muted-foreground">{t('activity.recordBeforeClosing', { count: progress.planned })}</p>
+            )}
+            {open && agenda.some(movable) && (
+              <Button variant="outline" onClick={() => setPostponeOpen(true)}>{t('sessions.postpone.action')}</Button>
             )}
             {session.status === 'PLANNED' && (
               <Button variant="outline" onClick={() => setCancelOpen(true)}>{t('sessions.cancel')}</Button>

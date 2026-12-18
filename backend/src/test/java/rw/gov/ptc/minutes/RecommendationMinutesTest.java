@@ -84,7 +84,7 @@ class RecommendationMinutesTest extends IntegrationTest {
         String fileId = call(actors.post_(sec, Map.of("sessionId", session, "activities", List.of("DOCUMENT_REVIEW")),
                 "/api/requests/{id}/schedule", id)).get("fileId").asText();
         call(actors.post_(away, Map.of("kind", "ON_LEAVE", "reason", "Annual leave"), "/api/sessions/{id}/apologies", session));
-        call(actors.post_(sec, Map.of("status", "IN_PROGRESS"), "/api/sessions/{id}/status", session));
+        call(actors.post_(sec, Map.of("status", "IN_PROGRESS", "reason", "Members available early"), "/api/sessions/{id}/status", session));
         String act = call(actors.get_(sec, "/api/sessions/{id}", session)).get("agenda").get(0).get("activities").get(0)
                 .get("id").asText();
         call(actors.put_(sec, Map.of("text", "The scope of deliverables needs a clearer timeline."),

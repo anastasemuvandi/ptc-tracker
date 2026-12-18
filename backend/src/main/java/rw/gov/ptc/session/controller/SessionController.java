@@ -94,7 +94,7 @@ public class SessionController {
 
     @PostMapping("/{id}/status")
     public CommitteeSession status(@PathVariable UUID id, @RequestBody StatusRequest req) {
-        return sessions.changeStatus(id, req.status());
+        return sessions.changeStatus(id, req.status(), req.reason());
     }
 
     /** Cancels a planned session; its agenda goes to the session the officer chooses. */
@@ -149,6 +149,22 @@ public class SessionController {
     public ResponseEntity<Void> removeItem(@PathVariable UUID id, @PathVariable UUID itemId) {
         agenda.remove(id, itemId);
         return ResponseEntity.noContent().build();
+    }
+
+    @PostMapping("/{id}/postpone")
+    public Map<String, Object> postpone(@PathVariable UUID id, @RequestBody rw.gov.ptc.session.dto.CancelSession req) {
+        return sessions.postpone(id, req);
+    }
+
+    @PostMapping("/{id}/agenda/move")
+    public Map<String, Object> moveItems(@PathVariable UUID id, @RequestBody rw.gov.ptc.session.dto.MoveAgendaItems req) {
+        return sessions.moveAgendaItems(id, req);
+    }
+
+    @PostMapping("/{id}/agenda/{itemId}/move")
+    public Map<String, Object> moveItem(@PathVariable UUID id, @PathVariable UUID itemId,
+                                        @RequestBody rw.gov.ptc.session.dto.CancelSession req) {
+        return sessions.moveAgendaItem(id, itemId, req);
     }
 
     @PutMapping("/{id}/agenda/order")

@@ -110,7 +110,12 @@ class AgendaActivityTest extends IntegrationTest {
         // ---- recording happens while the session is in progress
         mvc.perform(actors.post_(sec, Map.of("status", "COMPLETED"), "/api/sessions/{id}/activities/{a}", first, review))
                 .andExpect(status().isUnprocessableEntity()).andExpect(jsonPath("$.code").value("activity.session_not_in_progress"));
-        call(actors.post_(sec, Map.of("status", "IN_PROGRESS"), "/api/sessions/{id}/status", first));
+        // Opening before the scheduled time is a choice that needs a reason.
+        mvc.perform(actors.post_(sec, Map.of("status", "IN_PROGRESS"), "/api/sessions/{id}/status", first))
+                .andExpect(status().isBadRequest()).andExpect(jsonPath("$.code").value("session.early_open_reason_required"));
+        call(actors.post_(sec, Map.of("status", "IN_PROGRESS", "reason", "Members available early"), "/api/sessions/{id}/status", first));
+        assertThat(call(actors.get_(sec, "/api/sessions/{id}", first)).get("session").get("earlyOpenReason").asText())
+                .isEqualTo("Members available early");
         mvc.perform(actors.post_(sec, Map.of("status", "NOT_COMPLETED"), "/api/sessions/{id}/activities/{a}", first, review))
                 .andExpect(status().isBadRequest()).andExpect(jsonPath("$.code").value("activity.reason_required"));
         call(actors.post_(sec, Map.of("status", "NOT_COMPLETED", "note", "Specifications not yet received"),

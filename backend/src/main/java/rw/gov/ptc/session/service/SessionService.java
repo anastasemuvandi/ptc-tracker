@@ -20,7 +20,7 @@ public interface SessionService {
 
     CommitteeSession update(UUID id, SessionRequest req);
 
-    CommitteeSession changeStatus(UUID id, String status);
+    CommitteeSession changeStatus(UUID id, String status, String reason);
 
     /**
      * Opens every planned session whose scheduled start has come, as an officer would: everyone is
@@ -34,6 +34,15 @@ public interface SessionService {
      * Returns {session, movedTo:{id,sessionNumber}|null, moved}.
      */
     Map<String, Object> cancel(UUID id, rw.gov.ptc.session.dto.CancelSession req);
+
+    /** Moves one agenda item to the next session, a chosen session or a new one. */
+    Map<String, Object> moveAgendaItem(UUID sessionId, UUID itemId, rw.gov.ptc.session.dto.CancelSession req);
+
+    /** Postpones some items of the agenda to one session: the next, a chosen one or a new one. */
+    Map<String, Object> moveAgendaItems(UUID sessionId, rw.gov.ptc.session.dto.MoveAgendaItems req);
+
+    /** Postpones the whole session (planned, or open with nothing recorded yet): it is called off and its agenda moves. */
+    Map<String, Object> postpone(UUID id, rw.gov.ptc.session.dto.CancelSession req);
 
     Map<String, Object> view(UUID id);
 

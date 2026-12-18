@@ -156,4 +156,131 @@ class SessionCancelTest extends IntegrationTest {
                 "scheduledAt", Instant.now().plus(6, ChronoUnit.DAYS).toString(), "shortNoticeReason", "Again")),
                 "/api/sessions/{id}/cancel", only));
     }
+
+    @Test
+    void oneAgendaItemMovesToAnotherSession() throws Exception {
+        actors = new TestActors(mvc, json, identity, mailer);
+        UUID inst = TestActors.newInstitution("SM");
+        Actor cbm = actors.login(actors.user(inst, Set.of(InstitutionRole.CBM), false, null));
+        UUID committee = UUID.fromString(call(actors.post_(cbm, actors.committee(cbm, "PTC M", Time.today()),
+                "/api/committees")).get("id").asText());
+        Actor chair = actors.user(inst, Set.of(), false, null);
+        Actor sec = actors.user(inst, Set.of(), true, null);
+        Actor member = actors.user(inst, Set.of(), false, null);
+        call(actors.post_(cbm, Map.of("appointmentRef", "PTC/APPT/2026/02", "userId", chair.userId, "role", "CHAIRPERSON"), "/api/committees/{id}/members", committee));
+        call(actors.post_(cbm, Map.of("appointmentRef", "PTC/APPT/2026/02", "userId", sec.userId, "role", "SECRETARY"), "/api/committees/{id}/members", committee));
+        call(actors.post_(cbm, Map.of("appointmentRef", "PTC/APPT/2026/02", "userId", member.userId, "role", "MEMBER"), "/api/committees/{id}/members", committee));
+        actors.login(chair);
+        actors.login(sec);
+        actors.login(member);
+        String fileA = call(actors.post_(sec, Map.of("committeeId", committee, "itemType", "B", "title", "ToR A"), "/api/files")).get("id").asText();
+        String fileB = call(actors.post_(sec, Map.of("committeeId", committee, "itemType", "B", "title", "ToR B"), "/api/files")).get("id").asText();
+        String fileC = call(actors.post_(sec, Map.of("committeeId", committee, "itemType", "B", "title", "ToR C"), "/api/files")).get("id").asText();
+
+        String first = session(chair, committee, 1, fileA, fileB, fileC);
+        String second = session(chair, committee, 2);
+        JsonNode agenda = call(actors.get_(sec, "/api/sessions/{id}", first)).get("agenda");
+        String itemA = agenda.get(0).get("id").asText();
+        String itemB = agenda.get(1).get("id").asText();
+        String itemC = agenda.get(2).get("id").asText();
+
+        mvc.perform(actors.post_(member, Map.of("agenda", "NEXT"), "/api/sessions/{id}/agenda/{item}/move", first, itemA))
+                .andExpect(status().isForbidden());
+        mvc.perform(actors.post_(sec, Map.of(), "/api/sessions/{id}/agenda/{item}/move", first, itemA))
+                .andExpect(status().isBadRequest()).andExpect(jsonPath("$.code").value("session.agenda_destination_required"));
+
+        // ---- to the next session; the session itself goes on
+        JsonNode r = call(actors.post_(sec, Map.of("agenda", "NEXT"), "/api/sessions/{id}/agenda/{item}/move", first, itemA));
+        assertThat(r.get("movedTo").get("id").asText()).isEqualTo(second);
+        assertThat(agendaFiles(sec, first)).containsExactly(fileB, fileC);
+        assertThat(agendaFiles(sec, second)).containsExactly(fileA);
+        assertThat(call(actors.get_(sec, "/api/sessions/{id}", first)).get("session").get("status").asText()).isEqualTo("PLANNED");
+        assertThat(call(actors.get_(sec, "/api/sessions/{id}", second)).get("agenda").get(0).get("activities")).hasSize(1);
+        assertThat(Owner.jdbc().queryForObject("SELECT count(*) FROM notification WHERE user_id = ? AND kind = 'AGENDA_ITEM_MOVED'",
+                Integer.class, member.userId)).isEqualTo(1);
+
+        // ---- to a new session
+        JsonNode n = call(actors.post_(chair, Map.of("agenda", "NEW_SESSION", "newSession", Map.of(
+                "scheduledAt", Instant.now().plus(3, ChronoUnit.DAYS).toString(), "shortNoticeReason", "Long item")),
+                "/api/sessions/{id}/agenda/{item}/move", first, itemB));
+        String fresh = n.get("movedTo").get("id").asText();
+        assertThat(agendaFiles(sec, fresh)).containsExactly(fileB);
+        assertThat(agendaFiles(sec, first)).containsExactly(fileC);
+
+        // ---- to a chosen session, never itself
+        mvc.perform(actors.post_(sec, Map.of("agenda", "SESSION", "targetSessionId", first), "/api/sessions/{id}/agenda/{item}/move", first, itemC))
+                .andExpect(status().isUnprocessableEntity()).andExpect(jsonPath("$.code").value("session.invalid_target"));
+
+        // An item whose activities are recorded is carried over, not moved.
+        Owner.jdbc().update("UPDATE agenda_activity SET status = 'COMPLETED' WHERE agenda_item_id = ?", UUID.fromString(itemC));
+        mvc.perform(actors.post_(sec, Map.of("agenda", "SESSION", "targetSessionId", fresh), "/api/sessions/{id}/agenda/{item}/move", first, itemC))
+                .andExpect(status().isUnprocessableEntity()).andExpect(jsonPath("$.code").value("agenda.move_recorded"));
+        Owner.jdbc().update("UPDATE agenda_activity SET status = 'PLANNED' WHERE agenda_item_id = ?", UUID.fromString(itemC));
+
+        // A declared item stays, deferred, on the session's record; the file gets a new item where it goes.
+        Owner.jdbc().update("""
+                INSERT INTO coi_declaration (id, institution_id, session_id, agenda_item_id, file_id, user_id, has_interest,
+                                             interest_kind, details, step_up_verified_at)
+                VALUES (?, ?, ?, ?, ?, ?, true, 'INDIRECT', 'Related to the consultant', now())
+                """, Ids.newId(), inst, UUID.fromString(first), UUID.fromString(itemC), UUID.fromString(fileC), member.userId);
+        call(actors.post_(sec, Map.of("agenda", "SESSION", "targetSessionId", fresh), "/api/sessions/{id}/agenda/{item}/move", first, itemC));
+        assertThat(agendaFiles(sec, fresh)).containsExactly(fileB, fileC);
+        JsonNode left = call(actors.get_(sec, "/api/sessions/{id}", first)).get("agenda");
+        assertThat(left).hasSize(1);
+        assertThat(left.get(0).get("status").asText()).isEqualTo("DEFERRED");
+        assertThat(left.get(0).get("activities")).isEmpty();
+        mvc.perform(actors.post_(sec, Map.of("agenda", "NEXT"), "/api/sessions/{id}/agenda/{item}/move", first, itemC))
+                .andExpect(status().isNotFound());
+    }
+
+    @Test
+    void aSessionOrSomeOfItsItemsArePostponed() throws Exception {
+        actors = new TestActors(mvc, json, identity, mailer);
+        UUID inst = TestActors.newInstitution("SP");
+        Actor cbm = actors.login(actors.user(inst, Set.of(InstitutionRole.CBM), false, null));
+        UUID committee = UUID.fromString(call(actors.post_(cbm, actors.committee(cbm, "PTC P", Time.today()),
+                "/api/committees")).get("id").asText());
+        Actor chair = actors.user(inst, Set.of(), false, null);
+        Actor sec = actors.user(inst, Set.of(), true, null);
+        Actor member = actors.user(inst, Set.of(), false, null);
+        call(actors.post_(cbm, Map.of("appointmentRef", "PTC/APPT/2026/03", "userId", chair.userId, "role", "CHAIRPERSON"), "/api/committees/{id}/members", committee));
+        call(actors.post_(cbm, Map.of("appointmentRef", "PTC/APPT/2026/03", "userId", sec.userId, "role", "SECRETARY"), "/api/committees/{id}/members", committee));
+        call(actors.post_(cbm, Map.of("appointmentRef", "PTC/APPT/2026/03", "userId", member.userId, "role", "MEMBER"), "/api/committees/{id}/members", committee));
+        actors.login(chair);
+        actors.login(sec);
+        actors.login(member);
+        String fileA = call(actors.post_(sec, Map.of("committeeId", committee, "itemType", "B", "title", "ToR A"), "/api/files")).get("id").asText();
+        String fileB = call(actors.post_(sec, Map.of("committeeId", committee, "itemType", "B", "title", "ToR B"), "/api/files")).get("id").asText();
+        String fileC = call(actors.post_(sec, Map.of("committeeId", committee, "itemType", "B", "title", "ToR C"), "/api/files")).get("id").asText();
+
+        String first = session(chair, committee, 1, fileA, fileB, fileC);
+        String second = session(chair, committee, 2);
+        call(actors.post_(sec, Map.of("status", "IN_PROGRESS", "reason", "Members available early"), "/api/sessions/{id}/status", first));
+        JsonNode agenda = call(actors.get_(sec, "/api/sessions/{id}", first)).get("agenda");
+        String itemA = agenda.get(0).get("id").asText();
+        String itemB = agenda.get(1).get("id").asText();
+
+        // ---- some items, together, to one session
+        mvc.perform(actors.post_(sec, Map.of("itemIds", List.of(), "agenda", "NEXT"), "/api/sessions/{id}/agenda/move", first))
+                .andExpect(status().isBadRequest()).andExpect(jsonPath("$.code").value("agenda.items_required"));
+        JsonNode r = call(actors.post_(sec, Map.of("itemIds", List.of(itemA, itemB), "agenda", "NEXT", "reason", "Time ran out"),
+                "/api/sessions/{id}/agenda/move", first));
+        assertThat(r.get("moved").asInt()).isEqualTo(2);
+        assertThat(agendaFiles(sec, second)).containsExactly(fileA, fileB);
+        assertThat(agendaFiles(sec, first)).containsExactly(fileC);
+
+        // ---- the whole open session, while nothing is recorded; a reason is required
+        mvc.perform(actors.post_(sec, Map.of("agenda", "NEXT"), "/api/sessions/{id}/postpone", first))
+                .andExpect(status().isBadRequest()).andExpect(jsonPath("$.code").value("session.postpone_reason_required"));
+        Owner.jdbc().update("UPDATE agenda_activity SET status = 'COMPLETED' WHERE session_id = ?", UUID.fromString(first));
+        mvc.perform(actors.post_(sec, Map.of("agenda", "NEXT", "reason", "No quorum"), "/api/sessions/{id}/postpone", first))
+                .andExpect(status().isUnprocessableEntity()).andExpect(jsonPath("$.code").value("session.postpone_started"));
+        Owner.jdbc().update("UPDATE agenda_activity SET status = 'PLANNED' WHERE session_id = ?", UUID.fromString(first));
+        JsonNode p = call(actors.post_(sec, Map.of("agenda", "SESSION", "targetSessionId", second, "reason", "No quorum"),
+                "/api/sessions/{id}/postpone", first));
+        assertThat(p.get("session").get("status").asText()).isEqualTo("CANCELLED");
+        assertThat(agendaFiles(sec, second)).containsExactly(fileA, fileB, fileC);
+        assertThat(Owner.jdbc().queryForObject("SELECT count(*) FROM notification WHERE user_id = ? AND kind = 'SESSION_POSTPONED'",
+                Integer.class, member.userId)).isEqualTo(1);
+    }
 }

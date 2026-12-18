@@ -285,7 +285,6 @@
     "manage": "Gucunga inama",
     "noAgenda": "Nta ngingo iri ku murongo w'ibyigwa.",
     "onlyOfficers": "Perezida, Visi Perezida cyangwa Umunyamabanga ni bo bonyine bategura inama.",
-    "open": "Tangiza inama",
     "removeItem": "Kuraho ingingo",
     "schedule": "Tegura inama",
     "scheduleHelp": "Abanyamuryango bamenyeshwa iyo inama itumijwe.",
@@ -370,6 +369,45 @@
       "submitMove": "Hagarika kandi wimure umurongo w’ibyigwa",
       "done": "Inama yahagaritswe",
       "open": "ifunguye"
+    },
+    "moveItem": {
+      "action": "Kwimurira mu yindi nama",
+      "title": "Kwimura ingingo iri ku murongo w’ibyigwa",
+      "help": "{{item}} ivanywe ku murongo w’ibyigwa by’iyi nama, hamwe n’ibikorwa byayo byateganyijwe n’umushinga w’icyemezo. Hitamo aho ijya.",
+      "rescheduleHelp": "Teganya inama nshya ubu; ingingo yimurirwayo.",
+      "submit": "Imura ingingo",
+      "done": "Ingingo yimuriwe mu nama {{number}}",
+      "moved": "Yimuwe"
+    },
+    "opensAutomatically": "Inama itangira ubwayo ku isaha yateganyijwe ({{when}}); abagize komite bafatwa nk’abahari.",
+    "open": "Tangiza inama",
+    "openEarly": {
+      "title": "Gutangiza inama mbere y’igihe",
+      "help": "Inama iteganyijwe ku wa {{when}} kandi yari gutangira ubwayo icyo gihe. Vuga impamvu itangiye ubu; impamvu ibikwa mu nyandiko z’inama.",
+      "reason": "Impamvu yo gutangira mbere y’igihe",
+      "submit": "Tangiza ubu",
+      "opened": "Yatangiye mbere y’igihe cyateganyijwe: {{reason}}"
+    },
+    "postpone": {
+      "action": "Kwimura",
+      "title": "Kwimura inama {{number}}",
+      "help": "Imura inama yose cyangwa zimwe mu ngingo zayo gusa. Nta kirekwa: ingingo zigumana ibikorwa byateganyijwe n’umushinga w’icyemezo.",
+      "what": "Ibyimurwa",
+      "session": "Inama yose",
+      "sessionHelp": "Inama irahagarikwa kandi umurongo w’ibyigwa wayo wose ukimurwa.",
+      "sessionStarted": "Ntibishoboka: hari imirimo y’iyi nama yamaze kwandikwa. Imura ingingo zisigaye.",
+      "items": "Zimwe mu ngingo z’umurongo w’ibyigwa",
+      "itemsHelp": "Inama ikomeza n’izindi ngingo.",
+      "started": "Yamaze gutangira: imura ibikorwa byayo bitararangiye.",
+      "rescheduleHelp": "Teganya inama nshya ubu; ingingo zimuwe zijyayo.",
+      "reason": "Impamvu yo kwimura",
+      "reasonOptional": "Impamvu (si itegeko)",
+      "submitSession": "Imura inama",
+      "submitItems_one": "Imura ingingo {{count}}",
+      "submitItems_other": "Imura ingingo {{count}}",
+      "doneSession": "Inama yimuriwe kuri {{number}}",
+      "doneItems_one": "Ingingo {{count}} yimuriwe mu nama {{number}}",
+      "doneItems_other": "Ingingo {{count}} zimuriwe mu nama {{number}}"
     }
   },
   "agenda": {
@@ -1758,7 +1796,11 @@
       "agenda_to_move": "Vuga aho umurongo w’ibyigwa w’inama yahagaritswe ujya.",
       "agenda_destination_required": "Vuga aho umurongo w’ibyigwa w’inama yahagaritswe ujya.",
       "no_next_session": "Komite nta nama iteganyijwe ifite: hitamo indi cyangwa uteganye inama.",
-      "invalid_target": "Hitamo inama iteganyijwe cyangwa ifunguye ya komite imwe."
+      "invalid_target": "Hitamo inama iteganyijwe cyangwa ifunguye ya komite imwe.",
+      "early_open_reason_required": "Vuga impamvu inama itangiye mbere y’igihe cyateganyijwe.",
+      "postpone_reason_required": "Vuga impamvu inama yimuwe.",
+      "postpone_started": "Hari imirimo y’iyi nama yamaze kwandikwa: imura ingingo zisigaye.",
+      "nothing_to_postpone": "Inama nta murongo w’ibyigwa ifite wo kwimura: yihagarike."
     },
     "agenda": {
       "duplicate": "Iyi dosiye isanzwe iri ku murongo w'ibyigwa.",
@@ -1772,7 +1814,10 @@
       "activity_unknown": "Iki gikorwa ntikiboneka kuri ubu bwoko bwa dosiye.",
       "activity_done": "Iki gikorwa cyarakozwe kuri iyi dosiye.",
       "carry_over_invalid": "Hitamo ibikorwa bigitegereje kwimurwa.",
-      "has_activity_record": "Ibikorwa by'iyi ngingo byaranditswe; ntishobora gukurwaho."
+      "has_activity_record": "Ibikorwa by'iyi ngingo byaranditswe; ntishobora gukurwaho.",
+      "move_decision": "Gutora kuri iyi ngingo byatangiye: ntishobora kwimurwa.",
+      "move_recorded": "Ibikorwa by’iyi ngingo byamaze kwandikwa: yimure ibitararangiye aho kwimura ingingo yose.",
+      "items_required": "Hitamo ingingo zo kwimura."
     },
     "attendance": {
       "conflict": "Ubwitabire bw'uyu munyamuryango bwahinduwe n'undi muntu nyuma.",

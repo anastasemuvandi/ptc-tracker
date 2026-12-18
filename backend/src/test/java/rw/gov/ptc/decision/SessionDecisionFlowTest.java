@@ -199,7 +199,7 @@ class SessionDecisionFlowTest extends IntegrationTest {
         // Members check themselves in, and only once the session has started.
         mvc.perform(actors.post_(m1, Map.of("clientRecordedAt", Instant.now().toString()), "/api/sessions/{id}/check-in", sessionId))
                 .andExpect(status().isUnprocessableEntity()).andExpect(jsonPath("$.code").value("attendance.check_in_not_open"));
-        call(actors.post_(sec, Map.of("status", "IN_PROGRESS"), "/api/sessions/{id}/status", sessionId));
+        call(actors.post_(sec, Map.of("status", "IN_PROGRESS", "reason", "Members available early"), "/api/sessions/{id}/status", sessionId));
         mvc.perform(actors.post_(cbm, Map.of("clientRecordedAt", Instant.now().toString()), "/api/sessions/{id}/check-in", sessionId))
                 .andExpect(status().isForbidden());
         // Officers record absences only, never someone else's presence.

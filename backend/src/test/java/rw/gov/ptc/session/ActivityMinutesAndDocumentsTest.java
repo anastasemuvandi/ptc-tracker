@@ -103,7 +103,7 @@ class ActivityMinutesAndDocumentsTest extends IntegrationTest {
         Map<String, Object> text = Map.of("text", "The committee reviewed the ToR and asked for a clearer scope of deliverables.");
         mvc.perform(actors.put_(sec, text, "/api/sessions/{id}/activities/{a}/minutes", session, act))
                 .andExpect(status().isUnprocessableEntity()).andExpect(jsonPath("$.code").value("activity.minutes_not_open"));
-        call(actors.post_(sec, Map.of("status", "IN_PROGRESS"), "/api/sessions/{id}/status", session));
+        call(actors.post_(sec, Map.of("status", "IN_PROGRESS", "reason", "Members available early"), "/api/sessions/{id}/status", session));
         mvc.perform(actors.put_(member, text, "/api/sessions/{id}/activities/{a}/minutes", session, act))
                 .andExpect(status().isForbidden());
         call(actors.put_(sec, text, "/api/sessions/{id}/activities/{a}/minutes", session, act));
