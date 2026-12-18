@@ -14,7 +14,12 @@ export interface Column {
   /** Builds an in-app link for the cell (ids stay internal; the text shown is a business reference). */
   link?: (row: Row) => string;
   render?: (row: Row) => React.ReactNode;
+  /** Long text (titles, issues): a wider minimum, so it wraps into readable lines. */
+  wide?: boolean;
 }
+
+/** Text this long gets a wider column. */
+const LONG_TEXT = 16;
 
 const DATE_KEYS = /(Date|Expiry|termEnd|termStart|dueDate|Deadline|targetDate|dateReceived)$/;
 const INSTANT_KEYS = /(At)$/;
@@ -52,7 +57,8 @@ export function DataTable({ rows, columns, empty }: { rows: Row[] | undefined; c
         {rows.map((r, i) => (
           <TableRow key={i}>
             {columns.map((c) => (
-              <TableCell key={c.key}>
+              <TableCell key={c.key} className={c.wide ? 'min-w-[20rem]'
+                : typeof r[c.key] === 'string' && (r[c.key] as string).length > LONG_TEXT ? 'min-w-[10rem]' : undefined}>
                 {c.render ? c.render(r) : c.link ? <Link className="text-primary underline" to={c.link(r)}>{cell(r, c.key)}</Link> : cell(r, c.key)}
               </TableCell>
             ))}

@@ -46,7 +46,7 @@ export function CbmDashboardPage() {
               <CardContent>
                 <DataTable rows={d.committees as Row[]} columns={cols(
                   { key: 'code', link: (r: Row) => `/committees/${String(r.id)}` }, 'name', 'size', 'activeMembers', 'procurementOfficers', 'openFiles', 'overdueFiles',
-                  { key: 'compliant', render: (r: Row) => r.compliant
+                  { key: 'compliant', wide: true, render: (r: Row) => r.compliant
                     ? <Badge variant="success">{t('composition.compliant')}</Badge>
                     : <span className="text-sm text-destructive">{((r.complianceIssues as string[]) ?? []).map((c) => t(`errors.${c}`, { defaultValue: c })).join('; ')}</span> },
                 )} />
