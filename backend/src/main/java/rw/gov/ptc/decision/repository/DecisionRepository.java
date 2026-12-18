@@ -18,5 +18,12 @@ public interface DecisionRepository extends JpaRepository<Decision, UUID> {
 
     List<Decision> findBySessionId(UUID sessionId);
 
+    /** Votes under way in which every eligible member has already voted. */
+    @org.springframework.data.jpa.repository.Query("""
+            SELECT d FROM Decision d WHERE d.status = rw.gov.ptc.decision.enums.DecisionStatus.VOTING
+               AND d.eligibleVoters IS NOT NULL AND d.votesFor + d.votesAgainst + d.votesAbstained >= d.eligibleVoters
+            """)
+    List<Decision> findVotingWithAllVotesCast();
+
     List<Decision> findByStatusAndVotingClosesAtLessThanEqual(DecisionStatus status, java.time.Instant at);
 }

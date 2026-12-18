@@ -368,7 +368,8 @@ public class DecisionServiceImpl implements DecisionService {
             throw ApiException.rule("vote.not_open", "Voting is not open on this recommendation");
         }
         // The vote runs for its period; it closes earlier only once everyone eligible has voted.
-        if (d.votingClosesAt != null && Instant.now().isBefore(d.votingClosesAt)) {
+        boolean allVoted = d.eligibleVoters != null && d.votesFor + d.votesAgainst + d.votesAbstained >= d.eligibleVoters;
+        if (!allVoted && d.votingClosesAt != null && Instant.now().isBefore(d.votingClosesAt)) {
             throw ApiException.rule("vote.period_running", "The vote closes at the end of its period",
                     Map.of("closesAt", d.votingClosesAt.toString()));
         }
@@ -382,7 +383,12 @@ public class DecisionServiceImpl implements DecisionService {
         for (Decision d : due) {
             close(d, "CLOSE_VOTING_AT_END");
         }
-        return due.size();
+        // Everyone eligible has voted (for instance a vote opened before votes closed by themselves).
+        List<Decision> complete = decisions.findVotingWithAllVotesCast();
+        for (Decision d : complete) {
+            close(d, "CLOSE_VOTING_ALL_VOTED");
+        }
+        return due.size() + complete.size();
     }
 
     /** Counts the votes cast; members who did not vote are not counted in favour. */

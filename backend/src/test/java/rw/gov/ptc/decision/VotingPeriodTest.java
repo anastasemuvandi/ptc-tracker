@@ -67,5 +67,11 @@ class VotingPeriodTest extends IntegrationTest {
         assertThat(after.get("voting_closed_at")).isNotNull();
         assertThat(owner.queryForObject("SELECT status FROM decision WHERE id = ?", String.class, running)).isEqualTo("VOTING");
         assertThat(owner.queryForObject("SELECT status FROM agenda_item WHERE id = ?", String.class, item)).isEqualTo("DISCUSSED");
+
+        // A vote still within its period in which everyone eligible has voted is closed too.
+        owner.update("UPDATE decision SET votes_for = 5 WHERE id = ?", running);
+        assertThat(TenantContext.callAs(new TenantContext.Scope(t.institutionId(), null, false),
+                () -> decisions.closeDue(Instant.now()))).isEqualTo(1);
+        assertThat(owner.queryForObject("SELECT voting_closed_at IS NOT NULL FROM decision WHERE id = ?", Boolean.class, running)).isTrue();
     }
 }
