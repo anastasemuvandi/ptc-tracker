@@ -38,7 +38,7 @@ docs/       this file, API.md, OPERATIONS.md
 | `contractchange` | Type C amendments (cumulative value, dual test, route) and type D extensions. |
 | `minutes`        | Minutes generation, acknowledgement, .docx export (Apache POI). |
 | `notification`   | Email (guaranteed channel), in-app notifications, Web Push; SMS-ready channel interface. |
-| `reminder`       | Quartz jobs scanning deadlines per institution. |
+| `reminder`       | Quartz jobs scanning deadlines per institution (bid validity, cure, amendments, contract completion at `contract.completionAlertDays` and urgent within `workflow.contractMarginWorkingDays` working days, frameworks, terms). |
 | `dashboard`      | Member / Chair / CBM dashboards and reports. |
 | `request`        | Requests from employees outside the committee (requesters onboarded by the CBM or the institution administrator for an access period): drafts, internal supporting documents with a no-bid-content declaration, acceptance as a file or return with a reason. |
 

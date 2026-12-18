@@ -169,6 +169,9 @@ public class ReminderScannerImpl implements ReminderScanner {
         int completionDays = cfg.getInt(ConfigKeys.CONTRACT_COMPLETION_ALERT_DAYS);
         int frameworkDays = cfg.getInt(ConfigKeys.FRAMEWORK_EXPIRY_ALERT_DAYS);
         int annualDays = cfg.getInt(ConfigKeys.FRAMEWORK_ANNUAL_EVALUATION_ALERT_DAYS);
+        // Fewer working days left than the margin kept for the CBM and the addendum: amendments are urgent.
+        int margin = cfg.getInt(ConfigKeys.WORKFLOW_CONTRACT_MARGIN_WORKING_DAYS);
+        LocalDate urgentCutoff = calendar.addWorkingDays(today, margin);
         for (Map<String, Object> c : jdbc.queryForList("""
                 SELECT id, contract_ref, title, current_completion_date, is_framework, framework_expiry, signed_date
                   FROM contract WHERE status = 'ACTIVE'
@@ -180,10 +183,32 @@ public class ReminderScannerImpl implements ReminderScanner {
                     SELECT DISTINCT procurement_officer_id FROM proc_file
                      WHERE contract_id = ? AND procurement_officer_id IS NOT NULL
                     """, UUID.class, id));
+            // The officers of the committees that handle the contract's amendments and extensions; with none yet,
+            // those of every active committee, which may receive one.
+            List<UUID> committees = jdbc.queryForList("""
+                    SELECT DISTINCT f.committee_id FROM proc_file f JOIN committee c ON c.id = f.committee_id
+                     WHERE f.contract_id = ? AND c.status = 'ACTIVE'
+                    """, UUID.class, id);
+            if (committees.isEmpty()) {
+                committees = jdbc.queryForList("SELECT id FROM committee WHERE status = 'ACTIVE'", UUID.class);
+            }
+            for (UUID committee : committees) {
+                to.addAll(fileTeam(committee, null));
+            }
             LocalDate completion = ((Date) c.get("current_completion_date")).toLocalDate();
             if (!today.isAfter(completion) && !today.isBefore(completion.minusDays(completionDays))) {
                 send(to, "CONTRACT_COMPLETION", List.of((String) c.get("contract_ref"), (String) c.get("title"), iso(completion)),
                         link, "contract", id, "contract:" + id + ":completion:" + completion);
+            }
+            if (!today.isAfter(completion) && completion.isBefore(urgentCutoff)) {
+                List<String> open = jdbc.queryForList("""
+                        SELECT file_number FROM proc_file
+                         WHERE contract_id = ? AND item_type IN ('C', 'D') AND closed_at IS NULL ORDER BY file_number
+                        """, String.class, id);
+                send(to, open.isEmpty() ? "CONTRACT_COMPLETION_URGENT" : "CONTRACT_COMPLETION_URGENT_FILES",
+                        List.of((String) c.get("contract_ref"), (String) c.get("title"), iso(completion), String.valueOf(margin),
+                                String.join(", ", open)),
+                        link, "contract", id, "contract:" + id + ":urgent:" + completion);
             }
             if (Boolean.TRUE.equals(c.get("is_framework"))) {
                 if (c.get("framework_expiry") != null) {

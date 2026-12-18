@@ -388,7 +388,8 @@ The system checks deadlines throughout the working day and sends each reminder *
 | Cure deadline approaching or passed | Committee officers and the file's procurement officer |
 | Bid validity: extension request due, overdue, validity expiring | Committee officers and procurement officer |
 | Escalated amendment running short of time | Committee officers, procurement officer and CBM |
-| Contract completion approaching; framework expiry or annual evaluation due | Committee officers, procurement officer and CBM |
+| Contract ending: 30 days before its completion date, and again, marked urgent and listing its open amendments and extensions, when fewer than 5 working days remain | Officers of the committees handling the contract (of every active committee if none yet), procurement officer and CBM |
+| Framework expiry or annual evaluation due | Same as contract ending |
 | Committee term expiring | The member and the CBM |
 | Upcoming session | Committee members |
 | Minutes awaiting your acknowledgement | Members who were present |

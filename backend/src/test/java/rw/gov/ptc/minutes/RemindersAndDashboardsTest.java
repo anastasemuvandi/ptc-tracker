@@ -76,6 +76,19 @@ class RemindersAndDashboardsTest extends IntegrationTest {
                 Integer.class, f.cbm)).isEqualTo(5);
         assertThat(db.queryForObject("SELECT count(DISTINCT link) FROM notification WHERE institution_id = ? AND link NOT LIKE '/n/%'",
                 Integer.class, f.institution)).isZero();
+        // The contract now ends in 2 days: its officers are told, with the open amendment, once per stage.
+        db.update("UPDATE contract SET current_completion_date = current_date + 2 WHERE id = ?", f.contract);
+        scan.run();
+        scan.run();
+        for (UUID officer : List.of(f.chair, f.secretary, f.cbm)) {
+            assertThat(db.queryForObject("SELECT count(*) FROM notification WHERE kind = 'CONTRACT_COMPLETION' AND user_id = ?",
+                    Integer.class, officer)).isEqualTo(1);
+            assertThat(db.queryForObject("""
+                    SELECT count(*) FROM notification WHERE kind = 'CONTRACT_COMPLETION_URGENT_FILES' AND user_id = ? AND body LIKE ?
+                    """, Integer.class, officer, "%" + f.fileNumberC + "%")).isEqualTo(1);
+        }
+        assertThat(db.queryForObject("SELECT count(*) FROM notification WHERE kind LIKE 'CONTRACT_COMPLETION%' AND user_id = ?",
+                Integer.class, f.member)).isZero();
         // Title in the recipient's language.
         db.update("UPDATE app_user SET locale = 'fr' WHERE id = ?", f.member);
         TenantContext.runAs(new TenantContext.Scope(f.institution, null, false), () ->
