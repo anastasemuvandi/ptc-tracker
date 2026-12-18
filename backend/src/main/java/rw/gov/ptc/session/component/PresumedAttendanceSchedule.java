@@ -12,7 +12,7 @@ import org.springframework.context.annotation.Configuration;
 
 import java.util.TimeZone;
 
-/** Every minute: members of sessions whose start has come are presumed present. */
+/** Every minute: planned sessions whose start has come are opened, members presumed present. */
 @Configuration
 @ConditionalOnProperty(name = {"ptc.reminders.enabled", "ptc.presumed-attendance.enabled"}, havingValue = "true", matchIfMissing = true)
 public class PresumedAttendanceSchedule {

@@ -84,20 +84,6 @@ public class AttendanceServiceImpl implements AttendanceService {
 
     @Override
     @Transactional
-    public int presumeAtScheduledStart(Instant now) {
-        List<CommitteeSession> due = sessionRepo
-                .findByStatusAndAttendancePresumedAtIsNullAndScheduledAtLessThanEqual(SessionStatus.PLANNED, now);
-        for (CommitteeSession s : due) {
-            var before = audit.snapshot(s);
-            presumePresent(s);
-            sessionRepo.saveAndFlush(s);
-            audit.record("ATTENDANCE_PRESUMED", "committee_session", s.id, before, s);
-        }
-        return due.size();
-    }
-
-    @Override
-    @Transactional
     public Map<String, Object> mark(UUID sessionId, UUID membershipId, Mark req) {
         CommitteeSession s = sessions.forOfficer(sessionId);
         if (s.status == SessionStatus.CANCELLED) {

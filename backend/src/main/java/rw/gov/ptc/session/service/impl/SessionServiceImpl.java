@@ -18,6 +18,7 @@ import rw.gov.ptc.config.service.ConfigService;
 import rw.gov.ptc.file.component.Numbering;
 import rw.gov.ptc.security.Access;
 import rw.gov.ptc.session.component.SessionAccess;
+import rw.gov.ptc.session.dto.CancelSession;
 import rw.gov.ptc.session.dto.SessionRequest;
 import rw.gov.ptc.session.entity.CommitteeSession;
 import rw.gov.ptc.session.enums.SessionKind;
@@ -54,11 +55,14 @@ public class SessionServiceImpl implements SessionService {
     private final ActivityService activities;
     private final AgendaActivityRepository activityRepo;
     private final AttendanceService attendance;
+    private final rw.gov.ptc.notification.service.NotificationService notifications;
 
     public SessionServiceImpl(CommitteeSessionRepository sessions, CommitteeRepository committees,
                           SessionAccess sessionAccess, Numbering numbering, ConfigService config,
                           WorkingDayCalendar calendar, AuditService audit, Access access, JdbcTemplate jdbc,
-                          ActivityService activities, AgendaActivityRepository activityRepo, AttendanceService attendance) {
+                          ActivityService activities, AgendaActivityRepository activityRepo, AttendanceService attendance,
+                              rw.gov.ptc.notification.service.NotificationService notifications) {
+        this.notifications = notifications;
         this.attendance = attendance;
         this.activities = activities;
         this.activityRepo = activityRepo;
@@ -273,6 +277,11 @@ public class SessionServiceImpl implements SessionService {
             }
             case "CANCELLED" -> {
                 if (s.status != SessionStatus.PLANNED) throw invalidTransition(s, status);
+                // An agenda is never dropped: cancel through cancel(), saying where it goes.
+                if (Boolean.TRUE.equals(jdbc.queryForObject(
+                        "SELECT EXISTS (SELECT 1 FROM agenda_item WHERE session_id = ?)", Boolean.class, s.id))) {
+                    throw ApiException.rule("session.agenda_to_move", "Say where the agenda of the cancelled session goes");
+                }
             }
             default -> throw ApiException.badRequest("session.invalid_status", "Unknown status");
         }
@@ -280,6 +289,155 @@ public class SessionServiceImpl implements SessionService {
         sessions.saveAndFlush(s);
         audit.record("STATUS_CHANGE", "committee_session", s.id, before, s);
         return s;
+    }
+
+    @Override
+    @Transactional
+    public int openDue(Instant now) {
+        List<CommitteeSession> due = sessions.findByStatusAndScheduledAtLessThanEqual(SessionStatus.PLANNED, now);
+        for (CommitteeSession s : due) {
+            var before = audit.snapshot(s);
+            s.status = SessionStatus.IN_PROGRESS;
+            s.openedAt = now;
+            attendance.presumePresent(s);
+            sessions.saveAndFlush(s);
+            audit.record("SESSION_OPENED_AT_START", "committee_session", s.id, before, s);
+        }
+        return due.size();
+    }
+
+    @Override
+    @Transactional
+    public Map<String, Object> cancel(UUID id, CancelSession req) {
+        CommitteeSession s = sessionAccess.forOfficer(id);
+        if (s.status != SessionStatus.PLANNED) {
+            throw invalidTransition(s, "CANCELLED");
+        }
+        String mode = req == null || req.agenda() == null ? "" : req.agenda();
+        boolean hasAgenda = Boolean.TRUE.equals(jdbc.queryForObject(
+                "SELECT EXISTS (SELECT 1 FROM agenda_item WHERE session_id = ?)", Boolean.class, s.id));
+        // Where the agenda goes, checked before anything changes.
+        CommitteeSession target = null;
+        if (hasAgenda) {
+            switch (mode) {
+                case "NEXT" -> target = jdbc.queryForList("""
+                        SELECT id FROM committee_session
+                         WHERE committee_id = ? AND id <> ? AND status IN ('PLANNED', 'IN_PROGRESS') AND scheduled_at >= ?
+                         ORDER BY scheduled_at LIMIT 1
+                        """, UUID.class, s.committeeId, s.id, java.sql.Timestamp.from(Instant.now().minus(java.time.Duration.ofHours(12))))
+                        .stream().findFirst().flatMap(sessions::findById)
+                        .orElseThrow(() -> ApiException.rule("session.no_next_session",
+                                "The committee has no upcoming session: choose another or schedule one"));
+                case "SESSION" -> {
+                    target = req.targetSessionId() == null ? null : sessions.findById(req.targetSessionId()).orElse(null);
+                    if (target == null || target.id.equals(s.id) || !target.committeeId.equals(s.committeeId)
+                            || (target.status != SessionStatus.PLANNED && target.status != SessionStatus.IN_PROGRESS)) {
+                        throw ApiException.rule("session.invalid_target",
+                                "Choose a planned or open session of the same committee");
+                    }
+                }
+                case "NEW_SESSION" -> {
+                    if (req.newSession() == null || req.newSession().scheduledAt() == null) {
+                        throw ApiException.badRequest("session.invalid", "Give the new session's date and time");
+                    }
+                }
+                default -> throw ApiException.badRequest("session.agenda_destination_required",
+                        "Say where the agenda of the cancelled session goes");
+            }
+        }
+        var before = audit.snapshot(s);
+        s.status = SessionStatus.CANCELLED;
+        sessions.saveAndFlush(s);
+        audit.record("STATUS_CHANGE", "committee_session", s.id, before,
+                Map.of("status", "CANCELLED", "reason", req == null || req.reason() == null ? "" : req.reason().trim(),
+                        "agenda", hasAgenda ? mode : "NONE"));
+        if (hasAgenda && "NEW_SESSION".equals(mode)) {
+            // Scheduled after the cancellation, so that the day it frees can be taken again.
+            SessionRequest n = req.newSession();
+            target = create(new SessionRequest(s.committeeId, n.kind() == null ? s.kind.name() : n.kind(), n.scheduledAt(),
+                    n.location() == null ? s.location : n.location(), n.shortNoticeReason(), null, null, null));
+        }
+        int moved = target == null ? 0 : moveAgenda(s, target);
+        // Members are told, with where the agenda went.
+        String day = Time.localDate(s.scheduledAt).toString();
+        for (UUID member : jdbc.queryForList(
+                "SELECT user_id FROM committee_membership WHERE committee_id = ? AND status = 'ACTIVE'", UUID.class, s.committeeId)) {
+            if (target == null) {
+                notifications.notify(member, "SESSION_CANCELLED", List.of(s.sessionNumber, day), "/sessions/" + s.id,
+                        "committee_session", s.id, "SESSION_CANCELLED:" + s.id);
+            } else {
+                notifications.notify(member, "SESSION_CANCELLED_MOVED", List.of(s.sessionNumber, day, target.sessionNumber,
+                        Time.localDate(target.scheduledAt).toString()), "/sessions/" + target.id,
+                        "committee_session", s.id, "SESSION_CANCELLED:" + s.id);
+            }
+        }
+        Map<String, Object> out = new LinkedHashMap<>();
+        out.put("session", s);
+        out.put("movedTo", target == null ? null : Map.of("id", target.id, "sessionNumber", target.sessionNumber));
+        out.put("moved", moved);
+        return out;
+    }
+
+    /**
+     * Moves every agenda item of {@code from} to the end of {@code to}'s agenda, with its activities and draft
+     * decision. A file already on {@code to}'s agenda keeps that item and gains the activities it did not have.
+     * Declarations of interest are never altered: an item that has some stays on the cancelled session's record
+     * and the file gets a new item on {@code to}, where members declare again.
+     */
+    private int moveAgenda(CommitteeSession from, CommitteeSession to) {
+        int moved = 0;
+        for (Map<String, Object> item : jdbc.queryForList(
+                "SELECT id, file_id FROM agenda_item WHERE session_id = ? ORDER BY position", from.id)) {
+            UUID itemId = (UUID) item.get("id");
+            UUID fileId = (UUID) item.get("file_id");
+            UUID existing = fileId == null ? null : jdbc.queryForList(
+                    "SELECT id FROM agenda_item WHERE session_id = ? AND file_id = ?", UUID.class, to.id, fileId)
+                    .stream().findFirst().orElse(null);
+            if (existing != null) {
+                jdbc.update("""
+                        DELETE FROM agenda_activity a WHERE a.agenda_item_id = ? AND EXISTS (
+                            SELECT 1 FROM agenda_activity b WHERE b.agenda_item_id = ? AND b.activity_code = a.activity_code)
+                        """, itemId, existing);
+                jdbc.update("UPDATE agenda_activity SET agenda_item_id = ?, session_id = ?, version = version + 1 WHERE agenda_item_id = ?",
+                        existing, to.id, itemId);
+                boolean referenced = Boolean.TRUE.equals(jdbc.queryForObject("""
+                        SELECT EXISTS (SELECT 1 FROM coi_declaration WHERE agenda_item_id = ?)
+                            OR EXISTS (SELECT 1 FROM decision WHERE agenda_item_id = ?)
+                        """, Boolean.class, itemId, itemId));
+                if (!referenced) {
+                    jdbc.update("DELETE FROM agenda_item WHERE id = ?", itemId);
+                }
+                audit.record("AGENDA_MOVED", "agenda_item", existing, Map.of("sessionId", from.id, "agendaItemId", itemId),
+                        Map.of("sessionId", to.id, "agendaItemId", existing, "merged", true));
+            } else {
+                Integer position = jdbc.queryForObject(
+                        "SELECT coalesce(max(position), 0) + 1 FROM agenda_item WHERE session_id = ?", Integer.class, to.id);
+                boolean declared = Boolean.TRUE.equals(jdbc.queryForObject(
+                        "SELECT EXISTS (SELECT 1 FROM coi_declaration WHERE agenda_item_id = ?)", Boolean.class, itemId));
+                UUID target = itemId;
+                if (declared) {
+                    // Declarations are never altered: they stay, with their item, on the cancelled session's record,
+                    // and the file gets a new item where members declare again.
+                    target = rw.gov.ptc.common.Ids.newId();
+                    jdbc.update("""
+                            INSERT INTO agenda_item (id, institution_id, session_id, file_id, item_type, position, admin_kind, admin_note)
+                            SELECT ?, institution_id, ?, file_id, item_type, ?, admin_kind, admin_note FROM agenda_item WHERE id = ?
+                            """, target, to.id, position, itemId);
+                    jdbc.update("UPDATE agenda_activity SET agenda_item_id = ?, session_id = ?, version = version + 1 WHERE agenda_item_id = ?",
+                            target, to.id, itemId);
+                    jdbc.update("UPDATE decision SET agenda_item_id = ?, session_id = ? WHERE agenda_item_id = ?", target, to.id, itemId);
+                } else {
+                    jdbc.update("UPDATE agenda_item SET session_id = ?, position = ?, version = version + 1 WHERE id = ?",
+                            to.id, position, itemId);
+                    jdbc.update("UPDATE agenda_activity SET session_id = ?, version = version + 1 WHERE agenda_item_id = ?", to.id, itemId);
+                    jdbc.update("UPDATE decision SET session_id = ? WHERE agenda_item_id = ?", to.id, itemId);
+                }
+                audit.record("AGENDA_MOVED", "agenda_item", target, Map.of("sessionId", from.id, "agendaItemId", itemId),
+                        Map.of("sessionId", to.id, "agendaItemId", target));
+            }
+            moved++;
+        }
+        return moved;
     }
 
     private static ApiException invalidTransition(CommitteeSession s, String to) {

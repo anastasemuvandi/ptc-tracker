@@ -216,6 +216,16 @@ Under **Sessions** choose *New session*: ordinary or extraordinary, date and tim
 
 The same page lets you choose the session's **agenda** straight away, with a toggle between **Normal activity** (the committee's open files) and **Submitted request** (requests waiting for the committee; the tab shows how many). Tick each item and its activities; for a request that concerns a contract, choose the contract. Scheduling then creates the session, accepts the chosen requests as files of the committee and puts everything on the agenda in one step; if anything is wrong, nothing is saved and you are told what to fix. You can still add items later from the session page.
 
+### Cancelling a session
+
+A planned session can be cancelled with *Cancel session*. Its agenda is never dropped: if it has items, choose where they go:
+
+- **To the next session** of the committee (shown with its number and date);
+- **To a session I choose**, among the committee's planned or open sessions;
+- **To a new session**: give the date and time (and kind, place and, within the notice period, the reason for short notice); the session is scheduled and the agenda moves there in the same step. The day of the cancelled session can be used again.
+
+Each item moves with its planned activities; a file already on the chosen session's agenda keeps that item and gains any activity it did not have. You may give a reason for cancelling. Every member is notified, with where the agenda went, and you are taken to that session.
+
 ### Building the agenda
 
 *Add agenda item* has two tabs. **Normal activity** puts one of the committee's files on the agenda, as described below. **Submitted request** lists requests waiting for the committee (the tab shows how many): choose one, the contract for an amendment or extension, and the activities, then *Accept and add to agenda*; the request becomes a file of this committee and is tabled in one step. The *Schedule a session* page reminds you when requests are waiting.
@@ -232,7 +242,7 @@ Activities not completed are offered at the top of the committee's next session 
 
 ### Attendance and quorum
 
-When the session's scheduled time arrives (or earlier, if an officer starts it first), **every member is recorded present by default**, even if nobody has started the session yet, except those who sent an apology beforehand (their absence fills in automatically). The Chairperson, Vice-Chairperson or Secretary then records who is missing: **absent with permission**, **on leave** or **absent (unjustified)**; officers cannot mark someone else present. A member marked absent who is in fact there (for example one who apologised and came anyway) opens the session and taps **I am present** next to their name. Absences without notice are flagged. The quorum panel updates with every mark:
+When the session's scheduled time arrives, **the session opens by itself** (an officer may also open it earlier with *Open session*), and **every member is recorded present by default**, except those who sent an apology beforehand (their absence fills in automatically). The Chairperson, Vice-Chairperson or Secretary then records who is missing: **absent with permission**, **on leave** or **absent (unjustified)**; officers cannot mark someone else present. A member marked absent who is in fact there (for example one who apologised and came anyway) opens the session and taps **I am present** next to their name. Absences without notice are flagged. The quorum panel updates with every mark:
 
 - *Quorum not met:* shows how many more members are needed.
 - *Exactly at quorum:* shown in a separate warning colour. One person leaving would break quorum.

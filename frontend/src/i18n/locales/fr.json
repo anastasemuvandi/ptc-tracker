@@ -277,7 +277,6 @@
     "agendaCount_one": "{{count}} point",
     "agendaCount_other": "{{count}} points",
     "cancel": "Annuler la séance",
-    "cancelConfirm": "Annuler cette séance ? Les membres seront informés.",
     "close": "Clore la séance (tenue)",
     "convenedShortNotice": "Convoquée dans un délai court. Motif : {{reason}}",
     "itemAdded": "Point ajouté à l'ordre du jour",
@@ -352,6 +351,25 @@
       "lateBy": "Début dépassé de {{time}}",
       "compactDays": "{{d}} j {{h}} h {{m}} min",
       "compact": "{{h}} h {{m}} min {{s}} s"
+    },
+    "cancelDialog": {
+      "title": "Annuler la séance {{number}}",
+      "help_one": "Son point à l'ordre du jour n'est pas abandonné : choisissez où il va.",
+      "help_other": "Ses {{count}} points à l'ordre du jour ne sont pas abandonnés : choisissez où ils vont.",
+      "noAgenda": "La séance n'a pas d'ordre du jour. Les membres la verront annulée.",
+      "where": "Où va l'ordre du jour",
+      "next": "À la prochaine séance",
+      "noNext": "Le comité n'a pas de séance à venir.",
+      "choose": "À une séance que je choisis",
+      "chooseHelp": "Une séance planifiée ou ouverte du comité.",
+      "session": "Séance",
+      "reschedule": "À une nouvelle séance",
+      "rescheduleHelp": "Planifiez une nouvelle séance maintenant ; l'ordre du jour y est déplacé.",
+      "shortNoticeHint": "Nécessaire si la nouvelle date tombe dans le délai de convocation.",
+      "reason": "Motif de l'annulation (facultatif)",
+      "submitMove": "Annuler et déplacer l'ordre du jour",
+      "done": "Séance annulée",
+      "open": "ouverte"
     }
   },
   "agenda": {
@@ -1736,7 +1754,11 @@
       "short_notice_reason_required": "Cette date est dans le délai de convocation : indiquez le motif du préavis court.",
       "activities_unrecorded": "Enregistrez chaque activité comme réalisée ou non avant de clore la séance.",
       "same_day": "Le comité a déjà la séance {{sessionNumber}} ce jour-là. Un comité tient une seule séance par jour : choisissez une autre date ou ajoutez les points à l'ordre du jour de cette séance.",
-      "outside_period": "La séance doit se tenir pendant le mandat du comité (du {{from}} au {{to}})."
+      "outside_period": "La séance doit se tenir pendant le mandat du comité (du {{from}} au {{to}}).",
+      "agenda_to_move": "Indiquez où va l'ordre du jour de la séance annulée.",
+      "agenda_destination_required": "Indiquez où va l'ordre du jour de la séance annulée.",
+      "no_next_session": "Le comité n'a pas de séance à venir : choisissez-en une autre ou planifiez-en une.",
+      "invalid_target": "Choisissez une séance planifiée ou ouverte du même comité."
     },
     "agenda": {
       "duplicate": "Ce dossier est déjà à l'ordre du jour.",

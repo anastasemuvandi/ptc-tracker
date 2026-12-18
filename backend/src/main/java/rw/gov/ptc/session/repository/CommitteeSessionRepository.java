@@ -14,5 +14,5 @@ public interface CommitteeSessionRepository extends JpaRepository<CommitteeSessi
     List<CommitteeSession> findByCommitteeIdOrderByScheduledAtDesc(UUID committeeId);
 
     /** Planned sessions whose start has come and whose members are not yet presumed present. */
-    List<CommitteeSession> findByStatusAndAttendancePresumedAtIsNullAndScheduledAtLessThanEqual(SessionStatus status, Instant now);
+    List<CommitteeSession> findByStatusAndScheduledAtLessThanEqual(SessionStatus status, Instant now);
 }

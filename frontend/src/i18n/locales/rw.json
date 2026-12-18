@@ -277,7 +277,6 @@
     "agendaCount_one": "Ingingo {{count}}",
     "agendaCount_other": "Ingingo {{count}}",
     "cancel": "Subika inama",
-    "cancelConfirm": "Gusubika iyi nama? Abanyamuryango bazabimenyeshwa.",
     "close": "Soza inama (yabaye)",
     "convenedShortNotice": "Yatumijwe mu gihe gito. Impamvu: {{reason}}",
     "itemAdded": "Ingingo yongewe ku murongo w'ibyigwa",
@@ -352,6 +351,25 @@
       "lateBy": "Isaha yarenzeho {{time}}",
       "compactDays": "iminsi {{d}} amasaha {{h}} iminota {{m}}",
       "compact": "amasaha {{h}} iminota {{m}} amasegonda {{s}}"
+    },
+    "cancelDialog": {
+      "title": "Hagarika inama {{number}}",
+      "help_one": "Ingingo iri ku murongo w’ibyigwa ntitakara: hitamo aho ijya.",
+      "help_other": "Ingingo {{count}} ziri ku murongo w’ibyigwa ntizitakara: hitamo aho zijya.",
+      "noAgenda": "Iyi nama nta murongo w’ibyigwa ifite. Abagize komite bazabona ko yahagaritswe.",
+      "where": "Aho umurongo w’ibyigwa ujya",
+      "next": "Mu nama ikurikira",
+      "noNext": "Komite nta yindi nama iteganyijwe ifite.",
+      "choose": "Mu nama mpitamo",
+      "chooseHelp": "Inama iteganyijwe cyangwa ifunguye ya komite.",
+      "session": "Inama",
+      "reschedule": "Mu nama nshya",
+      "rescheduleHelp": "Teganya inama nshya ubu; umurongo w’ibyigwa wimurirwamo.",
+      "shortNoticeHint": "Bikenewe iyo itariki nshya iri mu gihe cyo gutumiza.",
+      "reason": "Impamvu yo guhagarika (si ngombwa)",
+      "submitMove": "Hagarika kandi wimure umurongo w’ibyigwa",
+      "done": "Inama yahagaritswe",
+      "open": "ifunguye"
     }
   },
   "agenda": {
@@ -1736,7 +1754,11 @@
       "short_notice_reason_required": "Iyi tariki iri mu gihe cyo gutumiza: tanga impamvu yo gutumiza mu gihe gito.",
       "activities_unrecorded": "Andika buri gikorwa ko cyakozwe cyangwa kitakozwe mbere yo gusoza inama.",
       "same_day": "Komite isanganywe inama {{sessionNumber}} uwo munsi. Komite ikora inama imwe ku munsi: hitamo indi tariki cyangwa wongere ingingo ku murongo w’ibyigwa by’iyo nama.",
-      "outside_period": "Inama igomba kuba muri manda ya komite (kuva ku wa {{from}} kugeza ku wa {{to}})."
+      "outside_period": "Inama igomba kuba muri manda ya komite (kuva ku wa {{from}} kugeza ku wa {{to}}).",
+      "agenda_to_move": "Vuga aho umurongo w’ibyigwa w’inama yahagaritswe ujya.",
+      "agenda_destination_required": "Vuga aho umurongo w’ibyigwa w’inama yahagaritswe ujya.",
+      "no_next_session": "Komite nta nama iteganyijwe ifite: hitamo indi cyangwa uteganye inama.",
+      "invalid_target": "Hitamo inama iteganyijwe cyangwa ifunguye ya komite imwe."
     },
     "agenda": {
       "duplicate": "Iyi dosiye isanzwe iri ku murongo w'ibyigwa.",

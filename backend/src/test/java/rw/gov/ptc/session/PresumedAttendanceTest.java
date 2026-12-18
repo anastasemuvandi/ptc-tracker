@@ -4,7 +4,7 @@ import org.junit.jupiter.api.Test;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.jdbc.core.JdbcTemplate;
 import rw.gov.ptc.common.Ids;
-import rw.gov.ptc.session.service.AttendanceService;
+import rw.gov.ptc.session.service.SessionService;
 import rw.gov.ptc.support.IntegrationTest;
 import rw.gov.ptc.support.Owner;
 import rw.gov.ptc.tenancy.TenantContext;
@@ -20,7 +20,7 @@ import static org.assertj.core.api.Assertions.assertThat;
 class PresumedAttendanceTest extends IntegrationTest {
 
     @Autowired
-    AttendanceService attendance;
+    SessionService sessions;
 
     private final JdbcTemplate db = Owner.jdbc();
     private final String abbr = "PA" + (System.nanoTime() % 1_000_000);
@@ -55,9 +55,11 @@ class PresumedAttendanceTest extends IntegrationTest {
         assertThat(db.queryForObject("SELECT recorded_by FROM attendance WHERE session_id = ? AND user_id = ?",
                 UUID.class, started, member)).isNull();
         assertThat(db.queryForObject("SELECT status FROM committee_session WHERE id = ?", String.class, started))
-                .as("the session is not opened by the presumption").isEqualTo("PLANNED");
-        assertThat(db.queryForObject("SELECT attendance_presumed_at IS NOT NULL FROM committee_session WHERE id = ?",
+                .as("the session opens by itself at its start").isEqualTo("IN_PROGRESS");
+        assertThat(db.queryForObject("SELECT opened_at IS NOT NULL AND attendance_presumed_at IS NOT NULL FROM committee_session WHERE id = ?",
                 Boolean.class, started)).isTrue();
+        assertThat(db.queryForObject("SELECT status FROM committee_session WHERE id = ?", String.class, later))
+                .isEqualTo("PLANNED");
         assertThat(db.queryForObject("SELECT count(*) FROM attendance WHERE session_id = ?", Integer.class, later))
                 .as("a session whose start has not come is left alone").isZero();
 
@@ -70,7 +72,7 @@ class PresumedAttendanceTest extends IntegrationTest {
     private int presume() {
         AtomicInteger n = new AtomicInteger();
         TenantContext.runAs(new TenantContext.Scope(institution, null, false),
-                () -> n.set(attendance.presumeAtScheduledStart(Instant.now())));
+                () -> n.set(sessions.openDue(Instant.now())));
         return n.get();
     }
 

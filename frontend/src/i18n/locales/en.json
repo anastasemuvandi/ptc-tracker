@@ -277,7 +277,6 @@
     "agendaCount_one": "{{count}} item",
     "agendaCount_other": "{{count}} items",
     "cancel": "Cancel session",
-    "cancelConfirm": "Cancel this session? Members will be notified.",
     "close": "Close session (held)",
     "convenedShortNotice": "Convened at short notice. Reason: {{reason}}",
     "itemAdded": "Item added to the agenda",
@@ -352,6 +351,25 @@
       "lateBy": "Start passed {{time}} ago",
       "compactDays": "{{d}} d {{h}} h {{m}} min",
       "compact": "{{h}} h {{m}} min {{s}} s"
+    },
+    "cancelDialog": {
+      "title": "Cancel session {{number}}",
+      "help_one": "Its agenda item is not dropped: choose where it goes.",
+      "help_other": "Its {{count}} agenda items are not dropped: choose where they go.",
+      "noAgenda": "The session has no agenda. Members will see it as cancelled.",
+      "where": "Where the agenda goes",
+      "next": "To the next session",
+      "noNext": "The committee has no upcoming session.",
+      "choose": "To a session I choose",
+      "chooseHelp": "A planned or open session of the committee.",
+      "session": "Session",
+      "reschedule": "To a new session",
+      "rescheduleHelp": "Schedule a new session now; the agenda moves there.",
+      "shortNoticeHint": "Needed if the new date falls within the notice period.",
+      "reason": "Reason for cancelling (optional)",
+      "submitMove": "Cancel and move the agenda",
+      "done": "Session cancelled",
+      "open": "open"
     }
   },
   "agenda": {
@@ -1736,7 +1754,11 @@
       "short_notice_reason_required": "This is inside the notice period: give the reason for short notice.",
       "activities_unrecorded": "Record every activity as completed or not completed before closing the session.",
       "same_day": "The committee already has session {{sessionNumber}} on that day. A committee holds one session a day: choose another date, or add the items to that session's agenda.",
-      "outside_period": "The session must fall within the committee period ({{from}} to {{to}})."
+      "outside_period": "The session must fall within the committee period ({{from}} to {{to}}).",
+      "agenda_to_move": "Say where the agenda of the cancelled session goes.",
+      "agenda_destination_required": "Say where the agenda of the cancelled session goes.",
+      "no_next_session": "The committee has no upcoming session: choose another or schedule one.",
+      "invalid_target": "Choose a planned or open session of the same committee."
     },
     "agenda": {
       "duplicate": "This file is already on the agenda.",

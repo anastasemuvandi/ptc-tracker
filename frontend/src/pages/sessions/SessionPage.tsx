@@ -6,6 +6,7 @@ import { CheckCircle2, ChevronRight, Clock, FileDown, FileText, Plus, Trash2, Wi
 import { sessions, files, decisions, requests } from '@/api/endpoints';
 import type { AttendanceStatus, ItemType, SessionDetail } from '@/api/types';
 import { submitQueueable } from '@/lib/outbox';
+import { CancelSessionDialog } from './CancelSessionDialog';
 import { liveQuorum } from '@/lib/quorum';
 import { countdown, formatInstant } from '@/lib/time';
 import { useErrorText } from '@/hooks/useErrorText';
@@ -77,6 +78,7 @@ function SessionView({ detail }: { detail: SessionDetail }) {
     }
   };
 
+  const [cancelOpen, setCancelOpen] = React.useState(false);
   const setStatus = useMutate((status: string) => sessions.setStatus(session.id, status), { invalidate: [['session', session.id]] });
   const removeItem = useMutate((itemId: string) => sessions.removeAgendaItem(session.id, itemId), { invalidate: [['session', session.id]] });
   const progress = activityProgress(agenda);
@@ -215,7 +217,7 @@ function SessionView({ detail }: { detail: SessionDetail }) {
               <p className="w-full text-sm text-muted-foreground">{t('activity.recordBeforeClosing', { count: progress.planned })}</p>
             )}
             {session.status === 'PLANNED' && (
-              <Button variant="outline" onClick={() => window.confirm(t('sessions.cancelConfirm')) && setStatus.mutate('CANCELLED')}>{t('sessions.cancel')}</Button>
+              <Button variant="outline" onClick={() => setCancelOpen(true)}>{t('sessions.cancel')}</Button>
             )}
             <Button variant="outline" asChild><Link to={`/sessions/${session.id}/minutes`}><FileText className="h-4 w-4" aria-hidden />{t('minutes.title')}</Link></Button>
             <Button variant="outline" onClick={() => void decisions.exportDeclarations(session.id).catch((e) => toast({ title: errorText(e), tone: 'destructive' }))}>
@@ -230,6 +232,7 @@ function SessionView({ detail }: { detail: SessionDetail }) {
 
       <SignedMinutesCard detail={detail} />
 
+      {isOfficer && cancelOpen && <CancelSessionDialog detail={detail} open={cancelOpen} onClose={() => setCancelOpen(false)} />}
       {isOfficer && <AddAgendaItemDialog open={addOpen} onOpenChange={setAddOpen} detail={detail} />}
     </div>
   );

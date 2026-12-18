@@ -24,9 +24,6 @@ public interface AttendanceService {
      */
     void presumePresent(CommitteeSession s);
 
-    /** Presumes presence for every planned session of the current institution whose start has come; returns how many. */
-    int presumeAtScheduledStart(java.time.Instant now);
-
     /** An officer records a member's absence; a member records their own presence by checking in. */
     Map<String, Object> mark(UUID sessionId, UUID membershipId, Mark req);
 

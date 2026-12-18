@@ -263,6 +263,12 @@ export const sessions = {
   get: (id: T.Uuid) => api.get<T.SessionDetail>(`/api/sessions/${id}`),
   update: (id: T.Uuid, body: Record<string, unknown>) => api.put<T.SessionRow>(`/api/sessions/${id}`, body),
   setStatus: (id: T.Uuid, status: string) => api.post<T.SessionRow>(`/api/sessions/${id}/status`, { status }),
+  /** Cancels a planned session; its agenda goes to the next session, a chosen one, or a new one. */
+  cancel: (id: T.Uuid, body: {
+    reason?: string; agenda?: 'NEXT' | 'SESSION' | 'NEW_SESSION'; targetSessionId?: T.Uuid;
+    newSession?: { scheduledAt: string; location?: string; kind?: string; shortNoticeReason?: string };
+  }) => api.post<{ session: T.SessionRow; movedTo: { id: T.Uuid; sessionNumber: string } | null; moved: number }>(
+    `/api/sessions/${id}/cancel`, body),
   addAgendaItem: (id: T.Uuid, body: { fileId?: T.Uuid; itemType: T.ItemType; adminKind?: string; adminNote?: string; activities?: string[] }) =>
     api.post<T.AgendaItem>(`/api/sessions/${id}/agenda`, body),
   fileActivityOptions: (fileId: T.Uuid) =>

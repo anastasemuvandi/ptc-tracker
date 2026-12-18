@@ -22,6 +22,19 @@ public interface SessionService {
 
     CommitteeSession changeStatus(UUID id, String status);
 
+    /**
+     * Opens every planned session whose scheduled start has come, as an officer would: everyone is
+     * presumed present except members with an apology or an absence recorded. Run every minute.
+     */
+    int openDue(java.time.Instant now);
+
+    /**
+     * Cancels a planned session. Its agenda items, with their planned activities and draft decisions
+     * (declarations are re-made on the new item), move to the session the officer chooses (next, a named one, or one scheduled now).
+     * Returns {session, movedTo:{id,sessionNumber}|null, moved}.
+     */
+    Map<String, Object> cancel(UUID id, rw.gov.ptc.session.dto.CancelSession req);
+
     Map<String, Object> view(UUID id);
 
     /** Members holding a seat on the session date, with attendance and apology. */

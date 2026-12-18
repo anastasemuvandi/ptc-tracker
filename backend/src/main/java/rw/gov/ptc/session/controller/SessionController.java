@@ -97,6 +97,12 @@ public class SessionController {
         return sessions.changeStatus(id, req.status());
     }
 
+    /** Cancels a planned session; its agenda goes to the session the officer chooses. */
+    @PostMapping("/{id}/cancel")
+    public Map<String, Object> cancel(@PathVariable UUID id, @RequestBody(required = false) rw.gov.ptc.session.dto.CancelSession req) {
+        return sessions.cancel(id, req);
+    }
+
     @GetMapping("/{id}/quorum")
     public Quorum quorum(@PathVariable UUID id) {
         return sessionAccess.quorum(sessionAccess.readable(id));

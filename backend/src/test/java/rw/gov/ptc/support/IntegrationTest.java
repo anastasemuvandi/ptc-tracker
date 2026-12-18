@@ -45,7 +45,7 @@ public abstract class IntegrationTest {
         r.add("ptc.auth.generate-keys-if-missing", () -> "true");
         // Suites sign in many users from one address within a minute.
         r.add("ptc.auth.login-attempts-per-minute-per-ip", () -> "10000");
-        // Tests call AttendanceService.presumeAtScheduledStart themselves instead of racing the minute job.
+        // Tests call SessionService.openDue themselves instead of racing the minute job.
         r.add("ptc.presumed-attendance.enabled", () -> "false");
     }
 }

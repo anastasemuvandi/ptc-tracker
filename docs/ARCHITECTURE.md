@@ -32,7 +32,7 @@ docs/       this file, API.md, OPERATIONS.md
 | `committee`      | Committee names (kept by the CBM), committees (one per name and period; periods of a name never overlap), memberships, composition rules, replacements. A nightly Quartz job ends committees whose period has passed and hands the Secretary, open files and pending requests to the next committee of the same name. |
 | `file`           | Files register, stage workflow, reassignments, officer assignment, table requests. |
 | `contract`       | Contract references and the contract timeline. |
-| `session`        | Sessions, agenda (scope enforced), attendance (members presumed present once the scheduled start comes, by a per-minute Quartz job), apologies, quorum. |
+| `session`        | Sessions (opened automatically at their scheduled start by a per-minute Quartz job, members presumed present; a cancelled session's agenda moves to another session), agenda (scope enforced), attendance, apologies, quorum. |
 | `decision`       | Decisions, votes, dissent, conflict-of-interest declarations, CBM responses. |
 | `evaluation`     | Type A stages A1–A6, clarification log, abnormal-price gate, cure countdown, bid validity clock; checklists for B/E/F/G. |
 | `contractchange` | Type C amendments (cumulative value, dual test, route) and type D extensions. |
