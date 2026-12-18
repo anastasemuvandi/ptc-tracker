@@ -585,7 +585,10 @@
       "hint": "Le contrat prend fin le {{end}} : l’échéance ne peut dépasser le {{max}} ({{margin}} jours ouvrables avant, pour le CBM et l’avenant).",
       "urgentHint": "Le contrat prend fin le {{end}}, dans moins de {{margin}} jours ouvrables : l’échéance est cette date et le dossier est urgent.",
       "contractEnd": "Fin du contrat"
-    }
+    },
+    "editTarget": "Modifier la date cible",
+    "targetSaved": "Date cible modifiée.",
+    "editTargetHint": "La date à laquelle le comité doit avoir terminé ce dossier."
   },
   "committee": {
     "accept": "Accepter",

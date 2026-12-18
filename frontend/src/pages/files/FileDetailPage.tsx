@@ -25,6 +25,8 @@ import { FileRequestCard } from '@/pages/requests/RequestPages';
 import { FileDocumentsCard } from '@/components/domain/FileDocuments';
 import { committeeLabels, fromSummary } from '@/lib/committeeLabel';
 import { UrgentBadge } from '@/components/domain/UrgentBadge';
+import { TargetDateField } from '@/components/domain/TargetDateField';
+import { Pencil } from 'lucide-react';
 
 export function FileDetailPage() {
   const { id = '' } = useParams();
@@ -72,7 +74,8 @@ function Overview({ file }: { file: FileDetail }) {
   const role = committeeRole(file.committeeId);
   // Recording the committee's work on a file is the Chairperson's, or their delegate's.
   const isOfficer = actsAsChair(file.committeeId);
-  const [dialog, setDialog] = React.useState<null | 'stage' | 'reassign' | 'officer' | 'table'>(null);
+  const [dialog, setDialog] = React.useState<null | 'stage' | 'reassign' | 'officer' | 'table' | 'target'>(null);
+  const canEditTarget = isOfficer && file.stage !== 'CLOSED';
   return (
     <div className="grid gap-4 lg:grid-cols-3">
       <Card className="lg:col-span-2">
@@ -87,9 +90,18 @@ function Overview({ file }: { file: FileDetail }) {
             [t('files.method'), file.procurementMethod],
             [t('files.officer'), file.officerName],
             [t('files.received'), formatDate(file.dateReceived, i18n.language)],
-            [t('files.target'), file.urgent
-              ? <span className="flex flex-wrap items-center gap-2">{formatDate(file.targetDate, i18n.language)} <UrgentBadge /></span>
-              : formatDate(file.targetDate, i18n.language)],
+            [t('files.target'), (
+              <span className="flex flex-wrap items-center gap-2">
+                {formatDate(file.targetDate, i18n.language)}
+                {file.urgent && <UrgentBadge />}
+                {canEditTarget && (
+                  <Button size="icon" variant="ghost" className="h-7 w-7" aria-label={t('files.editTarget')} title={t('files.editTarget')}
+                    onClick={() => setDialog('target')}>
+                    <Pencil className="h-4 w-4" aria-hidden />
+                  </Button>
+                )}
+              </span>
+            )],
             ...(file.contractEnd ? [[t('files.contractTarget.contractEnd'), formatDate(file.contractEnd, i18n.language)]] as [string, string][] : []),
             ...(file.itemType === 'A' ? [[t('files.bidValidityExpiry'), formatDate(file.bidValidityExpiry, i18n.language)]] as [string, string][] : []),
             ...(file.itemType === 'H' ? [[t('files.referralRef'), file.referralRef], [t('files.referralReason'), file.referralReason]] as [string, string | null][] : []),
@@ -141,6 +153,7 @@ function Overview({ file }: { file: FileDetail }) {
       <ReassignDialog file={file} open={dialog === 'reassign'} onClose={() => setDialog(null)} />
       <OfficerDialog file={file} open={dialog === 'officer'} onClose={() => setDialog(null)} />
       <TablingDialog file={file} open={dialog === 'table'} onClose={() => setDialog(null)} />
+      {dialog === 'target' && <TargetDialog file={file} onClose={() => setDialog(null)} />}
     </div>
   );
 }
@@ -186,6 +199,29 @@ function StageDialog({ file, open, onClose }: { file: FileDetail; open: boolean;
         </Field>
         <Field id="stage-note" label={t('common.note')}><Textarea id="stage-note" value={note} onChange={(e) => setNote(e.target.value)} /></Field>
         <DialogFooter><Button disabled={!stage || m.isPending} onClick={() => m.mutate(undefined)}>{t('common.save')}</Button></DialogFooter>
+      </DialogContent>
+    </Dialog>
+  );
+}
+
+/** Changes the file's target date, within the contract limit for an amendment or an extension. */
+function TargetDialog({ file, onClose }: { file: FileDetail; onClose: () => void }) {
+  const { t } = useTranslation();
+  const [target, setTarget] = React.useState(file.targetDate ?? '');
+  const m = useMutate(() => files.update(file.id, { targetDate: target, version: file.version }),
+    { invalidate: [['file', file.id], ['files']], onSuccess: onClose, success: t('files.targetSaved') });
+  const tooEarly = !!target && !!file.dateReceived && target < file.dateReceived;
+  return (
+    <Dialog open onOpenChange={(o) => !o && onClose()}>
+      <DialogContent closeLabel={t('common.close')}>
+        <DialogHeader><DialogTitle>{t('files.editTarget')}</DialogTitle></DialogHeader>
+        <TargetDateField id="edit-target" itemType={file.itemType} contractId={file.contractId} dateReceived={file.dateReceived}
+          value={target} onChange={setTarget} hint={t('files.editTargetHint')} />
+        {tooEarly && <p className="text-sm text-destructive">{t('errors.file.invalid_target')}</p>}
+        <DialogFooter>
+          <Button variant="outline" onClick={onClose}>{t('common.cancel')}</Button>
+          <Button disabled={!target || tooEarly || target === file.targetDate || m.isPending} onClick={() => m.mutate(undefined)}>{t('common.save')}</Button>
+        </DialogFooter>
       </DialogContent>
     </Dialog>
   );

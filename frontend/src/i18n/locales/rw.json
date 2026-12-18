@@ -585,7 +585,10 @@
       "hint": "Amasezerano arangira ku wa {{end}}: itariki ntarengwa ntishobora kurenga ku wa {{max}} (iminsi y’akazi {{margin}} mbere, ku bw’Umuyobozi w’Ingengo y’Imari n’inyongera ku masezerano).",
       "urgentHint": "Amasezerano arangira ku wa {{end}}, mu minsi y’akazi iri munsi ya {{margin}}: itariki ntarengwa ni iyo kandi idosiye irihutirwa.",
       "contractEnd": "Amasezerano arangira"
-    }
+    },
+    "editTarget": "Hindura itariki ntarengwa",
+    "targetSaved": "Itariki ntarengwa yahinduwe.",
+    "editTargetHint": "Itariki komite igomba kuba yarangirijeho iyi dosiye."
   },
   "committee": {
     "accept": "Emera",

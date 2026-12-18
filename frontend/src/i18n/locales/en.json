@@ -585,7 +585,10 @@
       "hint": "The contract ends on {{end}}: the target may not go beyond {{max}} ({{margin}} working days before, for the CBM and the addendum).",
       "urgentHint": "The contract ends on {{end}}, in fewer than {{margin}} working days: the target is that date and the file is urgent.",
       "contractEnd": "Contract ends"
-    }
+    },
+    "editTarget": "Change the target date",
+    "targetSaved": "Target date changed.",
+    "editTargetHint": "The date by which the committee should finish this file."
   },
   "committee": {
     "accept": "Accept",
